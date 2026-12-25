@@ -1,0 +1,117 @@
+start_routine:
+  fields:
+    routine:
+      required: true
+      example: Wake up
+      selector:
+        text:
+    started_by:
+      default: manual
+      selector:
+        select:
+          options:
+            - alarm
+            - button
+            - manual
+
+mark_routine_step:
+  fields:
+    routine:
+      required: true
+      example: Wake up
+      selector:
+        text:
+    step:
+      required: true
+      example: Get out of bed
+      selector:
+        text:
+    completion:
+      default: full
+      selector:
+        select:
+          options:
+            - full
+            - minimum
+    source:
+      default: home_assistant
+      selector:
+        select:
+          options:
+            - home_assistant
+            - button
+    occurred_at:
+      example: "2026-12-10T07:12:00-05:00"
+      selector:
+        text:
+
+school_check:
+  fields:
+    force:
+      default: false
+      selector:
+        boolean:
+wake_from_calendar:
+  fields:
+    wake_date:
+      required: true
+      selector:
+        date:
+    events:
+      default: []
+      selector:
+        object:
+    lead_minutes:
+      default: 60
+      selector:
+        number:
+          min: 15
+          max: 240
+          unit_of_measurement: min
+start_deep_work:
+  fields:
+    intention:
+      example: Finish the chapter 4 problem set
+      selector:
+        text:
+    source:
+      default: home_assistant
+      selector:
+        select:
+          options:
+            - knob
+            - home_assistant
+            - voice
+stop_deep_work:
+  fields:
+    source:
+      default: home_assistant
+      selector:
+        select:
+          options:
+            - knob
+            - home_assistant
+            - voice
+
+advance_routine:
+  fields:
+    routine:
+      required: true
+      example: Wake up
+      selector:
+        text:
+    action:
+      required: true
+      default: done
+      selector:
+        select:
+          options:
+            - done
+            - skip
+    source:
+      default: home_assistant
+      selector:
+        select:
+          options:
+            - home_assistant
+            - button

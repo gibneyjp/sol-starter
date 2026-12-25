@@ -1,0 +1,176 @@
+# Sol app: a phone-first custom panel served by Home Assistant.
+#
+# Registers /sol as a full-screen page. module_url points at a tiny loader, which imports
+# www/sol-app.js under its current ETag. Home Assistant caches /local/ files for 31 days, so
+# without the loader a phone would keep an old sol-app.js until the ?v= below changed, and that
+# needs a restart. With it, copying a new sol-app.js to the server reaches the phone the next time
+# the page opens.
+#
+# The page uses the signed-in Home Assistant session for everything (device services and the
+# sol_habits/* WebSocket commands), so it needs no token. Admin-only because the Sol Habits
+# commands are admin-only.
+#
+# Adding or changing this block, including the loader's ?v= value, needs a Home Assistant restart.
+panel_custom:
+  - name: sol-app-panel
+    url_path: sol
+    sidebar_title: Sol
+    sidebar_icon: mdi:white-balance-sunny
+    module_url: /local/sol-app-loader.js?v=1
+    require_admin: true
+    embed_iframe: false
+    # sol-app.js pads for the iPhone notch and home bar itself (env(safe-area-inset-*)).
+    handle_safe_area: true
+    # Your rooms, scenes and climate sensors. Same keys as DEFAULT_CONFIG in
+    # apps/sol-app/src/constants.js; anything left out uses those defaults. Replace every entity
+    # below with one of yours.
+    config:
+      climate:
+        - name: Bedroom
+          temperature: sensor.bedroom_temperature
+          humidity: sensor.bedroom_humidity
+      rooms:
+        - name: Living room
+          pin: true
+          entities:
+            - entity: light.living_room
+              name: Lights
+            - entity: switch.fan
+              name: Fan
+        - name: Bedroom
+          entities:
+            - entity: light.bedroom
+              name: Lamp
+            - entity: cover.bedroom_blinds
+              name: Blinds
+
+input_boolean:
+  # On while a deep work session is meant to have the room quiet.
+  sol_focus:
+    name: Focus mode
+    icon: mdi:target
+
+input_datetime:
+  # Set by the app's "Done for tonight". The morning "Last night" card counts from here.
+  sol_bedtime:
+    name: Sol bedtime
+    has_date: true
+    has_time: true
+    icon: mdi:bed-clock
+
+timer:
+  # A focus session: focus mode ends on its own when this finishes. Survives a restart.
+  sol_focus:
+    name: Focus session
+    icon: mdi:timer-sand
+    restore: true
+
+script:
+  # Focus mode is also a deep work session. Add your own room changes (dim a light, close the
+  # blinds) after the two "Room" comments; a button or knob can call this same script.
+  sol_focus_toggle:
+    alias: Toggle focus mode
+    description: Starts focus mode and a deep work session, or ends both.
+    icon: mdi:target
+    mode: single
+    sequence:
+      - if:
+          - condition: state
+            entity_id: input_boolean.sol_focus
+            state: "off"
+        then:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.sol_focus
+          # A session the app already started keeps running unchanged.
+          - action: sol_habits.start_deep_work
+            data:
+              source: home_assistant
+            continue_on_error: true
+          # Room: what focus mode should change goes here.
+        else:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.sol_focus
+          - action: sol_habits.stop_deep_work
+            data:
+              source: home_assistant
+            response_variable: deep_work
+            continue_on_error: true
+          # Room: put it back here.
+          # Only a session long enough to count asks for a reflection.
+          - if:
+              - "{{ deep_work is defined and deep_work.changed and deep_work.counts }}"
+            then:
+              - action: notify.sol_phone
+                data:
+                  title: Deep work done
+                  message: "{{ deep_work.minutes }} minutes. How did it go? Tap to reflect."
+                  data:
+                    tag: sol-deep-work-reflect
+                    group: sol-deep-work
+                    url: /sol?reflect=deep-work
+                continue_on_error: true
+
+  sol_focus_session:
+    alias: Start a focus session
+    description: Enters focus mode if it is off, then runs the session timer.
+    icon: mdi:timer-play-outline
+    mode: single
+    fields:
+      minutes:
+        name: Minutes
+        required: true
+        selector:
+          number:
+            min: 5
+            max: 240
+            unit_of_measurement: min
+    sequence:
+      - if:
+          - condition: state
+            entity_id: input_boolean.sol_focus
+            state: "off"
+        then:
+          - action: script.sol_focus_toggle
+      - action: timer.start
+        target:
+          entity_id: timer.sol_focus
+        data:
+          duration: "{{ (minutes | int(25)) * 60 }}"
+
+automation:
+  # Known gap: a session that runs out while Home Assistant is restarting finishes during startup,
+  # before this automation listens, so focus mode stays on until stopped by hand.
+  - id: sol_focus_session_end
+    alias: Focus session ends
+    description: When the session timer finishes, leaves focus mode.
+    mode: single
+    triggers:
+      - trigger: event
+        event_type: timer.finished
+        event_data:
+          entity_id: timer.sol_focus
+    conditions:
+      - condition: state
+        entity_id: input_boolean.sol_focus
+        state: "on"
+    actions:
+      - action: script.sol_focus_toggle
+
+  - id: sol_focus_session_cancel
+    alias: Focus session stops with focus mode
+    description: Leaving focus mode early cancels a running session timer.
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: input_boolean.sol_focus
+        to: "off"
+    conditions:
+      - condition: state
+        entity_id: timer.sol_focus
+        state: [active, paused]
+    actions:
+      - action: timer.cancel
+        target:
+          entity_id: timer.sol_focus

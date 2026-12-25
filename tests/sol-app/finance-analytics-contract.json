@@ -1,0 +1,689 @@
+{
+ "finance_analytics": {
+  "k": {
+   "categories": {
+    "e": {
+     "k": {
+      "avg_month_cents": {
+       "t": [
+        "null",
+        "number"
+       ]
+      },
+      "avg_week_cents": {
+       "t": [
+        "null",
+        "number"
+       ]
+      },
+      "count": {
+       "t": [
+        "number"
+       ]
+      },
+      "forecast_month_cents": {
+       "t": [
+        "null",
+        "number"
+       ]
+      },
+      "key": {
+       "t": [
+        "str"
+       ]
+      },
+      "limit_basis": {
+       "t": [
+        "str"
+       ]
+      },
+      "median_month_cents": {
+       "t": [
+        "null",
+        "number"
+       ]
+      },
+      "median_week_cents": {
+       "t": [
+        "null",
+        "number"
+       ]
+      },
+      "name": {
+       "t": [
+        "str"
+       ]
+      },
+      "subcategories": {
+       "e": {
+        "k": {
+         "name": {
+          "t": [
+           "str"
+          ]
+         },
+         "total_cents": {
+          "t": [
+           "number"
+          ]
+         }
+        },
+        "t": [
+         "obj"
+        ]
+       },
+       "t": [
+        "list"
+       ]
+      },
+      "suggested_month_cents": {
+       "t": [
+        "number"
+       ]
+      },
+      "suggested_week_cents": {
+       "t": [
+        "number"
+       ]
+      },
+      "sure_color": {
+       "t": [
+        "str"
+       ]
+      },
+      "this_month_cents": {
+       "t": [
+        "number"
+       ]
+      },
+      "this_week_cents": {
+       "t": [
+        "number"
+       ]
+      },
+      "total_cents": {
+       "t": [
+        "number"
+       ]
+      },
+      "trend": {
+       "t": [
+        "null",
+        "str"
+       ]
+      },
+      "typical_by_today_cents": {
+       "t": [
+        "null",
+        "number"
+       ]
+      }
+     },
+     "t": [
+      "obj"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   },
+   "connected": {
+    "t": [
+     "bool"
+    ]
+   },
+   "covered_from": {
+    "t": [
+     "date",
+     "null"
+    ]
+   },
+   "currency": {
+    "t": [
+     "null",
+     "str"
+    ]
+   },
+   "error": {
+    "t": [
+     "null",
+     "str"
+    ]
+   },
+   "fetched_at": {
+    "t": [
+     "datetime",
+     "null"
+    ]
+   },
+   "full_months": {
+    "t": [
+     "number"
+    ]
+   },
+   "full_weeks": {
+    "t": [
+     "number"
+    ]
+   },
+   "income_sources": {
+    "e": {
+     "k": {
+      "by_month": {
+       "k": {
+        "*": {
+         "t": [
+          "number"
+         ]
+        }
+       },
+       "t": [
+        "obj"
+       ]
+      },
+      "name": {
+       "t": [
+        "str"
+       ]
+      },
+      "total_cents": {
+       "t": [
+        "number"
+       ]
+      }
+     },
+     "t": [
+      "obj"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   },
+   "largest": {
+    "e": {
+     "k": {
+      "account": {
+       "t": [
+        "str"
+       ]
+      },
+      "amount_cents": {
+       "t": [
+        "number"
+       ]
+      },
+      "category": {
+       "t": [
+        "str"
+       ]
+      },
+      "date": {
+       "t": [
+        "date"
+       ]
+      },
+      "name": {
+       "t": [
+        "str"
+       ]
+      }
+     },
+     "t": [
+      "obj"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   },
+   "months": {
+    "e": {
+     "k": {
+      "by_category": {
+       "k": {
+        "*": {
+         "t": [
+          "number"
+         ]
+        }
+       },
+       "t": [
+        "obj"
+       ]
+      },
+      "current": {
+       "t": [
+        "bool"
+       ]
+      },
+      "end": {
+       "t": [
+        "date"
+       ]
+      },
+      "full": {
+       "t": [
+        "bool"
+       ]
+      },
+      "income_cents": {
+       "t": [
+        "number"
+       ]
+      },
+      "invested_cents": {
+       "t": [
+        "number"
+       ]
+      },
+      "month": {
+       "t": [
+        "str"
+       ]
+      },
+      "net_cents": {
+       "t": [
+        "number"
+       ]
+      },
+      "spending_cents": {
+       "t": [
+        "number"
+       ]
+      },
+      "start": {
+       "t": [
+        "date"
+       ]
+      },
+      "unplaced_in_cents": {
+       "t": [
+        "number"
+       ]
+      }
+     },
+     "t": [
+      "obj"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   },
+   "months_asked": {
+    "t": [
+     "number"
+    ]
+   },
+   "open_url": {
+    "t": [
+     "str"
+    ]
+   },
+   "payees": {
+    "e": {
+     "k": {
+      "category": {
+       "t": [
+        "str"
+       ]
+      },
+      "count": {
+       "t": [
+        "number"
+       ]
+      },
+      "name": {
+       "t": [
+        "str"
+       ]
+      },
+      "total_cents": {
+       "t": [
+        "number"
+       ]
+      }
+     },
+     "t": [
+      "obj"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   },
+   "recurring": {
+    "e": {
+     "k": {
+      "amount_cents": {
+       "t": [
+        "number"
+       ]
+      },
+      "cadence": {
+       "t": [
+        "str"
+       ]
+      },
+      "category": {
+       "t": [
+        "str"
+       ]
+      },
+      "count": {
+       "t": [
+        "number"
+       ]
+      },
+      "every_days": {
+       "t": [
+        "number"
+       ]
+      },
+      "first": {
+       "t": [
+        "date"
+       ]
+      },
+      "last": {
+       "t": [
+        "date"
+       ]
+      },
+      "monthly_cents": {
+       "t": [
+        "number"
+       ]
+      },
+      "name": {
+       "t": [
+        "str"
+       ]
+      },
+      "next": {
+       "t": [
+        "date"
+       ]
+      }
+     },
+     "t": [
+      "obj"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   },
+   "stale": {
+    "t": [
+     "bool"
+    ]
+   },
+   "start": {
+    "t": [
+     "date",
+     "null"
+    ]
+   },
+   "today": {
+    "t": [
+     "date",
+     "null"
+    ]
+   },
+   "totals": {
+    "k": {
+     "avg_month_cents": {
+      "t": [
+       "null",
+       "number"
+      ]
+     },
+     "avg_week_cents": {
+      "t": [
+       "null",
+       "number"
+      ]
+     },
+     "days_left": {
+      "t": [
+       "number"
+      ]
+     },
+     "forecast_high_cents": {
+      "t": [
+       "null",
+       "number"
+      ]
+     },
+     "forecast_low_cents": {
+      "t": [
+       "null",
+       "number"
+      ]
+     },
+     "forecast_month_cents": {
+      "t": [
+       "null",
+       "number"
+      ]
+     },
+     "income_cents": {
+      "t": [
+       "number"
+      ]
+     },
+     "invested_cents": {
+      "t": [
+       "number"
+      ]
+     },
+     "left_out_rows": {
+      "t": [
+       "number"
+      ]
+     },
+     "limit_basis": {
+      "t": [
+       "str"
+      ]
+     },
+     "median_month_cents": {
+      "t": [
+       "null",
+       "number"
+      ]
+     },
+     "median_week_cents": {
+      "t": [
+       "null",
+       "number"
+      ]
+     },
+     "recurring_month_cents": {
+      "t": [
+       "number"
+      ]
+     },
+     "spending_cents": {
+      "t": [
+       "number"
+      ]
+     },
+     "suggested_month_cents": {
+      "t": [
+       "number"
+      ]
+     },
+     "suggested_week_cents": {
+      "t": [
+       "number"
+      ]
+     },
+     "this_month_cents": {
+      "t": [
+       "number"
+      ]
+     },
+     "this_week_cents": {
+      "t": [
+       "number"
+      ]
+     },
+     "typical_by_today_cents": {
+      "t": [
+       "null",
+       "number"
+      ]
+     },
+     "unplaced_in_cents": {
+      "t": [
+       "number"
+      ]
+     }
+    },
+    "t": [
+     "null",
+     "obj"
+    ]
+   },
+   "unplaced": {
+    "e": {
+     "k": {
+      "account": {
+       "t": [
+        "str"
+       ]
+      },
+      "amount_cents": {
+       "t": [
+        "number"
+       ]
+      },
+      "date": {
+       "t": [
+        "date"
+       ]
+      },
+      "name": {
+       "t": [
+        "str"
+       ]
+      }
+     },
+     "t": [
+      "obj"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   },
+   "unusual": {
+    "e": {
+     "k": {
+      "account": {
+       "t": [
+        "str"
+       ]
+      },
+      "amount_cents": {
+       "t": [
+        "number"
+       ]
+      },
+      "basis": {
+       "t": [
+        "str"
+       ]
+      },
+      "category": {
+       "t": [
+        "str"
+       ]
+      },
+      "date": {
+       "t": [
+        "date"
+       ]
+      },
+      "name": {
+       "t": [
+        "str"
+       ]
+      },
+      "of": {
+       "t": [
+        "number"
+       ]
+      },
+      "typical_cents": {
+       "t": [
+        "number"
+       ]
+      }
+     },
+     "t": [
+      "obj"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   },
+   "weeks": {
+    "e": {
+     "k": {
+      "by_category": {
+       "k": {
+        "*": {
+         "t": [
+          "number"
+         ]
+        }
+       },
+       "t": [
+        "obj"
+       ]
+      },
+      "current": {
+       "t": [
+        "bool"
+       ]
+      },
+      "end": {
+       "t": [
+        "date"
+       ]
+      },
+      "full": {
+       "t": [
+        "bool"
+       ]
+      },
+      "spending_cents": {
+       "t": [
+        "number"
+       ]
+      },
+      "week": {
+       "t": [
+        "date"
+       ]
+      }
+     },
+     "t": [
+      "obj"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   }
+  },
+  "t": [
+   "obj"
+  ]
+ }
+}

@@ -1,0 +1,22 @@
+name: Tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install the Habit API
+        run: |
+          python -m venv apps/habit-tracker/.venv
+          apps/habit-tracker/.venv/bin/pip install -e 'apps/habit-tracker[dev]'
+      - run: sh tests/run-all.sh

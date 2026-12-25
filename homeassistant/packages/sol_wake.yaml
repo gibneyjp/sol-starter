@@ -1,0 +1,157 @@
+# Sol Wake: a sunrise alarm on one light, with no phone needed.
+#
+# The wake time comes from sensor.sol_next_wake (the wake plan in the Habit API). Home Assistant
+# owns the light; the Habit API only stores the plan and the routine checklist. Nothing runs in
+# travel mode (binary_sensor.sol_travel_mode on).
+#
+# Change light.bedroom to your own light in the two `wake_light` lines below. The light must
+# support brightness; color temperature is used when it has it.
+#
+# The settings have no `initial`, so Home Assistant restores the last value at every restart and
+# a change made in the Sol app stays. On a fresh install set them once in the app
+# (Habits > Wake): a helper with nothing to restore starts at its minimum.
+input_number:
+  sol_wake_sunrise_minutes:
+    name: Sol Wake sunrise length
+    icon: mdi:weather-sunset-up
+    min: 0
+    max: 15
+    step: 1
+    unit_of_measurement: min
+    mode: box
+  sol_wake_sunrise_brightness:
+    name: Sol Wake brightness at wake time
+    icon: mdi:brightness-6
+    min: 1
+    max: 100
+    step: 1
+    unit_of_measurement: "%"
+    mode: box
+  sol_wake_color_temp_kelvin:
+    name: Sol Wake light color temperature
+    icon: mdi:thermometer
+    min: 2700
+    max: 6500
+    step: 100
+    unit_of_measurement: K
+    mode: box
+  sol_wake_snooze_minutes:
+    name: Sol Wake snooze length
+    icon: mdi:alarm-snooze
+    min: 1
+    max: 30
+    step: 1
+    unit_of_measurement: min
+    mode: box
+
+script:
+  sol_wake_up:
+    alias: Sol Wake up
+    description: >-
+      Waits until the sunrise should begin, raises the light to the wake-time brightness by the
+      wake time, then records the start of the routine named "Wake up".
+    icon: mdi:weather-sunset-up
+    mode: single
+    fields:
+      lead_minutes:
+        description: How many minutes before the wake time this run started. 0 skips the wait.
+        selector:
+          number: { min: 0, max: 15, unit_of_measurement: min }
+    sequence:
+      - variables:
+          wake_light: light.bedroom
+          lead: "{{ (lead_minutes if lead_minutes is defined else 15) | int(15) }}"
+          ramp: "{{ [states('input_number.sol_wake_sunrise_minutes') | int(10), lead] | min }}"
+          peak: "{{ states('input_number.sol_wake_sunrise_brightness') | int(80) }}"
+          kelvin: "{{ states('input_number.sol_wake_color_temp_kelvin') | int(2700) }}"
+      - delay:
+          minutes: "{{ lead - ramp }}"
+      # Stepping once a minute works on lights that ignore long transitions.
+      - repeat:
+          count: "{{ [ramp, 1] | max }}"
+          sequence:
+            - action: light.turn_on
+              target:
+                entity_id: "{{ wake_light }}"
+              data: >-
+                {% set pct = [(peak * repeat.index / ([ramp, 1] | max)) | round(0) | int, 1] | max %}
+                {% set modes = state_attr(wake_light, 'supported_color_modes') or [] %}
+                {{ dict(brightness_pct=pct, color_temp_kelvin=kelvin) if 'color_temp' in modes
+                   else dict(brightness_pct=pct) }}
+              continue_on_error: true
+            - delay:
+                minutes: "{{ 1 if ramp > 0 else 0 }}"
+      - action: sol_habits.start_routine
+        data:
+          routine: Wake up
+          started_by: alarm
+        continue_on_error: true
+      # Stay "running" so the app keeps showing Stop and Snooze.
+      - delay:
+          minutes: 30
+
+  sol_wake_snooze:
+    alias: Sol Wake snooze
+    description: Turns the light off for the snooze length, then back on at full brightness.
+    icon: mdi:alarm-snooze
+    mode: restart
+    sequence:
+      - variables:
+          wake_light: light.bedroom
+      - action: light.turn_off
+        target:
+          entity_id: "{{ wake_light }}"
+      - delay:
+          minutes: "{{ states('input_number.sol_wake_snooze_minutes') | int(9) }}"
+      - action: light.turn_on
+        target:
+          entity_id: "{{ wake_light }}"
+        data:
+          brightness_pct: 100
+
+automation:
+  - id: sol_wake_sunrise
+    alias: Sol Wake sunrise
+    description: Starts Sol Wake 15 minutes before the next planned wake time.
+    mode: single
+    triggers:
+      - trigger: time
+        at:
+          - entity_id: sensor.sol_next_wake
+            offset: "-00:15:00"
+    conditions:
+      - condition: template
+        value_template: "{{ not is_state('binary_sensor.sol_travel_mode', 'on') }}"
+    actions:
+      - action: script.turn_on
+        target:
+          entity_id: script.sol_wake_up
+
+  - id: sol_wake_catch_up
+    alias: Sol Wake catch-up
+    description: >-
+      Turns the light on at the wake time when the 15-minute lead was missed, for example an
+      alarm saved less than 15 minutes ahead. Skips a run already handled.
+    mode: single
+    triggers:
+      - trigger: time
+        at: sensor.sol_next_wake
+    conditions:
+      - condition: state
+        entity_id:
+          - script.sol_wake_up
+          - script.sol_wake_snooze
+        state: "off"
+      - condition: template
+        value_template: >-
+          {% set last = state_attr('automation.sol_wake_sunrise', 'last_triggered') %}
+          {{ last is none or (now() - last) > timedelta(minutes=20) }}
+      - condition: template
+        value_template: "{{ not is_state('binary_sensor.sol_travel_mode', 'on') }}"
+    actions:
+      - action: script.turn_on
+        target:
+          entity_id: script.sol_wake_up
+        data:
+          variables:
+            lead_minutes: 0

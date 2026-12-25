@@ -1,0 +1,56 @@
+version: 1
+description: >-
+  Disabled examples for explicit import. Importing this file never activates a
+  habit, schedules a reminder, or triggers a smart-home action.
+habits:
+  - name: Morning stretch
+    description: Start with five minutes of gentle movement; two minutes is enough on a hard day.
+    category: Morning
+    habit_type: duration
+    target_value: 5
+    target_unit: minutes
+    minimum_value: 2
+    minimum_unit: minutes
+    preferred_time: "08:00"
+    schedule:
+      schedule_type: daily
+  - name: Morning meditation
+    description: A short, quiet meditation after stretching.
+    category: Morning
+    habit_type: duration
+    target_value: 10
+    target_unit: minutes
+    minimum_value: 2
+    minimum_unit: minutes
+    preferred_time: "08:10"
+    schedule:
+      schedule_type: daily
+  - name: Daily language practice
+    description: Practice a language in a form that feels useful today.
+    category: Learning
+    habit_type: duration
+    target_value: 15
+    target_unit: minutes
+    minimum_value: 2
+    minimum_unit: minutes
+    preferred_time: "17:00"
+    schedule:
+      schedule_type: daily
+  - name: Daily nutrition logging
+    description: Record the day in the authoritative nutrition tool.
+    category: Health and Fitness
+    habit_type: boolean
+    preferred_time: "20:00"
+    schedule:
+      schedule_type: daily
+  - name: Evening reset
+    description: Prepare the room and tomorrow's essentials for an easier morning.
+    category: Evening
+    habit_type: duration
+    target_value: 10
+    target_unit: minutes
+    minimum_value: 2
+    minimum_unit: minutes
+    preferred_time: "21:30"
+    schedule:
+      schedule_type: daily

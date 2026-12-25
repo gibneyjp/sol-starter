@@ -1,0 +1,84 @@
+# Vikunja task store for Sol, derived from the upstream
+# PostgreSQL Docker example. It pins reviewed multi-architecture images, keeps
+# PostgreSQL on an internal network, and binds the web app only to loopback for
+# Tailscale Serve.
+#
+# Update procedure: review upstream release notes, image manifests, and this
+# file together. Do not replace the image digests with `latest`.
+name: sol-vikunja
+
+# Bounded container logs (json-file, five 20 MB files), matching the Home Assistant and Habit
+# Tracker containers. Without it Docker keeps one unbounded file per container.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "5"
+
+services:
+  vikunja-db:
+    image: postgres:18.3-alpine@sha256:54451ecb8ab38c24c3ec123f2fd501303a3a1856a5c66e98cecf2460d5e1e9d7
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      POSTGRES_DB: ${VIKUNJA_DB_NAME:-vikunja}
+      POSTGRES_USER: ${VIKUNJA_DB_USER:-vikunja}
+      POSTGRES_PASSWORD: ${VIKUNJA_DB_PASSWORD:?set VIKUNJA_DB_PASSWORD in .env}
+    volumes:
+      - ${VIKUNJA_DB_PATH:?set VIKUNJA_DB_PATH in .env}:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    mem_limit: 512m
+    networks:
+      - vikunja-network
+
+  vikunja:
+    image: vikunja/vikunja:2.7.1@sha256:f7dc8428d10aef17f3075886d3c1c022f566ec456f88985f02c137f4fc534576
+    restart: unless-stopped
+    logging: *logging
+    ports:
+      - "127.0.0.1:${VIKUNJA_PORT:-3006}:3456"
+    environment:
+      VIKUNJA_SERVICE_PUBLICURL: ${VIKUNJA_PUBLIC_URL:?set VIKUNJA_PUBLIC_URL in .env}
+      VIKUNJA_SERVICE_SECRET: ${VIKUNJA_SECRET:?set VIKUNJA_SECRET in .env}
+      VIKUNJA_SERVICE_TIMEZONE: ${TZ:-UTC}
+      VIKUNJA_SERVICE_ENABLEREGISTRATION: ${VIKUNJA_ENABLE_REGISTRATION:-false}
+      VIKUNJA_SERVICE_ENABLELINKSHARING: "false"
+      VIKUNJA_CORS_ENABLE: "false"
+      VIKUNJA_MAILER_ENABLED: "false"
+      VIKUNJA_RATELIMIT_ENABLED: "true"
+      VIKUNJA_LOG_LEVEL: ${VIKUNJA_LOG_LEVEL:-WARNING}
+      VIKUNJA_DATABASE_TYPE: postgres
+      VIKUNJA_DATABASE_HOST: vikunja-db
+      VIKUNJA_DATABASE_DATABASE: ${VIKUNJA_DB_NAME:-vikunja}
+      VIKUNJA_DATABASE_USER: ${VIKUNJA_DB_USER:-vikunja}
+      VIKUNJA_DATABASE_PASSWORD: ${VIKUNJA_DB_PASSWORD:?set VIKUNJA_DB_PASSWORD in .env}
+    volumes:
+      - ${VIKUNJA_FILES_PATH:?set VIKUNJA_FILES_PATH in .env}:/app/vikunja/files
+    healthcheck:
+      # The image is built from scratch, so it has no curl; the binary checks itself.
+      test: ["CMD", "/app/vikunja/vikunja", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    mem_limit: 512m
+    depends_on:
+      vikunja-db:
+        condition: service_healthy
+    # The Habit API reaches Vikunja as http://vikunja:3456 over the shared bridge.
+    # PostgreSQL stays on the private network only.
+    networks:
+      - vikunja-network
+      - sol-vikunja-bridge
+
+networks:
+  vikunja-network:
+    driver: bridge
+  sol-vikunja-bridge:
+    external: true
+    name: sol-vikunja-bridge

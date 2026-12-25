@@ -1,0 +1,228 @@
+name: sol-habit-tracker
+
+x-app-environment: &app-environment
+  SOL_HABITS_ENVIRONMENT: production
+  SOL_HABITS_API_TOKEN: ${SOL_HABITS_API_TOKEN:?set SOL_HABITS_API_TOKEN in .env}
+  SOL_HABITS_WORKER_API_TOKEN: ${SOL_HABITS_WORKER_API_TOKEN:?set SOL_HABITS_WORKER_API_TOKEN in .env}
+  SOL_HABITS_OWNER_ID: ${SOL_HABITS_OWNER_ID:-owner}
+  SOL_HABITS_TIMEZONE: ${SOL_HABITS_TIMEZONE:-UTC}
+  SOL_HABITS_HABIT_DAY_ROLLOVER_TIME: ${SOL_HABITS_HABIT_DAY_ROLLOVER_TIME:-04:00}
+  SOL_HABITS_INBOX_DIR: /data/inbox
+  SOL_HABITS_INBOX_MAX_BYTES: ${SOL_HABITS_INBOX_MAX_BYTES:-6291456}
+  SOL_HABITS_WORKER_LEASE_SECONDS: ${SOL_HABITS_WORKER_LEASE_SECONDS:-1200}
+  SOL_HABITS_WORKER_MAX_ATTEMPTS: ${SOL_HABITS_WORKER_MAX_ATTEMPTS:-5}
+  SOL_HABITS_VOICE_AUTO_APPLY: ${SOL_HABITS_VOICE_AUTO_APPLY:-true}
+  SOL_HABITS_VOICE_AUTO_APPLY_MIN_CONFIDENCE: ${SOL_HABITS_VOICE_AUTO_APPLY_MIN_CONFIDENCE:-0.85}
+  # Optional SearXNG for web food lookups; empty turns them off. The API must be able to reach it.
+  SOL_HABITS_SEARXNG_URL: ${SOL_HABITS_SEARXNG_URL:-}
+  SOL_HABITS_DB_HOST: habit-db
+  SOL_HABITS_DB_PORT: 5432
+  SOL_HABITS_DB_NAME: ${SOL_HABITS_DB_NAME:-sol_habits}
+  SOL_HABITS_DB_USER: ${SOL_HABITS_DB_USER:-sol_habits_app}
+  SOL_HABITS_DB_PASSWORD: ${SOL_HABITS_DB_PASSWORD:?set SOL_HABITS_DB_PASSWORD in .env}
+  SOL_HABITS_SCHEDULER_INTERVAL_SECONDS: ${SOL_HABITS_SCHEDULER_INTERVAL_SECONDS:-60}
+  SOL_HABITS_SCHEDULER_HORIZON_DAYS: ${SOL_HABITS_SCHEDULER_HORIZON_DAYS:-14}
+  SOL_HABITS_AUTH_FAILURES_PER_MINUTE: ${SOL_HABITS_AUTH_FAILURES_PER_MINUTE:-10}
+  SOL_HABITS_MUTATIONS_PER_MINUTE: ${SOL_HABITS_MUTATIONS_PER_MINUTE:-120}
+  # Gym (API reads and the worker's tick): in-progress grace, longest workout, idle auto-finish.
+  SOL_HABITS_GYM_ACTIVE_GRACE_MINUTES: ${SOL_HABITS_GYM_ACTIVE_GRACE_MINUTES:-15}
+  SOL_HABITS_GYM_MAX_WORKOUT_MINUTES: ${SOL_HABITS_GYM_MAX_WORKOUT_MINUTES:-360}
+  SOL_HABITS_GYM_AUTO_FINISH_MINUTES: ${SOL_HABITS_GYM_AUTO_FINISH_MINUTES:-240}
+  # Deep work: daily targets, the stretch above them, and the first day graded with deep work
+  # (empty means every day).
+  SOL_HABITS_DEEP_WORK_WEEKDAY_TARGET_MINUTES: ${SOL_HABITS_DEEP_WORK_WEEKDAY_TARGET_MINUTES:-90}
+  SOL_HABITS_DEEP_WORK_WEEKEND_TARGET_MINUTES: ${SOL_HABITS_DEEP_WORK_WEEKEND_TARGET_MINUTES:-120}
+  SOL_HABITS_DEEP_WORK_STRETCH_EXTRA_MINUTES: ${SOL_HABITS_DEEP_WORK_STRETCH_EXTRA_MINUTES:-60}
+  SOL_HABITS_DEEP_WORK_GRADES_FROM: ${SOL_HABITS_DEEP_WORK_GRADES_FROM:-}
+
+x-service-defaults: &service-defaults
+  image: sol-habit-tracker:${SOL_HABITS_IMAGE_TAG:-local}
+  build:
+    context: .
+  restart: unless-stopped
+  environment: *app-environment
+  read_only: true
+  tmpfs:
+    - /tmp:size=16m,mode=1777
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  networks:
+    - habits
+  logging:
+    driver: json-file
+    options:
+      max-size: 20m
+      max-file: "5"
+
+services:
+  habit-db:
+    image: postgres:18.3-alpine@sha256:54451ecb8ab38c24c3ec123f2fd501303a3a1856a5c66e98cecf2460d5e1e9d7
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${SOL_HABITS_DB_NAME:-sol_habits}
+      POSTGRES_USER: ${SOL_HABITS_DB_OWNER_USER:-sol_habits_owner}
+      POSTGRES_PASSWORD: ${SOL_HABITS_DB_OWNER_PASSWORD:?set SOL_HABITS_DB_OWNER_PASSWORD in .env}
+      SOL_HABITS_DB_USER: ${SOL_HABITS_DB_USER:-sol_habits_app}
+      SOL_HABITS_DB_PASSWORD: ${SOL_HABITS_DB_PASSWORD:?set SOL_HABITS_DB_PASSWORD in .env}
+    volumes:
+      - ${SOL_HABITS_DB_PATH:?set SOL_HABITS_DB_PATH in .env}:/var/lib/postgresql
+      - ./postgres-init/001-create-app-user.sh:/docker-entrypoint-initdb.d/001-create-app-user.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - habits
+    mem_limit: 512m
+    cpus: "1.0"
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: "5"
+
+  habit-migrate:
+    <<: *service-defaults
+    restart: "no"
+    command: ["sh", "-c", "alembic upgrade head && python -m app.grant"]
+    environment:
+      <<: *app-environment
+      SOL_HABITS_DB_USER: ${SOL_HABITS_DB_OWNER_USER:-sol_habits_owner}
+      SOL_HABITS_DB_PASSWORD: ${SOL_HABITS_DB_OWNER_PASSWORD:?set SOL_HABITS_DB_OWNER_PASSWORD in .env}
+      SOL_HABITS_APP_DB_USER: ${SOL_HABITS_DB_USER:-sol_habits_app}
+    depends_on:
+      habit-db:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: "0.5"
+
+  habit-api:
+    <<: *service-defaults
+    volumes:
+      - ${SOL_HABITS_INBOX_PATH:?set SOL_HABITS_INBOX_PATH in .env}:/data/inbox
+    ports:
+      - "127.0.0.1:${SOL_HABITS_PORT:-3005}:8000"
+    # Only the API holds the SparkyFitness key, the Vikunja token and the Canvas feed address;
+    # the worker, the capture listener and migrations never see them. The SparkyFitness check
+    # (app/fitness_api.py) runs on the API's own background thread.
+    environment:
+      <<: *app-environment
+      SOL_HABITS_SPARKY_URL: ${SOL_HABITS_SPARKY_URL:-http://sparkyfitness-server:3010}
+      SOL_HABITS_SPARKY_API_KEY: ${SOL_HABITS_SPARKY_API_KEY:-}
+      SOL_HABITS_SPARKY_PROVIDERS: ${SOL_HABITS_SPARKY_PROVIDERS:-usda,openfoodfacts,canadian-nutrient-file}
+      SOL_HABITS_FITNESS_SYNC_INTERVAL_SECONDS: ${SOL_HABITS_FITNESS_SYNC_INTERVAL_SECONDS:-300}
+      SOL_HABITS_VIKUNJA_URL: ${SOL_HABITS_VIKUNJA_URL:-http://vikunja:3456}
+      SOL_HABITS_VIKUNJA_TOKEN: ${SOL_HABITS_VIKUNJA_TOKEN:-}
+      SOL_HABITS_VIKUNJA_PUBLIC_URL: ${SOL_HABITS_VIKUNJA_PUBLIC_URL:-}
+      # Empty means the Inbox project of the token's user.
+      SOL_HABITS_VIKUNJA_DEFAULT_PROJECT_ID: ${SOL_HABITS_VIKUNJA_DEFAULT_PROJECT_ID:-}
+      # Private Canvas calendar feed address; empty turns school assignments off.
+      SOL_HABITS_CANVAS_FEED_URL: ${SOL_HABITS_CANVAS_FEED_URL:-}
+      SOL_HABITS_SCHOOL_PROJECT: ${SOL_HABITS_SCHOOL_PROJECT:-School}
+      # Sure, the finance app, read with a read-scope API key over the internal sol-finance
+      # network; an empty key turns Money's real numbers off. SURE_HOST is the host name Sure's
+      # allow list expects.
+      SOL_HABITS_SURE_URL: ${SOL_HABITS_SURE_URL:-http://sure-web:3000}
+      SOL_HABITS_SURE_API_KEY: ${SOL_HABITS_SURE_API_KEY:-}
+      SOL_HABITS_SURE_HOST: ${SOL_HABITS_SURE_HOST:-}
+      SOL_HABITS_SURE_PUBLIC_URL: ${SOL_HABITS_SURE_PUBLIC_URL:-}
+    # Only the API joins the internal SparkyFitness bridge, to log meals, the Vikunja bridge,
+    # for tasks, and the Sure bridge, for Money's balances.
+    networks:
+      - habits
+      - sol-sparky-bridge
+      - sol-vikunja-bridge
+      - sol-finance
+    depends_on:
+      habit-migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=5)",
+        ]
+      interval: 15s
+      timeout: 6s
+      retries: 10
+      start_period: 20s
+    mem_limit: 256m
+    cpus: "0.5"
+
+  habit-worker:
+    <<: *service-defaults
+    command: ["python", "-m", "app.worker"]
+    environment:
+      <<: *app-environment
+      SOL_HABITS_WORKER_HEALTH_FILE: ${SOL_HABITS_WORKER_HEALTH_FILE:-/tmp/sol-habits-worker-health}
+    depends_on:
+      habit-migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import os,time,sys; p=os.environ.get('SOL_HABITS_WORKER_HEALTH_FILE','/tmp/sol-habits-worker-health'); sys.exit(0 if os.path.exists(p) and time.time()-os.path.getmtime(p)<180 else 1)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+    mem_limit: 256m
+    cpus: "0.25"
+
+  habit-capture:
+    <<: *service-defaults
+    command: ["python", "-m", "app.wyoming_capture"]
+    environment:
+      <<: *app-environment
+      # Must match the phrases your Home Assistant sentence trigger listens for.
+      SOL_HABITS_CAPTURE_REPLY: ${SOL_HABITS_CAPTURE_REPLY:-sol capture saved}
+      SOL_HABITS_CAPTURE_TOO_SHORT_REPLY: ${SOL_HABITS_CAPTURE_TOO_SHORT_REPLY:-sol capture too short}
+      SOL_HABITS_CAPTURE_MIN_SECONDS: ${SOL_HABITS_CAPTURE_MIN_SECONDS:-1.5}
+      SOL_HABITS_CAPTURE_MIN_RMS: ${SOL_HABITS_CAPTURE_MIN_RMS:-50}
+    volumes:
+      - ${SOL_HABITS_INBOX_PATH:?set SOL_HABITS_INBOX_PATH in .env}:/data/inbox
+    # Home Assistant uses host networking and reaches the Wyoming listener on the host's loopback.
+    ports:
+      - "127.0.0.1:${SOL_HABITS_CAPTURE_PORT:-10300}:10300"
+    depends_on:
+      habit-migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import socket; socket.create_connection(('127.0.0.1', 10300), timeout=5).close()",
+        ]
+      interval: 30s
+      timeout: 6s
+      retries: 5
+      start_period: 20s
+    mem_limit: 128m
+    cpus: "0.25"
+
+networks:
+  habits:
+    driver: bridge
+  # Shared with the optional apps in apps/. They must exist before this project starts, even for
+  # apps you do not run: docker network create --internal <name>.
+  sol-sparky-bridge:
+    external: true
+    name: sol-sparky-bridge
+  sol-vikunja-bridge:
+    external: true
+    name: sol-vikunja-bridge
+  sol-finance:
+    external: true
+    name: sol-finance

@@ -1,0 +1,10 @@
+# The one place that names your phone. Every other Sol package sends to notify.sol_phone.
+#
+# Replace mobile_app_your_phone with your own Companion app action. Find it in Home Assistant
+# under Developer tools > Actions by typing "notify.mobile_app". Adding or changing this block
+# needs a Home Assistant restart.
+notify:
+  - platform: group
+    name: sol_phone
+    services:
+      - action: mobile_app_your_phone

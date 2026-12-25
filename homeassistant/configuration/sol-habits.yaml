@@ -1,0 +1,8 @@
+# Merge these keys into your configuration.yaml. The API token value belongs in your
+# secrets.yaml and must never be committed.
+homeassistant:
+  packages: !include_dir_named packages
+
+sol_habits:
+  api_url: http://127.0.0.1:3005/api/v1
+  api_token: !secret sol_habits_api_token

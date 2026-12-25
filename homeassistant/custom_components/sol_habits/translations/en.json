@@ -1,0 +1,63 @@
+{
+  "services": {
+    "start_routine": {
+      "name": "Start routine",
+      "description": "Record that today's run of a Sol routine has started. Repeated calls keep the first start.",
+      "fields": {
+        "routine": { "name": "Routine", "description": "Routine name or ID, for example Wake up." },
+        "started_by": { "name": "Started by", "description": "What started it: alarm, button, or manual." }
+      }
+    },
+    "mark_routine_step": {
+      "name": "Mark routine step",
+      "description": "Mark one step of today's routine done.",
+      "fields": {
+        "routine": { "name": "Routine", "description": "Routine name or ID." },
+        "step": { "name": "Step", "description": "Step name or ID, for example Get out of bed." },
+        "completion": { "name": "Completion", "description": "full or minimum." },
+        "source": { "name": "Source", "description": "home_assistant or button." },
+        "occurred_at": { "name": "Time it happened", "description": "Optional ISO date and time with UTC offset, for a step that was really done earlier, for example when the user got out of bed." }
+      }
+    },
+    "advance_routine": {
+      "name": "Advance routine",
+      "description": "Mark done or skip today's next open routine step: the first step that is neither done nor skipped. Does nothing once every step is resolved.",
+      "fields": {
+        "routine": { "name": "Routine", "description": "Routine name or ID." },
+        "action": { "name": "Action", "description": "done or skip." },
+        "source": { "name": "Source", "description": "home_assistant or button." }
+      }
+    },
+    "wake_from_calendar": {
+      "name": "Wake earlier for calendar events",
+      "description": "Move one morning's alarm earlier when the calendar has an event before noon, or undo that move when the event is gone. Mornings changed by hand are left alone.",
+      "fields": {
+        "wake_date": { "name": "Morning", "description": "The calendar morning to check." },
+        "events": { "name": "Events", "description": "Timed events for that morning, each with a title and a start time with time zone." },
+        "lead_minutes": { "name": "Minutes before the event", "description": "How long before the first event the alarm should ring." }
+      }
+    },
+    "school_check": {
+      "name": "Check school assignments",
+      "description": "Read the Canvas calendar feed when due and return the assignment reminders due now. Each reminder is returned once.",
+      "fields": {
+        "force": { "name": "Read the feed now", "description": "Read Canvas now instead of waiting 15 minutes since the last read." }
+      }
+    },
+    "start_deep_work": {
+      "name": "Start deep work",
+      "description": "Start a deep work session. If one is already running it keeps going unchanged.",
+      "fields": {
+        "intention": { "name": "Intention", "description": "What this session is for (optional)." },
+        "source": { "name": "Source", "description": "What started it: knob, home_assistant, or voice." }
+      }
+    },
+    "stop_deep_work": {
+      "name": "Stop deep work",
+      "description": "Stop the running deep work session. Does nothing when none is running; the response says whether one stopped.",
+      "fields": {
+        "source": { "name": "Source", "description": "What stopped it: knob, home_assistant, or voice." }
+      }
+    }
+  }
+}

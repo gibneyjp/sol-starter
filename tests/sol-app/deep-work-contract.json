@@ -1,0 +1,252 @@
+{
+ "deep_work_range": {
+  "k": {
+   "current_day": {
+    "t": [
+     "date"
+    ]
+   },
+   "days": {
+    "e": {
+     "k": {
+      "counted_minutes": {
+       "t": [
+        "number"
+       ]
+      },
+      "day": {
+       "t": [
+        "date"
+       ]
+      },
+      "graded": {
+       "t": [
+        "bool"
+       ]
+      },
+      "minutes": {
+       "t": [
+        "number"
+       ]
+      },
+      "quality": {
+       "t": [
+        "null",
+        "number"
+       ]
+      },
+      "score": {
+       "t": [
+        "null",
+        "number"
+       ]
+      },
+      "sessions": {
+       "t": [
+        "number"
+       ]
+      },
+      "stretch_minutes": {
+       "t": [
+        "number"
+       ]
+      },
+      "target_minutes": {
+       "t": [
+        "number"
+       ]
+      }
+     },
+     "t": [
+      "obj"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   },
+   "end": {
+    "t": [
+     "date"
+    ]
+   },
+   "graded_from": {
+    "t": [
+     "date"
+    ]
+   },
+   "minimum_session_minutes": {
+    "t": [
+     "number"
+    ]
+   },
+   "sessions": {
+    "e": {
+     "k": {
+      "accomplished": {
+       "t": [
+        "null",
+        "str"
+       ]
+      },
+      "counted_minutes": {
+       "t": [
+        "number"
+       ]
+      },
+      "end_source": {
+       "t": [
+        "null",
+        "str"
+       ]
+      },
+      "ended_at": {
+       "t": [
+        "null",
+        "str"
+       ]
+      },
+      "focus_rating": {
+       "t": [
+        "null",
+        "number"
+       ]
+      },
+      "id": {
+       "t": [
+        "uuid"
+       ]
+      },
+      "intention": {
+       "t": [
+        "null",
+        "str"
+       ]
+      },
+      "intention_credit": {
+       "t": [
+        "null",
+        "number"
+       ]
+      },
+      "intention_met": {
+       "t": [
+        "null",
+        "str"
+       ]
+      },
+      "items": {
+       "e": {
+        "k": {
+         "done": {
+          "t": [
+           "bool"
+          ]
+         },
+         "done_at": {
+          "t": [
+           "null",
+           "str"
+          ]
+         },
+         "id": {
+          "t": [
+           "uuid"
+          ]
+         },
+         "position": {
+          "t": [
+           "number"
+          ]
+         },
+         "source_task_id": {
+          "t": [
+           "null"
+          ]
+         },
+         "task_id": {
+          "t": [
+           "null"
+          ]
+         },
+         "task_state": {
+          "t": [
+           "null",
+           "str"
+          ]
+         },
+         "text": {
+          "t": [
+           "str"
+          ]
+         }
+        },
+        "t": [
+         "obj"
+        ]
+       },
+       "t": [
+        "list"
+       ]
+      },
+      "local_date": {
+       "t": [
+        "date"
+       ]
+      },
+      "minutes": {
+       "t": [
+        "number"
+       ]
+      },
+      "needs_end_time": {
+       "t": [
+        "bool"
+       ]
+      },
+      "productivity_rating": {
+       "t": [
+        "null",
+        "number"
+       ]
+      },
+      "reflected": {
+       "t": [
+        "bool"
+       ]
+      },
+      "running": {
+       "t": [
+        "bool"
+       ]
+      },
+      "start_source": {
+       "t": [
+        "str"
+       ]
+      },
+      "started_at": {
+       "t": [
+        "str"
+       ]
+      }
+     },
+     "t": [
+      "obj"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   },
+   "start": {
+    "t": [
+     "date"
+    ]
+   }
+  },
+  "t": [
+   "obj"
+  ]
+ }
+}

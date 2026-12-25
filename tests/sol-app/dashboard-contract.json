@@ -1,0 +1,19 @@
+{
+  "about": "The dashboard read (sol_habits/dashboard) and the many-habit history read, shared by tests/sol-app/dashboard-contract.test.mjs (the app, the preview's fake and the integration's schema) and apps/habit-tracker/tests/test_dashboard_contract.py (the integration's client against the real Habit API, batched and one by one).",
+  "command": "sol_habits/dashboard",
+  "keys": ["day", "known", "lean", "type"],
+  "old_app_sends": ["type"],
+  "app_sends": ["lean", "type"],
+  "app_sends_with_a_copy": ["known", "lean", "type"],
+  "answer_keys": ["analytics", "food_review", "gym", "habit_day", "habits", "health", "inbox", "nutrition", "rest_days", "routines", "school", "tasks", "today", "wake", "wake_schedule"],
+  "lean_adds": ["deep_work", "version"],
+  "lean_inbox_keys": ["items", "lean"],
+  "unchanged_keys": ["unchanged", "version"],
+  "unchanged_may_add": "deep_work",
+  "habit_day_keys": ["current_day", "day", "features", "is_current"],
+  "batch_reads": 17,
+  "history_command": "sol_habits/habit_history",
+  "history_keys": ["habit_id", "habit_ids", "limit", "type", "until"],
+  "history_many_sends": ["habit_ids", "limit", "type", "until"],
+  "history_many_answer": "histories"
+}

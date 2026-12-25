@@ -1,0 +1,287 @@
+# Sol deep work nudge: tells your phone when a deep work timer has been left running.
+# A session still open at the 04:00 rollover is closed by the Habit API as not stopped and counts
+# nothing, while one forgotten for hours but stopped before 04:00 counts in full. This nudge
+# closes that gap: after a set time it asks, with Stop now and Still working buttons.
+# In travel mode (binary_sensor.sol_travel_mode on) no nudge is sent.
+# See docs/features.md (Deep work).
+#
+# Reads sensor.sol_deep_work_now (custom_components/sol_habits). The notification never says what the
+# session is for, since it shows on the lock screen (same rule as sol_evening.yaml).
+#
+# One helper does the deduplication: input_datetime.sol_deep_work_quiet_until. Each nudge sets it
+# to now plus the repeat gap before sending, and Still working sets it the same way, so a nudge
+# goes out at most once per gap whether or not it was tapped. It is restored across restarts, so
+# a restart mid-session neither repeats a nudge early nor skips one that fell due while Home
+# Assistant was down (the minute check after startup sends it). It is reset when a session ends
+# or a new one replaces it, so the next session gets its own first nudge.
+#
+# Stop now ends focus mode through script.sol_focus_toggle (packages/sol_app.yaml), which
+# also puts the room back and sends the "Deep work done" reflection reminder. Without focus mode it calls
+# sol_habits.stop_deep_work directly and sends the same reminder.
+
+# No `initial` on any helper: Home Assistant restores the last value at every restart, so a change
+# made in the UI or the app stays. A helper with no `initial` and nothing restored starts at its
+# minimum (numbers) or off (booleans), so sol_deep_work_nudge_defaults below sets the real
+# defaults once, on a fresh install, and records that it did in sol_deep_work_nudge_defaults_set.
+input_number:
+  sol_deep_work_nudge_minutes:
+    name: Deep work nudge after
+    icon: mdi:timer-alert-outline
+    min: 30
+    max: 360
+    step: 15
+    unit_of_measurement: min
+    mode: box
+  sol_deep_work_nudge_repeat_minutes:
+    name: Deep work nudge repeat gap
+    icon: mdi:timer-refresh-outline
+    min: 15
+    max: 240
+    step: 15
+    unit_of_measurement: min
+    mode: box
+
+input_boolean:
+  sol_deep_work_nudge:
+    name: Deep work left-running nudge
+    icon: mdi:bell-ring-outline
+  # Fresh-install marker only; turning it off makes the next restart reset the three settings
+  # above to their defaults.
+  sol_deep_work_nudge_defaults_set:
+    name: Deep work nudge defaults applied
+    icon: mdi:check-decagram-outline
+
+input_datetime:
+  sol_deep_work_quiet_until:
+    name: Deep work nudge quiet until
+    icon: mdi:bell-sleep-outline
+    has_date: true
+    has_time: true
+
+automation:
+  - id: sol_deep_work_nudge_defaults
+    alias: Sol deep work nudge defaults
+    description: >-
+      On a fresh install (nothing restored yet), sets the nudge to on, 120 minutes, repeating
+      every 60 minutes. Runs once; afterwards your values are restored at every restart.
+    mode: single
+    triggers:
+      - trigger: homeassistant
+        event: start
+      - trigger: event
+        event_type: automation_reloaded
+    conditions:
+      - condition: state
+        entity_id: input_boolean.sol_deep_work_nudge_defaults_set
+        state: "off"
+    actions:
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.sol_deep_work_nudge_minutes
+        data:
+          value: 120
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.sol_deep_work_nudge_repeat_minutes
+        data:
+          value: 60
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.sol_deep_work_nudge
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.sol_deep_work_nudge_defaults_set
+
+  - id: sol_deep_work_nudge
+    alias: Sol deep work left-running nudge
+    description: >-
+      Once a deep work session has run for the nudge time, tells your phone with Stop now
+      and Still working buttons. Repeats after the repeat gap until the session ends. Checked
+      every minute, so it also catches up after a restart.
+    mode: single
+    max_exceeded: silent
+    triggers:
+      - trigger: time_pattern
+        minutes: "/1"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.sol_deep_work_nudge
+        state: "on"
+      - condition: state
+        entity_id: sensor.sol_deep_work_now
+        state: running
+      - condition: template
+        value_template: >-
+          {% set s = 'sensor.sol_deep_work_now' %}
+          {% set started = as_timestamp(state_attr(s, 'started_at'), none) %}
+          {% set quiet = state_attr('input_datetime.sol_deep_work_quiet_until', 'timestamp') %}
+          {{ state_attr(s, 'stale') is false and started is not none
+             and now().timestamp() - started
+                 >= states('input_number.sol_deep_work_nudge_minutes') | float(120) * 60
+             and (quiet is not number or now().timestamp() >= quiet) }}
+      # Travel mode: no nudge while away.
+      - condition: template
+        value_template: "{{ not is_state('binary_sensor.sol_travel_mode', 'on') }}"
+    actions:
+      # The sensor polls once a minute; read it now so a session just stopped in the app or
+      # through the API is not nudged.
+      - action: homeassistant.update_entity
+        target:
+          entity_id: sensor.sol_deep_work_now
+        continue_on_error: true
+      - condition: template
+        value_template: >-
+          {{ is_state('sensor.sol_deep_work_now', 'running')
+             and state_attr('sensor.sol_deep_work_now', 'stale') is false
+             and as_timestamp(state_attr('sensor.sol_deep_work_now', 'started_at'), none)
+                 is not none }}
+      - variables:
+          elapsed: >-
+            {{ ((now().timestamp()
+                 - as_timestamp(state_attr('sensor.sol_deep_work_now', 'started_at'))) / 60)
+               | int(0) }}
+      # Set before sending, so a failed send cannot turn into a message every minute.
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.sol_deep_work_quiet_until
+        data:
+          timestamp: >-
+            {{ now().timestamp()
+               + states('input_number.sol_deep_work_nudge_repeat_minutes') | float(60) * 60 }}
+      - action: notify.sol_phone
+        data:
+          title: Deep work still running
+          message: >-
+            Running for {{ elapsed // 60 }}h {{ elapsed % 60 }}m. If you finished earlier, stop
+            it and set the real end time in Sol.
+          data:
+            url: /sol?reflect=deep-work
+            tag: sol-deep-work-nudge
+            group: sol-deep-work
+            actions:
+              - action: SOL_DEEP_WORK_STOP
+                title: Stop now
+              - action: SOL_DEEP_WORK_STILL_WORKING
+                title: Still working
+        continue_on_error: true
+
+  - id: sol_deep_work_nudge_stop
+    alias: Sol deep work nudge Stop now (phone)
+    description: >-
+      Stop now on the nudge ends the session: through focus mode when focus mode
+      is on, so the room is put back, otherwise with sol_habits.stop_deep_work. Then clears the
+      nudge.
+    mode: single
+    triggers:
+      - trigger: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: SOL_DEEP_WORK_STOP
+    actions:
+      - action: homeassistant.update_entity
+        target:
+          entity_id: sensor.sol_deep_work_now
+        continue_on_error: true
+      # Nothing running (already stopped elsewhere): never toggle focus mode, which would turn
+      # it on or change the room.
+      - if:
+          - condition: state
+            entity_id: sensor.sol_deep_work_now
+            state: running
+        then:
+          - if:
+              - condition: state
+                entity_id: input_boolean.sol_focus
+                state: "on"
+            then:
+              # The script's own off path stops the session and sends "Deep work done".
+              - action: script.sol_focus_toggle
+            else:
+              - action: sol_habits.stop_deep_work
+                data:
+                  source: home_assistant
+                response_variable: deep_work
+                continue_on_error: true
+              # Same reminder as script.sol_focus_toggle.
+              - if:
+                  - "{{ deep_work is defined and deep_work.changed and deep_work.counts }}"
+                then:
+                  - action: notify.sol_phone
+                    data:
+                      title: Deep work done
+                      message: "{{ deep_work.minutes }} minutes. How did it go? Tap to reflect."
+                      data:
+                        tag: sol-deep-work-reflect
+                        group: sol-deep-work
+                        url: /sol?reflect=deep-work
+                    continue_on_error: true
+      - action: notify.sol_phone
+        data:
+          message: clear_notification
+          data:
+            tag: sol-deep-work-nudge
+        continue_on_error: true
+
+  - id: sol_deep_work_nudge_still_working
+    alias: Sol deep work nudge Still working (phone)
+    description: Still working on the nudge silences it for the repeat gap and clears it.
+    mode: single
+    triggers:
+      - trigger: event
+        event_type: mobile_app_notification_action
+        event_data:
+          action: SOL_DEEP_WORK_STILL_WORKING
+    actions:
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.sol_deep_work_quiet_until
+        data:
+          timestamp: >-
+            {{ now().timestamp()
+               + states('input_number.sol_deep_work_nudge_repeat_minutes') | float(60) * 60 }}
+      - action: notify.sol_phone
+        data:
+          message: clear_notification
+          data:
+            tag: sol-deep-work-nudge
+        continue_on_error: true
+
+  - id: sol_deep_work_nudge_session_end
+    alias: Sol deep work nudge session ended
+    description: >-
+      When the session ends by any route (app, API, the 04:00 rollover), or a new session
+      replaces it, clears the nudge and resets the quiet time so the next session starts fresh.
+    mode: queued
+    max: 5
+    triggers:
+      - trigger: state
+        entity_id: sensor.sol_deep_work_now
+        to: idle
+        id: ended
+      - trigger: state
+        entity_id: sensor.sol_deep_work_now
+        attribute: started_at
+        id: replaced
+    conditions:
+      # A restart brings the sensor back from unavailable with started_at set: that is the same
+      # session, not a new one, so it must not reset the quiet time.
+      - condition: template
+        value_template: >-
+          {{ trigger.id == 'ended'
+             or (trigger.from_state is not none and trigger.to_state is not none
+                 and trigger.from_state.state == 'running'
+                 and trigger.to_state.state == 'running'
+                 and trigger.from_state.attributes.started_at is not none
+                 and trigger.to_state.attributes.started_at is not none) }}
+    actions:
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.sol_deep_work_quiet_until
+        data:
+          timestamp: "{{ now().timestamp() }}"
+      - action: notify.sol_phone
+        data:
+          message: clear_notification
+          data:
+            tag: sol-deep-work-nudge
+        continue_on_error: true

@@ -1,0 +1,125 @@
+{
+ "finance": {
+  "k": {
+   "accounts": {
+    "e": {
+     "k": {
+      "account_type": {
+       "t": [
+        "str"
+       ]
+      },
+      "balance_cents": {
+       "t": [
+        "number"
+       ]
+      },
+      "classification": {
+       "t": [
+        "str"
+       ]
+      },
+      "currency": {
+       "t": [
+        "str"
+       ]
+      },
+      "id": {
+       "t": [
+        "uuid"
+       ]
+      },
+      "institution": {
+       "t": [
+        "str"
+       ]
+      },
+      "name": {
+       "t": [
+        "str"
+       ]
+      },
+      "subtype": {
+       "t": [
+        "null",
+        "str"
+       ]
+      }
+     },
+     "t": [
+      "obj"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   },
+   "assets_cents": {
+    "t": [
+     "null",
+     "number"
+    ]
+   },
+   "connected": {
+    "t": [
+     "bool"
+    ]
+   },
+   "currency": {
+    "t": [
+     "null",
+     "str"
+    ]
+   },
+   "error": {
+    "t": [
+     "null",
+     "str"
+    ]
+   },
+   "fetched_at": {
+    "t": [
+     "datetime",
+     "null"
+    ]
+   },
+   "liabilities_cents": {
+    "t": [
+     "null",
+     "number"
+    ]
+   },
+   "net_worth_cents": {
+    "t": [
+     "null",
+     "number"
+    ]
+   },
+   "open_url": {
+    "t": [
+     "str"
+    ]
+   },
+   "stale": {
+    "t": [
+     "bool"
+    ]
+   },
+   "sync_state": {
+    "t": [
+     "null",
+     "str"
+    ]
+   },
+   "synced_at": {
+    "t": [
+     "datetime",
+     "null"
+    ]
+   }
+  },
+  "t": [
+   "obj"
+  ]
+ }
+}

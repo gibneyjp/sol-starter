@@ -1,0 +1,25 @@
+{
+  "about": "The habit check-off message (sol_habits/action) and backdating, shared by tests/sol-app/habit-action-contract.test.mjs (the app and the integration's schema) and apps/habit-tracker/tests/test_habit_action_contract.py (the Habit API). Times are in EST5EDT (UTC-5 in winter), the habit day runs 04:00 to 04:00.",
+  "command": "sol_habits/action",
+  "keys": ["action", "habit_id", "idempotency_key", "minutes", "occurred_at", "occurrence_id", "reason", "type"],
+  "app_sends": ["action", "habit_id", "idempotency_key", "minutes", "occurrence_id", "type"],
+  "backdate_adds": "occurred_at",
+  "feature": "backdate",
+  "backdated_source": "dashboard",
+  "now": "2026-12-10T14:00:00-05:00",
+  "accepted": [
+    { "day": "2026-12-10", "clock": "08:00", "occurred_at": "2026-12-10T08:00:00-05:00" },
+    { "day": "2026-12-10", "clock": "04:00", "occurred_at": "2026-12-10T04:00:00-05:00" },
+    { "day": "2026-12-10", "clock": "14:00", "occurred_at": "2026-12-10T14:00:00-05:00" },
+    { "day": "2026-12-09", "clock": "01:30", "occurred_at": "2026-12-10T01:30:00-05:00" },
+    { "day": "2026-12-09", "clock": "23:15", "occurred_at": "2026-12-09T23:15:00-05:00" }
+  ],
+  "refused": [
+    { "day": "2026-12-10", "clock": "14:30", "occurred_at": "2026-12-10T14:30:00-05:00", "why": "future" },
+    { "day": "2026-12-10", "clock": "01:30", "occurred_at": "2026-12-11T01:30:00-05:00", "why": "future" }
+  ],
+  "api_refuses_outside_day": [
+    { "day": "2026-12-10", "occurred_at": "2026-12-10T03:59:00-05:00", "why": "before" },
+    { "day": "2026-12-09", "occurred_at": "2026-12-10T04:00:00-05:00", "why": "after" }
+  ]
+}

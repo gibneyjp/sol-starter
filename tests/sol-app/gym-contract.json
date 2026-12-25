@@ -1,0 +1,4245 @@
+{
+ "error:gym_workout_active": {
+  "k": {
+   "code": {
+    "t": [
+     "str"
+    ]
+   },
+   "message": {
+    "t": [
+     "uuid"
+    ]
+   }
+  },
+  "t": [
+   "obj"
+  ]
+ },
+ "gym": {
+  "k": {
+   "active": {
+    "k": {
+     "auto_finished": {
+      "t": [
+       "bool"
+      ]
+     },
+     "day_type_id": {
+      "t": [
+       "null",
+       "uuid"
+      ]
+     },
+     "drop_count": {
+      "t": [
+       "number"
+      ]
+     },
+     "exercises": {
+      "e": {
+       "k": {
+        "exercise": {
+         "k": {
+          "archived": {
+           "t": [
+            "bool"
+           ]
+          },
+          "custom": {
+           "t": [
+            "bool"
+           ]
+          },
+          "equipment": {
+           "t": [
+            "str"
+           ]
+          },
+          "id": {
+           "t": [
+            "uuid"
+           ]
+          },
+          "name": {
+           "t": [
+            "str"
+           ]
+          },
+          "primary": {
+           "e": {
+            "t": [
+             "str"
+            ]
+           },
+           "t": [
+            "list"
+           ]
+          },
+          "secondary": {
+           "e": {
+            "t": [
+             "str"
+            ]
+           },
+           "t": [
+            "list"
+           ]
+          }
+         },
+         "t": [
+          "obj"
+         ]
+        },
+        "sets": {
+         "e": {
+          "k": {
+           "drop_of": {
+            "t": [
+             "null",
+             "uuid"
+            ]
+           },
+           "exercise_id": {
+            "t": [
+             "uuid"
+            ]
+           },
+           "id": {
+            "t": [
+             "uuid"
+            ]
+           },
+           "position": {
+            "t": [
+             "number"
+            ]
+           },
+           "reps": {
+            "t": [
+             "number"
+            ]
+           },
+           "reps_left": {
+            "t": [
+             "null",
+             "number"
+            ]
+           },
+           "reps_right": {
+            "t": [
+             "null",
+             "number"
+            ]
+           },
+           "weight": {
+            "t": [
+             "number"
+            ]
+           }
+          },
+          "t": [
+           "obj"
+          ]
+         },
+         "t": [
+          "list"
+         ]
+        }
+       },
+       "t": [
+        "obj"
+       ]
+      },
+      "t": [
+       "list"
+      ]
+     },
+     "finished_at": {
+      "t": [
+       "null"
+      ]
+     },
+     "habit_day": {
+      "t": [
+       "date"
+      ]
+     },
+     "id": {
+      "t": [
+       "uuid"
+      ]
+     },
+     "last_set_at": {
+      "t": [
+       "datetime",
+       "null"
+      ]
+     },
+     "minutes": {
+      "t": [
+       "number"
+      ]
+     },
+     "muscle_load": {
+      "k": {
+       "abductors": {
+        "t": [
+         "number"
+        ]
+       },
+       "abs": {
+        "t": [
+         "number"
+        ]
+       },
+       "adductors": {
+        "t": [
+         "number"
+        ]
+       },
+       "biceps": {
+        "t": [
+         "number"
+        ]
+       },
+       "calves": {
+        "t": [
+         "number"
+        ]
+       },
+       "chest": {
+        "t": [
+         "number"
+        ]
+       },
+       "forearms": {
+        "t": [
+         "number"
+        ]
+       },
+       "front_delts": {
+        "t": [
+         "number"
+        ]
+       },
+       "glutes": {
+        "t": [
+         "number"
+        ]
+       },
+       "hamstrings": {
+        "t": [
+         "number"
+        ]
+       },
+       "lats": {
+        "t": [
+         "number"
+        ]
+       },
+       "lower_back": {
+        "t": [
+         "number"
+        ]
+       },
+       "obliques": {
+        "t": [
+         "number"
+        ]
+       },
+       "quads": {
+        "t": [
+         "number"
+        ]
+       },
+       "rear_delts": {
+        "t": [
+         "number"
+        ]
+       },
+       "side_delts": {
+        "t": [
+         "number"
+        ]
+       },
+       "traps": {
+        "t": [
+         "number"
+        ]
+       },
+       "triceps": {
+        "t": [
+         "number"
+        ]
+       },
+       "upper_back": {
+        "t": [
+         "number"
+        ]
+       }
+      },
+      "t": [
+       "obj"
+      ]
+     },
+     "name": {
+      "t": [
+       "str"
+      ]
+     },
+     "note": {
+      "t": [
+       "null"
+      ]
+     },
+     "records": {
+      "t": [
+       "list"
+      ]
+     },
+     "set_count": {
+      "t": [
+       "number"
+      ]
+     },
+     "started_at": {
+      "t": [
+       "datetime"
+      ]
+     },
+     "volume": {
+      "t": [
+       "number"
+      ]
+     }
+    },
+    "t": [
+     "null",
+     "obj"
+    ]
+   },
+   "api_features": {
+    "e": {
+     "t": [
+      "str"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   },
+   "areas": {
+    "k": {
+     "abductors": {
+      "e": {
+       "t": [
+        "str"
+       ]
+      },
+      "t": [
+       "list"
+      ]
+     },
+     "adductors": {
+      "e": {
+       "t": [
+        "str"
+       ]
+      },
+      "t": [
+       "list"
+      ]
+     },
+     "back": {
+      "e": {
+       "t": [
+        "str"
+       ]
+      },
+      "t": [
+       "list"
+      ]
+     },
+     "biceps": {
+      "e": {
+       "t": [
+        "str"
+       ]
+      },
+      "t": [
+       "list"
+      ]
+     },
+     "calves": {
+      "e": {
+       "t": [
+        "str"
+       ]
+      },
+      "t": [
+       "list"
+      ]
+     },
+     "chest": {
+      "e": {
+       "t": [
+        "str"
+       ]
+      },
+      "t": [
+       "list"
+      ]
+     },
+     "core": {
+      "e": {
+       "t": [
+        "str"
+       ]
+      },
+      "t": [
+       "list"
+      ]
+     },
+     "forearms": {
+      "e": {
+       "t": [
+        "str"
+       ]
+      },
+      "t": [
+       "list"
+      ]
+     },
+     "glutes": {
+      "e": {
+       "t": [
+        "str"
+       ]
+      },
+      "t": [
+       "list"
+      ]
+     },
+     "hamstrings": {
+      "e": {
+       "t": [
+        "str"
+       ]
+      },
+      "t": [
+       "list"
+      ]
+     },
+     "quads": {
+      "e": {
+       "t": [
+        "str"
+       ]
+      },
+      "t": [
+       "list"
+      ]
+     },
+     "rear_delts": {
+      "e": {
+       "t": [
+        "str"
+       ]
+      },
+      "t": [
+       "list"
+      ]
+     },
+     "shoulders": {
+      "e": {
+       "t": [
+        "str"
+       ]
+      },
+      "t": [
+       "list"
+      ]
+     },
+     "traps": {
+      "e": {
+       "t": [
+        "str"
+       ]
+      },
+      "t": [
+       "list"
+      ]
+     },
+     "triceps": {
+      "e": {
+       "t": [
+        "str"
+       ]
+      },
+      "t": [
+       "list"
+      ]
+     }
+    },
+    "t": [
+     "obj"
+    ]
+   },
+   "day_types": {
+    "e": {
+     "k": {
+      "focus": {
+       "e": {
+        "k": {
+         "area": {
+          "t": [
+           "str"
+          ]
+         },
+         "exercises": {
+          "t": [
+           "number"
+          ]
+         }
+        },
+        "t": [
+         "obj"
+        ]
+       },
+       "t": [
+        "list"
+       ]
+      },
+      "id": {
+       "t": [
+        "uuid"
+       ]
+      },
+      "in_rotation": {
+       "t": [
+        "bool"
+       ]
+      },
+      "muscles": {
+       "e": {
+        "t": [
+         "str"
+        ]
+       },
+       "t": [
+        "list"
+       ]
+      },
+      "name": {
+       "t": [
+        "str"
+       ]
+      },
+      "position": {
+       "t": [
+        "number"
+       ]
+      }
+     },
+     "t": [
+      "obj"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   },
+   "features": {
+    "e": {
+     "t": [
+      "str"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   },
+   "next_day_type_id": {
+    "t": [
+     "uuid"
+    ]
+   },
+   "recent": {
+    "e": {
+     "k": {
+      "auto_finished": {
+       "t": [
+        "bool"
+       ]
+      },
+      "day_type_id": {
+       "t": [
+        "uuid"
+       ]
+      },
+      "drop_count": {
+       "t": [
+        "number"
+       ]
+      },
+      "exercise_count": {
+       "t": [
+        "number"
+       ]
+      },
+      "finished_at": {
+       "t": [
+        "datetime"
+       ]
+      },
+      "habit_day": {
+       "t": [
+        "date"
+       ]
+      },
+      "id": {
+       "t": [
+        "uuid"
+       ]
+      },
+      "last_set_at": {
+       "t": [
+        "datetime"
+       ]
+      },
+      "minutes": {
+       "t": [
+        "number"
+       ]
+      },
+      "muscle_load": {
+       "k": {
+        "abductors": {
+         "t": [
+          "number"
+         ]
+        },
+        "abs": {
+         "t": [
+          "number"
+         ]
+        },
+        "adductors": {
+         "t": [
+          "number"
+         ]
+        },
+        "biceps": {
+         "t": [
+          "number"
+         ]
+        },
+        "calves": {
+         "t": [
+          "number"
+         ]
+        },
+        "chest": {
+         "t": [
+          "number"
+         ]
+        },
+        "forearms": {
+         "t": [
+          "number"
+         ]
+        },
+        "front_delts": {
+         "t": [
+          "number"
+         ]
+        },
+        "glutes": {
+         "t": [
+          "number"
+         ]
+        },
+        "hamstrings": {
+         "t": [
+          "number"
+         ]
+        },
+        "lats": {
+         "t": [
+          "number"
+         ]
+        },
+        "lower_back": {
+         "t": [
+          "number"
+         ]
+        },
+        "obliques": {
+         "t": [
+          "number"
+         ]
+        },
+        "quads": {
+         "t": [
+          "number"
+         ]
+        },
+        "rear_delts": {
+         "t": [
+          "number"
+         ]
+        },
+        "side_delts": {
+         "t": [
+          "number"
+         ]
+        },
+        "traps": {
+         "t": [
+          "number"
+         ]
+        },
+        "triceps": {
+         "t": [
+          "number"
+         ]
+        },
+        "upper_back": {
+         "t": [
+          "number"
+         ]
+        }
+       },
+       "t": [
+        "obj"
+       ]
+      },
+      "name": {
+       "t": [
+        "str"
+       ]
+      },
+      "note": {
+       "t": [
+        "null",
+        "str"
+       ]
+      },
+      "set_count": {
+       "t": [
+        "number"
+       ]
+      },
+      "started_at": {
+       "t": [
+        "datetime"
+       ]
+      },
+      "volume": {
+       "t": [
+        "number"
+       ]
+      }
+     },
+     "t": [
+      "obj"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   }
+  },
+  "t": [
+   "obj"
+  ]
+ },
+ "gym_day_types_save": {
+  "e": {
+   "k": {
+    "focus": {
+     "e": {
+      "k": {
+       "area": {
+        "t": [
+         "str"
+        ]
+       },
+       "exercises": {
+        "t": [
+         "number"
+        ]
+       }
+      },
+      "t": [
+       "obj"
+      ]
+     },
+     "t": [
+      "list"
+     ]
+    },
+    "id": {
+     "t": [
+      "uuid"
+     ]
+    },
+    "in_rotation": {
+     "t": [
+      "bool"
+     ]
+    },
+    "muscles": {
+     "e": {
+      "t": [
+       "str"
+      ]
+     },
+     "t": [
+      "list"
+     ]
+    },
+    "name": {
+     "t": [
+      "str"
+     ]
+    },
+    "position": {
+     "t": [
+      "number"
+     ]
+    }
+   },
+   "t": [
+    "obj"
+   ]
+  },
+  "t": [
+   "list"
+  ]
+ },
+ "gym_exercise_archive": {
+  "k": {
+   "archived": {
+    "t": [
+     "bool"
+    ]
+   },
+   "custom": {
+    "t": [
+     "bool"
+    ]
+   },
+   "equipment": {
+    "t": [
+     "str"
+    ]
+   },
+   "id": {
+    "t": [
+     "uuid"
+    ]
+   },
+   "name": {
+    "t": [
+     "str"
+    ]
+   },
+   "primary": {
+    "e": {
+     "t": [
+      "str"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   },
+   "secondary": {
+    "e": {
+     "t": [
+      "str"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   }
+  },
+  "t": [
+   "obj"
+  ]
+ },
+ "gym_exercise_save": {
+  "k": {
+   "archived": {
+    "t": [
+     "bool"
+    ]
+   },
+   "custom": {
+    "t": [
+     "bool"
+    ]
+   },
+   "equipment": {
+    "t": [
+     "str"
+    ]
+   },
+   "id": {
+    "t": [
+     "uuid"
+    ]
+   },
+   "name": {
+    "t": [
+     "str"
+    ]
+   },
+   "primary": {
+    "e": {
+     "t": [
+      "str"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   },
+   "secondary": {
+    "e": {
+     "t": [
+      "str"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   }
+  },
+  "t": [
+   "obj"
+  ]
+ },
+ "gym_exercises": {
+  "e": {
+   "k": {
+    "archived": {
+     "t": [
+      "bool"
+     ]
+    },
+    "best": {
+     "k": {
+      "date": {
+       "t": [
+        "date"
+       ]
+      },
+      "e1rm": {
+       "t": [
+        "number"
+       ]
+      },
+      "reps": {
+       "t": [
+        "number"
+       ]
+      },
+      "reps_left": {
+       "t": [
+        "null"
+       ]
+      },
+      "reps_right": {
+       "t": [
+        "null"
+       ]
+      },
+      "weight": {
+       "t": [
+        "number"
+       ]
+      }
+     },
+     "t": [
+      "null",
+      "obj"
+     ]
+    },
+    "custom": {
+     "t": [
+      "bool"
+     ]
+    },
+    "equipment": {
+     "t": [
+      "str"
+     ]
+    },
+    "id": {
+     "t": [
+      "uuid"
+     ]
+    },
+    "last": {
+     "k": {
+      "date": {
+       "t": [
+        "date"
+       ]
+      },
+      "reps": {
+       "t": [
+        "number"
+       ]
+      },
+      "reps_left": {
+       "t": [
+        "null"
+       ]
+      },
+      "reps_right": {
+       "t": [
+        "null"
+       ]
+      },
+      "weight": {
+       "t": [
+        "number"
+       ]
+      }
+     },
+     "t": [
+      "null",
+      "obj"
+     ]
+    },
+    "last_sets": {
+     "e": {
+      "k": {
+       "drop": {
+        "t": [
+         "bool"
+        ]
+       },
+       "reps": {
+        "t": [
+         "number"
+        ]
+       },
+       "reps_left": {
+        "t": [
+         "null"
+        ]
+       },
+       "reps_right": {
+        "t": [
+         "null"
+        ]
+       },
+       "weight": {
+        "t": [
+         "number"
+        ]
+       }
+      },
+      "t": [
+       "obj"
+      ]
+     },
+     "t": [
+      "list"
+     ]
+    },
+    "name": {
+     "t": [
+      "str"
+     ]
+    },
+    "primary": {
+     "e": {
+      "t": [
+       "str"
+      ]
+     },
+     "t": [
+      "list"
+     ]
+    },
+    "secondary": {
+     "e": {
+      "t": [
+       "str"
+      ]
+     },
+     "t": [
+      "list"
+     ]
+    }
+   },
+   "t": [
+    "obj"
+   ]
+  },
+  "t": [
+   "list"
+  ]
+ },
+ "gym_heatmap": {
+  "k": {
+   "by_week": {
+    "e": {
+     "k": {
+      "muscle_load": {
+       "k": {
+        "abductors": {
+         "t": [
+          "number"
+         ]
+        },
+        "abs": {
+         "t": [
+          "number"
+         ]
+        },
+        "adductors": {
+         "t": [
+          "number"
+         ]
+        },
+        "biceps": {
+         "t": [
+          "number"
+         ]
+        },
+        "calves": {
+         "t": [
+          "number"
+         ]
+        },
+        "chest": {
+         "t": [
+          "number"
+         ]
+        },
+        "forearms": {
+         "t": [
+          "number"
+         ]
+        },
+        "front_delts": {
+         "t": [
+          "number"
+         ]
+        },
+        "glutes": {
+         "t": [
+          "number"
+         ]
+        },
+        "hamstrings": {
+         "t": [
+          "number"
+         ]
+        },
+        "lats": {
+         "t": [
+          "number"
+         ]
+        },
+        "lower_back": {
+         "t": [
+          "number"
+         ]
+        },
+        "obliques": {
+         "t": [
+          "number"
+         ]
+        },
+        "quads": {
+         "t": [
+          "number"
+         ]
+        },
+        "rear_delts": {
+         "t": [
+          "number"
+         ]
+        },
+        "side_delts": {
+         "t": [
+          "number"
+         ]
+        },
+        "traps": {
+         "t": [
+          "number"
+         ]
+        },
+        "triceps": {
+         "t": [
+          "number"
+         ]
+        },
+        "upper_back": {
+         "t": [
+          "number"
+         ]
+        }
+       },
+       "t": [
+        "obj"
+       ]
+      },
+      "week_start": {
+       "t": [
+        "date"
+       ]
+      },
+      "workouts": {
+       "t": [
+        "number"
+       ]
+      }
+     },
+     "t": [
+      "obj"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   },
+   "from": {
+    "t": [
+     "date"
+    ]
+   },
+   "muscle_load": {
+    "k": {
+     "abductors": {
+      "t": [
+       "number"
+      ]
+     },
+     "abs": {
+      "t": [
+       "number"
+      ]
+     },
+     "adductors": {
+      "t": [
+       "number"
+      ]
+     },
+     "biceps": {
+      "t": [
+       "number"
+      ]
+     },
+     "calves": {
+      "t": [
+       "number"
+      ]
+     },
+     "chest": {
+      "t": [
+       "number"
+      ]
+     },
+     "forearms": {
+      "t": [
+       "number"
+      ]
+     },
+     "front_delts": {
+      "t": [
+       "number"
+      ]
+     },
+     "glutes": {
+      "t": [
+       "number"
+      ]
+     },
+     "hamstrings": {
+      "t": [
+       "number"
+      ]
+     },
+     "lats": {
+      "t": [
+       "number"
+      ]
+     },
+     "lower_back": {
+      "t": [
+       "number"
+      ]
+     },
+     "obliques": {
+      "t": [
+       "number"
+      ]
+     },
+     "quads": {
+      "t": [
+       "number"
+      ]
+     },
+     "rear_delts": {
+      "t": [
+       "number"
+      ]
+     },
+     "side_delts": {
+      "t": [
+       "number"
+      ]
+     },
+     "traps": {
+      "t": [
+       "number"
+      ]
+     },
+     "triceps": {
+      "t": [
+       "number"
+      ]
+     },
+     "upper_back": {
+      "t": [
+       "number"
+      ]
+     }
+    },
+    "t": [
+     "obj"
+    ]
+   },
+   "to": {
+    "t": [
+     "date"
+    ]
+   },
+   "workouts": {
+    "t": [
+     "number"
+    ]
+   }
+  },
+  "t": [
+   "obj"
+  ]
+ },
+ "gym_history": {
+  "e": {
+   "k": {
+    "auto_finished": {
+     "t": [
+      "bool"
+     ]
+    },
+    "day_type_id": {
+     "t": [
+      "uuid"
+     ]
+    },
+    "drop_count": {
+     "t": [
+      "number"
+     ]
+    },
+    "exercise_count": {
+     "t": [
+      "number"
+     ]
+    },
+    "finished_at": {
+     "t": [
+      "datetime"
+     ]
+    },
+    "habit_day": {
+     "t": [
+      "date"
+     ]
+    },
+    "id": {
+     "t": [
+      "uuid"
+     ]
+    },
+    "last_set_at": {
+     "t": [
+      "datetime"
+     ]
+    },
+    "minutes": {
+     "t": [
+      "number"
+     ]
+    },
+    "muscle_load": {
+     "k": {
+      "abductors": {
+       "t": [
+        "number"
+       ]
+      },
+      "abs": {
+       "t": [
+        "number"
+       ]
+      },
+      "adductors": {
+       "t": [
+        "number"
+       ]
+      },
+      "biceps": {
+       "t": [
+        "number"
+       ]
+      },
+      "calves": {
+       "t": [
+        "number"
+       ]
+      },
+      "chest": {
+       "t": [
+        "number"
+       ]
+      },
+      "forearms": {
+       "t": [
+        "number"
+       ]
+      },
+      "front_delts": {
+       "t": [
+        "number"
+       ]
+      },
+      "glutes": {
+       "t": [
+        "number"
+       ]
+      },
+      "hamstrings": {
+       "t": [
+        "number"
+       ]
+      },
+      "lats": {
+       "t": [
+        "number"
+       ]
+      },
+      "lower_back": {
+       "t": [
+        "number"
+       ]
+      },
+      "obliques": {
+       "t": [
+        "number"
+       ]
+      },
+      "quads": {
+       "t": [
+        "number"
+       ]
+      },
+      "rear_delts": {
+       "t": [
+        "number"
+       ]
+      },
+      "side_delts": {
+       "t": [
+        "number"
+       ]
+      },
+      "traps": {
+       "t": [
+        "number"
+       ]
+      },
+      "triceps": {
+       "t": [
+        "number"
+       ]
+      },
+      "upper_back": {
+       "t": [
+        "number"
+       ]
+      }
+     },
+     "t": [
+      "obj"
+     ]
+    },
+    "name": {
+     "t": [
+      "str"
+     ]
+    },
+    "note": {
+     "t": [
+      "null",
+      "str"
+     ]
+    },
+    "set_count": {
+     "t": [
+      "number"
+     ]
+    },
+    "started_at": {
+     "t": [
+      "datetime"
+     ]
+    },
+    "volume": {
+     "t": [
+      "number"
+     ]
+    }
+   },
+   "t": [
+    "obj"
+   ]
+  },
+  "t": [
+   "list"
+  ]
+ },
+ "gym_reports": {
+  "k": {
+   "balance": {
+    "k": {
+     "abductors": {
+      "t": [
+       "number"
+      ]
+     },
+     "adductors": {
+      "t": [
+       "number"
+      ]
+     },
+     "back": {
+      "t": [
+       "number"
+      ]
+     },
+     "biceps": {
+      "t": [
+       "number"
+      ]
+     },
+     "calves": {
+      "t": [
+       "number"
+      ]
+     },
+     "chest": {
+      "t": [
+       "number"
+      ]
+     },
+     "core": {
+      "t": [
+       "number"
+      ]
+     },
+     "forearms": {
+      "t": [
+       "number"
+      ]
+     },
+     "glutes": {
+      "t": [
+       "number"
+      ]
+     },
+     "hamstrings": {
+      "t": [
+       "number"
+      ]
+     },
+     "quads": {
+      "t": [
+       "number"
+      ]
+     },
+     "rear_delts": {
+      "t": [
+       "number"
+      ]
+     },
+     "shoulders": {
+      "t": [
+       "number"
+      ]
+     },
+     "traps": {
+      "t": [
+       "number"
+      ]
+     },
+     "triceps": {
+      "t": [
+       "number"
+      ]
+     }
+    },
+    "t": [
+     "obj"
+    ]
+   },
+   "lifts": {
+    "e": {
+     "k": {
+      "drop_points": {
+       "e": {
+        "k": {
+         "date": {
+          "t": [
+           "date"
+          ]
+         },
+         "from_reps": {
+          "t": [
+           "number"
+          ]
+         },
+         "from_weight": {
+          "t": [
+           "number"
+          ]
+         },
+         "reps": {
+          "t": [
+           "number"
+          ]
+         },
+         "reps_left": {
+          "t": [
+           "null"
+          ]
+         },
+         "reps_right": {
+          "t": [
+           "null"
+          ]
+         },
+         "weight": {
+          "t": [
+           "number"
+          ]
+         }
+        },
+        "t": [
+         "obj"
+        ]
+       },
+       "t": [
+        "list"
+       ]
+      },
+      "exercise": {
+       "k": {
+        "archived": {
+         "t": [
+          "bool"
+         ]
+        },
+        "custom": {
+         "t": [
+          "bool"
+         ]
+        },
+        "equipment": {
+         "t": [
+          "str"
+         ]
+        },
+        "id": {
+         "t": [
+          "uuid"
+         ]
+        },
+        "name": {
+         "t": [
+          "str"
+         ]
+        },
+        "primary": {
+         "e": {
+          "t": [
+           "str"
+          ]
+         },
+         "t": [
+          "list"
+         ]
+        },
+        "secondary": {
+         "e": {
+          "t": [
+           "str"
+          ]
+         },
+         "t": [
+          "list"
+         ]
+        }
+       },
+       "t": [
+        "obj"
+       ]
+      },
+      "points": {
+       "e": {
+        "k": {
+         "date": {
+          "t": [
+           "date"
+          ]
+         },
+         "e1rm": {
+          "t": [
+           "number"
+          ]
+         },
+         "reps": {
+          "t": [
+           "number"
+          ]
+         },
+         "reps_left": {
+          "t": [
+           "null"
+          ]
+         },
+         "reps_right": {
+          "t": [
+           "null"
+          ]
+         },
+         "weight": {
+          "t": [
+           "number"
+          ]
+         }
+        },
+        "t": [
+         "obj"
+        ]
+       },
+       "t": [
+        "list"
+       ]
+      }
+     },
+     "t": [
+      "obj"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   },
+   "records": {
+    "e": {
+     "k": {
+      "date": {
+       "t": [
+        "date"
+       ]
+      },
+      "e1rm": {
+       "t": [
+        "number"
+       ]
+      },
+      "exercise": {
+       "k": {
+        "archived": {
+         "t": [
+          "bool"
+         ]
+        },
+        "custom": {
+         "t": [
+          "bool"
+         ]
+        },
+        "equipment": {
+         "t": [
+          "str"
+         ]
+        },
+        "id": {
+         "t": [
+          "uuid"
+         ]
+        },
+        "name": {
+         "t": [
+          "str"
+         ]
+        },
+        "primary": {
+         "e": {
+          "t": [
+           "str"
+          ]
+         },
+         "t": [
+          "list"
+         ]
+        },
+        "secondary": {
+         "e": {
+          "t": [
+           "str"
+          ]
+         },
+         "t": [
+          "list"
+         ]
+        }
+       },
+       "t": [
+        "obj"
+       ]
+      },
+      "kind": {
+       "t": [
+        "str"
+       ]
+      },
+      "reps": {
+       "t": [
+        "number"
+       ]
+      },
+      "reps_left": {
+       "t": [
+        "null"
+       ]
+      },
+      "reps_right": {
+       "t": [
+        "null"
+       ]
+      },
+      "weight": {
+       "t": [
+        "number"
+       ]
+      }
+     },
+     "t": [
+      "obj"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   },
+   "rotation": {
+    "e": {
+     "k": {
+      "count": {
+       "t": [
+        "number"
+       ]
+      },
+      "day_type_id": {
+       "t": [
+        "null",
+        "uuid"
+       ]
+      },
+      "last_date": {
+       "t": [
+        "date",
+        "null"
+       ]
+      },
+      "name": {
+       "t": [
+        "str"
+       ]
+      }
+     },
+     "t": [
+      "obj"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   },
+   "weeks": {
+    "e": {
+     "k": {
+      "minutes": {
+       "t": [
+        "number"
+       ]
+      },
+      "sets": {
+       "t": [
+        "number"
+       ]
+      },
+      "volume": {
+       "t": [
+        "number"
+       ]
+      },
+      "week_start": {
+       "t": [
+        "date"
+       ]
+      },
+      "workouts": {
+       "t": [
+        "number"
+       ]
+      }
+     },
+     "t": [
+      "obj"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   }
+  },
+  "t": [
+   "obj"
+  ]
+ },
+ "gym_set_add": {
+  "k": {
+   "auto_finished": {
+    "t": [
+     "bool"
+    ]
+   },
+   "day_type_id": {
+    "t": [
+     "null",
+     "uuid"
+    ]
+   },
+   "drop_count": {
+    "t": [
+     "number"
+    ]
+   },
+   "exercises": {
+    "e": {
+     "k": {
+      "exercise": {
+       "k": {
+        "archived": {
+         "t": [
+          "bool"
+         ]
+        },
+        "custom": {
+         "t": [
+          "bool"
+         ]
+        },
+        "equipment": {
+         "t": [
+          "str"
+         ]
+        },
+        "id": {
+         "t": [
+          "uuid"
+         ]
+        },
+        "name": {
+         "t": [
+          "str"
+         ]
+        },
+        "primary": {
+         "e": {
+          "t": [
+           "str"
+          ]
+         },
+         "t": [
+          "list"
+         ]
+        },
+        "secondary": {
+         "e": {
+          "t": [
+           "str"
+          ]
+         },
+         "t": [
+          "list"
+         ]
+        }
+       },
+       "t": [
+        "obj"
+       ]
+      },
+      "sets": {
+       "e": {
+        "k": {
+         "drop_of": {
+          "t": [
+           "null",
+           "uuid"
+          ]
+         },
+         "exercise_id": {
+          "t": [
+           "uuid"
+          ]
+         },
+         "id": {
+          "t": [
+           "uuid"
+          ]
+         },
+         "position": {
+          "t": [
+           "number"
+          ]
+         },
+         "reps": {
+          "t": [
+           "number"
+          ]
+         },
+         "reps_left": {
+          "t": [
+           "null",
+           "number"
+          ]
+         },
+         "reps_right": {
+          "t": [
+           "null",
+           "number"
+          ]
+         },
+         "weight": {
+          "t": [
+           "number"
+          ]
+         }
+        },
+        "t": [
+         "obj"
+        ]
+       },
+       "t": [
+        "list"
+       ]
+      }
+     },
+     "t": [
+      "obj"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   },
+   "finished_at": {
+    "t": [
+     "null"
+    ]
+   },
+   "habit_day": {
+    "t": [
+     "date"
+    ]
+   },
+   "id": {
+    "t": [
+     "uuid"
+    ]
+   },
+   "last_set_at": {
+    "t": [
+     "datetime"
+    ]
+   },
+   "minutes": {
+    "t": [
+     "number"
+    ]
+   },
+   "muscle_load": {
+    "k": {
+     "abductors": {
+      "t": [
+       "number"
+      ]
+     },
+     "abs": {
+      "t": [
+       "number"
+      ]
+     },
+     "adductors": {
+      "t": [
+       "number"
+      ]
+     },
+     "biceps": {
+      "t": [
+       "number"
+      ]
+     },
+     "calves": {
+      "t": [
+       "number"
+      ]
+     },
+     "chest": {
+      "t": [
+       "number"
+      ]
+     },
+     "forearms": {
+      "t": [
+       "number"
+      ]
+     },
+     "front_delts": {
+      "t": [
+       "number"
+      ]
+     },
+     "glutes": {
+      "t": [
+       "number"
+      ]
+     },
+     "hamstrings": {
+      "t": [
+       "number"
+      ]
+     },
+     "lats": {
+      "t": [
+       "number"
+      ]
+     },
+     "lower_back": {
+      "t": [
+       "number"
+      ]
+     },
+     "obliques": {
+      "t": [
+       "number"
+      ]
+     },
+     "quads": {
+      "t": [
+       "number"
+      ]
+     },
+     "rear_delts": {
+      "t": [
+       "number"
+      ]
+     },
+     "side_delts": {
+      "t": [
+       "number"
+      ]
+     },
+     "traps": {
+      "t": [
+       "number"
+      ]
+     },
+     "triceps": {
+      "t": [
+       "number"
+      ]
+     },
+     "upper_back": {
+      "t": [
+       "number"
+      ]
+     }
+    },
+    "t": [
+     "obj"
+    ]
+   },
+   "name": {
+    "t": [
+     "str"
+    ]
+   },
+   "note": {
+    "t": [
+     "null"
+    ]
+   },
+   "records": {
+    "e": {
+     "k": {
+      "e1rm": {
+       "t": [
+        "number"
+       ]
+      },
+      "exercise_id": {
+       "t": [
+        "uuid"
+       ]
+      },
+      "kind": {
+       "t": [
+        "str"
+       ]
+      },
+      "reps": {
+       "t": [
+        "number"
+       ]
+      },
+      "reps_left": {
+       "t": [
+        "null"
+       ]
+      },
+      "reps_right": {
+       "t": [
+        "null"
+       ]
+      },
+      "set_id": {
+       "t": [
+        "uuid"
+       ]
+      },
+      "weight": {
+       "t": [
+        "number"
+       ]
+      }
+     },
+     "t": [
+      "obj"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   },
+   "set_count": {
+    "t": [
+     "number"
+    ]
+   },
+   "started_at": {
+    "t": [
+     "datetime"
+    ]
+   },
+   "volume": {
+    "t": [
+     "number"
+    ]
+   }
+  },
+  "t": [
+   "obj"
+  ]
+ },
+ "gym_set_delete": {
+  "k": {
+   "auto_finished": {
+    "t": [
+     "bool"
+    ]
+   },
+   "day_type_id": {
+    "t": [
+     "uuid"
+    ]
+   },
+   "drop_count": {
+    "t": [
+     "number"
+    ]
+   },
+   "exercises": {
+    "e": {
+     "k": {
+      "exercise": {
+       "k": {
+        "archived": {
+         "t": [
+          "bool"
+         ]
+        },
+        "custom": {
+         "t": [
+          "bool"
+         ]
+        },
+        "equipment": {
+         "t": [
+          "str"
+         ]
+        },
+        "id": {
+         "t": [
+          "uuid"
+         ]
+        },
+        "name": {
+         "t": [
+          "str"
+         ]
+        },
+        "primary": {
+         "e": {
+          "t": [
+           "str"
+          ]
+         },
+         "t": [
+          "list"
+         ]
+        },
+        "secondary": {
+         "e": {
+          "t": [
+           "str"
+          ]
+         },
+         "t": [
+          "list"
+         ]
+        }
+       },
+       "t": [
+        "obj"
+       ]
+      },
+      "sets": {
+       "e": {
+        "k": {
+         "drop_of": {
+          "t": [
+           "null",
+           "uuid"
+          ]
+         },
+         "exercise_id": {
+          "t": [
+           "uuid"
+          ]
+         },
+         "id": {
+          "t": [
+           "uuid"
+          ]
+         },
+         "position": {
+          "t": [
+           "number"
+          ]
+         },
+         "reps": {
+          "t": [
+           "number"
+          ]
+         },
+         "reps_left": {
+          "t": [
+           "null",
+           "number"
+          ]
+         },
+         "reps_right": {
+          "t": [
+           "null",
+           "number"
+          ]
+         },
+         "weight": {
+          "t": [
+           "number"
+          ]
+         }
+        },
+        "t": [
+         "obj"
+        ]
+       },
+       "t": [
+        "list"
+       ]
+      }
+     },
+     "t": [
+      "obj"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   },
+   "finished_at": {
+    "t": [
+     "null"
+    ]
+   },
+   "habit_day": {
+    "t": [
+     "date"
+    ]
+   },
+   "id": {
+    "t": [
+     "uuid"
+    ]
+   },
+   "last_set_at": {
+    "t": [
+     "datetime"
+    ]
+   },
+   "minutes": {
+    "t": [
+     "number"
+    ]
+   },
+   "muscle_load": {
+    "k": {
+     "abductors": {
+      "t": [
+       "number"
+      ]
+     },
+     "abs": {
+      "t": [
+       "number"
+      ]
+     },
+     "adductors": {
+      "t": [
+       "number"
+      ]
+     },
+     "biceps": {
+      "t": [
+       "number"
+      ]
+     },
+     "calves": {
+      "t": [
+       "number"
+      ]
+     },
+     "chest": {
+      "t": [
+       "number"
+      ]
+     },
+     "forearms": {
+      "t": [
+       "number"
+      ]
+     },
+     "front_delts": {
+      "t": [
+       "number"
+      ]
+     },
+     "glutes": {
+      "t": [
+       "number"
+      ]
+     },
+     "hamstrings": {
+      "t": [
+       "number"
+      ]
+     },
+     "lats": {
+      "t": [
+       "number"
+      ]
+     },
+     "lower_back": {
+      "t": [
+       "number"
+      ]
+     },
+     "obliques": {
+      "t": [
+       "number"
+      ]
+     },
+     "quads": {
+      "t": [
+       "number"
+      ]
+     },
+     "rear_delts": {
+      "t": [
+       "number"
+      ]
+     },
+     "side_delts": {
+      "t": [
+       "number"
+      ]
+     },
+     "traps": {
+      "t": [
+       "number"
+      ]
+     },
+     "triceps": {
+      "t": [
+       "number"
+      ]
+     },
+     "upper_back": {
+      "t": [
+       "number"
+      ]
+     }
+    },
+    "t": [
+     "obj"
+    ]
+   },
+   "name": {
+    "t": [
+     "str"
+    ]
+   },
+   "note": {
+    "t": [
+     "null"
+    ]
+   },
+   "records": {
+    "t": [
+     "list"
+    ]
+   },
+   "set_count": {
+    "t": [
+     "number"
+    ]
+   },
+   "started_at": {
+    "t": [
+     "datetime"
+    ]
+   },
+   "volume": {
+    "t": [
+     "number"
+    ]
+   }
+  },
+  "t": [
+   "obj"
+  ]
+ },
+ "gym_set_log": {
+  "k": {
+   "bests": {
+    "k": {
+     "<id>": {
+      "k": {
+       "best": {
+        "k": {
+         "date": {
+          "t": [
+           "date"
+          ]
+         },
+         "e1rm": {
+          "t": [
+           "number"
+          ]
+         },
+         "reps": {
+          "t": [
+           "number"
+          ]
+         },
+         "reps_left": {
+          "t": [
+           "null",
+           "number"
+          ]
+         },
+         "reps_right": {
+          "t": [
+           "null",
+           "number"
+          ]
+         },
+         "weight": {
+          "t": [
+           "number"
+          ]
+         }
+        },
+        "t": [
+         "obj"
+        ]
+       },
+       "heaviest": {
+        "k": {
+         "date": {
+          "t": [
+           "date"
+          ]
+         },
+         "e1rm": {
+          "t": [
+           "number"
+          ]
+         },
+         "reps": {
+          "t": [
+           "number"
+          ]
+         },
+         "reps_left": {
+          "t": [
+           "null",
+           "number"
+          ]
+         },
+         "reps_right": {
+          "t": [
+           "null",
+           "number"
+          ]
+         },
+         "weight": {
+          "t": [
+           "number"
+          ]
+         }
+        },
+        "t": [
+         "obj"
+        ]
+       }
+      },
+      "t": [
+       "absent",
+       "obj"
+      ]
+     }
+    },
+    "t": [
+     "obj"
+    ]
+   },
+   "exercises": {
+    "k": {
+     "<id>": {
+      "k": {
+       "archived": {
+        "t": [
+         "bool"
+        ]
+       },
+       "custom": {
+        "t": [
+         "bool"
+        ]
+       },
+       "equipment": {
+        "t": [
+         "str"
+        ]
+       },
+       "id": {
+        "t": [
+         "uuid"
+        ]
+       },
+       "name": {
+        "t": [
+         "str"
+        ]
+       },
+       "primary": {
+        "e": {
+         "t": [
+          "str"
+         ]
+        },
+        "t": [
+         "list"
+        ]
+       },
+       "secondary": {
+        "e": {
+         "t": [
+          "str"
+         ]
+        },
+        "t": [
+         "list"
+        ]
+       }
+      },
+      "t": [
+       "absent",
+       "obj"
+      ]
+     }
+    },
+    "t": [
+     "obj"
+    ]
+   },
+   "workouts": {
+    "e": {
+     "k": {
+      "auto_finished": {
+       "t": [
+        "bool"
+       ]
+      },
+      "day_type_id": {
+       "t": [
+        "null",
+        "uuid"
+       ]
+      },
+      "finished_at": {
+       "t": [
+        "datetime"
+       ]
+      },
+      "habit_day": {
+       "t": [
+        "date"
+       ]
+      },
+      "id": {
+       "t": [
+        "uuid"
+       ]
+      },
+      "minutes": {
+       "t": [
+        "number"
+       ]
+      },
+      "name": {
+       "t": [
+        "str"
+       ]
+      },
+      "note": {
+       "t": [
+        "null",
+        "str"
+       ]
+      },
+      "records": {
+       "e": {
+        "k": {
+         "e1rm": {
+          "t": [
+           "number"
+          ]
+         },
+         "exercise_id": {
+          "t": [
+           "uuid"
+          ]
+         },
+         "kind": {
+          "t": [
+           "str"
+          ]
+         },
+         "reps": {
+          "t": [
+           "number"
+          ]
+         },
+         "reps_left": {
+          "t": [
+           "null",
+           "number"
+          ]
+         },
+         "reps_right": {
+          "t": [
+           "null",
+           "number"
+          ]
+         },
+         "set_id": {
+          "t": [
+           "uuid"
+          ]
+         },
+         "weight": {
+          "t": [
+           "number"
+          ]
+         }
+        },
+        "t": [
+         "obj"
+        ]
+       },
+       "t": [
+        "list"
+       ]
+      },
+      "sets": {
+       "e": {
+        "k": {
+         "created_at": {
+          "t": [
+           "datetime"
+          ]
+         },
+         "drop_of": {
+          "t": [
+           "null",
+           "uuid"
+          ]
+         },
+         "exercise_id": {
+          "t": [
+           "uuid"
+          ]
+         },
+         "id": {
+          "t": [
+           "uuid"
+          ]
+         },
+         "position": {
+          "t": [
+           "number"
+          ]
+         },
+         "reps": {
+          "t": [
+           "number"
+          ]
+         },
+         "reps_left": {
+          "t": [
+           "null",
+           "number"
+          ]
+         },
+         "reps_right": {
+          "t": [
+           "null",
+           "number"
+          ]
+         },
+         "weight": {
+          "t": [
+           "number"
+          ]
+         }
+        },
+        "t": [
+         "obj"
+        ]
+       },
+       "t": [
+        "list"
+       ]
+      },
+      "started_at": {
+       "t": [
+        "datetime"
+       ]
+      }
+     },
+     "t": [
+      "obj"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   }
+  },
+  "t": [
+   "obj"
+  ]
+ },
+ "gym_set_update": {
+  "k": {
+   "auto_finished": {
+    "t": [
+     "bool"
+    ]
+   },
+   "day_type_id": {
+    "t": [
+     "uuid"
+    ]
+   },
+   "drop_count": {
+    "t": [
+     "number"
+    ]
+   },
+   "exercises": {
+    "e": {
+     "k": {
+      "exercise": {
+       "k": {
+        "archived": {
+         "t": [
+          "bool"
+         ]
+        },
+        "custom": {
+         "t": [
+          "bool"
+         ]
+        },
+        "equipment": {
+         "t": [
+          "str"
+         ]
+        },
+        "id": {
+         "t": [
+          "uuid"
+         ]
+        },
+        "name": {
+         "t": [
+          "str"
+         ]
+        },
+        "primary": {
+         "e": {
+          "t": [
+           "str"
+          ]
+         },
+         "t": [
+          "list"
+         ]
+        },
+        "secondary": {
+         "e": {
+          "t": [
+           "str"
+          ]
+         },
+         "t": [
+          "list"
+         ]
+        }
+       },
+       "t": [
+        "obj"
+       ]
+      },
+      "sets": {
+       "e": {
+        "k": {
+         "drop_of": {
+          "t": [
+           "null",
+           "uuid"
+          ]
+         },
+         "exercise_id": {
+          "t": [
+           "uuid"
+          ]
+         },
+         "id": {
+          "t": [
+           "uuid"
+          ]
+         },
+         "position": {
+          "t": [
+           "number"
+          ]
+         },
+         "reps": {
+          "t": [
+           "number"
+          ]
+         },
+         "reps_left": {
+          "t": [
+           "null",
+           "number"
+          ]
+         },
+         "reps_right": {
+          "t": [
+           "null",
+           "number"
+          ]
+         },
+         "weight": {
+          "t": [
+           "number"
+          ]
+         }
+        },
+        "t": [
+         "obj"
+        ]
+       },
+       "t": [
+        "list"
+       ]
+      }
+     },
+     "t": [
+      "obj"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   },
+   "finished_at": {
+    "t": [
+     "null"
+    ]
+   },
+   "habit_day": {
+    "t": [
+     "date"
+    ]
+   },
+   "id": {
+    "t": [
+     "uuid"
+    ]
+   },
+   "last_set_at": {
+    "t": [
+     "datetime"
+    ]
+   },
+   "minutes": {
+    "t": [
+     "number"
+    ]
+   },
+   "muscle_load": {
+    "k": {
+     "abductors": {
+      "t": [
+       "number"
+      ]
+     },
+     "abs": {
+      "t": [
+       "number"
+      ]
+     },
+     "adductors": {
+      "t": [
+       "number"
+      ]
+     },
+     "biceps": {
+      "t": [
+       "number"
+      ]
+     },
+     "calves": {
+      "t": [
+       "number"
+      ]
+     },
+     "chest": {
+      "t": [
+       "number"
+      ]
+     },
+     "forearms": {
+      "t": [
+       "number"
+      ]
+     },
+     "front_delts": {
+      "t": [
+       "number"
+      ]
+     },
+     "glutes": {
+      "t": [
+       "number"
+      ]
+     },
+     "hamstrings": {
+      "t": [
+       "number"
+      ]
+     },
+     "lats": {
+      "t": [
+       "number"
+      ]
+     },
+     "lower_back": {
+      "t": [
+       "number"
+      ]
+     },
+     "obliques": {
+      "t": [
+       "number"
+      ]
+     },
+     "quads": {
+      "t": [
+       "number"
+      ]
+     },
+     "rear_delts": {
+      "t": [
+       "number"
+      ]
+     },
+     "side_delts": {
+      "t": [
+       "number"
+      ]
+     },
+     "traps": {
+      "t": [
+       "number"
+      ]
+     },
+     "triceps": {
+      "t": [
+       "number"
+      ]
+     },
+     "upper_back": {
+      "t": [
+       "number"
+      ]
+     }
+    },
+    "t": [
+     "obj"
+    ]
+   },
+   "name": {
+    "t": [
+     "str"
+    ]
+   },
+   "note": {
+    "t": [
+     "null"
+    ]
+   },
+   "records": {
+    "t": [
+     "list"
+    ]
+   },
+   "set_count": {
+    "t": [
+     "number"
+    ]
+   },
+   "started_at": {
+    "t": [
+     "datetime"
+    ]
+   },
+   "volume": {
+    "t": [
+     "number"
+    ]
+   }
+  },
+  "t": [
+   "obj"
+  ]
+ },
+ "gym_summary": {
+  "k": {
+   "active": {
+    "k": {
+     "day_type_id": {
+      "t": [
+       "null",
+       "uuid"
+      ]
+     },
+     "id": {
+      "t": [
+       "uuid"
+      ]
+     },
+     "last_set_at": {
+      "t": [
+       "datetime",
+       "null"
+      ]
+     },
+     "minutes": {
+      "t": [
+       "number"
+      ]
+     },
+     "name": {
+      "t": [
+       "str"
+      ]
+     },
+     "set_count": {
+      "t": [
+       "number"
+      ]
+     },
+     "started_at": {
+      "t": [
+       "datetime"
+      ]
+     }
+    },
+    "t": [
+     "null",
+     "obj"
+    ]
+   },
+   "last": {
+    "k": {
+     "habit_day": {
+      "t": [
+       "date"
+      ]
+     },
+     "id": {
+      "t": [
+       "uuid"
+      ]
+     },
+     "name": {
+      "t": [
+       "str"
+      ]
+     }
+    },
+    "t": [
+     "null",
+     "obj"
+    ]
+   },
+   "next_day_type": {
+    "k": {
+     "focus": {
+      "e": {
+       "k": {
+        "area": {
+         "t": [
+          "str"
+         ]
+        },
+        "exercises": {
+         "t": [
+          "number"
+         ]
+        }
+       },
+       "t": [
+        "obj"
+       ]
+      },
+      "t": [
+       "list"
+      ]
+     },
+     "id": {
+      "t": [
+       "uuid"
+      ]
+     },
+     "muscles": {
+      "e": {
+       "t": [
+        "str"
+       ]
+      },
+      "t": [
+       "list"
+      ]
+     },
+     "name": {
+      "t": [
+       "str"
+      ]
+     }
+    },
+    "t": [
+     "obj"
+    ]
+   },
+   "week": {
+    "k": {
+     "minutes": {
+      "t": [
+       "number"
+      ]
+     },
+     "sets": {
+      "t": [
+       "number"
+      ]
+     },
+     "workouts": {
+      "t": [
+       "number"
+      ]
+     }
+    },
+    "t": [
+     "obj"
+    ]
+   }
+  },
+  "t": [
+   "obj"
+  ]
+ },
+ "gym_workout": {
+  "k": {
+   "auto_finished": {
+    "t": [
+     "bool"
+    ]
+   },
+   "day_type_id": {
+    "t": [
+     "uuid"
+    ]
+   },
+   "drop_count": {
+    "t": [
+     "number"
+    ]
+   },
+   "exercises": {
+    "e": {
+     "k": {
+      "exercise": {
+       "k": {
+        "archived": {
+         "t": [
+          "bool"
+         ]
+        },
+        "custom": {
+         "t": [
+          "bool"
+         ]
+        },
+        "equipment": {
+         "t": [
+          "str"
+         ]
+        },
+        "id": {
+         "t": [
+          "uuid"
+         ]
+        },
+        "name": {
+         "t": [
+          "str"
+         ]
+        },
+        "primary": {
+         "e": {
+          "t": [
+           "str"
+          ]
+         },
+         "t": [
+          "list"
+         ]
+        },
+        "secondary": {
+         "e": {
+          "t": [
+           "str"
+          ]
+         },
+         "t": [
+          "list"
+         ]
+        }
+       },
+       "t": [
+        "obj"
+       ]
+      },
+      "sets": {
+       "e": {
+        "k": {
+         "drop_of": {
+          "t": [
+           "null"
+          ]
+         },
+         "exercise_id": {
+          "t": [
+           "uuid"
+          ]
+         },
+         "id": {
+          "t": [
+           "uuid"
+          ]
+         },
+         "position": {
+          "t": [
+           "number"
+          ]
+         },
+         "reps": {
+          "t": [
+           "number"
+          ]
+         },
+         "reps_left": {
+          "t": [
+           "null"
+          ]
+         },
+         "reps_right": {
+          "t": [
+           "null"
+          ]
+         },
+         "weight": {
+          "t": [
+           "number"
+          ]
+         }
+        },
+        "t": [
+         "obj"
+        ]
+       },
+       "t": [
+        "list"
+       ]
+      }
+     },
+     "t": [
+      "obj"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   },
+   "finished_at": {
+    "t": [
+     "datetime"
+    ]
+   },
+   "habit_day": {
+    "t": [
+     "date"
+    ]
+   },
+   "id": {
+    "t": [
+     "uuid"
+    ]
+   },
+   "last_set_at": {
+    "t": [
+     "datetime"
+    ]
+   },
+   "minutes": {
+    "t": [
+     "number"
+    ]
+   },
+   "muscle_load": {
+    "k": {
+     "abductors": {
+      "t": [
+       "number"
+      ]
+     },
+     "abs": {
+      "t": [
+       "number"
+      ]
+     },
+     "adductors": {
+      "t": [
+       "number"
+      ]
+     },
+     "biceps": {
+      "t": [
+       "number"
+      ]
+     },
+     "calves": {
+      "t": [
+       "number"
+      ]
+     },
+     "chest": {
+      "t": [
+       "number"
+      ]
+     },
+     "forearms": {
+      "t": [
+       "number"
+      ]
+     },
+     "front_delts": {
+      "t": [
+       "number"
+      ]
+     },
+     "glutes": {
+      "t": [
+       "number"
+      ]
+     },
+     "hamstrings": {
+      "t": [
+       "number"
+      ]
+     },
+     "lats": {
+      "t": [
+       "number"
+      ]
+     },
+     "lower_back": {
+      "t": [
+       "number"
+      ]
+     },
+     "obliques": {
+      "t": [
+       "number"
+      ]
+     },
+     "quads": {
+      "t": [
+       "number"
+      ]
+     },
+     "rear_delts": {
+      "t": [
+       "number"
+      ]
+     },
+     "side_delts": {
+      "t": [
+       "number"
+      ]
+     },
+     "traps": {
+      "t": [
+       "number"
+      ]
+     },
+     "triceps": {
+      "t": [
+       "number"
+      ]
+     },
+     "upper_back": {
+      "t": [
+       "number"
+      ]
+     }
+    },
+    "t": [
+     "obj"
+    ]
+   },
+   "name": {
+    "t": [
+     "str"
+    ]
+   },
+   "note": {
+    "t": [
+     "null"
+    ]
+   },
+   "records": {
+    "e": {
+     "k": {
+      "e1rm": {
+       "t": [
+        "number"
+       ]
+      },
+      "exercise_id": {
+       "t": [
+        "uuid"
+       ]
+      },
+      "kind": {
+       "t": [
+        "str"
+       ]
+      },
+      "reps": {
+       "t": [
+        "number"
+       ]
+      },
+      "reps_left": {
+       "t": [
+        "null"
+       ]
+      },
+      "reps_right": {
+       "t": [
+        "null"
+       ]
+      },
+      "set_id": {
+       "t": [
+        "uuid"
+       ]
+      },
+      "weight": {
+       "t": [
+        "number"
+       ]
+      }
+     },
+     "t": [
+      "obj"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   },
+   "set_count": {
+    "t": [
+     "number"
+    ]
+   },
+   "started_at": {
+    "t": [
+     "datetime"
+    ]
+   },
+   "volume": {
+    "t": [
+     "number"
+    ]
+   }
+  },
+  "t": [
+   "obj"
+  ]
+ },
+ "gym_workout_delete": {
+  "k": {
+   "deleted": {
+    "t": [
+     "bool"
+    ]
+   }
+  },
+  "t": [
+   "obj"
+  ]
+ },
+ "gym_workout_start": {
+  "k": {
+   "auto_finished": {
+    "t": [
+     "bool"
+    ]
+   },
+   "day_type_id": {
+    "t": [
+     "null",
+     "uuid"
+    ]
+   },
+   "drop_count": {
+    "t": [
+     "number"
+    ]
+   },
+   "exercises": {
+    "t": [
+     "list"
+    ]
+   },
+   "finished_at": {
+    "t": [
+     "null"
+    ]
+   },
+   "habit_day": {
+    "t": [
+     "date"
+    ]
+   },
+   "id": {
+    "t": [
+     "uuid"
+    ]
+   },
+   "last_set_at": {
+    "t": [
+     "null"
+    ]
+   },
+   "minutes": {
+    "t": [
+     "number"
+    ]
+   },
+   "muscle_load": {
+    "k": {
+     "abductors": {
+      "t": [
+       "number"
+      ]
+     },
+     "abs": {
+      "t": [
+       "number"
+      ]
+     },
+     "adductors": {
+      "t": [
+       "number"
+      ]
+     },
+     "biceps": {
+      "t": [
+       "number"
+      ]
+     },
+     "calves": {
+      "t": [
+       "number"
+      ]
+     },
+     "chest": {
+      "t": [
+       "number"
+      ]
+     },
+     "forearms": {
+      "t": [
+       "number"
+      ]
+     },
+     "front_delts": {
+      "t": [
+       "number"
+      ]
+     },
+     "glutes": {
+      "t": [
+       "number"
+      ]
+     },
+     "hamstrings": {
+      "t": [
+       "number"
+      ]
+     },
+     "lats": {
+      "t": [
+       "number"
+      ]
+     },
+     "lower_back": {
+      "t": [
+       "number"
+      ]
+     },
+     "obliques": {
+      "t": [
+       "number"
+      ]
+     },
+     "quads": {
+      "t": [
+       "number"
+      ]
+     },
+     "rear_delts": {
+      "t": [
+       "number"
+      ]
+     },
+     "side_delts": {
+      "t": [
+       "number"
+      ]
+     },
+     "traps": {
+      "t": [
+       "number"
+      ]
+     },
+     "triceps": {
+      "t": [
+       "number"
+      ]
+     },
+     "upper_back": {
+      "t": [
+       "number"
+      ]
+     }
+    },
+    "t": [
+     "obj"
+    ]
+   },
+   "name": {
+    "t": [
+     "str"
+    ]
+   },
+   "note": {
+    "t": [
+     "null"
+    ]
+   },
+   "records": {
+    "t": [
+     "list"
+    ]
+   },
+   "set_count": {
+    "t": [
+     "number"
+    ]
+   },
+   "started_at": {
+    "t": [
+     "datetime"
+    ]
+   },
+   "volume": {
+    "t": [
+     "number"
+    ]
+   }
+  },
+  "t": [
+   "obj"
+  ]
+ },
+ "gym_workout_update": {
+  "k": {
+   "auto_finished": {
+    "t": [
+     "bool"
+    ]
+   },
+   "day_type_id": {
+    "t": [
+     "null",
+     "uuid"
+    ]
+   },
+   "drop_count": {
+    "t": [
+     "number"
+    ]
+   },
+   "exercises": {
+    "e": {
+     "k": {
+      "exercise": {
+       "k": {
+        "archived": {
+         "t": [
+          "bool"
+         ]
+        },
+        "custom": {
+         "t": [
+          "bool"
+         ]
+        },
+        "equipment": {
+         "t": [
+          "str"
+         ]
+        },
+        "id": {
+         "t": [
+          "uuid"
+         ]
+        },
+        "name": {
+         "t": [
+          "str"
+         ]
+        },
+        "primary": {
+         "e": {
+          "t": [
+           "str"
+          ]
+         },
+         "t": [
+          "list"
+         ]
+        },
+        "secondary": {
+         "e": {
+          "t": [
+           "str"
+          ]
+         },
+         "t": [
+          "list"
+         ]
+        }
+       },
+       "t": [
+        "obj"
+       ]
+      },
+      "sets": {
+       "e": {
+        "k": {
+         "drop_of": {
+          "t": [
+           "null",
+           "uuid"
+          ]
+         },
+         "exercise_id": {
+          "t": [
+           "uuid"
+          ]
+         },
+         "id": {
+          "t": [
+           "uuid"
+          ]
+         },
+         "position": {
+          "t": [
+           "number"
+          ]
+         },
+         "reps": {
+          "t": [
+           "number"
+          ]
+         },
+         "reps_left": {
+          "t": [
+           "null",
+           "number"
+          ]
+         },
+         "reps_right": {
+          "t": [
+           "null",
+           "number"
+          ]
+         },
+         "weight": {
+          "t": [
+           "number"
+          ]
+         }
+        },
+        "t": [
+         "obj"
+        ]
+       },
+       "t": [
+        "list"
+       ]
+      }
+     },
+     "t": [
+      "obj"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   },
+   "finished_at": {
+    "t": [
+     "datetime",
+     "null"
+    ]
+   },
+   "habit_day": {
+    "t": [
+     "date"
+    ]
+   },
+   "id": {
+    "t": [
+     "uuid"
+    ]
+   },
+   "last_set_at": {
+    "t": [
+     "datetime",
+     "null"
+    ]
+   },
+   "minutes": {
+    "t": [
+     "number"
+    ]
+   },
+   "muscle_load": {
+    "k": {
+     "abductors": {
+      "t": [
+       "number"
+      ]
+     },
+     "abs": {
+      "t": [
+       "number"
+      ]
+     },
+     "adductors": {
+      "t": [
+       "number"
+      ]
+     },
+     "biceps": {
+      "t": [
+       "number"
+      ]
+     },
+     "calves": {
+      "t": [
+       "number"
+      ]
+     },
+     "chest": {
+      "t": [
+       "number"
+      ]
+     },
+     "forearms": {
+      "t": [
+       "number"
+      ]
+     },
+     "front_delts": {
+      "t": [
+       "number"
+      ]
+     },
+     "glutes": {
+      "t": [
+       "number"
+      ]
+     },
+     "hamstrings": {
+      "t": [
+       "number"
+      ]
+     },
+     "lats": {
+      "t": [
+       "number"
+      ]
+     },
+     "lower_back": {
+      "t": [
+       "number"
+      ]
+     },
+     "obliques": {
+      "t": [
+       "number"
+      ]
+     },
+     "quads": {
+      "t": [
+       "number"
+      ]
+     },
+     "rear_delts": {
+      "t": [
+       "number"
+      ]
+     },
+     "side_delts": {
+      "t": [
+       "number"
+      ]
+     },
+     "traps": {
+      "t": [
+       "number"
+      ]
+     },
+     "triceps": {
+      "t": [
+       "number"
+      ]
+     },
+     "upper_back": {
+      "t": [
+       "number"
+      ]
+     }
+    },
+    "t": [
+     "obj"
+    ]
+   },
+   "name": {
+    "t": [
+     "str"
+    ]
+   },
+   "note": {
+    "t": [
+     "null",
+     "str"
+    ]
+   },
+   "records": {
+    "e": {
+     "k": {
+      "e1rm": {
+       "t": [
+        "number"
+       ]
+      },
+      "exercise_id": {
+       "t": [
+        "uuid"
+       ]
+      },
+      "kind": {
+       "t": [
+        "str"
+       ]
+      },
+      "reps": {
+       "t": [
+        "number"
+       ]
+      },
+      "reps_left": {
+       "t": [
+        "null"
+       ]
+      },
+      "reps_right": {
+       "t": [
+        "null"
+       ]
+      },
+      "set_id": {
+       "t": [
+        "uuid"
+       ]
+      },
+      "weight": {
+       "t": [
+        "number"
+       ]
+      }
+     },
+     "t": [
+      "obj"
+     ]
+    },
+    "t": [
+     "list"
+    ]
+   },
+   "set_count": {
+    "t": [
+     "number"
+    ]
+   },
+   "started_at": {
+    "t": [
+     "datetime"
+    ]
+   },
+   "volume": {
+    "t": [
+     "number"
+    ]
+   }
+  },
+  "t": [
+   "obj"
+  ]
+ }
+}

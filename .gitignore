@@ -1,0 +1,78 @@
+# Secrets and local environment files
+.env
+.env.*
+!.env.example
+secrets.yaml
+**/secrets.yaml
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.mobileprovision
+
+# Home Assistant runtime-managed state and databases
+homeassistant/.storage/
+homeassistant/deps/
+homeassistant/tts/
+homeassistant/backups/
+homeassistant/*.db
+homeassistant/*.db-*
+homeassistant/home-assistant.log*
+
+# Databases, backups, personal exports, and runtime data
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.dump
+*.backup
+*.bak
+backups/
+data/
+exports/
+
+# Logs and temporary files
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+*.swp
+*.swo
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Node and frontend tooling
+node_modules/
+dist/
+build/
+.next/
+.vite/
+coverage/
+
+# Infrastructure local state
+*.tfstate
+*.tfstate.*
+.terraform/
+docker-compose.override.yml
+compose.override.yaml
+
+
+# Editors and operating systems
+.DS_Store
+.idea/
+.vscode/
+*~
+
+
+# The built demo (scripts/build-demo.sh)
+_site/

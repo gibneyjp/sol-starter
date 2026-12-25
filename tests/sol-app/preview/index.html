@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sol: demo with invented data</title>
+<!-- Icons only; Home Assistant supplies its own in the real app. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
+<!-- The same self-hosted fonts the app registers from /local/fonts/ in Home Assistant. There is no
+     /local/ here, so the page declares them first and the app's own registration skips them. -->
+<style>
+@font-face { font-family: "Fredoka"; src: url("../../../homeassistant/www/fonts/fredoka-latin.woff2") format("woff2"); font-weight: 500 700; font-display: swap; }
+@font-face { font-family: "Nunito"; src: url("../../../homeassistant/www/fonts/nunito-latin.woff2") format("woff2"); font-weight: 600 800; font-display: swap; }
+</style>
+<style>html, body { margin: 0; height: 100%; background: #070b1e; } html.light, html.light body { background: #fff1c9; }</style>
+<script>
+  // ?slow shows the loading placeholders, so the saved day must not open first. The other modes
+  // forget it too, so ?busy never opens on the plain fixture's day (and the other way round).
+  // ?keepcache keeps it: a cold open over a saved dashboard, as the Companion app's web view
+  // reload is.
+  try {
+    if (!/[?&]keepcache(&|$)/.test(location.search)) localStorage.removeItem("sol-app:cache");
+    else window.__cacheKept = Boolean(localStorage.getItem("sol-app:cache"));
+  } catch (_) {}
+  // A deep link (?tab, ?open, ?scroll) starts from the app's defaults, not the tab the last visit
+  // saved, so the same URL always gives the same screen.
+  try {
+    if (/[?&](tab|open|scroll)=/.test(location.search)) {
+      localStorage.removeItem("sol-app:tab");
+      sessionStorage.removeItem("sol-app:scroll"); // each page's remembered place (panel/nav.js)
+    }
+  } catch (_) {}
+  // A fake microphone and MediaRecorder, for the capture demos. ?fakemic installs them here,
+  // before the app's element is connected, so a fresh load of ?capture=voice uses them;
+  // ?fakemic=refuse refuses the microphone. window.__mic counts calls and records when they came.
+  window.__fakeMic = (refuse = false) => {
+    const mic = (window.__mic = { calls: 0, recorders: 0, refuse, log: [] });
+    const panelNow = () => document.getElementById("panel");
+    Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia: async () => {
+      mic.calls += 1;
+      const p = panelNow();
+      mic.log.push({ at: "getUserMedia", hass: Boolean(p?._hass), data: Boolean(p?._data), sheet: p?._sheet?.kind || null });
+      await new Promise((r) => setTimeout(r, 50));
+      if (mic.refuse) throw Object.assign(new Error("refused"), { name: "NotAllowedError" });
+      return { getTracks: () => [{ stop() {} }] };
+    } } });
+    window.MediaRecorder = class {
+      static isTypeSupported(t) { return t === "audio/mp4"; }
+      constructor(s, o) { mic.recorders += 1; this.state = "inactive"; this.mimeType = o?.mimeType || "audio/mp4"; }
+      start() { this.state = "recording"; }
+      stop() {
+        this.state = "inactive";
+        this.ondataavailable?.({ data: new Blob(["x".repeat(2000)], { type: this.mimeType }) });
+        setTimeout(() => this.onstop?.(), 0);
+      }
+    };
+    return mic;
+  };
+  {
+    const m = /[?&]fakemic(?:=([^&]*))?(?:&|$)/.exec(location.search);
+    if (m) window.__fakeMic(m[1] === "refuse");
+  }
+  // Stand-in for Home Assistant's <ha-icon>. The glyph is a block of exactly --mdc-icon-size, like
+  // the real icon's SVG, so the surrounding line height never makes a chip taller than on the phone.
+  customElements.define("ha-icon", class extends HTMLElement {
+    static get observedAttributes() { return ["icon"]; }
+    connectedCallback() { this.draw(); }
+    attributeChangedCallback() { this.draw(); }
+    draw() {
+      if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+      const name = (this.getAttribute("icon") || "").replace("mdi:", "");
+      this.shadowRoot.innerHTML = `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css"><i class="mdi mdi-${name}" style="display:block;font-size:var(--mdc-icon-size,24px);line-height:1;height:var(--mdc-icon-size,24px)"></i>`;
+    }
+  });
+</script>
+</head>
+<body>
+<sol-app-panel id="panel"></sol-app-panel>
+<script type="module">
+  // Preview of the Sol app against invented data, with a fake Home Assistant. Every call the
+  // app makes is logged in window.CALLS. The theme follows the sun.sun entity like the app does:
+  // ?light is midday, ?dusk 30 minutes after sunset (still light), ?dark or no flag 3 AM (dark);
+  // ?sun=none removes sun.sun so Home Assistant's own dark mode decides (dark, light with ?light).
+  // ?fail to make loads fail (?failcmd, ?hang, ?lag and ?offline for commands: see `net` below),
+  // ?busy for a full day (19 attention items, many habits and tasks), ?slow to keep the first
+  // load waiting (the loading placeholders), ?critical for an overdue backup, ?nochat for an
+  // integration without the chat commands, ?bare for the app's own default config (no rooms set).
+  // No Home Assistant and no backend are needed. Serve the repository root with any static server
+  // (python3 -m http.server) and open tests/sol-app/preview/; every path here is relative, so a
+  // subfolder works too.
+  // Loaded with a fresh query each time: Safari and the browser pane kept serving a cached app or
+  // fixtures file after a rebuild (static imports are cached heuristically).
+  const bust = `?t=${Date.now()}`;
+  // ?keepcache: every toast from the panel's first moment is kept in window.__toasts (a cold open
+  // can toast while connecting, before the page below runs).
+  if (new URLSearchParams(location.search).has("keepcache")) {
+    window.__toasts = [];
+    const define = customElements.define.bind(customElements);
+    customElements.define = (name, cls, ...rest) => {
+      const show = cls.prototype._showToast;
+      if (name === "sol-app-panel" && show) cls.prototype._showToast = function (msg, ...a) { window.__toasts.push(String(msg)); return show.call(this, msg, ...a); };
+      return define(name, cls, ...rest);
+    };
+  }
+  const app = await import(`../../../homeassistant/www/sol-app.js${bust}`);
+  const fixtures = await import(`./fixtures.js${bust}`);
+  // The app's own read list (logic.js isRead) for the checks' "sent no write" tests. The preview can
+  // be published without the app's source next to it, so the built file supplies it.
+  const { solAppLogic: appLogic } = app;
+  const onlyRead = (type) => appLogic.isRead(type);
+  // Gym: every sol_habits/gym* command answered by an in-memory fake with 8 weeks of invented
+  // history (gym-fake.js). ?gymempty: no history yet. ?gymactive: a Push workout already in
+  // progress. ?gymstale: that workout (with ?gymactive) had its last set 3.5 hours ago, and the
+  // newest finished one was finished automatically. ?gymlong, ?gymearly: 16 or 3 weeks of history
+  // (gym-history.js). Older integrations, which the app copes with: ?nogym (no Gym commands at
+  // all), ?gymold (no archive, last sets, bests, drop sets or set log), ?gymnolog (no set log).
+  // ?fail fails `gym` too; ?failcmd=gym_set_add (any command without its prefix), ?hang and ?lag
+  // work as for the other commands.
+  const { createGymFake } = await import(`./gym-fake.js${bust}`);
+  // Deep work: every sol_habits/deep_work* command answered by an in-memory fake that follows the
+  // Habit API's rules (dw-fake.js). ?dw=<mode>: "empty" (nothing yet), "running" (a session started
+  // 1 h 40 min ago), "short" (one started 6 minutes ago, by focus mode), "reflect" (a finished
+  // session waiting for its reflection), "endtime" (yesterday's session never stopped), "list" (a
+  // running session with a three-item checklist); without it, one reflected session this morning.
+  // Older integrations: ?dwold (no checklists), ?nodw (no deep work commands).
+  // ?reflect=deep-work is the phone reminder's link, handled by the app itself.
+  const { createDwFake } = await import(`./dw-fake.js${bust}`);
+  // Week in review: weekly_review, month_grades and food_week for a given `day` (wr-fake.js);
+  // ?weekhist gives deep work sessions on most of the last 13 days; ?dwhist adds 8 weeks before
+  // them (Deep work trends).
+  const { createWrFake } = await import(`./wr-fake.js${bust}`);
+  // Travel mode (tv-fake.js): off here, ?travel=on while it is on, ?notravel an integration
+  // without it.
+  const { createTvFake } = await import(`./tv-fake.js${bust}`);
+  // Money: sol_habits/finance answered by fn-fake.js.
+  // ?fn=off (Sure not connected), ?fn=down (Sure unreachable), ?fn=stale (old numbers),
+  // ?fn=syncing; ?nofn: the command is unknown.
+  const { createFnFake } = await import(`./fn-fake.js${bust}`);
+  // Money analytics: sol_habits/finance_analytics answered by fa-fake.js. ?fa=thin (no
+  // full month yet), ?fa=off, ?fa=down, ?fa=stale, ?fa=empty; ?nofa: the command is unknown.
+  const { createFaFake } = await import(`./fa-fake.js${bust}`);
+
+  const CALLS = (window.CALLS = []);
+  // Haptics the app played, in order (panel _haptic -> Home Assistant's `haptic` window event,
+  // which the companion app turns into a real iOS haptic). A tester asserts the sequence, e.g.
+  // window.__haptics.slice(-2) deep-equals ["light", "success"]; reset with window.__haptics = [].
+  window.__haptics = [];
+  window.addEventListener("haptic", (e) => window.__haptics.push(e.detail));
+  const params = new URLSearchParams(location.search);
+  const set = params.has("busy") ? fixtures.busy : fixtures;
+  const { grades, week } = fixtures;
+  const { dashboard, events, states } = set;
+  // ?longroutine: the Wake up routine has five steps still to do (the player's quick-Done demos).
+  if (params.has("longroutine") && dashboard.routines?.[0]) {
+    const r = dashboard.routines[0];
+    const base = r.steps[r.steps.length - 1].step_id.slice(0, -3);
+    for (const [n, name] of [[213, "Drink water"], [214, "Make the bed"], [215, "Get dressed"]]) r.steps.push({ step_id: `${base}${n}`, name, minimum_name: null, done: false, completion: null });
+    r.total_steps = r.steps.length;
+  }
+  // A date's own UTC offset, "-05:00", in the browser's zone.
+  const zone = (d) => { const m = -d.getTimezoneOffset(); const p = (n) => String(Math.floor(Math.abs(n))).padStart(2, "0"); return `${m < 0 ? "-" : "+"}${p(m / 60)}:${p(m % 60)}`; };
+  let current = structuredClone(states);
+  if (params.get("sun") === "none") delete current["sun.sun"];
+  else current["sun.sun"] = fixtures.sunState(params.has("light") ? "day" : params.has("dusk") ? "dusk" : "night");
+  // ?gymlive: Home Assistant has the optional script.sol_gym_live (panel/gym-live.js); its calls are
+  // logged in CALLS as call_service messages.
+  if (params.has("gymlive")) current["script.sol_gym_live"] = { entity_id: "script.sol_gym_live", state: "off", attributes: {} };
+  if (params.has("critical")) current["binary_sensor.backup_current"] = { entity_id: "binary_sensor.backup_current", state: "off", attributes: {} };
+  // Network faults for testing writes (commands as well as loads), all changeable at run time
+  // through window.previewNet:
+  //   ?lag=800                every callWS and callService answers after 800 ms (default: 120 ms
+  //                           for callWS, none for callService)
+  //   ?failcmd=action,task_reschedule@2,homeassistant.turn_on
+  //                           those commands fail with "Connection lost": a sol_habits/ type
+  //                           without its prefix, or domain.service; "@2" fails only the 2nd call
+  //                           of that type (counted from page load)
+  //   ?hang=action            those commands never answer (the app's own timeout ends them)
+  //   ?offline                hass.connection.connected is false (the app refuses writes at once)
+  //   previewNet.slow         (run time only) { type: ms } extra lag for that command
+  //   previewNet.hold         (run time only) { type: promise }: that command answers once the
+  //                           promise settles (a demo that must see a loading state releases it)
+  // ?slowmo=8 (see the demo block at the end) also stretches the network lag by the same factor,
+  // so a command still answers at the same point of the slowed motion.
+  const SLOW = Math.max(1, Number(params.get("slowmo")) || 1);
+  const net = (window.previewNet = {
+    lag: (Number(params.get("lag")) || 120) * SLOW,
+    serviceLag: (Number(params.get("lag")) || 0) * SLOW,
+    fail: (params.get("failcmd") || "").split(",").filter(Boolean),
+    hang: (params.get("hang") || "").split(",").filter(Boolean),
+    offline: params.has("offline"),
+    slow: {},
+    hold: {},
+    seen: {},
+  });
+  const netFault = async (name, lag) => {
+    // The call's own number, taken now: calls of one type can overlap while they wait out the lag.
+    const nth = (net.seen[name] = (net.seen[name] || 0) + 1);
+    if (lag > 0) await new Promise((r) => setTimeout(r, lag));
+    if (net.slow[name] > 0) await new Promise((r) => setTimeout(r, net.slow[name]));
+    if (net.hold[name]) await net.hold[name];
+    if (net.hang.includes(name)) await new Promise(() => {});
+    if (net.fail.some((f) => { const [n, at] = f.split("@"); return n === name && (!at || Number(at) === nth); })) throw new Error("Connection lost");
+  };
+  const connection = { get connected() { return !net.offline; }, addEventListener() {}, removeEventListener() {} };
+  let firstLoad = true;
+  const doneTasks = new Map();
+  const panel = document.getElementById("panel");
+  const dwFake = (window.previewDw = createDwFake({ mode: params.get("dw") || "", history: params.has("weekhist") || params.has("dwhist"), weeks: params.has("dwhist") ? 8 : 0, legacy: params.has("dwold") }));
+  const wrFake = createWrFake({ week, grades, today: grades.current_day });
+  const tvFake = params.has("notravel") ? null : createTvFake({ dashboard, on: params.get("travel") === "on" });
+  const fnFake = (window.previewFn = createFnFake({ mode: params.get("fn") || "" }));
+  const faFake = (window.previewFa = createFaFake({ mode: params.get("fa") || "" }));
+  const gymFake = (window.previewGym = createGymFake({ today: dashboard.habit_day.current_day, empty: params.has("gymempty"), active: params.has("gymactive"), stale: params.has("gymstale"), old: params.has("gymold") }));
+
+  // Sol chat: a multi-day invented history kept in `chatStore`. The dashboard sends the 20 newest
+  // (like the integration); sol_habits/inbox_day sends one whole day and the list of days. Today
+  // has a settled message and one needing review, yesterday is busy (26 messages), two days ago
+  // has one waiting for review, and older days have a few. capture_text and capture_voice add
+  // entries that go queued → leased → answered over ~10 s, so the thinking state shows.
+  // ?nochat: the integration predates the chat commands (capture_text and inbox_day unknown, so
+  // the app falls back to tasks and to the dashboard's entries). window.previewNextDay() moves the
+  // Sol day on, as at 4 AM.
+  const ago = (min) => new Date(Date.now() - min * 60_000).toISOString();
+  const chatId = (n) => `00000000-0000-4000-8000-${String(900 + n).padStart(12, "0")}`;
+  const dayIso = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString("en-CA"); };
+  const atDay = (n, h, m) => { const d = new Date(); d.setDate(d.getDate() + n); d.setHours(h, m, 0, 0); return d.toISOString(); };
+  const today0 = dashboard.habit_day.current_day;
+  const settled = (n, dayN, h, m, text, proposals) => ({ id: chatId(n), content_type: "text/plain", habit_day: dayIso(dayN), captured_at: atDay(dayN, h, m), status: "transcribed", attempt_count: 1, transcript: text, proposals });
+  const busyDay = [
+    "Walked to class", "Had eggs and toast for breakfast", "Remind me to email the advisor", "Drank a big glass of water", "Read 15 pages",
+    "Lunch was a turkey sandwich", "Feeling a bit tired today", "Call the dentist Thursday", "Stretched for ten minutes", "Coffee at 2",
+    "Finished the problem set", "Pick up printer paper", "Gym: legs, 45 minutes", "Dinner was pasta and salad", "Watched one episode",
+    "Need to renew the parking permit", "Meditated for 5 minutes", "Texted mom back", "Packed my bag for tomorrow", "Laundry is done",
+    "Snack: an apple and peanut butter", "Plan: study chem Saturday morning", "Tidied the desk", "Charged the headphones", "Journal: good day overall",
+    "Lights out at 11",
+  ].map((text, i) => settled(100 + i, -1, 7 + Math.floor(i * 0.6), (i * 17) % 60, text, /breakfast|Lunch|Dinner|Snack/.test(text)
+    // Meals became meal items (the chat's recent-meal chips come from these).
+    ? [{ kind: "meal_item", meal_type: (text.match(/breakfast|lunch|dinner|snack/i)[0].toLowerCase().replace("snack", "snacks")), spoken: text, match: { name: text.split(" ").slice(-2).join(" ") }, quantity: 1, unit: "serving", state: "applied" }]
+    : i % 5 === 2
+    ? [{ kind: "task", title: text.replace(/^(Remind me to |Need to )/, ""), due_date: dayIso(i % 2 ? 1 : 4), state: "applied" }]
+    : i % 4 === 0 ? [{ kind: "note", text, state: "noted" }] : [{ kind: "habit_completion", habit_name: text.split(" ").slice(0, 2).join(" "), completion: "full", state: "applied" }]));
+  const chatStore = [
+    // The fixture's own notes, moved to "just now" so they never sit after a message sent today.
+    ...(dashboard.inbox || []).map((e, i) => ({ ...e, captured_at: ago(20 + i * 5), habit_day: e.habit_day || today0, content_type: e.content_type || "audio/webm" })),
+    { id: chatId(1), content_type: "text/plain", habit_day: today0, captured_at: ago(50), status: "transcribed", attempt_count: 1, transcript: "Did my morning stretch and drank two glasses of water",
+      proposals: [{ kind: "habit_completion", habit_name: "Morning stretch", completion: "full", state: "applied" }, { kind: "note", text: "Two glasses of water", state: "noted" }] },
+    ...busyDay,
+    { id: chatId(200), content_type: "text/plain", habit_day: dayIso(-2), captured_at: atDay(-2, 18, 40), status: "review_required", attempt_count: 1, transcript: "Sign up for the 5k next month and buy running shoes",
+      proposals: [{ kind: "task", title: "Sign up for the 5k", due_date: dayIso(3), state: "needs_review", review_reason: "Is next month right?" }, { kind: "task", title: "Buy running shoes", due_date: null, state: "applied" }] },
+    settled(201, -2, 9, 12, "Walked 20 minutes", [{ kind: "habit_completion", habit_name: "Morning walk", completion: "full", state: "applied" }]),
+    settled(300, -4, 8, 30, "Overslept, skipped the walk", []),
+    settled(301, -4, 12, 5, "Long message test: " + "I had a really long day and want to write down everything that happened so I don't forget it later. ".repeat(6), [{ kind: "note", text: "Long day", state: "noted" }]),
+    settled(302, -4, 21, 15, "Read before bed", [{ kind: "habit_completion", habit_name: "Read", completion: "minimum", state: "applied" }]),
+    settled(400, -6, 17, 0, "Pick up dry cleaning", [{ kind: "task", title: "Pick up dry cleaning", due_date: dayIso(-5), state: "applied" }]),
+  ];
+  const newest = () => chatStore.slice().sort((a, b) => Date.parse(b.captured_at) - Date.parse(a.captured_at));
+  const syncInbox = () => { dashboard.inbox = newest().slice(0, 20); };
+  syncInbox();
+  window.previewNextDay = () => {
+    const d = new Date(`${dashboard.habit_day.current_day}T12:00:00`);
+    d.setDate(d.getDate() + 1);
+    dashboard.habit_day = { ...dashboard.habit_day, day: d.toLocaleDateString("en-CA"), current_day: d.toLocaleDateString("en-CA") };
+    panel.hass = hass();
+    return dashboard.habit_day.current_day;
+  };
+  let chatSeq = 10;
+  const chatEntry = (fields) => {
+    const entry = { id: chatId(chatSeq++), habit_day: dashboard.habit_day.current_day, captured_at: new Date().toISOString(), status: "queued", attempt_count: 0, proposals: [], ...fields };
+    chatStore.push(entry);
+    syncInbox();
+    setTimeout(() => Object.assign(entry, { status: "leased", attempt_count: 1 }), 4000);
+    setTimeout(() => Object.assign(entry, {
+      status: "review_required",
+      transcript: entry.transcript || "Call the plumber tomorrow",
+      proposals: [{ kind: "task", title: (entry.transcript || "Call the plumber").slice(0, 60), due_date: dayIso(1), state: "needs_review" }, { kind: "note", text: "Felt good today", state: "noted" }],
+    }), 10000);
+    return structuredClone(entry);
+  };
+
+  const hass = () => ({
+    states: current,
+    themes: { darkMode: !params.has("light") },
+    config: { time_zone: fixtures.timezone },
+    connection,
+    formatEntityState: (s) => {
+      const n = Number(s.state);
+      return Number.isFinite(n) ? `${Math.round(n)}${s.attributes.unit_of_measurement || ""}` : s.state;
+    },
+    async callWS(msg) {
+      CALLS.push(msg);
+      // The dashboard is read when the request arrives, as in the real backend: with ?lag, a change that
+      // lands while it travels back is not in it (what the app's stale-answer guard is for).
+      syncInbox();
+      const snapshot = msg.type === "sol_habits/dashboard" ? structuredClone(dashboard) : null;
+      await netFault(String(msg.type).replace(/^sol_habits\//, ""), net.lag);
+      if (params.has("fail") && ["sol_habits/dashboard", "sol_habits/inbox_day", "sol_habits/gym", "sol_habits/deep_work"].includes(msg.type)) throw new Error("Connection lost");
+      // A script call sent over the connection (gym live): logged above, answered at once.
+      if (msg.type === "call_service") return { context: { id: "preview" } };
+      // Deep work: the fake above, or "unknown command" for every deep work command with ?nodw.
+      if (/^sol_habits\/deep_work/.test(msg.type)) {
+        if (params.has("nodw")) throw { code: "unknown_command", message: "Unknown command." };
+        return dwFake.handle(msg);
+      }
+      // Travel mode: the fake above, or "unknown command" with ?notravel.
+      if (/^sol_habits\/travel/.test(msg.type)) {
+        if (!tvFake) throw { code: "unknown_command", message: "Unknown command." };
+        return tvFake.handle(msg);
+      }
+      // Finance: the fake above, or "unknown command" with ?nofn.
+      if (msg.type === "sol_habits/finance") {
+        if (params.has("nofn")) throw { code: "unknown_command", message: "Unknown command." };
+        return fnFake.handle(msg);
+      }
+      // Money analytics: the fake above, or "unknown command" with ?nofa (or ?nofn).
+      if (msg.type === "sol_habits/finance_analytics") {
+        if (params.has("nofa") || params.has("nofn")) throw { code: "unknown_command", message: "Unknown command." };
+        return faFake.handle(msg);
+      }
+      // Gym: the fake above, or "unknown command" for every gym command with ?nogym.
+      if (/^sol_habits\/gym/.test(msg.type)) {
+        if (params.has("nogym")) throw { code: "unknown_command", message: "Unknown command." };
+        return gymFake.handle(msg);
+      }
+      if (msg.type === "sol_habits/dashboard") {
+        if (params.has("slow") && firstLoad) await new Promise((r) => setTimeout(r, 4000));
+        firstLoad = false;
+        // The dashboard's `gym`: absent with ?nogym or ?gymold, as from an older backend.
+        const gym = params.has("nogym") ? null : gymFake.summary();
+        if (gym) snapshot.gym = gym;
+        // An older backend without "Done earlier…" (no habit_day.features).
+        if (params.has("nobackdate")) delete snapshot.habit_day.features;
+        // The lean dashboard and "unchanged" answers, as the integration answers them
+        // (websocket.py websocket_dashboard; tests/sol-app/dashboard-contract.json). ?oldha is an
+        // integration from before them, which refuses the keys as Home Assistant's schema does.
+        if (msg.lean || msg.known) {
+          if (params.has("oldha")) throw { code: "invalid_format", message: `extra keys not allowed @ data['${msg.lean ? "lean" : "known"}']` };
+          if (msg.lean) {
+            const needs = (e) => e.status === "review_required" || (e.proposals || []).some((p) => p.state === "needs_review" && p.kind !== "meal_item");
+            snapshot.inbox = { lean: true, items: (Array.isArray(snapshot.inbox) ? snapshot.inbox : []).filter(needs) };
+            snapshot.deep_work = params.has("nodw") || msg.day ? null : dwFake.handle({ type: "sol_habits/deep_work" });
+          }
+          const fingerprint = (value) => { let h = 5381; for (const ch of JSON.stringify(value ?? null)) h = (Math.imul(h, 33) ^ ch.charCodeAt(0)) >>> 0; return h.toString(16); };
+          const { deep_work, ...rest } = snapshot;
+          const main = fingerprint([Boolean(msg.lean), msg.day || null, rest]);
+          const version = `${main}.${fingerprint(deep_work)}`;
+          if (msg.known === version) return { unchanged: true, version };
+          if (String(msg.known || "").split(".")[0] === main) return { unchanged: true, version, deep_work };
+          return { ...snapshot, version };
+        }
+        return snapshot;
+      }
+      if (msg.type === "sol_habits/inbox_day") {
+        if (params.has("nochat")) throw { code: "unknown_command", message: "Unknown command." };
+        if (params.has("slow")) await new Promise((r) => setTimeout(r, 1500));
+        const day = msg.day || dashboard.habit_day.current_day;
+        const byDay = new Map();
+        for (const e of chatStore) {
+          const row = byDay.get(e.habit_day) || { day: e.habit_day, count: 0, needs_review: 0 };
+          row.count += 1;
+          if (e.status === "review_required") row.needs_review += 1;
+          byDay.set(e.habit_day, row);
+        }
+        return structuredClone({
+          day,
+          entries: chatStore.filter((e) => e.habit_day === day).sort((a, b) => Date.parse(a.captured_at) - Date.parse(b.captured_at)),
+          days: [...byDay.values()].sort((a, b) => (a.day < b.day ? 1 : -1)),
+        });
+      }
+      // Checking things off changes the invented data like the integration would.
+      if (msg.type === "sol_habits/action") {
+        const item = dashboard.today.find((x) => x.occurrence?.id === msg.occurrence_id);
+        const status = { complete: "completed", minimum: "minimum_completed", skip: "skipped" }[msg.action];
+        if (item && status) item.occurrence = { ...item.occurrence, status };
+        return { ok: true };
+      }
+      if (msg.type === "sol_habits/correct") {
+        const item = dashboard.today.find((x) => x.occurrence?.id === msg.occurrence_id);
+        if (item) item.occurrence = { ...item.occurrence, status: msg.status || "pending" };
+        return { ok: true };
+      }
+      if (msg.type === "sol_habits/tasks_completed") {
+        // Completed history: what was ticked here first, then a few invented older ones.
+        const pad = (n) => String(n).padStart(2, "0");
+        const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:00${zone(d)}`;
+        const ago = (h) => iso(new Date(Date.now() - h * 3_600_000));
+        const mine = [...doneTasks.values()].reverse().map(([, t]) => ({ id: t.id, title: t.title, project_title: t.project_title || null, done_at: iso(new Date()), url: null }));
+        const older = Array.from({ length: 30 }, (_, i) => ({ id: 900 + i, title: ["Call the bank", "Return library books", "Email Dana", "Renew car insurance", "Book dentist"][i % 5], project_title: i % 3 ? "Inbox" : "Sol", done_at: ago(5 + i * 9), url: null }));
+        const all = [...mine, ...older];
+        const page = msg.page || 1;
+        return { page, items: all.slice((page - 1) * 25, page * 25), total: all.length, has_more: page * 25 < all.length };
+      }
+      if (msg.type === "sol_habits/task_action" && (msg.action === "complete" || msg.action === "reopen")) {
+        // A finished task leaves its group (as in Vikunja's lists); Undo puts it back.
+        const g = dashboard.tasks.groups;
+        const f = dashboard.tasks.focus.find((x) => x.task_id === msg.task_id);
+        if (f) f.done = msg.action === "complete";
+        if (msg.action === "complete") {
+          for (const k of Object.keys(g)) {
+            const t = g[k].find((x) => x.id === msg.task_id);
+            if (t) doneTasks.set(t.id, [k, t]);
+            g[k] = g[k].filter((x) => x.id !== msg.task_id);
+          }
+        } else if (doneTasks.has(msg.task_id)) {
+          const [k, t] = doneTasks.get(msg.task_id);
+          doneTasks.delete(msg.task_id);
+          g[k].push(t);
+        }
+        return { ok: true };
+      }
+      if (msg.type === "sol_habits/capture_text") {
+        if (params.has("nochat")) throw { code: "unknown_command", message: "Unknown command." };
+        return chatEntry({ content_type: "text/plain", transcript: msg.text });
+      }
+      if (msg.type === "sol_habits/capture_voice") return chatEntry({ content_type: msg.content_type });
+      if (msg.type === "sol_habits/voice_proposal") {
+        const entry = chatStore.find((x) => x.id === msg.entry_id);
+        const p = entry?.proposals?.[msg.index];
+        if (p) p.state = { apply: "applied", undo: "undone", dismiss: "dismissed" }[msg.action];
+        if (entry && !entry.proposals.some((x) => x.state === "needs_review")) entry.status = "transcribed";
+        return structuredClone(entry || {});
+      }
+      // The month asked for (fixtures.gradesFor, Year in grades), this month without `day`;
+      // a past week's weekly_review (wrFake.weekly, Week in review).
+      if (msg.type === "sol_habits/month_grades") return msg.day ? fixtures.gradesFor(msg.day) : grades;
+      if (msg.type === "sol_habits/weekly_review") return msg.day ? wrFake.weekly(msg.day) : week;
+      if (msg.type === "sol_habits/food_week") return wrFake.foodWeek(msg.day || grades.current_day);
+      if (msg.type === "sol_habits/habit_history") {
+        // Invented history: the first habit has a 4-day run before today, the others none.
+        const day = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); };
+        const one = (id) => {
+          // ?habhist: 70 days per habit, each with its own rhythm.
+          if (params.has("habhist")) {
+            const k = dashboard.today.findIndex((x) => x.habit.id === id) + 2;
+            const st = (n) => (n % 7 === k % 7 && k > 3 ? null : (n * k) % 9 === 0 ? "missed" : (n * k) % 13 === 0 ? "skipped" : (n + k) % 11 === 0 ? "minimum_completed" : n % (k + 3) === 0 && k % 2 ? "missed" : "completed");
+            return { occurrences: Array.from({ length: 70 }, (_, i) => i + 1).map((n) => ({ local_date: day(n), status: st(n) })).filter((o) => o.status), events: [] };
+          }
+          const first = dashboard.today[0]?.habit.id === id || dashboard.today[1]?.habit.id === id;
+          return { occurrences: first ? [1, 2, 3, 4].map((n) => ({ local_date: day(n), status: "completed" })) : [], events: [] };
+        };
+        // Every habit in one command (habit_ids), as the integration answers it; ?oldha is an
+        // integration from before it, which refuses the key as Home Assistant's schema does.
+        if (msg.habit_ids) {
+          if (params.has("oldha")) throw { code: "invalid_format", message: "extra keys not allowed @ data['habit_ids']" };
+          return { histories: Object.fromEntries(msg.habit_ids.map((id) => [id, one(id)])) };
+        }
+        return one(msg.habit_id);
+      }
+      // The routine editor's list: today's routines as definitions (step ids as the step ids).
+      if (msg.type === "sol_habits/routines") return (dashboard.routines || []).map((r) => ({ id: r.routine_id, name: r.name, description: null, days_of_week: [], active: true, steps: r.steps.map((x) => ({ id: x.step_id, name: x.name, minimum_name: x.minimum_name, habit_id: null })) }));
+      if (msg.type === "sol_habits/rest_day") {
+        dashboard.rest_days = (dashboard.rest_days || []).filter((x) => x !== msg.day);
+        if (msg.rest) {
+          dashboard.rest_days.push(msg.day);
+          for (const item of dashboard.today) if (msg.day === dashboard.habit_day.current_day && ["pending", "missed"].includes(item.occurrence?.status)) item.occurrence.status = "skipped";
+        }
+        return { day: msg.day, rest: msg.rest };
+      }
+      if (msg.type === "sol_habits/task_reschedule") {
+        // Regroup like the Habit API does: overdue / today / upcoming / later / no date.
+        const g = dashboard.tasks.groups;
+        const all = Object.values(g).flat();
+        const t = all.find((x) => x.id === msg.task_id);
+        if (!t) throw new Error("that task no longer exists in Vikunja");
+        for (const k of Object.keys(g)) g[k] = g[k].filter((x) => x.id !== t.id);
+        t.due_date = msg.due_date;
+        t.due_at = msg.due_date ? `${msg.due_date}T23:59:00${zone(new Date(`${msg.due_date}T12:00:00`))}` : null;
+        const today = dashboard.tasks.today;
+        const diff = msg.due_date ? (new Date(msg.due_date) - new Date(today)) / 864e5 : null;
+        const key = diff === null ? "no_date" : diff < 0 ? "overdue" : diff === 0 ? "today" : diff <= 7 ? "upcoming" : "later";
+        g[key].push(t);
+        return t;
+      }
+      if (msg.type === "sol_habits/routine_action") {
+        const r = dashboard.routines.find((x) => x.routine_id === msg.routine_id);
+        if (r && msg.action === "start") r.status = "in_progress";
+        // "complete" closes the open steps (skipped ones stay skipped), as the Habit API does.
+        if (r && msg.action === "complete") for (const s of r.steps) if (!s.done && !s.skipped) Object.assign(s, { done: true, completion: "full" });
+        const step = r?.steps.find((x) => x.step_id === msg.step_id);
+        if (step) {
+          step.done = msg.action === "done";
+          step.completion = step.done ? msg.completion || "full" : null;
+        }
+        if (r) {
+          r.completed_steps = r.steps.filter((x) => x.done).length;
+          if (r.completed_steps === r.total_steps) r.status = "completed";
+          else if (msg.action === "undo" && r.status === "completed") r.status = "in_progress";
+        }
+        return { ok: true };
+      }
+      return { ok: true };
+    },
+    async callApi(method, path) {
+      CALLS.push({ api: `${method} ${path.split("?")[0]}` });
+      if (path.startsWith("history/period/")) {
+        // Invented: the bedroom warmed 2 degrees in 3 hours.
+        const ago = (m) => new Date(Date.now() - m * 60_000).toISOString();
+        const ids = decodeURIComponent(path.split("filter_entity_id=")[1].split("&")[0]).split(",");
+        return ids.map((id) => [{ entity_id: id, state: "69", last_changed: ago(240) }, { state: "70", last_changed: ago(100) }, { state: "71", last_changed: ago(10) }]);
+      }
+      if (path.startsWith("logbook/")) {
+        const ago = (m) => new Date(Date.now() - m * 60_000).toISOString();
+        return [
+          { when: ago(200), name: "Bedroom lamp", message: "turned on", entity_id: "light.bedroom" },
+          { when: ago(45), name: "Bedroom blinds", message: "were opened", entity_id: "cover.bedroom_blinds" },
+          { when: ago(44), name: "Living room lights", message: "turned on", entity_id: "light.living_room" },
+        ];
+      }
+      const cal = decodeURIComponent(path.split("/")[1].split("?")[0]);
+      return events.filter((e) => e.calendar === cal);
+    },
+    async callService(domain, service, data) {
+      CALLS.push({ domain, service, data });
+      await netFault(`${domain}.${service}`, net.serviceLag);
+      const s = current[data.entity_id];
+      if (s && service === "toggle") s.state = s.state === "on" ? "off" : "on";
+      if (s && service === "set_value") s.state = String(data.value);
+      // Covers go straight to where they were sent (the blinds presets on Home).
+      const to = { open_cover: 100, close_cover: 0, set_cover_position: data.position }[service];
+      current = { ...current };
+      if (s && domain === "cover" && to != null) current[data.entity_id] = { ...s, state: to > 0 ? "open" : "closed", attributes: { ...s.attributes, current_position: to } };
+      panel.hass = hass();
+    },
+  });
+
+  // The page behind the panel (overscroll, safe areas) follows the panel's theme.
+  const pageTheme = () => document.documentElement.classList.toggle("light", !panel.hasAttribute("dark"));
+  new MutationObserver(pageTheme).observe(panel, { attributes: true, attributeFilter: ["dark"] });
+  panel.narrow = true;
+  panel.panel = { config: params.has("bare") ? {} : fixtures.config };
+  panel.hass = hass();
+  pageTheme();
+  panel.addEventListener("hass-more-info", (e) => CALLS.push({ moreInfo: e.detail.entityId }));
+
+  // Deep links, for screenshots in a simulator nothing can tap in. Each one drives the app the way
+  // a tap would (its own text-scale hook, its own tab and sheet buttons), after the first load:
+  //   ?u=1.3       hold the text scale (--u) at 1.3 (0.85 to 1.5 in the app; any number here)
+  //   ?tab=plan    open that bottom tab (plan, manage, progress, home); plan alone is Plan's
+  //                dashboard; plan:today, plan:routines, plan:habits,
+  //                plan:tasks, plan:gym and plan:wake pick a Plan page (plan:dash the dashboard);
+  //                (today, tasks, routines, habits, gym, wake) work too. The saved tab is ignored.
+  //   ?scroll=600  scroll the page to 600 px
+  //   ?open=chat   tap the control that opens an overlay; names in OPEN below
+  // They combine with each other and with the flags above (?busy&light&tab=plan&open=task).
+  // When they have run, <html> gets data-preview-ready ("ok", or "missing:<name>" when the
+  // control was not on any page), and window.previewReady resolves with the same value.
+  // The opener's tabs are tried in order when ?tab is not given; with ?tab only that tab is used.
+  const OPEN = {
+    chat: { sel: '[data-act="capture"]', tabs: [] }, // the + button in the tab bar
+    // After 12:00 Plan's dashboard card has only "Tick steps": ?tab=plan&open=player then opens the
+    // player from Plan → Routines (`page`: tried within the same tab).
+    player: { sel: '[data-act="player"]', tabs: ["today", "plan:routines"], page: "plan:routines" },
+    calendar: { sel: '[data-act="calendar-week"]', tabs: ["today"] },
+    event: { sel: '[data-act="event-open"]', tabs: ["today"], via: "calendar" }, // first event of the week
+    // New event on the Calendar page, and Shut down the day.
+    "event-new": { sel: '[data-act="event-new"]', tabs: ["today"], via: "calendar" },
+    shutdown: { run: () => panel._openShutdown(), sel: "#sheet [data-act=\"shutdown-done\"]", tabs: [] },
+    task: { sel: '[data-act="task-open"]', tabs: ["today", "plan:tasks"] },
+    habit: { sel: '[data-act="habit-menu"]', tabs: ["plan:habits", "today"] },
+    // Your habits, a habit's editor and history, Your routines and
+    // the routine editor, the usual wake times as pages; the New task sheet.
+    "habits-page": { sel: '[data-act="habit-library"]', tabs: ["plan:habits"] },
+    "habit-edit": { sel: '#sheet [data-act="habit-edit"][data-habit]', tabs: ["plan:habits"], via: "habits-page" },
+    "habit-new": { sel: '.tb-act[data-act="habit-edit"]', tabs: ["plan:habits"] },
+    "habit-history": { sel: '#sheet [data-act="history"]', tabs: ["plan:habits"], via: "habit" },
+    "routines-page": { sel: '[data-act="routines"]', tabs: ["plan:routines"] },
+    "routine-edit": { sel: '#sheet [data-act="routine-edit"][data-routine]', tabs: ["plan:routines"], via: "routines-page" },
+    "wake-week": { sel: '[data-act="wake-week"]', tabs: ["plan:wake"] },
+    "task-new": { sel: '[data-act="task-compose"]', tabs: ["plan:tasks"] },
+    attention: { sel: '[data-act="attention"]', tabs: ["today", "home"] },
+    // Home's Today's activity.
+    activity: { sel: '[data-act="activity"]', tabs: ["home"] },
+    // Gym: start the suggested day (the workout screen), continue the workout in
+    // progress (with ?gymactive), the first recent workout, Edit days, the first report row.
+    "gym-start": { sel: '[data-act="gym"][data-action="start"]', tabs: ["plan:gym"] },
+    "gym-active": { sel: '[data-act="gym"][data-action="open"]', tabs: ["plan:gym"] },
+    "gym-workout": { sel: '[data-act="gym"][data-action="past"]', tabs: ["plan:gym"] },
+    "gym-days": { sel: '[data-act="gym"][data-action="days"]', tabs: ["plan:gym"] },
+    "gym-history": { sel: '[data-act="gym"][data-action="history"]', tabs: ["plan:gym"] },
+    "gym-reports": { sel: '[data-act="gym"][data-action="reports"]', tabs: ["plan:gym"] },
+    // Gym Explorer pages: Chest's muscle page, and its first lift's page over it.
+    "gym-x-muscle": { sel: '#content button.gy-xmrow[data-act="gym"][data-m="chest"]', tabs: ["progress:gym"] },
+    "gym-x-lift": { sel: '.gy-xliftrow[data-act="gym"][data-list="muscle"]', tabs: ["progress:gym"], via: "gym-x-muscle" },
+    // Deep work: Start (the intention sheet), Stop (with ?dw=running the reflection opens
+    // after it), the reflect note (?dw=reflect), the day's sessions, yesterday's end time
+    // (?dw=endtime), and the grade sheet of the day held under an A (fixtures.gradeNoteDay).
+    "dw-start": { sel: '[data-act="dw"][data-action="start"]', tabs: ["today"] },
+    "dw-stop": { sel: '[data-act="dw"][data-action="stop"]', tabs: ["today"] },
+    "dw-reflect": { sel: '[data-act="dw"][data-action="reflect"]', tabs: ["today"] },
+    "dw-day": { sel: '[data-act="dw"][data-action="day"]', tabs: ["today"] },
+    "dw-end": { sel: '[data-act="dw"][data-action="end"]', tabs: ["today"] },
+    "dw-log": { sel: '[data-act="dw"][data-action="log"]', tabs: ["today"], via: "dw-day" },
+    "grade-note": { sel: `[data-act="grade-day"][data-day="${fixtures.gradeNoteDay}"]`, tabs: ["progress:grades"] },
+    // Year in grades: the page, from Progress → Grades' Month | Year control.
+    "year-grades": { sel: '[data-act="yg"][data-action="open"]', tabs: ["progress:grades"] },
+    // Week in review: from its row on Progress's dashboard (add &weekhist for two weeks of
+    // deep work); week-review-next lands on its last area, Next week.
+    "week-review": { sel: '#content [data-act="wr"][data-action="open"]', tabs: ["progress"] },
+    "week-review-next": { sel: '#content [data-act="wr"][data-action="open"]', tabs: ["progress"], post: () => { const s = panel._sheet; if (s?.kind === "week-review") { s.i = 5; panel._queueRender(true); } } },
+  };
+  // ---- The demo page: a page with the shell's standard header and a view stack,
+  // for the page-back demo (run-demos.mjs) and as a live example of the API. Use
+  // ?light&tab=plan:habits&open=page-demo (window.pageDemo() opens it too). Kind "page-demo" exists
+  // only here: the panel's sheet renderer and _perform are wrapped on this one instance. The list
+  // view: a counter of taps on its rows, a sideways scroller, a note field (typing makes the page
+  // dirty), "Delete…" (a confirm sheet over the page) and 40 rows; a row opens the detail view
+  // (Back returns to the list, Save in the header). Every act the panel performs is logged in
+  // window.__acts.
+  window.__acts = [];
+  window.pageDemo = () => {
+    if (!panel.__pageDemo) {
+      panel.__pageDemo = true;
+      const draw = panel._renderSheet;
+      panel._renderSheet = function () {
+        const s = this._sheet;
+        if (s?.kind !== "page-demo") return draw.call(this);
+        const p = s.page;
+        p.view = s.view;
+        if (s.view === "detail") {
+          Object.assign(p, { back: "Demo", title: `Row ${s.row}`, sub: "Detail", onBack: () => { s.view = "list"; }, action: { label: "Save", act: "page-demo", data: { do: "save" }, primary: true } });
+          return `<p class="pd-detail">The detail of row ${s.row}.</p><button class="btn" data-act="page-demo" data-do="tap" data-n="d">A control on the detail</button>${Array.from({ length: 12 }, (_, i) => `<p>Line ${i + 1} of the detail, long enough to make the view scroll on a phone.</p>`).join("")}`;
+        }
+        Object.assign(p, { back: "Plan", title: "Demo page", sub: `${s.taps} taps`, onBack: null, action: null });
+        return `<div class="pd-hs" style="display:flex;gap:8px;overflow-x:auto;padding:4px 0">${Array.from({ length: 14 }, (_, i) => `<span class="dchip" style="flex:none">Chip number ${i + 1}</span>`).join("")}</div>
+          <label class="field">Note<input name="pd-note" type="text" autocomplete="off"></label>
+          <div class="actions"><button class="btn" data-act="page-demo" data-do="ask">Delete…</button></div>
+          ${Array.from({ length: 40 }, (_, i) => `<button class="btn pd-row" style="display:block;width:100%;margin:8px 0" data-act="page-demo" data-do="${i % 2 ? "tap" : "detail"}" data-n="${i + 1}">${i % 2 ? "Count a tap" : "Open row"} ${i + 1}</button>`).join("")}`;
+      };
+      const perform = panel._perform;
+      panel._perform = async function (act, d, el, event) {
+        window.__acts.push(`${act}${d?.do ? `:${d.do}` : ""}${d?.tab ? `:${d.tab}` : ""}`);
+        const s = this._sheet;
+        if (act !== "page-demo" || s?.kind !== "page-demo") return perform.call(this, act, d, el, event);
+        if (d.do === "tap") s.taps++;
+        if (d.do === "detail") Object.assign(s, { view: "detail", row: d.n });
+        if (d.do === "save") { s.saved = (s.saved || 0) + 1; s.view = "list"; }
+        if (d.do === "ask") return this._openSheet({ kind: "confirm", title: "Delete it?", body: "Nothing is deleted in the demo.", confirm: "Delete", onConfirm: () => { window.__pdDeleted = true; }, prev: s });
+        this._queueRender(true);
+      };
+    }
+    panel._openSheet({ kind: "page-demo", view: "list", taps: 0, page: { back: "Plan", title: "Demo page" }, onClose: () => { window.__pdClosed = (window.__pdClosed || 0) + 1; } });
+  };
+  OPEN["page-demo"] = { run: () => window.pageDemo(), sel: "#sheet .pd-row", tabs: [] };
+  const u = Number(params.get("u"));
+  if (params.has("u") && Number.isFinite(u) && u > 0) {
+    // The app re-reads Dynamic Type on connect and whenever the page becomes visible; hold ours.
+    panel._applyTextScale = function () {
+      this._setTextScale(u); // sets --u and the bigtext attribute (1.25 and up)
+    };
+    panel._applyTextScale();
+  }
+  // Two frames, or 100 ms when frames don't run (a hidden browser pane), so deep links and demos
+  // still start there.
+  const frames = () => new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); setTimeout(r, 100); });
+  const until = async (test, ms = 8000) => {
+    for (const end = Date.now() + ms; Date.now() < end; await new Promise((r) => setTimeout(r, 50))) if (test()) return true;
+    return false;
+  };
+  const root = () => panel.shadowRoot;
+  const goTab = async (spec) => {
+    const [tab, view] = spec.split(":");
+    const button = root().querySelector(`#tabs [data-act="tab"][data-tab="${tab}"]`); // the tab bar's own
+    if (button && !view) button.click();
+    else panel._setTab(tab, view || null); // a Plan page or an old tab name has no tab button
+    await frames();
+  };
+  const tapOpener = async (o) => {
+    // An overlay with no control of its own on any screen (the demo page): opened directly.
+    if (o.run) { o.run(); return true; }
+    // Gym's and deep work's controls appear after their own reads, a moment after the dashboard.
+    o.pre?.();
+    if (o.sel.includes('"gym"') || o.sel.includes('"dw"')) await until(() => root().querySelector(o.sel), 3000);
+    let el = root().querySelector(o.sel);
+    if (!el && o.via) {
+      // Reached from inside another overlay: open that one, then tap the control in its sheet.
+      const via = OPEN[o.via];
+      const opener = root().querySelector(via.sel);
+      if (!opener) return false;
+      opener.click();
+      await until(() => root().querySelector(`#sheet ${o.sel}`), 3000);
+      el = root().querySelector(`#sheet ${o.sel}`);
+    }
+    el?.click();
+    if (el) o.post?.(); // after the overlay opened (week-review-next steps it to its last area)
+    return Boolean(el);
+  };
+  window.previewReady = (async () => {
+    const tab = params.get("tab"), scroll = Number(params.get("scroll")), open = params.get("open");
+    if (!tab && !params.has("scroll") && !open) return "none";
+    // With ?fail no data ever comes: the failed first load is the screen to show.
+    await until(() => (panel._data || (params.has("fail") && panel._error)) && root()?.querySelector('#tabs [data-act="tab"]'));
+    await frames();
+    if (tab) await goTab(tab);
+    let result = "ok";
+    if (open) {
+      const o = OPEN[open];
+      const has = () => root().querySelector(o.sel) || (o.via && root().querySelector(OPEN[o.via].sel));
+      for (const t of tab || !o ? [] : o.tabs) {
+        if (has()) break;
+        await goTab(t);
+      }
+      if (o?.page && tab && !has() && tab.split(":")[0] === o.page.split(":")[0]) await goTab(o.page);
+      if (scroll > 0) { root().querySelector(".scroller").scrollTop = scroll; await frames(); }
+      if (!o || !(await tapOpener(o))) result = `missing:${open}`;
+      await until(() => root().querySelector("#sheet")?.children.length, 2000);
+      await new Promise((r) => setTimeout(r, 700)); // the sheet's slide-up
+    } else if (scroll > 0) {
+      root().querySelector(".scroller").scrollTop = scroll;
+    }
+    await frames();
+    return result;
+  })();
+  window.previewReady.then((v) => document.documentElement.setAttribute("data-preview-ready", v));
+
+  // Motion proofs for a simulator that nothing can touch (screenshots in a burst):
+  //   ?slowmo=8   every CSS animation and transition and every animation the app's motion kit
+  //               starts plays 8x slower (playbackRate), and the kit's motion timers (solMs) and
+  //               the network lag stretch to match. Harness only: the app never sets SOL_SLOWMO.
+  //   ?demo=name  once the page is ready, plays one of the self-checks in demos.js.
+  if (SLOW > 1) {
+    window.SOL_SLOWMO = SLOW;
+    const slowAll = () => {
+      const anims = [...(document.getAnimations?.() || []), ...(panel.shadowRoot?.getAnimations?.() || [])];
+      for (const a of anims) if (a.playbackRate === 1) a.playbackRate = 1 / SLOW;
+    };
+    // Every frame (new CSS transitions start at full speed for one frame at most), and on a timer
+    // in case frames are throttled.
+    const loop = () => { slowAll(); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+    setInterval(slowAll, 8);
+  }
+  const demoName = params.get("demo");
+  if (demoName) {
+    const { playDemo } = await import(`./demos.js${bust}`);
+    // The demos compare boxes to the pixel, so the fonts are in before one starts: a font that
+    // lands midway changes the width of the text and reads as something moving.
+    await Promise.all(["600 16px Fredoka", "700 16px Nunito"].map((f) => document.fonts.load(f).catch(() => {})));
+    playDemo(demoName, { SLOW, dashboard, fixtures, frames, goTab, hass, onlyRead, panel, params, root, until, get states() { return current; }, set states(v) { current = v; } });
+  }
+</script>
+</body>
+</html>

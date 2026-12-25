@@ -1,0 +1,148 @@
+# Sol Wake: ring earlier when the calendar has an early event.
+#
+# Every 30 minutes this reads the next calendar morning (today before 04:00, otherwise tomorrow)
+# from every enabled calendar and hands the timed events to the Habit API, which decides:
+# the first event before noon moves the alarm to 60 minutes before it (never before 05:00),
+# marked "Calendar: ..." so a later run can move it again or put it back. Mornings changed by
+# hand in the app are never touched. All-day events (holidays, game days) are ignored.
+# In travel mode (binary_sensor.sol_travel_mode on) it does not run and no notice is sent.
+# Which calendars count is chosen by enabling or disabling calendar entities in Home Assistant.
+
+automation:
+  - id: sol_wake_calendar
+    alias: Sol Wake - earlier alarm for early events
+    description: >-
+      Moves the next morning's alarm earlier when a calendar event starts before noon, and puts
+      it back when the event is gone. Hand-set mornings are left alone.
+    mode: single
+    max_exceeded: silent
+    triggers:
+      - trigger: time_pattern
+        minutes: "/30"
+      - trigger: homeassistant
+        event: start
+    variables:
+      lead_minutes: 60
+      wake_date: >-
+        {{ (now().date() if now().hour < 4 else (now() + timedelta(days=1)).date()).isoformat() }}
+      calendars: "{{ states.calendar | map(attribute='entity_id') | list }}"
+    conditions:
+      - condition: template
+        value_template: "{{ calendars | count > 0 }}"
+      # Travel mode: no early-event alarms while away.
+      - condition: template
+        value_template: "{{ not is_state('binary_sensor.sol_travel_mode', 'on') }}"
+    actions:
+      # No continue_on_error here: if a calendar cannot be read, stop rather than tell the
+      # Habit API there are no events (which would undo an earlier alarm).
+      - action: calendar.get_events
+        target:
+          entity_id: "{{ calendars }}"
+        data:
+          start_date_time: "{{ wake_date }} 00:00:00"
+          end_date_time: "{{ wake_date }} 12:00:00"
+        response_variable: cal
+      - variables:
+          events: >-
+            {% set ns = namespace(items=[]) %}
+            {% for data in cal.values() %}
+              {% for e in data.events if 'T' in (e.start | string) %}
+                {% set ns.items = ns.items + [{'title': e.summary | default(''), 'start': e.start | string}] %}
+              {% endfor %}
+            {% endfor %}
+            {{ ns.items }}
+      - action: sol_habits.wake_from_calendar
+        data:
+          wake_date: "{{ wake_date }}"
+          events: "{{ events }}"
+          lead_minutes: "{{ lead_minutes }}"
+        response_variable: wake
+      - variables:
+          notice: >-
+            {% set day = as_datetime(wake.wake_date ~ ' 12:00').strftime('%A') %}
+            {% if wake.action == 'set' %}
+              {{ day }} alarm moved to {{ today_at(wake.wake_time).strftime('%-I:%M %p') }} for {{ wake.event_title }} at {{ as_datetime(wake.event_start).strftime('%-I:%M %p') }}.
+            {% elif wake.wake_time %}
+              {{ day }} alarm back to {{ today_at(wake.wake_time).strftime('%-I:%M %p') }}; the early event is gone.
+            {% else %}
+              {{ day }} has no alarm again; the early event is gone.
+            {% endif %}
+      - if:
+          - condition: template
+            value_template: "{{ wake.action in ['set', 'cleared'] }}"
+        then:
+          - if:
+              - condition: template
+                value_template: "{{ 8 <= now().hour < 22 }}"
+            then:
+              # Daytime: tell the phone now; any notice held from overnight is out of date.
+              - action: notify.sol_phone
+                continue_on_error: true
+                data:
+                  title: Alarm changed
+                  message: "{{ notice }}"
+                  data:
+                    tag: sol-wake-calendar
+                    group: sol-wake
+                    url: /sol
+              - action: input_text.set_value
+                target:
+                  entity_id: input_text.sol_wake_calendar_pending
+                data:
+                  value: ""
+            else:
+              # Overnight: hold the newest notice for 08:00, with the alarm it is about, so a
+              # notice for an alarm that already rang is dropped.
+              - action: input_text.set_value
+                target:
+                  entity_id: input_text.sol_wake_calendar_pending
+                data:
+                  value: >-
+                    {{ (wake.wake_date ~ '|' ~ (wake.wake_time or '') ~ '|' ~ notice | trim)[:255] }}
+
+  - id: sol_wake_calendar_morning_notice
+    alias: Sol Wake - morning notice for an overnight alarm change
+    description: >-
+      At 08:00, sends the alarm change held overnight by the early-event automation, unless
+      that alarm already rang.
+    mode: single
+    triggers:
+      - trigger: time
+        at: "08:00:00"
+    variables:
+      held: "{{ states('input_text.sol_wake_calendar_pending') }}"
+      parts: "{{ held.split('|', 2) if held.count('|') >= 2 else [] }}"
+    conditions:
+      - condition: template
+        value_template: "{{ parts | count == 3 }}"
+    actions:
+      - if:
+          - condition: template
+            value_template: >-
+              {{ parts[1] == '' or
+                 (parts[0] ~ ' ' ~ parts[1]) > now().strftime('%Y-%m-%d %H:%M:%S') }}
+          # Travel mode: no alarm notices while away. Checked here, not in
+          # the conditions above, so a notice held from before the trip is dropped, not sent
+          # after it.
+          - condition: template
+            value_template: "{{ not is_state('binary_sensor.sol_travel_mode', 'on') }}"
+        then:
+          - action: notify.sol_phone
+            continue_on_error: true
+            data:
+              title: Alarm changed
+              message: "{{ parts[2] }}"
+              data:
+                tag: sol-wake-calendar
+                group: sol-wake
+                url: /sol
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.sol_wake_calendar_pending
+        data:
+          value: ""
+
+input_text:
+  sol_wake_calendar_pending:
+    name: Sol Wake held alarm notice
+    max: 255

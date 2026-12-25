@@ -1,0 +1,80 @@
+# Sol evening reminder: a nudge to log the day while the habit day is still open.
+# At 23:20 and again at 00:30, if habits or routine steps are still open, your phone
+# gets a count (never names, since it shows on the lock screen) and a link to Sol Habits Today.
+# Before the 04:00 rollover the Habit API's current day is still the evening's day, so the
+# 00:30 check counts the right day. See docs/features.md.
+#
+# The counts come from sensor.sol_today_open (custom_components/sol_habits), which reads the same
+# habits/day and routines/day endpoints and counts the same way: a habit is open unless its
+# occurrence is completed, minimum_completed, skipped or canceled; open steps are total minus
+# completed steps over every routine. The script refreshes the sensor first so the count is read
+# at that moment, not up to a minute old. The sensor marks itself stale when that read fails,
+# which is when the plain reminder goes out. It keeps at most 30 habits and 10 routines.
+
+script:
+  sol_evening_reminder:
+    alias: Sol evening reminder
+    description: >-
+      Counts the open habits and routine steps on the current habit day and, if any are open,
+      sends the counts to your phone. If the Habit API cannot be read, sends a plain
+      reminder instead so a down API does not silently skip the nudge.
+    icon: mdi:notebook-check-outline
+    mode: single
+    fields:
+      follow_up:
+        description: True for the 00:30 nudge; changes only the title.
+        selector:
+          boolean:
+    sequence:
+      - action: homeassistant.update_entity
+        target:
+          entity_id: sensor.sol_today_open
+        continue_on_error: true
+      - variables:
+          readable: >-
+            {{ has_value('sensor.sol_today_open')
+               and state_attr('sensor.sol_today_open', 'stale') is false
+               and state_attr('sensor.sol_today_open', 'open_habits') is not none
+               and state_attr('sensor.sol_today_open', 'open_steps') is not none }}
+          open_habits: >-
+            {{ state_attr('sensor.sol_today_open', 'open_habits') | int(0) if readable else 0 }}
+          open_steps: >-
+            {{ state_attr('sensor.sol_today_open', 'open_steps') | int(0) if readable else 0 }}
+      - condition: template
+        value_template: "{{ not readable or (open_habits | int) + (open_steps | int) > 0 }}"
+      - action: notify.sol_phone
+        data:
+          title: "{{ 'Still open before 4 AM' if follow_up | default(false) else 'Log your day' }}"
+          message: >-
+            {% if not readable %}
+              Sol couldn't check today's habits. Open Sol to log your day.
+            {% else %}
+              {% set h = open_habits | int %}{% set s = open_steps | int %}
+              {% set parts = [] %}
+              {% if h %}{% set parts = parts + [h ~ (' habit' if h == 1 else ' habits')] %}{% endif %}
+              {% if s %}{% set parts = parts + [s ~ (' routine step' if s == 1 else ' routine steps')] %}{% endif %}
+              {{ parts | join(' and ') }} still open for today. Tap to log them.
+            {% endif %}
+          data:
+            url: /sol
+            tag: sol-evening-reminder
+            group: sol-evening-reminder
+
+automation:
+  - id: sol_evening_reminder
+    alias: Sol evening reminder
+    description: >-
+      Nudges you at 23:20, and again at 00:30 only if something is still open, to log the
+      habit day before the 04:00 rollover. The second message replaces the first.
+    mode: single
+    triggers:
+      - trigger: time
+        at: "23:20:00"
+        id: first
+      - trigger: time
+        at: "00:30:00"
+        id: follow_up
+    actions:
+      - action: script.sol_evening_reminder
+        data:
+          follow_up: "{{ trigger.id == 'follow_up' }}"

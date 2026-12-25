@@ -1,0 +1,40 @@
+# Sol School: reminders for Canvas assignments (docs/features.md).
+#
+# The Habit API reads your Canvas calendar feed, keeps each assignment as a task in the
+# School list, and decides when a reminder is due (two days ahead at 10:00, and 09:00 on the day,
+# or 19:00 the evening before an early-morning deadline; none between 22:00 and 08:00). This
+# automation only asks every 15 minutes and sends what comes back. Checked-off work gets none.
+# In travel mode (binary_sensor.sol_travel_mode on) it still asks but sends nothing.
+
+automation:
+  - id: sol_school_reminders
+    alias: Sol School reminders
+    description: >-
+      Every 15 minutes, asks Sol Habits for the school reminders due now and sends each one to the
+      phone. Tapping a reminder opens the assignment in Canvas.
+    mode: single
+    triggers:
+      - trigger: time_pattern
+        minutes: "/15"
+    actions:
+      - action: sol_habits.school_check
+        response_variable: school
+        continue_on_error: true
+      - condition: template
+        value_template: "{{ school is defined and (school.reminders | default([]) | count) > 0 }}"
+      # Travel mode: no reminders while away. Checked here, after
+      # the call, because the call is also what reads Canvas into the School tasks.
+      - condition: template
+        value_template: "{{ not is_state('binary_sensor.sol_travel_mode', 'on') }}"
+      - repeat:
+          for_each: "{{ school.reminders }}"
+          sequence:
+            - action: notify.sol_phone
+              data:
+                title: "{{ repeat.item.title }}"
+                message: "{{ repeat.item.message }}"
+                data:
+                  tag: "sol-school-{{ repeat.item.task_id }}"
+                  group: sol-school
+                  url: "{{ repeat.item.url or '/sol' }}"
+              continue_on_error: true
