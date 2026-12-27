@@ -1,2 +1,2 @@
-# Formatting only
-47ed4f4262d66e7b78d8373b9c314a3db5effba3
+# Formatting only: git config blame.ignoreRevsFile .git-blame-ignore-revs
+0504a04a7c469cf1e5a94a20ae09f02e18ae8415

@@ -5,14 +5,13 @@ from __future__ import annotations
 from urllib.parse import urlparse
 
 import voluptuous as vol
-
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError, Unauthorized
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.discovery import async_load_platform
 from homeassistant.helpers.dispatcher import async_dispatcher_send
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
 from .api_client import SolHabitsApiError, SolHabitsClient
@@ -146,9 +145,7 @@ def _register_services(hass: HomeAssistant) -> None:
             None,
         )
         if step is None:
-            raise HomeAssistantError(
-                f"Routine '{routine['name']}' has no step named '{call.data['step']}'"
-            )
+            raise HomeAssistantError(f"Routine '{routine['name']}' has no step named '{call.data['step']}'")
         try:
             result = await client.routine_action(
                 routine["id"],
@@ -161,9 +158,7 @@ def _register_services(hass: HomeAssistant) -> None:
         except SolHabitsApiError as err:
             raise HomeAssistantError(f"Sol Habits: {err.detail}") from err
         run = result if isinstance(result, dict) else {}
-        state = next(
-            (s for s in run.get("steps", []) if str(s.get("step_id")) == str(step["id"])), {}
-        )
+        state = next((s for s in run.get("steps", []) if str(s.get("step_id")) == str(step["id"])), {})
         return {"recorded": bool(state.get("done")), "step": step["name"], "day": run.get("day")}
 
     async def advance_routine(call: ServiceCall) -> ServiceResponse:
@@ -236,6 +231,7 @@ def _register_services(hass: HomeAssistant) -> None:
         ),
         supports_response=SupportsResponse.OPTIONAL,
     )
+
     async def start_deep_work(call: ServiceCall) -> ServiceResponse:
         """Start a deep work session; a session already running is returned unchanged."""
         await _require_admin_or_automation(hass, call)

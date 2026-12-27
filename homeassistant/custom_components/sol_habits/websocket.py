@@ -9,7 +9,6 @@ from datetime import date, datetime
 from typing import Any
 
 import voluptuous as vol
-
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.dispatcher import async_dispatcher_send
@@ -38,7 +37,6 @@ WAKE_TIME = vol.Any(
     None,
     vol.All(str, vol.Match(r"^([01][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9])?$")),
 )
-
 
 
 def _aware_datetime(value: str) -> str:
@@ -129,8 +127,9 @@ async def websocket_dashboard(
     (`_habit_features`); the API's own list is not passed on.
 
     A message with neither `lean` nor `known` gets the whole answer without a version. `lean`
-    asks for the smaller answer (`SolHabitsClient.dashboard`) and a `version`. `known` is the version the app already holds: when the new answer has the same
-    one, only `{"unchanged": true, "version": ...}` goes back. Deep work has its own half of the
+    asks for the smaller answer (`SolHabitsClient.dashboard`) and a `version`. `known` is the
+    version the app already holds: when the new answer has the same one, only
+    `{"unchanged": true, "version": ...}` goes back. Deep work has its own half of the
     version (a running session's minutes change every minute), so a day that is otherwise
     unchanged is answered with `unchanged` and the new `deep_work` alone.
     """
@@ -330,9 +329,7 @@ async def websocket_capture_voice(
         vol.Required("idempotency_key"): vol.All(str, vol.Length(min=8, max=150)),
         vol.Optional("step_id"): ROUTINE_ID,
         vol.Optional("completion", default="full"): vol.In(["full", "minimum"]),
-        vol.Optional("except_step_ids", default=list): vol.All(
-            [ROUTINE_ID], vol.Length(max=30)
-        ),
+        vol.Optional("except_step_ids", default=list): vol.All([ROUTINE_ID], vol.Length(max=30)),
         vol.Optional("day"): HABIT_DAY,
     }
 )
@@ -572,15 +569,9 @@ async def websocket_task_create(
     msg: dict[str, Any],
 ) -> None:
     """Add one task to Vikunja."""
-    task = {
-        key: msg[key]
-        for key in ("title", "due_date", "project_id")
-        if msg.get(key) is not None
-    }
+    task = {key: msg[key] for key in ("title", "due_date", "project_id") if msg.get(key) is not None}
     try:
-        result = await _run_once(
-            "task", msg.get("idempotency_key"), lambda: _client(hass).create_task(task)
-        )
+        result = await _run_once("task", msg.get("idempotency_key"), lambda: _client(hass).create_task(task))
         connection.send_result(msg["id"], result)
     except SolHabitsApiError as err:
         _send_error(connection, msg["id"], err)
@@ -751,9 +742,7 @@ CORRECTABLE = ["pending", "completed", "minimum_completed", "skipped", "missed"]
         vol.Required("occurrence_id"): OCCURRENCE_ID,
         vol.Required("status"): vol.In(CORRECTABLE),
         vol.Required("idempotency_key"): vol.All(str, vol.Length(min=8, max=200)),
-        vol.Optional("reason", default="Corrected in the Sol app"): vol.All(
-            str, vol.Length(min=1, max=500)
-        ),
+        vol.Optional("reason", default="Corrected in the Sol app"): vol.All(str, vol.Length(min=1, max=500)),
     }
 )
 @websocket_api.require_admin
@@ -808,9 +797,7 @@ async def websocket_habit_history(
         if "habit_id" not in msg:
             connection.send_error(msg["id"], "invalid_format", "habit_id or habit_ids is required")
             return
-        result = await client.habit_history(
-            msg["habit_id"], limit=msg["limit"], until=msg.get("until")
-        )
+        result = await client.habit_history(msg["habit_id"], limit=msg["limit"], until=msg.get("until"))
         connection.send_result(msg["id"], result)
     except SolHabitsApiError as err:
         _send_error(connection, msg["id"], err)
@@ -1162,11 +1149,7 @@ async def websocket_gym_workout_update(
     msg: dict[str, Any],
 ) -> None:
     """Rename, note, change the day, finish, or reopen one workout (only the fields sent)."""
-    changes = {
-        key: msg[key]
-        for key in ("name", "note", "day_type_id", "finish", "reopen")
-        if key in msg
-    }
+    changes = {key: msg[key] for key in ("name", "note", "day_type_id", "finish", "reopen") if key in msg}
     try:
         result = await _client(hass).gym_workout_update(msg["workout_id"], changes)
         connection.send_result(msg["id"], result)
@@ -1266,9 +1249,7 @@ async def websocket_gym_set_update(
 ) -> None:
     """Change one set's weight or reps, or whether it is a drop; returns its workout."""
     changes = {
-        key: msg[key]
-        for key in ("weight", "reps", "reps_left", "reps_right", "drop_of")
-        if key in msg
+        key: msg[key] for key in ("weight", "reps", "reps_left", "reps_right", "drop_of") if key in msg
     }
     try:
         result = await _client(hass).gym_set_update(msg["set_id"], changes)
@@ -1606,9 +1587,7 @@ async def websocket_deep_work_items(
 ) -> None:
     """Replace a session's checklist: add, edit, reorder, remove or tick items."""
     try:
-        result = await _client(hass).deep_work_items(
-            msg["session_id"], _deep_work_items(msg["items"])
-        )
+        result = await _client(hass).deep_work_items(msg["session_id"], _deep_work_items(msg["items"]))
         async_dispatcher_send(hass, SIGNAL_DEEP_WORK_UPDATED)
         connection.send_result(msg["id"], result)
     except SolHabitsApiError as err:
@@ -1630,9 +1609,7 @@ async def websocket_deep_work_tasks_retry(
 ) -> None:
     """Try again to add a session's unchecked items to Vikunja after they failed."""
     try:
-        connection.send_result(
-            msg["id"], await _client(hass).deep_work_tasks_retry(msg["session_id"])
-        )
+        connection.send_result(msg["id"], await _client(hass).deep_work_tasks_retry(msg["session_id"]))
     except SolHabitsApiError as err:
         _send_error(connection, msg["id"], err)
 

@@ -20,10 +20,14 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
+  # aiohttp and voluptuous come with Home Assistant; its integration's tests use them.
+  "aiohttp==3.14.5",
   "httpx2==2.15.1",
   "pytest==9.1.1",
+  "pytest-asyncio==1.5.0",
   "pytest-xdist==3.9.0",
   "ruff==0.17.1",
+  "voluptuous==0.16.0",
 ]
 
 [project.scripts]

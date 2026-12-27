@@ -393,9 +393,7 @@ class SolHabitsClient:
         """Set one or more weekdays of the weekly wake skeleton."""
         return await self.request("PUT", "wake/schedule", payload={"days": list(days)})
 
-    async def set_wake_override(
-        self, wake_date: str, wake_time: str | None, note: str | None = None
-    ) -> Any:
+    async def set_wake_override(self, wake_date: str, wake_time: str | None, note: str | None = None) -> Any:
         """Set a one-off wake time, or no alarm, for one morning."""
         return await self.request(
             "PUT",
@@ -438,9 +436,7 @@ class SolHabitsClient:
         """Replace the ordered step list; known step ids are kept, missing ones archived."""
         return await self.request("PUT", f"routines/{routine_id}/steps", payload={"steps": steps})
 
-    async def habit_history(
-        self, habit_id: str, *, limit: int = 120, until: str | None = None
-    ) -> Any:
+    async def habit_history(self, habit_id: str, *, limit: int = 120, until: str | None = None) -> Any:
         """Read recent occurrences and events for one habit, newest first, up to ``until``."""
         query = f"limit={limit}" + (f"&until={until}" if until else "")
         return await self.request("GET", f"habits/{habit_id}/history?{query}")
@@ -501,9 +497,7 @@ class SolHabitsClient:
             payload["except_step_ids"] = list(except_step_ids or [])
         else:
             raise SolHabitsApiError(400, "Unsupported routine action")
-        return await self.request(
-            "POST", path, payload=payload, idempotency_key=idempotency_key
-        )
+        return await self.request("POST", path, payload=payload, idempotency_key=idempotency_key)
 
     async def voice_proposal(
         self,
@@ -520,9 +514,7 @@ class SolHabitsClient:
         payload = None
         if action == "apply" and quantity is not None:
             payload = {"quantity": quantity, "unit": unit}
-        return await self.request(
-            "POST", f"inbox/{entry_id}/proposals/{index}/{action}", payload=payload
-        )
+        return await self.request("POST", f"inbox/{entry_id}/proposals/{index}/{action}", payload=payload)
 
     async def voice_retry(self, entry_id: str) -> Any:
         """Re-run one recording through the current PC pipeline."""
@@ -530,9 +522,7 @@ class SolHabitsClient:
 
     async def food_label(self, entry_id: str, index: int, text: str) -> Any:
         """Send pasted label or macro text for one Food review item."""
-        return await self.request(
-            "POST", f"inbox/{entry_id}/proposals/{index}/label", payload={"text": text}
-        )
+        return await self.request("POST", f"inbox/{entry_id}/proposals/{index}/label", payload={"text": text})
 
     async def weekly_review(self, *, day: str | None = None) -> Any:
         """Read the Monday-to-Sunday review for the week containing ``day``."""
@@ -641,9 +631,7 @@ class SolHabitsClient:
         return await self.request("POST", "deep-work/stop", payload={"source": source})
 
     async def deep_work_reflect(self, session_id: str, reflection: Mapping[str, Any]) -> Any:
-        return await self.request(
-            "POST", f"deep-work/sessions/{session_id}/reflection", payload=reflection
-        )
+        return await self.request("POST", f"deep-work/sessions/{session_id}/reflection", payload=reflection)
 
     async def deep_work_log(self, entry: Mapping[str, Any]) -> Any:
         """Log a finished block after the fact."""

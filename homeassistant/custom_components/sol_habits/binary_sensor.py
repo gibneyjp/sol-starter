@@ -63,9 +63,7 @@ class SolTravelModeSensor(RestoreEntity, BinarySensorEntity):
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
-        self.async_on_remove(
-            async_dispatcher_connect(self.hass, SIGNAL_TRAVEL_UPDATED, self._refresh_now)
-        )
+        self.async_on_remove(async_dispatcher_connect(self.hass, SIGNAL_TRAVEL_UPDATED, self._refresh_now))
         if self._loaded:
             return
         last = await self.async_get_last_state()

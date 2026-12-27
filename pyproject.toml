@@ -1,0 +1,11 @@
+# Tools for the Home Assistant side. The Habit API has its own in apps/habit-tracker.
+[tool.pytest.ini_options]
+testpaths = ["homeassistant/tests"]
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

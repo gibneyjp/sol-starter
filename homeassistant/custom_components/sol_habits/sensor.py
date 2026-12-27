@@ -78,9 +78,7 @@ class SolNextWakeSensor(SensorEntity):
         return self._attributes
 
     async def async_added_to_hass(self) -> None:
-        self.async_on_remove(
-            async_dispatcher_connect(self.hass, SIGNAL_WAKE_UPDATED, self._refresh_now)
-        )
+        self.async_on_remove(async_dispatcher_connect(self.hass, SIGNAL_WAKE_UPDATED, self._refresh_now))
 
     async def _refresh_now(self) -> None:
         await self.async_update()
@@ -98,9 +96,7 @@ class SolNextWakeSensor(SensorEntity):
         self._warned = False
         self._loaded = True
         upcoming = plan.get("next")
-        self._attr_native_value = (
-            dt_util.parse_datetime(upcoming["wake_at"]) if upcoming else None
-        )
+        self._attr_native_value = dt_util.parse_datetime(upcoming["wake_at"]) if upcoming else None
         self._attributes = {
             "stale": False,
             "wake_date": upcoming["wake_date"] if upcoming else None,
@@ -175,10 +171,7 @@ class SolTodaySensor(SensorEntity):
                 "status": run["status"],
                 "completed_steps": run["completed_steps"],
                 "total_steps": run["total_steps"],
-                "steps": [
-                    {"name": step["name"], "done": step["done"]}
-                    for step in run.get("steps", [])[:30]
-                ],
+                "steps": [{"name": step["name"], "done": step["done"]} for step in run.get("steps", [])[:30]],
             }
             for run in routine_day.get("routines", [])[:10]
         ]
@@ -249,9 +242,7 @@ class SolCaloriesTodaySensor(SensorEntity):
             self._attributes[macro] = round(value) if value is not None else None
             self._attributes[f"{macro}_goal"] = round(target) if target else None
         items = (food.get("items") or []) if totals else []
-        self._attributes["fiber"] = (
-            round(sum(item.get("fiber") or 0 for item in items)) if totals else None
-        )
+        self._attributes["fiber"] = round(sum(item.get("fiber") or 0 for item in items)) if totals else None
 
 
 # How many titles of each kind a sensor carries; a wall display shows fewer than this.
@@ -413,8 +404,7 @@ class SolGradeTodaySensor(SensorEntity):
             "final": bool(today.get("final")),
             "score": rounded(today.get("score")),
             "categories": {
-                category["key"]: rounded(category.get("score"))
-                for category in today.get("categories", [])
+                category["key"]: rounded(category.get("score")) for category in today.get("categories", [])
             },
             # Yesterday is missing on the first of a month; the card then leaves it out.
             "yesterday_letter": previous.get("letter"),
@@ -480,9 +470,7 @@ class SolDeepWorkNowSensor(SensorEntity):
         return self._attributes
 
     async def async_added_to_hass(self) -> None:
-        self.async_on_remove(
-            async_dispatcher_connect(self.hass, SIGNAL_DEEP_WORK_UPDATED, self._refresh_now)
-        )
+        self.async_on_remove(async_dispatcher_connect(self.hass, SIGNAL_DEEP_WORK_UPDATED, self._refresh_now))
 
     async def _refresh_now(self) -> None:
         await self.async_update()
