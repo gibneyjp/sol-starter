@@ -19,9 +19,9 @@ Sol is a self-hosted life app that runs inside Home Assistant. If someone asks y
 
 ## Changing the code
 
-- The phone app is built. Edit `apps/sol-app/src`, then run `node apps/sol-app/build.mjs`. Never edit `homeassistant/www/sol-app.js` by hand.
+- The phone app is built. Edit `apps/sol-app/src`, then run `npm run build` (after `npm ci`). Never edit `homeassistant/www/sol-app.js` by hand.
 - The app talks to the backend only through the `sol_habits/*` WebSocket commands. A new one needs the API route, the integration command, and a contract in `tests/sol-app/*-contract.json` that both sides test against.
 - Schema changes need an Alembic migration in `apps/habit-tracker/migrations/versions`.
 - Nothing on screen may move while someone is using it. Read `docs/decisions/0005-nothing-moves-under-a-finger.md` before changing a screen's layout.
 - Notifications go to `notify.sol_phone`, defined once in `homeassistant/packages/sol_notify.yaml`.
-- Run `sh tests/run-all.sh` before you call a change done, and report what it printed.
+- Run `sh tests/run-all.sh` before you call a change done, and report what it printed. For a change to a screen, also run `npm run test:demos`.

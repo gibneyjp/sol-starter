@@ -1,10 +1,10 @@
 # Sol
 
-A phone app for running a day: habits, routines, tasks, gym, deep work, grades, money and the lights, on a small server at home.
+[![Tests](https://github.com/gibneyjp/sol-starter/actions/workflows/tests.yml/badge.svg)](https://github.com/gibneyjp/sol-starter/actions/workflows/tests.yml)
 
-Sol runs inside [Home Assistant](https://www.home-assistant.io/), so there is no app store and no cloud account. The phone opens one page. Everything it shows comes from a service and a database you own.
+A self-hosted phone app for running a day: habits, routines, tasks, gym, deep work, grades, money and the lights. It is a Python API on PostgreSQL, a Home Assistant integration, and a web app with no framework.
 
-**[Open the live demo](https://gibneyjp.github.io/sol-starter/)**. It runs in the browser on invented data, with nothing to install.
+**[Open the live demo](https://gibneyjp.github.io/sol-starter/)**. It is the real app with a fake server, running in your browser on invented data.
 
 <p>
   <img src="docs/images/plan.png" width="24%" alt="Plan: today's grade, the next thing to do, and tiles for routines, habits, tasks and gym">
@@ -13,11 +13,7 @@ Sol runs inside [Home Assistant](https://www.home-assistant.io/), so there is no
   <img src="docs/images/progress.png" width="24%" alt="Progress: grades and trends">
 </p>
 
-## About this repository
-
-This is the public version of a private system I use every day. The private one has my own devices, accounts and history in it. This one has the same core code with those removed, sample devices in their place, and a guide for setting it up somewhere else.
-
-It is a starting point, not a finished product. Expect to adapt it to your house, and expect that to be easier with a coding agent. [AGENTS.md](AGENTS.md) and [docs/setup.md](docs/setup.md) are written for one.
+This is the public version of a private system I use every day. It has the same core code, with my devices, accounts and history replaced by samples.
 
 ## What it does
 
@@ -51,9 +47,21 @@ flowchart LR
 
 The phone never holds a token for any of these. Home Assistant signs you in and passes a fixed list of commands to the API. [docs/architecture.md](docs/architecture.md) has the details, and [docs/decisions](docs/decisions) has the reasons behind the bigger choices.
 
-## Try it
+## Where to look in the code
 
-**The demo, on your computer.** You need Python and nothing else.
+**Requests that are safe to repeat.** A phone on bad Wi-Fi sends things twice. Writes carry an idempotency key, so a repeat returns the first result ([actions.py](apps/habit-tracker/app/services/actions.py)). Two requests creating the same row at once both get the winner's row, which is tested with real PostgreSQL locks ([test_concurrent_creates.py](apps/habit-tracker/tests/test_concurrent_creates.py)).
+
+**Contracts shared by both languages.** The API is Python and the app is JavaScript. The shape of each main response is one JSON file, [checked against the API](apps/habit-tracker/tests/test_dashboard_contract.py) on one side and [against the app](tests/sol-app/dashboard-contract.test.mjs) on the other, so neither can drift alone.
+
+**A layout that holds still.** Rows that move while you reach for them cause wrong taps. A screen fixes its order when it opens and keeps it for the visit ([the decision](docs/decisions/0005-nothing-moves-under-a-finger.md)). [Scripted runs in Chrome](tests/sol-app/run-demos.mjs) tap through the app and measure that nothing shifted.
+
+**Less data on each refresh.** The app sends the version of the day it already has. If nothing changed, the answer is a few bytes, and a running timer sends only the timer ([websocket.py](homeassistant/custom_components/sol_habits/websocket.py)).
+
+**Tokens stay on the server.** The browser uses the Home Assistant session it is signed in with and can only send a fixed list of commands. The API listens on `127.0.0.1`, its database role cannot change the schema, and its containers run read-only without extra privileges ([compose.yaml](apps/habit-tracker/compose.yaml)).
+
+## Run it
+
+**The demo.** You need Python and nothing else.
 
 ```sh
 git clone https://github.com/gibneyjp/sol-starter.git
@@ -61,31 +69,45 @@ cd sol-starter
 python3 -m http.server 8000
 ```
 
-Then open <http://localhost:8000/tests/sol-app/preview/index.html>.
+Then open <http://localhost:8000/demo/>.
 
-**The real thing.** You need a computer that stays on (a Raspberry Pi 5 is plenty), Docker, and Home Assistant. Follow [docs/setup.md](docs/setup.md), or open this folder in a coding agent and say:
+**The real thing.** You need a computer that stays on (a Raspberry Pi 5 is plenty), Docker, and Home Assistant. Follow [docs/setup.md](docs/setup.md). [AGENTS.md](AGENTS.md) has the rules for a coding agent, if you use one.
 
-> Read AGENTS.md and docs/setup.md, then help me set up Sol. Ask me what you need to know first.
+**The tests.** You need Node 22 or newer and Python 3.12 or newer.
+
+```sh
+npm ci
+python3 -m venv apps/habit-tracker/.venv
+apps/habit-tracker/.venv/bin/pip install -e 'apps/habit-tracker[dev]'
+sh tests/run-all.sh
+```
+
+| What | How | In CI |
+| --- | --- | --- |
+| Habit API | About 490 pytest tests | On SQLite and PostgreSQL |
+| Home Assistant integration and automations | About 155 pytest tests | Yes |
+| App logic | 22 test files on Node's own runner | Yes |
+| The app in Chrome | 103 scripted runs, `npm run test:demos` | A short set |
+| Installing it | The steps in the setup guide, up to a healthy API | Yes |
 
 ## Layout
 
 ```
 apps/habit-tracker    The API, scheduler and database schema (Python, FastAPI, PostgreSQL)
-apps/sol-app          The phone app's source (plain JavaScript, no framework)
+apps/sol-app          The phone app's source (JavaScript, bundled with esbuild)
 apps/vikunja          Optional: task store
 apps/sparkyfitness    Optional: food and nutrition
 apps/sure             Optional: accounts and spending
 homeassistant         The integration, the built app, and example automations
-tests                 App tests, the demo page, and configuration checks
+demo                  The demo's front page
+tests                 App tests and the fake server behind the demo
 ```
 
-## Tests
+## Limits
 
-```sh
-sh tests/run-all.sh
-```
-
-This needs Node, Ruby and Python. The API tests also need the environment described in [apps/habit-tracker](apps/habit-tracker/README.md), and are skipped without it.
+- It is built for one person. There are no separate users.
+- The integration's tests replace the parts of Home Assistant it uses with stand-ins. This public version has not been run inside a real Home Assistant yet.
+- Turning voice recordings into text needs a program that is not included ([docs/features.md](docs/features.md)).
 
 ## License
 

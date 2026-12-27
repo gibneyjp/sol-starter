@@ -980,6 +980,6 @@ export class FindMethods {
   }
 }
 
-// Find adds itself to the panel here, after panel/index.js (build.mjs order), so the shell's mix
+// Find adds itself to the panel here, after panel/index.js (the order in main.js), so the shell's mix
 // list stays as it is.
 mix(SolAppPanel, FindMethods);

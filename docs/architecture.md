@@ -35,7 +35,7 @@ Every write carries an idempotency key, so a repeated request does nothing the s
 
 ## The app
 
-Source is split by screen under `apps/sol-app/src/panel`. Pure logic (sorting, dates, figures) is in `logic.js` and the `*-stats.js` files, which run under Node for tests. `build.mjs` joins everything into one file.
+Source is split by screen under `apps/sol-app/src/panel`. Pure logic (sorting, dates, figures) is in `logic.js` and the `*-stats.js` files, which run under Node for tests. `build.mjs` bundles everything into one file with esbuild. That file is committed, so installing Sol needs no Node.
 
 `sol-app-loader.js` imports the app under its current fingerprint. Home Assistant caches files for 31 days, so without it a phone would keep an old version. With it, copying a new `sol-app.js` to the server is a deployment.
 

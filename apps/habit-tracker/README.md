@@ -20,10 +20,10 @@ You need Python 3.12 or newer. The tests use a temporary SQLite database.
 python3 -m venv .venv
 .venv/bin/python -m pip install -e '.[dev]'
 .venv/bin/ruff check .
-.venv/bin/pytest
+.venv/bin/pytest -n auto
 ```
 
-A few tests of database locks run only on PostgreSQL. Point them at a throwaway database whose name ends in `_test`, because every test drops and recreates the schema there:
+A few tests of database locks run only on PostgreSQL. CI runs the whole suite on both. Point them at a throwaway database whose name ends in `_test`, because every test drops and recreates the schema there:
 
 ```sh
 SOL_HABITS_TEST_DATABASE_URL=postgresql+psycopg://postgres@127.0.0.1:5432/sol_habits_test .venv/bin/pytest

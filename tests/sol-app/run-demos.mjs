@@ -9,7 +9,6 @@
 //   node tests/sol-app/run-demos.mjs               all of them, four at a time (several minutes)
 //   node tests/sol-app/run-demos.mjs scroll-reach  one or more of them
 //   CHROME=/path/to/chrome node tests/sol-app/run-demos.mjs
-//   SOL_APP_DEMOS=0 sh tests/test-sol-app.sh       skip them in the test script
 //   SOL_APP_DEMO_AT=01:30 node ...                 every page's clock starts at 01:30 today
 //   SOL_APP_DEMO_TRACE=1 node ... <name>           each check as it happens, with its time
 //   SOL_APP_DEMO_RETRY=0 node ...                  no retry alone for a demo that timed out
