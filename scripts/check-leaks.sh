@@ -9,6 +9,10 @@ set -eu
 root="$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)"
 words=""
 if [ "${1:-}" = "--words" ]; then words="${2:?give a file}"; fi
+if [ -n "$words" ] && [ ! -s "$words" ]; then
+    printf 'No words to look for in %s\n' "$words" >&2
+    exit 2
+fi
 cd "$root"
 found=0
 
