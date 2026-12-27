@@ -5,11 +5,12 @@ from datetime import UTC, date, datetime
 from typing import Annotated
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, Header, Query, Request, Response, status
+from fastapi import APIRouter, Header, Query, Request, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.clock import request_now
+from app.dependencies import DbSession
 from app.models import Habit, Routine, RoutineStep, WakeOverride, WakeScheduleDay
 from app.schemas import (
     GradeOverrideSet,
@@ -72,20 +73,6 @@ from app.services.wake_calendar import CalendarEvent, apply_calendar
 router = APIRouter(prefix="/api/v1", tags=["routines"])
 
 
-def get_session(request: Request):
-    session = request.app.state.session_factory()
-    try:
-        yield session
-        session.commit()
-    except Exception:
-        session.rollback()
-        raise
-    finally:
-        session.close()
-
-
-# Commit before the response is sent so a reported success is always durable.
-DbSession = Annotated[Session, Depends(get_session, scope="function")]
 IdempotencyKey = Annotated[str | None, Header(alias="Idempotency-Key", max_length=150)]
 
 

@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import asyncio
 import io
-import json
 import math
 import sys
 import wave
@@ -34,17 +33,11 @@ from wyoming.server import AsyncEventHandler, AsyncServer
 from app import __version__
 from app.config import Settings
 from app.db import build_engine, build_session_factory
+from app.log import log_event
 from app.services.inbox import CaptureTooLarge, save_capture
 
 WAV_HEADER_BYTES = 44
 ATTRIBUTION = Attribution(name="Sol", url="https://github.com/gibneyjp/sol-starter")
-
-
-def log(event: str, **values: object) -> None:
-    print(
-        json.dumps({"event": event, "timestamp": datetime.now(UTC).isoformat(), **values}),
-        flush=True,
-    )
 
 
 def capture_info() -> Info:
@@ -151,13 +144,13 @@ class CaptureHandler(AsyncEventHandler):
 
     async def _finish(self) -> None:
         if self.too_large:
-            log("capture_rejected", reason="too_large")
+            log_event("capture_rejected", reason="too_large")
             await self.write_event(
                 Error(text="Recording is too long for the Sol inbox.", code="too_large").event()
             )
             return
         if self.audio_format is None or not self.pcm:
-            log("capture_rejected", reason="empty")
+            log_event("capture_rejected", reason="empty")
             await self.write_event(Error(text="No audio was received.", code="empty").event())
             return
 
@@ -166,7 +159,7 @@ class CaptureHandler(AsyncEventHandler):
         # Pure-Python maths over up to the 6 MB cap: keep it off the event loop.
         reason = await asyncio.to_thread(too_short_reason, bytes(self.pcm), fmt, self.settings)
         if reason is not None:
-            log(
+            log_event(
                 "capture_rejected",
                 reason=reason,
                 duration_ms=len(self.pcm) * 1000 // bytes_per_second,
@@ -184,18 +177,18 @@ class CaptureHandler(AsyncEventHandler):
                 )
             )
         except CaptureTooLarge:
-            log("capture_rejected", reason="too_large")
+            log_event("capture_rejected", reason="too_large")
             await self.write_event(
                 Error(text="Recording is too long for the Sol inbox.", code="too_large").event()
             )
             return
         except Exception as exc:  # noqa: BLE001 - report every failure to Home Assistant
-            log("capture_error", error_type=type(exc).__name__, error=str(exc))
+            log_event("capture_error", error_type=type(exc).__name__, error=str(exc))
             await self.write_event(
                 Error(text="Sol could not save the recording.", code="save_failed").event()
             )
             return
-        log("capture_saved", entry_id=str(entry.id), size_bytes=entry.size_bytes)
+        log_event("capture_saved", entry_id=str(entry.id), size_bytes=entry.size_bytes)
         await self.write_event(Transcript(text=self.settings.capture_reply).event())
 
     def _save(self, *, audio: bytes, captured_at: datetime | None, duration_ms: int):
@@ -212,7 +205,7 @@ class CaptureHandler(AsyncEventHandler):
 
 async def serve(settings: Settings, session_factory: sessionmaker[Session]) -> None:
     server = AsyncServer.from_uri(settings.capture_uri)
-    log("capture_listening", uri=settings.capture_uri)
+    log_event("capture_listening", uri=settings.capture_uri)
     await server.run(partial(CaptureHandler, settings=settings, session_factory=session_factory))
 
 

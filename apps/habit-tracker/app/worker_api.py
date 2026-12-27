@@ -9,12 +9,13 @@ from pathlib import Path
 from typing import Annotated
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
+from fastapi import APIRouter, Header, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.clock import request_now
+from app.dependencies import DbSession
 from app.models import GymExercise, GymSet, Habit, Routine, VoiceInboxEntry
 from app.schemas import (
     FoodCandidatesRead,
@@ -54,22 +55,6 @@ LeaseToken = Annotated[
     str,
     Header(alias="X-Lease-Token", min_length=32, max_length=200),
 ]
-
-
-def get_session(request: Request):
-    session = request.app.state.session_factory()
-    try:
-        yield session
-        session.commit()
-    except Exception:
-        session.rollback()
-        raise
-    finally:
-        session.close()
-
-
-# Commit before the response is sent so a reported success is always durable.
-DbSession = Annotated[Session, Depends(get_session, scope="function")]
 
 
 def _as_utc(value: datetime) -> datetime:

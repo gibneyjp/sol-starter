@@ -56,8 +56,6 @@ from app.services.actions import DomainError
 from app.services.rest_days import rest_days_between
 from app.services.review import (
     WAKE_GRACE_MINUTES,
-    WAKE_LIVE_SOURCES,  # noqa: F401 (kept importable from here)
-    WAKE_MANUAL_WINDOW_MINUTES,  # noqa: F401
     _wake_review,
     wake_measured,
 )

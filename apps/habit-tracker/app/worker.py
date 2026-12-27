@@ -1,21 +1,14 @@
 from __future__ import annotations
 
-import json
 import time
 from datetime import UTC, datetime
 from pathlib import Path
 
 from app.config import Settings
 from app.db import build_engine, build_session_factory
+from app.log import log_event
 from app.services import gym
 from app.services.scheduler import run_scheduler_tick
-
-
-def log(event: str, **values: object) -> None:
-    print(
-        json.dumps({"event": event, "timestamp": datetime.now(UTC).isoformat(), **values}),
-        flush=True,
-    )
 
 
 def finish_idle_workout(factory, settings: Settings, now: datetime) -> dict | None:
@@ -30,7 +23,7 @@ def finish_idle_workout(factory, settings: Settings, now: datetime) -> dict | No
         return result
     except Exception as exc:  # noqa: BLE001 - one failed check must not stop the worker
         session.rollback()
-        log("gym_auto_finish_error", error_type=type(exc).__name__, error=str(exc)[:300])
+        log_event("gym_auto_finish_error", error_type=type(exc).__name__, error=str(exc)[:300])
         return None
     finally:
         session.close()
@@ -54,10 +47,10 @@ def run() -> None:
             )
             session.commit()
             health_file.touch()
-            log("scheduler_tick", generated=generated, missed=missed)
+            log_event("scheduler_tick", generated=generated, missed=missed)
         except Exception as exc:  # noqa: BLE001 - the long-running worker must survive one tick
             session.rollback()
-            log("scheduler_error", error_type=type(exc).__name__, error=str(exc))
+            log_event("scheduler_error", error_type=type(exc).__name__, error=str(exc))
         finally:
             session.close()
         finish_idle_workout(factory, settings, datetime.now(UTC))

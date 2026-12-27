@@ -23,8 +23,9 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy import select
 
-from app.api import DbSession, current_owner, habit_day_rollover
 from app.clock import request_now
+from app.dependencies import DbSession, current_owner, habit_day_rollover
+from app.log import log_event
 from app.models import GymExercise
 from app.schemas import (
     GymArea,
@@ -75,7 +76,7 @@ def _guarded(session, step: str, run) -> None:
             run()
     except Exception as exc:  # noqa: BLE001 - housekeeping must never break a gym read or a set
         log.warning("gym %s failed: %s: %s", step, type(exc).__name__, exc)
-        gym._event("gym_housekeeping_error", step=step, error_type=type(exc).__name__)
+        log_event("gym_housekeeping_error", step=step, error_type=type(exc).__name__)
 
 
 def prepare_gym(request: Request, session: DbSession) -> None:

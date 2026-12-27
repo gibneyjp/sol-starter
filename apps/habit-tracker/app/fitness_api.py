@@ -7,14 +7,13 @@ SparkyFitness and holds its key, so the check runs here rather than in the sched
 
 from __future__ import annotations
 
-import json
 import threading
-from datetime import UTC, datetime
 
 from fastapi import APIRouter, FastAPI, Request
 
-from app.api import DbSession, current_owner, habit_day_rollover
 from app.clock import app_now, request_now
+from app.dependencies import DbSession, current_owner, habit_day_rollover
+from app.log import log_event
 from app.schemas import FitnessSyncRead
 from app.services import fitness
 
@@ -38,13 +37,6 @@ def fitness_sync(request: Request, session: DbSession) -> dict:
     )
     session.commit()
     return result
-
-
-def _log(event: str, **values: object) -> None:
-    print(
-        json.dumps({"event": event, "timestamp": datetime.now(UTC).isoformat(), **values}),
-        flush=True,
-    )
 
 
 def run_once(app: FastAPI) -> dict:
@@ -86,10 +78,10 @@ def start_background_sync(app: FastAPI) -> threading.Event | None:
                 result = run_once(app)
                 if first:
                     # One line per start, so the logs show the check is alive.
-                    _log("fitness_sync_running", interval_seconds=interval)
+                    log_event("fitness_sync_running", interval_seconds=interval)
                     first = False
                 if result["completed"] or result["reason"]:
-                    _log(
+                    log_event(
                         "fitness_sync",
                         completed=[
                             f"{item['habit_name']} {item['local_date']}"
@@ -98,7 +90,7 @@ def start_background_sync(app: FastAPI) -> threading.Event | None:
                         reason=result["reason"],
                     )
             except Exception as exc:  # noqa: BLE001 - one failed check must not stop the loop
-                _log("fitness_sync_error", error_type=type(exc).__name__, error=str(exc)[:300])
+                log_event("fitness_sync_error", error_type=type(exc).__name__, error=str(exc)[:300])
 
     threading.Thread(target=loop, name="fitness-sync", daemon=True).start()
     return stop

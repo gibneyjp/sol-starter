@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, HTTPException, Query, Request, status
 
-from app.api import DbSession, current_habit_day, current_owner
+from app.dependencies import DbSession, current_habit_day, current_owner
 from app.schemas import TaskBoardRead, TaskCompletedRead, TaskCreate, TaskRead, TaskReschedule
 from app.services.tasks import (
     add_focus,

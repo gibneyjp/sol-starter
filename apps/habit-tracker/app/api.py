@@ -3,18 +3,24 @@ from __future__ import annotations
 import base64
 import binascii
 import uuid
-from collections.abc import Iterator
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, status
+from fastapi import APIRouter, Header, HTTPException, Query, Request, status
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy import case, delete, func, select, text
 from sqlalchemy.orm import Session, selectinload
 
 from app import __version__
 from app.clock import request_now
+from app.dependencies import (
+    DbSession,
+    current_habit_day,
+    current_horizon,
+    current_owner,
+    habit_day_rollover,
+)
 from app.models import (
     Habit,
     HabitEvent,
@@ -88,41 +94,7 @@ from app.services.voice_retry import start_retry
 router = APIRouter(prefix="/api/v1")
 
 
-def get_session(request: Request) -> Iterator[Session]:
-    session = request.app.state.session_factory()
-    try:
-        yield session
-        session.commit()
-    except Exception:
-        session.rollback()
-        raise
-    finally:
-        session.close()
-
-
-# Commit before the response is sent so a reported success is always durable.
-DbSession = Annotated[Session, Depends(get_session, scope="function")]
 IdempotencyKey = Annotated[str | None, Header(alias="Idempotency-Key", max_length=200)]
-
-
-def current_owner(request: Request) -> str:
-    return request.app.state.settings.owner_id
-
-
-def current_horizon(request: Request) -> int:
-    return request.app.state.settings.scheduler_horizon_days
-
-
-def habit_day_rollover(request: Request):
-    return request.app.state.settings.habit_day_rollover_time
-
-
-def current_habit_day(request: Request, *, timezone: str, now: datetime | None = None) -> date:
-    return operational_date(
-        now or request_now(request),
-        timezone=timezone,
-        rollover_time=habit_day_rollover(request),
-    )
 
 
 @router.get("/health", response_model=HealthRead)

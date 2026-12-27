@@ -10,8 +10,8 @@ from datetime import datetime
 
 from fastapi import APIRouter, BackgroundTasks, Request
 
-from app.api import DbSession, current_owner
 from app.clock import request_now
+from app.dependencies import DbSession, current_owner
 from app.schemas import SchoolStatusRead
 from app.services import school
 from app.services.vikunja import VikunjaError

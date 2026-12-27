@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import hmac
-import json
 import time
 import uuid
 from contextlib import asynccontextmanager
@@ -22,6 +21,7 @@ from app.finance_api import router as finance_router
 from app.fitness_api import router as fitness_router
 from app.fitness_api import start_background_sync
 from app.gym_api import router as gym_router
+from app.log import log_event
 from app.rate_limit import SlidingWindowLimiter
 from app.routines_api import router as routines_router
 from app.school_api import router as school_router
@@ -47,26 +47,12 @@ def sync_gym_catalog(app: FastAPI) -> None:
             written = gym.ensure_seeded(session, app.state.settings.owner_id, now=app_now(app))
             session.commit()
     except Exception as exc:  # noqa: BLE001 - the API must still start and serve
-        print(
-            json.dumps(
-                {
-                    "event": "gym_catalog_sync_error",
-                    "error_type": type(exc).__name__,
-                    "error": str(exc)[:300],
-                }
-            ),
-            flush=True,
-        )
+        log_event("gym_catalog_sync_error", error_type=type(exc).__name__, error=str(exc)[:300])
         return
-    print(
-        json.dumps(
-            {
-                "event": "gym_catalog_sync",
-                "written": written,
-                "duration_ms": round((time.perf_counter() - started) * 1000, 2),
-            }
-        ),
-        flush=True,
+    log_event(
+        "gym_catalog_sync",
+        written=written,
+        duration_ms=round((time.perf_counter() - started) * 1000, 2),
     )
 
 
@@ -163,18 +149,13 @@ def create_app(
         response = await call_next(request)
         route = request.scope.get("route")
         route_path = getattr(route, "path", "unmatched")
-        print(
-            json.dumps(
-                {
-                    "event": "http_request",
-                    "request_id": request_id,
-                    "method": request.method,
-                    "route": route_path,
-                    "status": response.status_code,
-                    "duration_ms": round((time.perf_counter() - started) * 1000, 2),
-                }
-            ),
-            flush=True,
+        log_event(
+            "http_request",
+            request_id=request_id,
+            method=request.method,
+            route=route_path,
+            status=response.status_code,
+            duration_ms=round((time.perf_counter() - started) * 1000, 2),
         )
         response.headers["X-Request-ID"] = request_id
         return response

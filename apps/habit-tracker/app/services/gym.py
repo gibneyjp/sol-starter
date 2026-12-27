@@ -33,6 +33,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
+from app.log import log_event
 from app.models import GymDayType, GymExercise, GymSet, GymWorkout
 from app.services import fitness
 from app.services.actions import DomainError
@@ -116,11 +117,6 @@ def configure(settings: Any) -> None:
         max_duration=timedelta(minutes=settings.gym_max_workout_minutes),
         auto_finish_after=timedelta(minutes=settings.gym_auto_finish_minutes),
     )
-
-
-def _event(event: str, **values: Any) -> None:
-    """One JSON line in the container log, like the access log and the worker's ticks."""
-    print(json.dumps({"event": event, **values}, default=str), flush=True)
 
 
 # A starter rotation, inserted once; every day, its order and its focus can be edited in the app.
@@ -971,7 +967,7 @@ def finish_stale(session: Session, user_id: str, *, now: datetime) -> dict[str, 
         }
         session.delete(workout)
         session.flush()
-        _event("gym_workout_auto_removed", **result)
+        log_event("gym_workout_auto_removed", **result)
         return result
     workout.finished_at = max(moment for moment in (last, prior) if moment is not None)
     workout.auto_finished = True
@@ -988,7 +984,7 @@ def finish_stale(session: Session, user_id: str, *, now: datetime) -> dict[str, 
         "set_count": len(main_sets(workout.sets)),
         "idle_minutes": idle_minutes,
     }
-    _event("gym_workout_auto_finished", **result)
+    log_event("gym_workout_auto_finished", **result)
     _check_off_habit(session, workout, now=now)
     return result
 
@@ -1001,7 +997,7 @@ def _check_off_habit(session: Session, workout: GymWorkout, *, now: datetime) ->
             fitness.check_off_from_workout(session, workout, now=now)
     except Exception as exc:  # noqa: BLE001 - the finish must stand on its own
         log.warning("gym habit check-off failed for %s: %s", workout.id, exc)
-        _event(
+        log_event(
             "gym_habit_check_off_error",
             workout_id=str(workout.id),
             error_type=type(exc).__name__,

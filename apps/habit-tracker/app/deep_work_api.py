@@ -12,8 +12,8 @@ from datetime import date, timedelta
 
 from fastapi import APIRouter, Request, Response, status
 
-from app.api import DbSession, current_owner, habit_day_rollover
 from app.clock import request_now
+from app.dependencies import DbSession, current_owner, habit_day_rollover
 from app.schemas import (
     DeepWorkDayRead,
     DeepWorkItems,
