@@ -670,8 +670,9 @@ export class EventsMethods {
         return this._queueRender(true);
       case "room-off":
         return this._roomOff(Number(d.room));
-      case "plan-sub": // From inside the page (not the sub-bar), focus moves to the new page's title. // A Plan sub-tab, a dashboard card's header or a Wake schedule row (panel/plan.js).
-      {
+      case "plan-sub": {
+        // A Plan sub-tab, a dashboard card's header or a Wake schedule row (panel/plan.js).
+        // From inside the page (not the sub-bar), focus moves to the new page's title.
         const focus = !el?.closest?.("#subbar");
         // A link inside a page opens the next page at its top, as links from another tab
         // do; only the sub-bar goes back to where a page was left.
@@ -680,8 +681,9 @@ export class EventsMethods {
           ? this._planGo("wake", { focus, top })
           : this._planSubTap(d.plan, { focus, top });
       }
-      case "progress-sub": // moves to the new page's title, as Plan's. // A Progress sub-tab or a dashboard row (panel/insights.js); from the page, focus
-      {
+      case "progress-sub": {
+        // A Progress sub-tab or a dashboard row (panel/insights.js); from the page, focus
+        // moves to the new page's title, as Plan's.
         const focus = !el?.closest?.("#subbar");
         return this._progressSubTap(d.progress, { focus, top: focus ? 0 : null });
       }

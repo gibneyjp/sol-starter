@@ -53,7 +53,7 @@ h2.foldhead { align-items: center; }
 .gl .gl-stamp > span { width: 32px; height: 32px; border-radius: 50%; border: 1.5px dashed currentColor; display: inline-flex; align-items: center; justify-content: center; }
 .gl .s { max-width: 100%; font-size: 12px; font-weight: 800; color: var(--sol-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .glbar { position: absolute; left: 9px; right: 9px; bottom: 7px; height: 7px; border-radius: 4px; background: var(--sol-well); border: 1.5px solid var(--sol-ink); overflow: hidden; }
-.glbar i { display: block; height: 100%; background: var(--sol-ink); }
+.glbar i { display: block; height: 100%; background: var(--sol-well-text); }
 .glbar.over i { background: var(--sol-tomato); }
 
 /* Sections: one outlined card each, its fold heading the coloured strip at the top. Cards drawn

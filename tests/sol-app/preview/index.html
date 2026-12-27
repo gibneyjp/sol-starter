@@ -160,6 +160,7 @@
   // A date's own UTC offset, "-05:00", in the browser's zone.
   const zone = (d) => { const m = -d.getTimezoneOffset(); const p = (n) => String(Math.floor(Math.abs(n))).padStart(2, "0"); return `${m < 0 ? "-" : "+"}${p(m / 60)}:${p(m % 60)}`; };
   let current = structuredClone(states);
+  let light = params.has("light");
   if (params.get("sun") === "none") delete current["sun.sun"];
   else current["sun.sun"] = fixtures.sunState(params.has("light") ? "day" : params.has("dusk") ? "dusk" : "night");
   // ?gymlive: Home Assistant has the optional script.sol_gym_live (panel/gym-live.js); its calls are
@@ -279,7 +280,7 @@
 
   const hass = () => ({
     states: current,
-    themes: { darkMode: !params.has("light") },
+    themes: { darkMode: !light },
     config: { time_zone: fixtures.timezone },
     connection,
     formatEntityState: (s) => {
@@ -528,6 +529,20 @@
   panel.narrow = true;
   panel.panel = { config: params.has("bare") ? {} : fixtures.config };
   panel.hass = hass();
+  // For the demo page around this one (demo/index.html): day or night without starting again.
+  window.previewTheme = (name) => {
+    light = name === "light";
+    current = { ...current, "sun.sun": fixtures.sunState(light ? "day" : "night") };
+    panel.hass = hass();
+  };
+  // Two things that need a real server say so instead of doing nothing.
+  addEventListener("hass-toggle-menu", () => panel._showToast("This opens Home Assistant's own menu. The demo has none."));
+  addEventListener("click", (e) => {
+    const link = e.composedPath().find((el) => el.localName === "a" && el.href);
+    if (!link || !/(^|\.)example\.(com|edu)$/.test(link.hostname)) return;
+    e.preventDefault();
+    panel._showToast("This opens a page on your own server. The demo has none.");
+  }, true);
   pageTheme();
   panel.addEventListener("hass-more-info", (e) => CALLS.push({ moreInfo: e.detail.entityId }));
 
