@@ -1,0 +1,3 @@
+# Built from apps/sol-app/src; left out of diffs and GitHub's language figures.
+homeassistant/www/sol-app.js linguist-generated=true -diff
+package-lock.json linguist-generated=true

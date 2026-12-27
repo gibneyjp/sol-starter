@@ -4,19 +4,114 @@ on:
   pull_request:
 permissions:
   contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
 jobs:
-  checks:
+  app:
+    name: App
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: The built file matches the source
+        run: npm run check:build
+      - run: npm run lint
+      - run: npm run check:format
+      - run: npm test
+      - name: Click through the app in Chrome
+        run: npm run test:demos -- manage-money page-links find travel render-deferred undo-action
+
+  python:
+    name: Python (${{ matrix.database }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - database: SQLite
+            pytest: -n auto
+          - database: PostgreSQL
+            url: postgresql+psycopg://postgres:postgres@127.0.0.1:5432/sol_habits_test
+    services:
+      postgres:
+        # The same version as apps/habit-tracker/compose.yaml. The SQLite run ignores it.
+        image: postgres:18.3-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: sol_habits_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - name: Install the Habit API
+          cache: pip
+          cache-dependency-path: apps/habit-tracker/pyproject.toml
+      - run: pip install -e 'apps/habit-tracker[dev]'
+      - run: ruff check .
+      - run: ruff format --check .
+      - name: Home Assistant integration
+        run: pytest
+      - name: Habit API
+        working-directory: apps/habit-tracker
+        env:
+          SOL_HABITS_TEST_DATABASE_URL: ${{ matrix.url }}
+        run: pytest ${{ matrix.pytest }}
+      - name: The migration matches the models
+        if: matrix.url
+        working-directory: apps/habit-tracker
+        env:
+          SOL_HABITS_DATABASE_URL: ${{ matrix.url }}
         run: |
-          python -m venv apps/habit-tracker/.venv
-          apps/habit-tracker/.venv/bin/pip install -e 'apps/habit-tracker[dev]'
-      - run: sh tests/run-all.sh
+          psql "${SOL_HABITS_DATABASE_URL/+psycopg/}" -c 'drop schema public cascade; create schema public'
+          alembic upgrade head
+          alembic check
+
+  install:
+    name: Install from the guide
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Folders and networks, as in docs/setup.md
+        run: |
+          sudo mkdir -p /opt/sol /srv/sol/habit-tracker/postgresql /srv/sol/habit-tracker/inbox /srv/sol/habit-tracker/backups
+          sudo cp -R apps/habit-tracker /opt/sol/habit-tracker
+          sudo chown -R "$USER" /opt/sol /srv/sol/habit-tracker
+          sudo chown 70:70 /srv/sol/habit-tracker/postgresql
+          sudo chown 10001:10001 /srv/sol/habit-tracker/inbox
+          for n in sol-sparky-bridge sol-finance; do docker network create --internal "$n"; done
+          docker network create sol-vikunja-bridge
+      - name: Build and start
+        working-directory: /opt/sol/habit-tracker
+        run: |
+          scripts/generate-env.sh --output "$PWD/.env" --timezone Europe/Madrid
+          scripts/preflight.sh --project-dir "$PWD" --env-file "$PWD/.env"
+          docker compose --env-file .env up --build -d
+      - name: Health checks
+        working-directory: /opt/sol/habit-tracker
+        run: |
+          for attempt in $(seq 24); do
+            scripts/healthcheck.sh --project-dir "$PWD" --env-file "$PWD/.env" && exit 0
+            sleep 5
+          done
+          exit 1
+      - name: Logs
+        if: failure()
+        working-directory: /opt/sol/habit-tracker
+        run: docker compose --env-file .env logs --tail 100
+
+  leaks:
+    name: No secrets or private details
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: sh scripts/check-leaks.sh
