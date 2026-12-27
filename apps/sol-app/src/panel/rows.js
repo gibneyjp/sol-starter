@@ -221,7 +221,7 @@ export class RowsMethods {
         </button>${s.minimum_name && s.done && keep(s.step_id) ? `<span class="short" aria-hidden="true" style="visibility:hidden">Short</span>` : ""}${s.minimum_name && !s.done ? `<button class="short" data-act="routine-short" data-routine="${esc(r.routine_id)}" data-step="${esc(s.step_id)}" aria-label="Did the short version of ${esc(s.name)}: ${esc(s.minimum_name)}">Short</button>` : ""}</div>`,
       )
       .join("");
-    let footer = "";
+    let footer;
     // Start opens guided mode, which starts the routine; a running one can be resumed there.
     if (r.status === "pending") footer = `<div class="pad rfoot"><button class="btn rstart" data-act="player" ${busy ? "disabled" : ""} data-routine="${esc(r.routine_id)}"><ha-icon icon="mdi:play" aria-hidden="true"></ha-icon>Start ${esc(r.name)}</button></div>`;
     else if (r.status === "in_progress" && (r.completed_steps || 0) + (r.skipped_steps || 0) < r.total_steps)

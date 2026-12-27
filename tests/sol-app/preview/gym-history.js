@@ -271,7 +271,7 @@ export function inventGymHistory(key, { today, exId, dayId, uid, seed: seedIn = 
       const L = GD_LIFTS[name];
       const x = (seen[name] = (seen[name] ?? -1) + 1);
       let W, r;
-      let allow = true;
+      let allow;
       if (L.trend === "stall") {
         const seq = [[25, 11], [25, 12], [30, 8]];
         [W, r] = x < seq.length ? seq[x] : [30, 10];
@@ -304,7 +304,7 @@ export function inventGymHistory(key, { today, exId, dayId, uid, seed: seedIn = 
       }
       // Deload: lighter (the stalled press keeps its 30, only fewer sets) and fewer sets.
       if (deload && L.trend !== "stall") W = gdRound(W * 0.85, L.inc);
-      let n = forced ? forced[li] ?? 3 : deload ? 2 + (rnd() < 0.4 ? 1 : 0) : rnd() < 0.04 ? 2 : rnd() < 0.07 ? 5 : rnd() < 0.35 ? 3 : 4;
+      const n = forced ? forced[li] ?? 3 : deload ? 2 + (rnd() < 0.4 ? 1 : 0) : rnd() < 0.04 ? 2 : rnd() < 0.07 ? 5 : rnd() < 0.35 ? 3 : 4;
       const scheme = L.trend === "stall" || (L.trend === "slip" && !early) ? "straight" : rnd() < (L.ramp ?? 0.25) ? "ramp" : rnd() < 0.2 ? "drop" : "straight";
       const mine = [];
       for (let k = 0; k < n; k++) {

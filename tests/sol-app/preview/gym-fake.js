@@ -203,7 +203,7 @@ export function createGymFake({ today, empty = false, active = false, stale = fa
   const exercises = catalog.map(([, name, primary, secondary, equipment, base, reps], i) => ({ id: uid("e0000000", i + 1), name, primary, secondary, equipment, custom: false, base, reps, archived: false }));
   const exById = (id) => exercises.find((e) => e.id === id);
   const pubEx = (e) => (e ? { id: e.id, name: e.name, primary: [...e.primary], secondary: [...e.secondary], equipment: e.equipment, custom: Boolean(e.custom), ...(old ? {} : { archived: Boolean(e.archived) }) } : null);
-  let days = (invented ? SEED_DAYS_LONG : SEED_DAYS_DEFAULT).map(([, name, focus], i) => ({ id: uid("d0000000", i + 1), name, position: i + 1, in_rotation: true, focus: focus.map(([area, n]) => ({ area, exercises: n })), archived: false }));
+  const days = (invented ? SEED_DAYS_LONG : SEED_DAYS_DEFAULT).map(([, name, focus], i) => ({ id: uid("d0000000", i + 1), name, position: i + 1, in_rotation: true, focus: focus.map(([area, n]) => ({ area, exercises: n })), archived: false }));
   const dayOut = (d) => ({ id: d.id, name: d.name, position: d.position, in_rotation: d.in_rotation, focus: clone(d.focus), muscles: [...new Set(d.focus.flatMap((f) => AREAS[f.area] || []))] });
   const liveDays = () => days.filter((d) => !d.archived).sort((a, b) => a.position - b.position);
   let workouts = [];

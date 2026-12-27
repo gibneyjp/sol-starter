@@ -2,7 +2,7 @@
 // row and one row per page) and the sub-bar (panel/nav.js) picks its pages: Grades (the month
 // calendar and report), Food (food today, meals, foods to check), Week (the week review) and Gym
 // (panel/gym-explorer.js _renderGymExplorer). Also the collapsible-
-// section helpers (_foldHead, _foldTo) that Home's rooms and the meals use.
+// section helpers (_foldBody, _foldTo) that Home's rooms and the meals use.
 // Methods here are mixed into SolAppPanel (see panel/index.js); `this` is the panel.
 
 import { MEALS, PROGRESS_PAGES, TABS, esc, num, pct } from "../constants.js";
@@ -176,7 +176,7 @@ export class InsightsMethods {
     const shown = day ? new Date(`${day}T12:00:00`) : new Date();
     const view = this._progressView || "dash";
     const page = PROGRESS_PAGES.find((p) => p.id === view);
-    let html = this._progressTitle(shown.toLocaleDateString(undefined, { month: "short", day: "numeric" }), page?.label || "Progress");
+    const html = this._progressTitle(shown.toLocaleDateString(undefined, { month: "short", day: "numeric" }), page?.label || "Progress");
     const status = this._statusBanner();
     if (status) return html + this._sec("status") + status;
     // Bars and the calorie ring grow in when a page opens (and for data that lands in the next
@@ -433,13 +433,6 @@ export class InsightsMethods {
 
   _reduceMotion() {
     return Boolean(globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
-  }
-
-  // A section heading that opens and closes its section; the one-line summary shows when closed.
-  // aria-controls is only written while the body is drawn, so it never names a missing id.
-  _foldHead(key, title, summary = "", extra = "", def = true) {
-    const open = this._foldOpen(key, def);
-    return `<h2 class="foldhead strip"><button class="foldbtn" data-act="fold" data-fold="${esc(key)}"${def ? "" : ' data-def="0"'} aria-expanded="${open}"${open ? ` aria-controls="${this._foldId(key)}"` : ""}><span class="ft">${esc(title)}</span><ha-icon class="chev" icon="mdi:chevron-down" aria-hidden="true"></ha-icon>${!open && summary ? `<span class="count">${esc(summary)}</span>` : ""}</button>${extra}</h2>`;
   }
 
   _foldBody(key, html) {

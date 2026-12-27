@@ -195,7 +195,7 @@ test("Slipping: at most −3%, 4 or more sessions, both of the last 2 under the 
 
 test("Baseline: the median of sessions 21 to 56 days before the newest, so a deload does not move it", () => {
   // Window (days 0, 7, 14 are 35, 28, 21 days before day 35): 100, 70 (deload), 100: median 100.
-  let l = liftOf(series("bench", [[0, 100], [7, 70], [14, 100], [28, 101], [35, 101]]));
+  const l = liftOf(series("bench", [[0, 100], [7, 70], [14, 100], [28, 101], [35, 101]]));
   assert.deepEqual([l.baseline.kind, l.baseline.value, l.baseline.text, l.status], ["weeks", 100, "3 to 8 weeks ago", "flat"]);
   // The same sessions with a mean baseline would read Improving (100 + 70 + 100) / 3 = 90.
   assert.equal(l.trendPct, 1);
@@ -676,7 +676,7 @@ test("mostRepsAt: the most reps in one main set at exactly that weight, finished
   const b = wk(3, { bench: [[100, 9], [105, 12], [100, 11, { drop: true }]] });
   const c = wk(5, { bench: [[100, 7]] });
   const log = mkLog([a, b, c]);
-  let r = G.mostRepsAt(log, "ex-bench", 100);
+  const r = G.mostRepsAt(log, "ex-bench", 100);
   assert.deepEqual([r.weight, r.reps, r.date, r.workout_id], [100, 9, day(0), a.id], "9 at 100; the tie keeps the earlier set; the 11-rep drop never counts");
   assert.equal(G.mostRepsAt(log, "ex-bench", 105).reps, 12);
   assert.equal(G.mostRepsAt(log, "ex-bench", 110).reps, 5, "the 12 at 105 never counts for 110");

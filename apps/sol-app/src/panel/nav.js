@@ -429,7 +429,7 @@ export class NavMethods {
     if (!event || event.pointerType === "mouse" || event.button > 0 || this._isDesktop()) return false;
     const t = event.target;
     if (t?.closest?.(EDGE_SKIP)) return false;
-    let left = 0;
+    let left;
     if (this._sheet) {
       if (!this._isPage()) return false;
       const sheet = this.shadowRoot?.querySelector("#sheet .scrim:not(.closing):not(.flinging) > .sheet[data-page]");
@@ -455,7 +455,7 @@ export class NavMethods {
   //           primary?, disabled? }, drawn at the right of the Back row.
   // A section declares its part with a method named after its tab, which the shell calls with the
   // view's id: _planPageHead(view), _progressPageHead(view), returning
-  // { back?, title?, action? } or nothing (page-guide.md "Tab pages").
+  // { back?, title?, action? } or nothing.
   _tabPage(tab = this._tab) {
     const view = this._subView(tab);
     if (view == null || view === "dash") return null;

@@ -6,7 +6,6 @@
 //
 // Names start ls / LS_ (the build puts every file in one scope).
 
-const LS_DAY = 864e5;
 const lsPad = (n) => String(n).padStart(2, "0");
 const lsIso = (d) => `${d.getFullYear()}-${lsPad(d.getMonth() + 1)}-${lsPad(d.getDate())}`;
 const lsDate = (iso) => new Date(`${iso}T12:00:00`);

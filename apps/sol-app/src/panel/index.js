@@ -1,7 +1,7 @@
 // The panel element. Core lifecycle, data loading and region rendering live here; the other
 // panel modules add their methods to this class through mix().
 
-import { REFRESH_MS, TABS, TAB_ALIASES, FONT_FREDOKA_URL, FONT_NUNITO_URL, SOL_DESKTOP_MIN, SHEET_GHOST_MS, TAP_SWAP_MS, TAP_SWAP_PX, OFFLINE_LINE_MS, DOCK_GHOST_MS, UNDO_MS, SOL_PERF, solPerfMark, esc } from "../constants.js";
+import { REFRESH_MS, TABS, TAB_ALIASES, FONT_FREDOKA_URL, FONT_NUNITO_URL, SOL_DESKTOP_MIN, SHEET_GHOST_MS, TAP_SWAP_MS, TAP_SWAP_PX, OFFLINE_LINE_MS, DOCK_GHOST_MS, UNDO_MS, SOL_PERF, solPerfMark, DEFAULT_CONFIG, esc } from "../constants.js";
 import { solAppLogic } from "../logic.js";
 import { STYLES, STYLES_PRESS, scaleFonts } from "../styles.js";
 import { STYLES_PLAN } from "../styles-plan.js";
@@ -50,7 +50,7 @@ import { CalendarMethods } from "./calendar.js";
 import { TasksMethods } from "./tasks.js";
 import { PlanMethods } from "./plan.js";
 import { GymMethods } from "./gym.js";
-// Gym (sol-gym.md): the workout screen, Edit days and the reports, mixed in like gym.js.
+// Gym: the workout screen, Edit days and the reports, mixed in like gym.js.
 import { GymWorkoutMethods } from "./gym-workout.js";
 import { GymDaysMethods } from "./gym-days.js";
 import { GymLogMethods } from "./gym-log.js";
@@ -1203,7 +1203,7 @@ export class SolAppPanel extends HTMLElement {
   _applyPatch(patch) {
     const source = this._habitSource();
     if (!source) return false;
-    let changed = false;
+    let changed;
     try {
       changed = patch(source) !== false;
     } catch (error) {
@@ -1373,19 +1373,6 @@ export class SolAppPanel extends HTMLElement {
   _leaveDirty() {
     const p = this._sheet?.page;
     return typeof p?.dirty === "function" ? Boolean(p.dirty()) : this._sheetDirty();
-  }
-
-  // Back to the page `from` as it was left: the same scroll and the same views behind it.
-  // Read now, while `from` is on screen; the same as Year in grades' day (year-grades.js).
-  _backToHere(from) {
-    const y = this.shadowRoot?.querySelector("#sheet .sheet")?.scrollTop || 0;
-    const seen = this._pageSeen;
-    return () => {
-      if (seen?.sheet === from) this._pageSeen = seen;
-      this._openSheet(from, { sync: true });
-      const el = this.shadowRoot?.querySelector("#sheet .sheet");
-      if (el && this._sheet === from) el.scrollTop = y;
-    };
   }
 
   // A field just focused in a sheet stays in sight once the keyboard is up. This was

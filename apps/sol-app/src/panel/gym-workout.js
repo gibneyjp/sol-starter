@@ -88,7 +88,7 @@ export class GymWorkoutMethods {
   // The ids marked done in workout `wid` (a new Set each call).
   _gymDoneIds(wid) {
     if (this._gymDoneMem === undefined) {
-      let v = null;
+      let v;
       try {
         v = JSON.parse(localStorage.getItem(GYM_DONE_KEY) || "null");
       } catch (_) {
@@ -795,7 +795,7 @@ export class GymWorkoutMethods {
     // (_gymDock), under the thumb and away from Log set and Same.
     const doneBtn = e.sets.length && !(cur && dockOn) ? this._gymDoneBtn(ex) : "";
     const head = `<div class="gy-exhrow"><button class="gy-exh" data-act="gym" data-action="cur" data-ex="${esc(ex.id)}" aria-expanded="${cur}" aria-label="${esc(`${label}: ${ex.name}, ${mains} set${mains === 1 ? "" : "s"}. ${cur ? "In the logger" : "Log sets"}`)}"><span class="gy-slotl">${esc(label)}${cur ? ` · <span class="gy-now"><span class="gy-nowb">logging below</span><span class="gy-nowh">logging here</span></span>` : ""}</span><b>${esc(ex.name)}</b>${lines.map((l) => `<small>${esc(l)}</small>`).join("")}${rest}</button>${doneBtn}${order}</div>`;
-    let body = "";
+    let body;
     if (s.askRm === ex.id) {
       body = `<div class="gy-ask" role="group" aria-label="${esc(`Remove ${ex.name}?`)}"><span>Remove ${esc(ex.name)}${mainsOnSol ? ` and its ${mainsOnSol} set${mainsOnSol === 1 ? "" : "s"}` : ""}?</span><button type="button" class="btn small danger" data-act="gym" data-action="rm-yes" data-ex="${esc(ex.id)}">Remove</button><button type="button" class="btn small" data-act="gym" data-action="rm-no">Keep</button></div>`;
     } else {
@@ -1674,7 +1674,7 @@ export class GymWorkoutMethods {
         this._gymFinish();
         return true;
       case "finish-stale":
-        // Left behind: finish now (the server ends it at the last set; see sol-gym.md).
+        // Left behind: finish now (the server ends it at the last set).
         this._gymFinish();
         return true;
       case "discard":

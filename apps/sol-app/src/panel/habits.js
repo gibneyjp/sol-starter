@@ -545,7 +545,7 @@ export class HabitsMethods {
     const r = this._routineList || {};
     // A page "‹ Routines · Your routines · New".
     const paged = this._routinePageHead(this._sheet, { title: "Your routines", action: { label: "New", icon: "mdi:plus", act: "routine-edit", aria: "New routine" } });
-    let body = paged ? "" : `<h3 id="sheet-title">Your routines</h3>`;
+    const body = paged ? "" : `<h3 id="sheet-title">Your routines</h3>`;
     if (r.loading) return body + `<div class="card empty" role="status">Loading routines…</div>`;
     if (r.error) return body + `<div class="card empty">${esc(r.error)} <button class="link-inline" data-act="routines">Try again</button></div>${paged ? "" : `<div class="actions"><button class="btn" data-act="close">Close</button></div>`}`;
     const days = (list) => (list?.length ? (list.length === 7 ? "Every day" : list.map((d) => ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][d]).join(", ")) : "Every day");
@@ -997,7 +997,7 @@ export class HabitsMethods {
 
   _planRoutines(src, counts, waiting) {
     const c = counts.routines;
-    let html = this._planHead("routines", !waiting && c.total ? `${c.done} of ${c.total} done` : "", this._dayNav());
+    const html = this._planHead("routines", !waiting && c.total ? `${c.done} of ${c.total} done` : "", this._dayNav());
     if (waiting) return html + this._sec("plan-routines-body") + this._pastPlaceholder();
     const routines = src?.routines || [];
     if (!routines.length) {

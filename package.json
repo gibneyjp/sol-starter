@@ -1,0 +1,27 @@
+{
+  "name": "sol",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Build, lint and test tools for the Sol phone app. The app itself has no runtime dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node apps/sol-app/build.mjs",
+    "check:build": "node apps/sol-app/build.mjs --check",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "check:format": "prettier --check .",
+    "test": "node --test 'tests/sol-app/*.test.mjs'",
+    "test:demos": "node tests/sol-app/run-demos.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "prettier": "3.10.3"
+  }
+}

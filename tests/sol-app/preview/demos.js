@@ -2448,18 +2448,6 @@ export function playDemo(demoName, ctx) {
     const failed = results.filter((c) => !c.ok);
     if (failed.length) throw new Error(`${failed.length} failed`);
   } });
-  // A control's hit area is at least 44 x 44 (its ::after box counts, as in a real tap).
-  // Measured as the run of points through its centre, 1 px apart, that land on it, vertically and
-  // across.
-  const hitOn = (el, x, y) => { const t = root().elementFromPoint(x, y); return t === el || el.contains(t); };
-  const hitRun = (el, dx, dy) => {
-    const r = el.getBoundingClientRect(); const cx = r.left + r.width / 2; const cy = r.top + r.height / 2;
-    let n = hitOn(el, cx, cy) ? 1 : 0;
-    for (const s of [1, -1]) for (let i = 1; i < 60 && hitOn(el, cx + dx * s * i, cy + dy * s * i); i++) n++;
-    return n;
-  };
-  const hit44 = (el) => Boolean(el) && hitRun(el, 0, 1) >= 44 && hitRun(el, 1, 0) >= 44;
-  const hitInfo = (el) => (el ? `box ${Math.round(el.getBoundingClientRect().width)}x${Math.round(el.getBoundingClientRect().height)}, hit ${hitRun(el, 1, 0)}x${hitRun(el, 0, 1)}` : "no element");
 
   // Checks for the travel demos. Results in window.__manageChecks.
   const skKit = () => {

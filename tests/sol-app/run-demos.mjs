@@ -22,7 +22,7 @@
 import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -165,7 +165,7 @@ async function startChrome(dir) {
   const errors = [];
   let id = 0;
   let buffer = Buffer.alloc(0);
-  let session;
+  let session = null; // set once the page is attached; send() leaves it out until then
   toChrome.on("error", () => {});
   fromChrome.on("error", () => {});
   fromChrome.on("data", (chunk) => {
@@ -568,7 +568,7 @@ async function dockSweep({ open, ev, tap, check, send, sleep, P, R, rect, hit, l
       for (const mode of modes) {
         await lineOn(mode);
         for (const where of ["top", "switch under it"]) {
-          let what = "";
+          let what;
           if (where === "top") {
             await ev(`(${R}.querySelector('.scroller').scrollTop = 0, 1)`);
             await sleep(350);
@@ -1109,7 +1109,7 @@ async function pageBack({ open, ev, tap, check, send }) {
   const kept = await ev(`${P}.shadowRoot.querySelector('#sheet .sheet').__mark === 1`);
   check("a forced render mid-drag waits for the finger: the page is not replaced under it", live.g === "page" && live.pending && live.tr && kept, j({ g: live.g, pending: live.pending, tr: live.tr, kept }));
   check("after the lift the held render runs and the page is reset", s.kind === "page-demo" && clean(s), j(s));
-  live = await drag(120, 420, 260, 424, { n: 10, step: 30, end: "hold", hold: 4500 });
+  await drag(120, 420, 260, 424, { n: 10, step: 30, end: "hold", hold: 4500 });
   s = await st();
   check("the watchdog resets a drag whose finger never lifts", s.kind === "page-demo" && clean(s), j(s));
   await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
@@ -1175,7 +1175,7 @@ async function pageBack({ open, ev, tap, check, send }) {
   await sleep(1000);
   s = await st();
   check("a sheet that replaces a page gets a sheet's shell (rebuilt, not morphed)", s.kind && s.kind !== "page-demo" && s.mode === "" && !s.head && s.grab !== "none" && s.x !== "none" && s.dim !== "none" && s.box !== `0,0,${W},${H}`, j(s));
-  let g2 = await at("#sheet .grab");
+  const g2 = await at("#sheet .grab");
   live = await drag(g2.x, g2.y, g2.x, g2.y + 360, { n: 12 });
   s = await st();
   check("an ordinary sheet still follows a drag on its handle and closes", live.g === "sheet" && live.tr && !s.kind && s.kids === 0, j({ g: live.g, tr: live.tr, kind: s.kind }));
@@ -1241,7 +1241,7 @@ async function pageBack({ open, ev, tap, check, send }) {
   s = await st();
   check("a right swipe on a lift goes back to the workout", live.g === "page" && s.kind === "gym-workout" && s.view === "log" && clean(s), j({ g: live.g, view: s.view }));
   await sleep(500);
-  live = await drag(100, 420, 330, 426, { n: 12 });
+  await drag(100, 420, 330, 426, { n: 12 });
   s = await st();
   check("a right swipe on the workout leaves it running, on Plan → Gym", !s.kind && s.tab === "plan:gym" && Boolean(await ev(`Boolean(${P}._gymActive())`)), j({ kind: s.kind, tab: s.tab }));
 
@@ -1403,14 +1403,14 @@ async function backEdge({ open, ev, check, send }) {
   }
   await openPlayer();
   const card = await what(28, 450);
-  let a = await st();
+  const a = await st();
   await swipe(28, 450, 330, 455);
   let b = await st();
   check("player: the edge swipe starts on the card", a.sheet === "player" && card === "card", `${a.sheet} ${card}`);
   check("player: a right swipe from x 28 on the card goes Back to Routines", !b.sheet && b.tab === "plan:routines", `${b.sheet} ${b.tab}`);
   check("player: it sends nothing (window.CALLS unchanged)", b.n === a.n && !b.writes.length, `${a.n} -> ${b.n} ${b.writes}`);
   await openPlayer();
-  a = await st();
+  await st();
   await swipe(120, 450, 330, 455);
   b = await st();
   check("player: a swipe from x 120 on the card still marks the step done, in the player", b.sheet === "player" && b.writes.length === 1 && b.writes[0] === "routine_action:done", `${b.sheet} ${b.writes}`);

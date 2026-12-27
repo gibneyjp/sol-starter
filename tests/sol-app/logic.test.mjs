@@ -1138,7 +1138,7 @@ assert.equal(L.toastTopInSheet({ defTop: NaN, toastH: 110, sheetTop: 64 }), null
   assert.equal(L.gymParse("went for a run", names), null);
 }
 
-// Gym on real data (sol-gym.md): names, focus, load, heat, ranking, slots, matching, day order,
+// Gym on real data: names, focus, load, heat, ranking, slots, matching, day order,
 // optimistic ops, ranges, the week, records of a workout.
 {
   assert.equal(L.gymName("front_delts"), "Front delts");

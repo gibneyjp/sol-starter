@@ -130,7 +130,7 @@ export class GymExplorerMethods {
       return wrap(`${this._gymXWeek(model)}${this._gymXThin({ title: "No finished workouts yet", body: "Muscles, lifts and records start with your first finished workout.", icon: "mdi:dumbbell" })}`) + this._sec("gx-body") + this._sec("gx-list");
     }
     const seg = `<div class="gy-seg" role="group" aria-label="Look up">${[["muscles", "Muscles"], ["lifts", "Lifts"], ["records", "Records"]].map(([v, l]) => `<button class="gy-segb${v === x.seg ? " on" : ""}" data-act="gym" data-action="x-seg" data-v="${v}" aria-pressed="${v === x.seg}">${l}</button>`).join("")}</div>`;
-    let body = "";
+    let body;
     let list = "";
     if (x.seg === "lifts") {
       body = this._gymXLiftsTop(model);

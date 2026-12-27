@@ -310,4 +310,3 @@ export function bodyIcon(id, { size = 52 } = {}) {
   const cls = px >= 72 ? " lg" : px < 48 ? " sm" : "";
   return `<span class="gy-mi${known ? cls : " none"}" style="--mi:${px}px" aria-hidden="true">${known ? `<svg focusable="false"><use href="#gyi-${id}"></use></svg>` : ""}</span>`;
 }
-export const BODY_ICON_MUSCLES = Object.keys(BODY_ICON_CROPS);

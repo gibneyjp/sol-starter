@@ -328,7 +328,7 @@ export class DeepWorkMethods {
 
   // Whether the running card asks "Still working?" (the "Yes" is kept on this phone only).
   _dwStillAsk(active) {
-    let snooze = null;
+    let snooze;
     try {
       snooze = JSON.parse(this._readPref("dw-still", "null"));
     } catch (_) {

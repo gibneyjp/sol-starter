@@ -121,7 +121,7 @@ const gstGroupOf = (muscle) => GST_GROUPS.find((g) => g[2].includes(muscle))?.[0
 const gstAreaOfLift = (primary) => Object.keys(GST_AREAS).find((a) => a !== "rear_delts" && GST_AREAS[a].some((m) => primary.includes(m))) || "core";
 const gstAreaOfMuscle = (m) => Object.keys(GST_AREAS).find((a) => a !== "rear_delts" && GST_AREAS[a].includes(m));
 // "180 × 6", "BW × 12", "15 × L12 R14"; no-break spaces round the ×, so a set never wraps.
-const gstSetText = (s) => (s ? `${gstNum(s.weight) > 0 ? GST_L.gymW(s.weight) : "BW"} × ${gstSides(s) ? `L${s.reps_left} R${s.reps_right}` : s.reps}` : "");
+const gstSetText = (s) => (s ? `${gstNum(s.weight) > 0 ? GST_L.gymW(s.weight) : "BW"}\u00a0×\u00a0${gstSides(s) ? `L${s.reps_left}\u00a0R${s.reps_right}` : s.reps}` : "");
 // "+4 lb", "−3 lb" (a minus sign), "0 lb"; "+3 reps", "−1 rep".
 const gstSigned = (n, unit = "lb") => `${n > 0 ? "+" : n < 0 ? "−" : ""}${GST_L.gymW(Math.abs(n))}${unit ? ` ${unit === "reps" && Math.abs(n) === 1 ? "rep" : unit}` : ""}`;
 const GST_DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -224,7 +224,7 @@ function gstStatus(pts, basis = "e1rm") {
 // lb, or best-set reps at bodyweight) over the last GST_RULES.rateSessions sessions, per 7 days.
 // It needs that many sessions spanning at least rateDays days; otherwise `need` says what is
 // missing ("Needs 6 sessions, has 3"), so a figure from two close sessions is never shown.
-// Numbers and neutral words only: no verdict (sol-gym.md).
+// Numbers and neutral words only: no verdict.
 function gstRate(pts, basis = "e1rm") {
   const R = GST_RULES;
   const unit = basis === "reps" ? "reps" : "lb";

@@ -9,8 +9,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../..");
 const { solLifeStats: S } = await import(pathToFileURL(resolve(root, "apps/sol-app/src/life-stats.js")).href);
-const built = process.argv[2];
-if (built) assert.ok(readFileSync(built, "utf8").includes("const solLifeStats = {"), "the built app carries solLifeStats");
+const built = process.argv[2] || resolve(root, "homeassistant/www/sol-app.js");
+assert.ok(/^var solLifeStats = \{/m.test(readFileSync(built, "utf8")), "the built app carries solLifeStats");
 
 let n = 0;
 const test = (name, fn) => {

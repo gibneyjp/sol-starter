@@ -127,11 +127,6 @@ export class GymMethods {
     return s.promise;
   }
 
-  // The gym payload with the active workout as the screen should show it (pending ops on top).
-  _gymData() {
-    return this._gymS?.data || null;
-  }
-
   // Drop sets: offered only when the API and the integration both take them (the `gym`
   // command's `features`). Without it nothing is recognised or sent, and no Drop pill is offered.
   _gymDrops() {
@@ -187,7 +182,7 @@ export class GymMethods {
 
   // What localStorage holds. What was "sending" when it was saved is unconfirmed: it waits.
   _gymQueueStored() {
-    let saved = [];
+    let saved;
     try {
       saved = JSON.parse(localStorage.getItem(GYM_QUEUE_KEY) || "[]");
     } catch (_) {
@@ -1121,7 +1116,7 @@ export class GymMethods {
     }
     const groups = GL.gymByMonth(h.items || []);
     const body = groups.map((g) => `<div class="eyebrow gy-eb">${esc(g.label)}<span class="count">${g.items.length}</span></div><div class="card list gy-card gy-hist">${g.items.map((w) => this._gymWorkoutRow(w)).join("")}</div>`).join("");
-    let foot = "";
+    let foot;
     if (h.error) foot = `<div class="gy-none">${esc(GL.sentence(h.error))} <button class="link-inline" data-act="gym" data-action="history-more">Try again</button></div>`;
     else if (h.loading) foot = `<div class="gy-none" role="status">Loading…</div>`;
     else if (!h.items?.length) foot = `<div class="gy-none">No finished workouts yet.</div>`;

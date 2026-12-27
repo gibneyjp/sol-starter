@@ -712,8 +712,8 @@ export class FindMethods {
       this._findReturn(s);
       if (oc) this._sheetAfterClose(oc);
     };
-    Object.defineProperty(p, "onBack", { configurable: true, enumerable: true, get: () => (typeof own === "function" ? own : toFind), set: (v) => (own = v) });
-    Object.defineProperty(p, "back", { configurable: true, enumerable: true, get: () => (typeof own === "function" ? label : "Find"), set: (v) => (label = v) });
+    Object.defineProperty(p, "onBack", { configurable: true, enumerable: true, get: () => (typeof own === "function" ? own : toFind), set: (v) => { own = v; } });
+    Object.defineProperty(p, "back", { configurable: true, enumerable: true, get: () => (typeof own === "function" ? label : "Find"), set: (v) => { label = v; } });
     this._queueRender(true);
   }
 

@@ -1,0 +1,8 @@
+# Only the JavaScript is formatted by Prettier; Python has Ruff.
+*
+!*/
+!*.js
+!*.mjs
+homeassistant/www/sol-app.js
+_site/
+.venv/

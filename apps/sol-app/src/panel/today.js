@@ -239,7 +239,7 @@ export class TodayMethods {
       const r = u.getBoundingClientRect();
       return y >= r.top && y < r.bottom;
     });
-    let next = null;
+    let next;
     if (at) {
       if (!gone(at)) return;
       next = ups.slice(ups.indexOf(at) + 1).find((u) => !gone(u));
@@ -583,7 +583,7 @@ export class TodayMethods {
       this._cardVisit = { of: this._lateFrozen, entry: solAppLogic.cardNext(live) };
     }
     const routines = this._todayRoutines();
-    let dw = null;
+    let dw;
     try {
       dw = this._dwDay?.() || null;
     } catch (_) {
