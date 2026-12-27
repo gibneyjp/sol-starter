@@ -11,7 +11,10 @@ globalThis.customElements = { get: () => undefined, define: () => {} };
 
 // The built app (homeassistant/www/sol-app.js) unless another file is named, so
 // `node --test tests/sol-app/logic.test.mjs` works on its own too.
-const file = process.argv[2] && !process.argv[2].startsWith("-") ? process.argv[2] : resolve(dirname(fileURLToPath(import.meta.url)), "../../homeassistant/www/sol-app.js");
+const file =
+  process.argv[2] && !process.argv[2].startsWith("-")
+    ? process.argv[2]
+    : resolve(dirname(fileURLToPath(import.meta.url)), "../../homeassistant/www/sol-app.js");
 const { solAppLogic: L } = await import(pathToFileURL(file).href);
 
 const habit = (id, status, time) => ({
@@ -21,22 +24,41 @@ const habit = (id, status, time) => ({
 
 // Habit counts ignore canceled and unscheduled items; minimum counts as done.
 assert.deepEqual(
-  L.habitCounts([habit("a", "completed"), habit("b", "minimum_completed"), habit("c", "pending"), habit("d", "canceled"), habit("e", null)]),
+  L.habitCounts([
+    habit("a", "completed"),
+    habit("b", "minimum_completed"),
+    habit("c", "pending"),
+    habit("d", "canceled"),
+    habit("e", null),
+  ]),
   { done: 2, total: 3 },
 );
 
 // The Plan Habits tile leaves a skipped habit out of the count (7 done and 1 skipped
 // read "7/8 · all done").
 assert.deepEqual(
-  L.planHabitTile([...Array.from({ length: 7 }, (_, i) => habit(`d${i}`, "completed")), habit("s", "skipped")]),
+  L.planHabitTile([
+    ...Array.from({ length: 7 }, (_, i) => habit(`d${i}`, "completed")),
+    habit("s", "skipped"),
+  ]),
   { done: 7, total: 7, skipped: 1, left: 0, scheduled: 8 },
 );
-assert.deepEqual(L.planHabitTile([habit("a", "minimum_completed"), habit("b", "pending"), habit("c", "canceled")]), { done: 1, total: 2, skipped: 0, left: 1, scheduled: 2 });
+assert.deepEqual(
+  L.planHabitTile([habit("a", "minimum_completed"), habit("b", "pending"), habit("c", "canceled")]),
+  { done: 1, total: 2, skipped: 0, left: 1, scheduled: 2 },
+);
 
 // Open habits exclude closed statuses and sort by preferred time, untimed last. A missed habit
 // stays open because Sol Habits still counts it if it is done later that day.
 assert.deepEqual(
-  L.openHabits([habit("late", "pending", "21:00:00"), habit("none", "pending", null), habit("done", "completed", "07:00:00"), habit("early", "in_progress", "08:00:00"), habit("skip", "skipped"), habit("miss", "missed", "09:00:00")]).map((h) => h.habit.id),
+  L.openHabits([
+    habit("late", "pending", "21:00:00"),
+    habit("none", "pending", null),
+    habit("done", "completed", "07:00:00"),
+    habit("early", "in_progress", "08:00:00"),
+    habit("skip", "skipped"),
+    habit("miss", "missed", "09:00:00"),
+  ]).map((h) => h.habit.id),
   ["early", "miss", "late", "none"],
 );
 
@@ -51,10 +73,23 @@ assert.equal(L.activeRoutine([]), null);
 
 // Due tasks merge overdue and today, de-duplicate, and float focused tasks first.
 const tasks = {
-  groups: { overdue: [{ id: 1, title: "old" }], today: [{ id: 2, title: "now" }, { id: 1, title: "old" }], upcoming: [{ id: 3 }] },
+  groups: {
+    overdue: [{ id: 1, title: "old" }],
+    today: [
+      { id: 2, title: "now" },
+      { id: 1, title: "old" },
+    ],
+    upcoming: [{ id: 3 }],
+  },
   focus: [{ task_id: 2 }],
 };
-assert.deepEqual(L.dueTasks(tasks).map((t) => [t.id, t.focused]), [[2, true], [1, false]]);
+assert.deepEqual(
+  L.dueTasks(tasks).map((t) => [t.id, t.focused]),
+  [
+    [2, true],
+    [1, false],
+  ],
+);
 assert.deepEqual(L.dueTasks(null), []);
 
 assert.equal(L.formatClock("07:05:00"), "7:05 AM");
@@ -140,8 +175,14 @@ assert.equal(L.attentionLevel(19, null, true), "banner");
       today: iso,
       focus: [{ task_id: 9, title: "Starred, no date" }],
       groups: {
-        overdue: [{ id: 1, title: "old", due_date: "2026-11-12", priority: 0 }, { id: 2, title: "old urgent", due_date: "2026-11-13", priority: 3 }],
-        today: [{ id: 3, title: "plain", due_date: iso, priority: 0 }, { id: 4, title: "high", due_date: iso, priority: 3 }],
+        overdue: [
+          { id: 1, title: "old", due_date: "2026-11-12", priority: 0 },
+          { id: 2, title: "old urgent", due_date: "2026-11-13", priority: 3 },
+        ],
+        today: [
+          { id: 3, title: "plain", due_date: iso, priority: 0 },
+          { id: 4, title: "high", due_date: iso, priority: 3 },
+        ],
         upcoming: [],
         no_date: [{ id: 9, title: "Starred, no date", due_date: null, priority: 0 }],
       },
@@ -151,7 +192,12 @@ assert.equal(L.attentionLevel(19, null, true), "banner");
       { calendar: "c", summary: "soon", start: { dateTime: dt(12, 20) }, end: { dateTime: dt(13) } },
       { calendar: "c", summary: "later", start: { dateTime: dt(16) }, end: { dateTime: dt(17) } },
       { calendar: "c", summary: "all day", start: { date: iso }, end: { date: L.addDays(iso, 1) } },
-      { calendar: "c", summary: "tomorrow", start: { dateTime: new Date(2026, 10, 15, 9).toISOString() }, end: { dateTime: new Date(2026, 10, 15, 10).toISOString() } },
+      {
+        calendar: "c",
+        summary: "tomorrow",
+        start: { dateTime: new Date(2026, 10, 15, 9).toISOString() },
+        end: { dateTime: new Date(2026, 10, 15, 10).toISOString() },
+      },
     ],
     school: {
       configured: true,
@@ -163,12 +209,22 @@ assert.equal(L.attentionLevel(19, null, true), "banner");
       ],
     },
   });
-  const label = (e) => `${e.type}:${e.type === "habit" ? e.item.habit.id : e.type === "task" ? e.item.title : e.type === "event" ? e.item.summary : e.type === "school" ? e.item.title : e.item.name}`;
+  const label = (e) =>
+    `${e.type}:${e.type === "habit" ? e.item.habit.id : e.type === "task" ? e.item.title : e.type === "event" ? e.item.summary : e.type === "school" ? e.item.title : e.item.name}`;
   assert.deepEqual(up.map(label), [
-    "habit:over", "habit:miss", "task:old urgent", "task:old", // overdue: timed by time, then tasks by priority
-    "routine:Wake up", "habit:nowish", "event:soon", // now: routine first, then by time
-    "task:Starred, no date", "task:high", "task:plain", // tasks: focus first, then priority
-    "event:later", "school:Quiz", "habit:late", // later, by time
+    "habit:over",
+    "habit:miss",
+    "task:old urgent",
+    "task:old", // overdue: timed by time, then tasks by priority
+    "routine:Wake up",
+    "habit:nowish",
+    "event:soon", // now: routine first, then by time
+    "task:Starred, no date",
+    "task:high",
+    "task:plain", // tasks: focus first, then priority
+    "event:later",
+    "school:Quiz",
+    "habit:late", // later, by time
     "habit:anytime", // no time
   ]);
   assert.deepEqual([...new Set(up.map((e) => e.rank))], [0, 1, 2, 3, 4]);
@@ -180,77 +236,181 @@ assert.equal(L.attentionLevel(19, null, true), "banner");
   // Before noon an in-progress routine leads the "now" group; a focus task missing from the
   // groups still shows.
   const morning = new Date(2026, 10, 14, 11, 59);
-  const r2 = L.upNext({ now: morning, routine: { routine_id: "r", status: "in_progress", name: "Wake up" }, today: [habit("nowish", "pending", "11:50:00")], tasks: { today: iso, focus: [{ task_id: 7, title: "Loose" }], groups: { overdue: [], today: [] } } });
+  const r2 = L.upNext({
+    now: morning,
+    routine: { routine_id: "r", status: "in_progress", name: "Wake up" },
+    today: [habit("nowish", "pending", "11:50:00")],
+    tasks: { today: iso, focus: [{ task_id: 7, title: "Loose" }], groups: { overdue: [], today: [] } },
+  });
   assert.deepEqual(r2.map(label), ["routine:Wake up", "habit:nowish", "task:Loose"]);
   // Before noon a routine under way leads everything, even overdue items; one not started stays in "now".
   const over = [habit("over", "pending", "09:00:00"), habit("nowish", "pending", "11:50:00")];
-  const r3 = L.upNext({ now: morning, routine: { routine_id: "r", status: "in_progress", name: "Wake up" }, today: over });
+  const r3 = L.upNext({
+    now: morning,
+    routine: { routine_id: "r", status: "in_progress", name: "Wake up" },
+    today: over,
+  });
   assert.deepEqual(r3.map(label), ["routine:Wake up", "habit:over", "habit:nowish"]);
   assert.equal(r3[0].rank, -1);
   // From noon a half-done routine waits behind what is overdue or due now, ahead of tasks.
-  const r2n = L.upNext({ now, routine: { routine_id: "r", status: "in_progress", name: "Wake up" }, today: [habit("nowish", "pending", "11:50:00")], tasks: { today: iso, focus: [{ task_id: 7, title: "Loose" }], groups: { overdue: [], today: [] } } });
+  const r2n = L.upNext({
+    now,
+    routine: { routine_id: "r", status: "in_progress", name: "Wake up" },
+    today: [habit("nowish", "pending", "11:50:00")],
+    tasks: { today: iso, focus: [{ task_id: 7, title: "Loose" }], groups: { overdue: [], today: [] } },
+  });
   assert.deepEqual(r2n.map(label), ["habit:nowish", "routine:Wake up", "task:Loose"]);
-  const r3n = L.upNext({ now, routine: { routine_id: "r", status: "in_progress", name: "Wake up" }, today: over });
+  const r3n = L.upNext({
+    now,
+    routine: { routine_id: "r", status: "in_progress", name: "Wake up" },
+    today: over,
+  });
   assert.deepEqual(r3n.map(label), ["habit:over", "habit:nowish", "routine:Wake up"]);
   assert.equal(r3n[2].rank, 1.5);
   // Alone it is still the first thing (the hero) in the afternoon.
-  assert.equal(L.upNext({ now, routine: { routine_id: "r", status: "in_progress", name: "Wake up" } })[0].rank, 1.5);
+  assert.equal(
+    L.upNext({ now, routine: { routine_id: "r", status: "in_progress", name: "Wake up" } })[0].rank,
+    1.5,
+  );
   // Past midnight is still the afternoon's habit day: the routine still waits; 4 AM starts a morning.
   const late = new Date(2026, 10, 15, 1, 30);
-  assert.equal(L.upNext({ now: late, routine: { routine_id: "r", status: "in_progress", name: "Wake up" }, today: [habit("over", "pending", "09:00:00")] }).map((e) => e.type).join(), "habit,routine");
-  assert.deepEqual([3, 4, 11, 12, 16, 23].map((h) => L.routineLeads(new Date(2026, 10, 14, h, 30))), [false, true, true, false, false, false]);
+  assert.equal(
+    L.upNext({
+      now: late,
+      routine: { routine_id: "r", status: "in_progress", name: "Wake up" },
+      today: [habit("over", "pending", "09:00:00")],
+    })
+      .map((e) => e.type)
+      .join(),
+    "habit,routine",
+  );
+  assert.deepEqual(
+    [3, 4, 11, 12, 16, 23].map((h) => L.routineLeads(new Date(2026, 10, 14, h, 30))),
+    [false, true, true, false, false, false],
+  );
   const r4 = L.upNext({ now, routine: { routine_id: "r", status: "pending", name: "Wake up" }, today: over });
   assert.deepEqual(r4.map(label), ["habit:over", "routine:Wake up", "habit:nowish"]);
   // A routine with a time of day (none has one yet) ranks by it like a timed habit.
-  const r5 = L.upNext({ now, routine: { routine_id: "r", status: "pending", name: "Evening", preferred_time: "19:00:00" }, today: [...over, habit("late", "pending", "18:00:00")] });
+  const r5 = L.upNext({
+    now,
+    routine: { routine_id: "r", status: "pending", name: "Evening", preferred_time: "19:00:00" },
+    today: [...over, habit("late", "pending", "18:00:00")],
+  });
   assert.deepEqual(r5.map(label), ["habit:over", "habit:nowish", "habit:late", "routine:Evening"]);
   // A focus task missing from the groups keeps its due date, in local time, as Plan shows it.
   const due = new Date(2026, 10, 13, 21, 30); // last night 9:30 PM local: overdue today
-  const r6 = L.upNext({ now, tasks: { today: iso, focus: [{ task_id: 8, title: "Late one", due_at: due.toISOString() }], groups: { overdue: [], today: [] } } });
+  const r6 = L.upNext({
+    now,
+    tasks: {
+      today: iso,
+      focus: [{ task_id: 8, title: "Late one", due_at: due.toISOString() }],
+      groups: { overdue: [], today: [] },
+    },
+  });
   assert.equal(r6[0].item.due_date, "2026-11-13");
   assert.equal(r6[0].rank, 0);
-  assert.equal(L.planTaskGroups({ connected: true, focus: [{ task_id: 8, title: "Late one", due_at: due.toISOString() }], groups: {} })[0].list[0].due_date, "2026-11-13");
+  assert.equal(
+    L.planTaskGroups({
+      connected: true,
+      focus: [{ task_id: 8, title: "Late one", due_at: due.toISOString() }],
+      groups: {},
+    })[0].list[0].due_date,
+    "2026-11-13",
+  );
   assert.equal(L.focusDueDate({ due_at: null }), null);
   assert.equal(L.focusDueDate({ due_at: "not a date" }), null);
 }
 
 // The review line: one count, the kinds behind it, and where a single kind goes.
 assert.equal(L.reviewSummary(0, 0), null);
-assert.deepEqual(L.reviewSummary(3, 2), { total: 5, title: "5 to review", detail: "3 foods · 2 voice notes", only: null });
+assert.deepEqual(L.reviewSummary(3, 2), {
+  total: 5,
+  title: "5 to review",
+  detail: "3 foods · 2 voice notes",
+  only: null,
+});
 assert.deepEqual(L.reviewSummary(1, 0), { total: 1, title: "1 to review", detail: "1 food", only: "food" });
 assert.equal(L.reviewSummary(0, 1).only, "voice");
 
 // Streaks: done or minimum extends, skipped is neutral, missed breaks, today's open day ignored.
 const occ = (local_date, status) => ({ local_date, status });
 assert.deepEqual(
-  L.streaks([occ("2026-11-08", "completed"), occ("2026-11-09", "skipped"), occ("2026-11-10", "minimum_completed"), occ("2026-11-11", "completed"), occ("2026-11-12", "pending")], "2026-11-12"),
+  L.streaks(
+    [
+      occ("2026-11-08", "completed"),
+      occ("2026-11-09", "skipped"),
+      occ("2026-11-10", "minimum_completed"),
+      occ("2026-11-11", "completed"),
+      occ("2026-11-12", "pending"),
+    ],
+    "2026-11-12",
+  ),
   { current: 3, best: 3, missedOnce: false },
 );
 assert.deepEqual(
-  L.streaks([occ("2026-11-05", "completed"), occ("2026-11-06", "completed"), occ("2026-11-07", "completed"), occ("2026-11-08", "missed"), occ("2026-11-09", "completed")], "2026-11-09"),
+  L.streaks(
+    [
+      occ("2026-11-05", "completed"),
+      occ("2026-11-06", "completed"),
+      occ("2026-11-07", "completed"),
+      occ("2026-11-08", "missed"),
+      occ("2026-11-09", "completed"),
+    ],
+    "2026-11-09",
+  ),
   { current: 1, best: 3, missedOnce: false },
 );
-assert.deepEqual((({ current, best }) => ({ current, best }))(L.streaks([occ("2026-11-12", "missed")], "2026-11-12")), { current: 0, best: 0 });
-assert.deepEqual((({ current, best }) => ({ current, best }))(L.streaks([occ("2026-11-13", "completed")], "2026-11-12")), { current: 0, best: 0 }); // future ignored
-assert.deepEqual((({ current, best }) => ({ current, best }))(L.streaks([], "2026-11-12")), { current: 0, best: 0 });
+assert.deepEqual(
+  (({ current, best }) => ({ current, best }))(L.streaks([occ("2026-11-12", "missed")], "2026-11-12")),
+  { current: 0, best: 0 },
+);
+assert.deepEqual(
+  (({ current, best }) => ({ current, best }))(L.streaks([occ("2026-11-13", "completed")], "2026-11-12")),
+  { current: 0, best: 0 },
+); // future ignored
+assert.deepEqual((({ current, best }) => ({ current, best }))(L.streaks([], "2026-11-12")), {
+  current: 0,
+  best: 0,
+});
 
 // Calendar: all-day vs timed, ordering, and the create_event payload.
 const allDay = { summary: "Holiday", start: { date: "2026-11-27" }, end: { date: "2026-11-28" } };
-const timed = { summary: "Dentist", start: { dateTime: "2026-11-27T15:00:00-05:00" }, end: { dateTime: "2026-11-27T16:00:00-05:00" } };
+const timed = {
+  summary: "Dentist",
+  start: { dateTime: "2026-11-27T15:00:00-05:00" },
+  end: { dateTime: "2026-11-27T16:00:00-05:00" },
+};
 assert.equal(L.isAllDay(allDay), true);
 assert.equal(L.isAllDay(timed), false);
-assert.deepEqual(L.sortEvents([timed, allDay]).map((e) => e.summary), ["Holiday", "Dentist"]);
+assert.deepEqual(
+  L.sortEvents([timed, allDay]).map((e) => e.summary),
+  ["Holiday", "Dentist"],
+);
 assert.equal(L.eventStart({}), null);
-assert.deepEqual(L.eventPayload({ title: "Dentist", date: "2026-11-27", start: "15:00", end: "16:00", location: "Main St" }), {
-  data: { summary: "Dentist", start_date_time: "2026-11-27 15:00:00", end_date_time: "2026-11-27 16:00:00", location: "Main St" },
-});
+assert.deepEqual(
+  L.eventPayload({ title: "Dentist", date: "2026-11-27", start: "15:00", end: "16:00", location: "Main St" }),
+  {
+    data: {
+      summary: "Dentist",
+      start_date_time: "2026-11-27 15:00:00",
+      end_date_time: "2026-11-27 16:00:00",
+      location: "Main St",
+    },
+  },
+);
 assert.deepEqual(L.eventPayload({ title: "Trip", date: "2026-12-31", allDay: true }), {
   data: { summary: "Trip", start_date: "2026-12-31", end_date: "2027-01-01" },
 });
 assert.equal(L.eventPayload({ title: "", date: "2026-11-27" }).error, "Give the event a title.");
 // An end earlier than the start runs past midnight; an equal end is refused.
-assert.equal(L.eventPayload({ title: "X", date: "2026-11-27", start: "23:00", end: "00:30" }).data.end_date_time, "2026-11-28 00:30:00");
-assert.equal(L.eventPayload({ title: "X", date: "2026-11-27", start: "15:00", end: "15:00" }).error, "Give the event an end time after it starts.");
+assert.equal(
+  L.eventPayload({ title: "X", date: "2026-11-27", start: "23:00", end: "00:30" }).data.end_date_time,
+  "2026-11-28 00:30:00",
+);
+assert.equal(
+  L.eventPayload({ title: "X", date: "2026-11-27", start: "15:00", end: "15:00" }).error,
+  "Give the event an end time after it starts.",
+);
 
 // Habit day rolls over at 4 AM; events show on every day they touch.
 assert.equal(L.habitDay(new Date(2026, 10, 13, 2, 0)), "2026-11-12");
@@ -258,13 +418,23 @@ assert.equal(L.habitDay(new Date(2026, 10, 13, 9, 0)), "2026-11-13");
 const multi = { start: { date: "2026-11-12" }, end: { date: "2026-11-15" } };
 assert.equal(L.eventOnDay(multi, "2026-11-14"), true);
 assert.equal(L.eventOnDay(multi, "2026-11-15"), false); // all-day end date is exclusive
-const lateNight = { start: { dateTime: new Date(2026, 10, 12, 23, 0).toISOString() }, end: { dateTime: new Date(2026, 10, 13, 1, 0).toISOString() } };
+const lateNight = {
+  start: { dateTime: new Date(2026, 10, 12, 23, 0).toISOString() },
+  end: { dateTime: new Date(2026, 10, 13, 1, 0).toISOString() },
+};
 assert.equal(L.eventOnDay(lateNight, "2026-11-13"), true);
 assert.equal(L.eventOnDay(lateNight, "2026-11-14"), false);
-assert.equal(L.eventKey({ calendar: "calendar.a", uid: "1", start: { date: "2026-11-12" }, summary: "X" }), "calendar.a|1|2026-11-12|X");
+assert.equal(
+  L.eventKey({ calendar: "calendar.a", uid: "1", start: { date: "2026-11-12" }, summary: "X" }),
+  "calendar.a|1|2026-11-12|X",
+);
 const late = L.eventDefaults(new Date(2026, 10, 12, 23, 10));
 assert.deepEqual(late, { date: "2026-11-13", start: "00:00", end: "01:00" });
-assert.deepEqual(L.eventDefaults(new Date(2026, 10, 12, 22, 10)), { date: "2026-11-12", start: "23:00", end: "00:00" });
+assert.deepEqual(L.eventDefaults(new Date(2026, 10, 12, 22, 10)), {
+  date: "2026-11-12",
+  start: "23:00",
+  end: "00:00",
+});
 assert.equal(L.calendarColor("calendar.a"), L.calendarColor("calendar.a"));
 
 // Tomorrow card: the morning ahead, and when it shows.
@@ -283,17 +453,34 @@ assert.equal(L.dayPart("21:30:00"), "Evening");
 assert.equal(L.dayPart(null), "Anytime");
 // Plan → Habits order within a part: by time; in the evening the open ones first.
 {
-  const hi = (id, time, status) => ({ habit: { id, preferred_time: time }, occurrence: { id: `o${id}`, status } });
-  const part = [hi("c", "21:30:00", "pending"), hi("a", "18:00:00", "completed"), hi("d", null, "missed"), hi("b", "19:00:00", "skipped"), hi("e", "20:00:00", "minimum_completed")];
+  const hi = (id, time, status) => ({
+    habit: { id, preferred_time: time },
+    occurrence: { id: `o${id}`, status },
+  });
+  const part = [
+    hi("c", "21:30:00", "pending"),
+    hi("a", "18:00:00", "completed"),
+    hi("d", null, "missed"),
+    hi("b", "19:00:00", "skipped"),
+    hi("e", "20:00:00", "minimum_completed"),
+  ];
   const ids = (list) => list.map((i) => i.habit.id).join("");
   assert.equal(ids(L.planHabitOrder(part)), "abecd", "by time; no time last");
   assert.equal(ids(L.planHabitOrder(part, { late: false })), "abecd");
-  assert.equal(ids(L.planHabitOrder(part, { late: true })), "cdabe", "open (missed counts as open) first, each half by time");
-  assert.equal(ids(L.planHabitOrder(part, { late: true, held: new Set(["oe"]) })), "ecdab", "a row being checked off keeps its open place");
+  assert.equal(
+    ids(L.planHabitOrder(part, { late: true })),
+    "cdabe",
+    "open (missed counts as open) first, each half by time",
+  );
+  assert.equal(
+    ids(L.planHabitOrder(part, { late: true, held: new Set(["oe"]) })),
+    "ecdab",
+    "a row being checked off keeps its open place",
+  );
   assert.equal(ids(part), "cadbe", "the input is not reordered");
   assert.deepEqual(L.planHabitOrder(null, { late: true }), []);
 }
-const qd =(t) => L.parseQuickDate(t, "2026-11-13");
+const qd = (t) => L.parseQuickDate(t, "2026-11-13");
 assert.deepEqual(qd("Call mom tomorrow"), { title: "Call mom", due: "2026-11-14", matched: "tomorrow" });
 assert.equal(qd("Pay rent fri").due, "2026-11-20"); // Friday today means next Friday
 assert.equal(qd("Pay rent on monday").due, "2026-11-16");
@@ -313,30 +500,86 @@ assert.equal(qd("Buy milk").due, null);
 assert.equal(L.chatKind({ content_type: "text/plain" }), "text");
 assert.equal(L.chatKind({ content_type: "audio/webm" }), "voice");
 assert.equal(L.chatKind({}), "voice");
-assert.deepEqual(["queued", "leased", "failed", "transcribed", "review_required"].map((status) => L.chatState({ status })), ["queued", "thinking", "failed", "done", "done"]);
-assert.equal(L.chatNeedsUser({ status: "transcribed", proposals: [{ kind: "task", state: "needs_review" }] }), true);
-assert.equal(L.chatNeedsUser({ status: "transcribed", proposals: [{ kind: "meal_item", state: "needs_review" }] }), false);
+assert.deepEqual(
+  ["queued", "leased", "failed", "transcribed", "review_required"].map((status) => L.chatState({ status })),
+  ["queued", "thinking", "failed", "done", "done"],
+);
+assert.equal(
+  L.chatNeedsUser({ status: "transcribed", proposals: [{ kind: "task", state: "needs_review" }] }),
+  true,
+);
+assert.equal(
+  L.chatNeedsUser({ status: "transcribed", proposals: [{ kind: "meal_item", state: "needs_review" }] }),
+  false,
+);
 assert.equal(L.chatNeedsUser({ status: "review_required", proposals: [] }), true);
 assert.equal(L.chatPending([{ status: "transcribed" }, { status: "leased" }]), true);
 assert.equal(L.chatPending([{ status: "transcribed" }]), false);
-const ce = (id, day, status = "transcribed", proposals = []) => ({ id, habit_day: day, captured_at: `${day}T15:00:00Z`, status, proposals });
+const ce = (id, day, status = "transcribed", proposals = []) => ({
+  id,
+  habit_day: day,
+  captured_at: `${day}T15:00:00Z`,
+  status,
+  proposals,
+});
 // Day threads: one Sol day at a time, open items from earlier days only counted on today.
-const thread = L.chatDayThread([ce("today", "2026-11-13"), ce("old", "2026-11-10"), ce("oldOpen", "2026-11-09", "review_required"), ce("oldQueued", "2026-11-11", "queued"), ce("todayFirst", "2026-11-13")], "2026-11-13", "2026-11-13");
-assert.deepEqual(thread.shown.map((e) => e.id), ["today", "todayFirst"]);
-assert.deepEqual(thread.carried.map((e) => e.id), ["oldOpen", "oldQueued"]);
+const thread = L.chatDayThread(
+  [
+    ce("today", "2026-11-13"),
+    ce("old", "2026-11-10"),
+    ce("oldOpen", "2026-11-09", "review_required"),
+    ce("oldQueued", "2026-11-11", "queued"),
+    ce("todayFirst", "2026-11-13"),
+  ],
+  "2026-11-13",
+  "2026-11-13",
+);
+assert.deepEqual(
+  thread.shown.map((e) => e.id),
+  ["today", "todayFirst"],
+);
+assert.deepEqual(
+  thread.carried.map((e) => e.id),
+  ["oldOpen", "oldQueued"],
+);
 const early = { ...ce("early", "2026-11-13"), captured_at: "2026-11-13T09:00:00Z" };
-assert.deepEqual(L.chatDayThread([ce("late", "2026-11-13"), early], "2026-11-13", "2026-11-13").shown.map((e) => e.id), ["early", "late"]); // oldest first
-const past = L.chatDayThread([ce("a", "2026-11-12"), ce("b", "2026-11-11", "review_required")], "2026-11-12", "2026-11-13");
+assert.deepEqual(
+  L.chatDayThread([ce("late", "2026-11-13"), early], "2026-11-13", "2026-11-13").shown.map((e) => e.id),
+  ["early", "late"],
+); // oldest first
+const past = L.chatDayThread(
+  [ce("a", "2026-11-12"), ce("b", "2026-11-11", "review_required")],
+  "2026-11-12",
+  "2026-11-13",
+);
 assert.deepEqual([past.shown.map((e) => e.id), past.carried], [["a"], []]); // carried only on today
 assert.deepEqual(L.chatDayThread(null, "2026-11-13", "2026-11-13"), { shown: [], carried: [] });
 // A typed message not back from the server yet carries `day`; habit_day wins over captured_at.
-assert.deepEqual(L.chatDayThread([{ id: "l", day: "2026-11-13", captured_at: "2026-11-14T08:00:00Z" }], "2026-11-13", "2026-11-13").shown.length, 1);
+assert.deepEqual(
+  L.chatDayThread(
+    [{ id: "l", day: "2026-11-13", captured_at: "2026-11-14T08:00:00Z" }],
+    "2026-11-13",
+    "2026-11-13",
+  ).shown.length,
+  1,
+);
 assert.equal(L.chatDayOf({ habit_day: "2026-11-12", captured_at: "2026-11-13T15:00:00Z" }), "2026-11-12");
 assert.equal(L.chatDayOf(null), null);
-assert.deepEqual(L.chatDays([ce("a", "2026-11-12"), ce("b", "2026-11-13"), ce("c", "2026-11-12", "review_required"), ce("future", "2026-11-14")], "2026-11-13"), [
-  { day: "2026-11-13", count: 1, needs_review: 0 },
-  { day: "2026-11-12", count: 2, needs_review: 1 },
-]);
+assert.deepEqual(
+  L.chatDays(
+    [
+      ce("a", "2026-11-12"),
+      ce("b", "2026-11-13"),
+      ce("c", "2026-11-12", "review_required"),
+      ce("future", "2026-11-14"),
+    ],
+    "2026-11-13",
+  ),
+  [
+    { day: "2026-11-13", count: 1, needs_review: 0 },
+    { day: "2026-11-12", count: 2, needs_review: 1 },
+  ],
+);
 assert.deepEqual(L.chatDays(null, "2026-11-13"), []);
 const navDays = [{ day: "2026-11-12" }, { day: "2026-11-09" }];
 assert.equal(L.chatAdjacentDay(navDays, "2026-11-13", "2026-11-13", -1), "2026-11-12");
@@ -346,16 +589,31 @@ assert.equal(L.chatAdjacentDay(navDays, "2026-11-09", "2026-11-13", 1), "2026-11
 assert.equal(L.chatAdjacentDay(navDays, "2026-11-12", "2026-11-13", 1), "2026-11-13"); // today is always there
 assert.equal(L.chatAdjacentDay(navDays, "2026-11-13", "2026-11-13", 1), null);
 assert.equal(L.chatAdjacentDay([], "2026-11-13", "2026-11-13", -1), null);
-assert.deepEqual(L.chatMerge([{ id: 1, status: "queued" }, { id: 2 }], [{ id: 1, status: "transcribed" }]), [{ id: 1, status: "transcribed" }, { id: 2 }]);
-assert.deepEqual([0, 1, 2, 3, 9].map((n) => L.chatPollDelay(n)), [5_000, 15_000, 30_000, 60_000, 60_000]);
-assert.equal(L.chatSignature([{ id: 1, status: "queued" }]) === L.chatSignature([{ id: 1, status: "leased" }]), false);
+assert.deepEqual(L.chatMerge([{ id: 1, status: "queued" }, { id: 2 }], [{ id: 1, status: "transcribed" }]), [
+  { id: 1, status: "transcribed" },
+  { id: 2 },
+]);
+assert.deepEqual(
+  [0, 1, 2, 3, 9].map((n) => L.chatPollDelay(n)),
+  [5_000, 15_000, 30_000, 60_000, 60_000],
+);
+assert.equal(
+  L.chatSignature([{ id: 1, status: "queued" }]) === L.chatSignature([{ id: 1, status: "leased" }]),
+  false,
+);
 assert.equal(L.chatSignature([{ id: 1 }, { id: 2 }]), L.chatSignature([{ id: 2 }, { id: 1 }]));
 assert.equal(L.chatSummary([]), "Nothing to change. It's saved here.");
 assert.equal(L.chatSummary([{ state: "applied" }, { state: "needs_review" }]), "One thing needs your OK.");
 assert.equal(L.chatSummary([{ state: "needs_review" }, {}]), "2 things need your OK.");
 assert.equal(L.chatSummary([{ state: "applied" }, { state: "dismissed" }]), "Done.");
-assert.deepEqual(L.chatFallbackTask("  call mom\n fri ", "2026-11-13"), { title: "call mom", due: "2026-11-20" });
-assert.deepEqual(L.chatFallbackTask("Brain dump with no date", "2026-11-13"), { title: "Brain dump with no date", due: null });
+assert.deepEqual(L.chatFallbackTask("  call mom\n fri ", "2026-11-13"), {
+  title: "call mom",
+  due: "2026-11-20",
+});
+assert.deepEqual(L.chatFallbackTask("Brain dump with no date", "2026-11-13"), {
+  title: "Brain dump with no date",
+  due: null,
+});
 assert.equal(L.chatFallbackTask("x".repeat(300), "2026-11-13").title.length, 250);
 
 console.log("sol-app logic: ok");
@@ -366,22 +624,67 @@ assert.equal(L.bedtime("07:15", 7.5), "23:45");
 assert.equal(L.bedtime("01:00", 8), "17:00");
 assert.equal(L.bedtime(null, 8), null);
 const scenes = [{ name: "a" }, { name: "m", when: "morning" }, { name: "e", when: "evening" }];
-assert.deepEqual(L.orderScenes(scenes, at(7, 0)).map((q) => q.name), ["m", "a", "e"]);
-assert.deepEqual(L.orderScenes(scenes, at(21, 0)).map((q) => q.name), ["e", "a", "m"]);
-assert.deepEqual(L.orderScenes(scenes, at(14, 0)).map((q) => q.name), ["a", "m", "e"]);
+assert.deepEqual(
+  L.orderScenes(scenes, at(7, 0)).map((q) => q.name),
+  ["m", "a", "e"],
+);
+assert.deepEqual(
+  L.orderScenes(scenes, at(21, 0)).map((q) => q.name),
+  ["e", "a", "m"],
+);
+assert.deepEqual(
+  L.orderScenes(scenes, at(14, 0)).map((q) => q.name),
+  ["a", "m", "e"],
+);
 const day = (d, status) => ({ local_date: d, status });
-assert.equal(L.streaks([day("2026-11-10", "completed"), day("2026-11-11", "completed"), day("2026-11-12", "missed")], "2026-11-13").missedOnce, true);
-assert.equal(L.streaks([day("2026-11-11", "missed"), day("2026-11-12", "missed")], "2026-11-13").missedOnce, false);
-assert.equal(L.streaks([day("2026-11-11", "completed"), day("2026-11-12", "missed"), day("2026-11-12", "skipped")], "2026-11-13").missedOnce, true);
+assert.equal(
+  L.streaks(
+    [day("2026-11-10", "completed"), day("2026-11-11", "completed"), day("2026-11-12", "missed")],
+    "2026-11-13",
+  ).missedOnce,
+  true,
+);
+assert.equal(
+  L.streaks([day("2026-11-11", "missed"), day("2026-11-12", "missed")], "2026-11-13").missedOnce,
+  false,
+);
+assert.equal(
+  L.streaks(
+    [day("2026-11-11", "completed"), day("2026-11-12", "missed"), day("2026-11-12", "skipped")],
+    "2026-11-13",
+  ).missedOnce,
+  true,
+);
 assert.equal(L.streaks([day("2026-11-12", "completed")], "2026-11-13").missedOnce, false);
 
-const brief = L.morningBriefing({ now: at(7, 5), outside: "55 degrees", habits: 4, event: "Dentist at 9:30 AM", focus: ["Pay rent"], firstStep: "Drink water" });
-assert.equal(brief, "Good morning. It's 7:05 AM. Outside it's 55 degrees. You have 4 habits today. First on your calendar: Dentist at 9:30 AM. Focus: Pay rent. First step: Drink water.");
+const brief = L.morningBriefing({
+  now: at(7, 5),
+  outside: "55 degrees",
+  habits: 4,
+  event: "Dentist at 9:30 AM",
+  focus: ["Pay rent"],
+  firstStep: "Drink water",
+});
+assert.equal(
+  brief,
+  "Good morning. It's 7:05 AM. Outside it's 55 degrees. You have 4 habits today. First on your calendar: Dentist at 9:30 AM. Focus: Pay rent. First step: Drink water.",
+);
 assert.equal(L.morningBriefing({ now: at(6, 0) }), "Good morning. It's 6:00 AM.");
 
 // 2026-11-13 is a Friday; Nov 6 and Oct 30 are earlier Fridays.
-const gdays = [{ day: "2026-10-30", score: 70 }, { day: "2026-11-06", score: 80 }, { day: "2026-11-12", score: 99 }, { day: "2026-11-13", score: 84 }];
-assert.deepEqual(L.usualWeekday(gdays, "2026-11-13"), { score: 84, usual: 75, diff: 9, weekday: "Friday", samples: 2 });
+const gdays = [
+  { day: "2026-10-30", score: 70 },
+  { day: "2026-11-06", score: 80 },
+  { day: "2026-11-12", score: 99 },
+  { day: "2026-11-13", score: 84 },
+];
+assert.deepEqual(L.usualWeekday(gdays, "2026-11-13"), {
+  score: 84,
+  usual: 75,
+  diff: 9,
+  weekday: "Friday",
+  samples: 2,
+});
 assert.equal(L.usualWeekday(gdays.slice(1), "2026-11-13"), null); // one earlier Friday isn't a usual
 assert.equal(L.usualWeekday([{ day: "2026-11-13", score: null }], "2026-11-13"), null);
 // Tuesday Dec 8 compares with November's Tuesdays once last month is passed in, only
@@ -395,10 +698,20 @@ const tue = [
   { day: "2026-12-01", score: 80, formula: "deep_work", final: false },
   { day: "2026-12-08", score: 84, formula: "deep_work" },
 ];
-assert.equal(L.usualWeekday(tue.slice(-2), "2026-12-08"), null, "the current month alone has no final earlier Tuesday");
+assert.equal(
+  L.usualWeekday(tue.slice(-2), "2026-12-08"),
+  null,
+  "the current month alone has no final earlier Tuesday",
+);
 assert.equal(L.usualWeekday(tue, "2026-12-08"), null, "one same-formula Tuesday is not a usual");
 const tue2 = [...tue, { day: "2026-11-10", score: 76, formula: "deep_work" }];
-assert.deepEqual(L.usualWeekday(tue2, "2026-12-08"), { score: 84, usual: 73, diff: 11, weekday: "Tuesday", samples: 2 });
+assert.deepEqual(L.usualWeekday(tue2, "2026-12-08"), {
+  score: 84,
+  usual: 73,
+  diff: 11,
+  weekday: "Tuesday",
+  samples: 2,
+});
 
 const now0 = new Date("2026-11-13T12:00:00Z");
 assert.equal(L.since("2026-11-13T11:58:00Z", now0), "");
@@ -410,16 +723,66 @@ assert.equal(L.since(null, now0), "");
 // Trends, door openings, month report, weakest habit.
 const n12 = new Date("2026-11-13T12:00:00Z");
 const hist = (pairs) => pairs.map(([iso, v]) => ({ last_changed: iso, state: String(v) }));
-assert.equal(L.trend(hist([["2026-11-13T08:00:00Z", 68], ["2026-11-13T10:30:00Z", 70], ["2026-11-13T11:50:00Z", 71]]), n12), "up");
-assert.equal(L.trend(hist([["2026-11-13T08:00:00Z", 71], ["2026-11-13T11:50:00Z", 70.5]]), n12), "");
-assert.equal(L.trend(hist([["2026-11-13T09:30:00Z", 72], ["2026-11-13T11:50:00Z", 69]]), n12), "down");
+assert.equal(
+  L.trend(
+    hist([
+      ["2026-11-13T08:00:00Z", 68],
+      ["2026-11-13T10:30:00Z", 70],
+      ["2026-11-13T11:50:00Z", 71],
+    ]),
+    n12,
+  ),
+  "up",
+);
+assert.equal(
+  L.trend(
+    hist([
+      ["2026-11-13T08:00:00Z", 71],
+      ["2026-11-13T11:50:00Z", 70.5],
+    ]),
+    n12,
+  ),
+  "",
+);
+assert.equal(
+  L.trend(
+    hist([
+      ["2026-11-13T09:30:00Z", 72],
+      ["2026-11-13T11:50:00Z", 69],
+    ]),
+    n12,
+  ),
+  "down",
+);
 assert.equal(L.trend(hist([["2026-11-13T11:50:00Z", 69]]), n12), "");
-assert.deepEqual(L.openings(hist([["a", "off"], ["2026-11-13T09:00:00Z", "on"], ["c", "off"], ["2026-11-13T18:02:00Z", "on"], ["e", "off"]])), { count: 2, last: "2026-11-13T18:02:00Z" });
-assert.deepEqual(L.openings(hist([["2026-11-13T09:00:00Z", "on"], ["c", "off"]])), { count: 0, last: null }); // already open at the start
+assert.deepEqual(
+  L.openings(
+    hist([
+      ["a", "off"],
+      ["2026-11-13T09:00:00Z", "on"],
+      ["c", "off"],
+      ["2026-11-13T18:02:00Z", "on"],
+      ["e", "off"],
+    ]),
+  ),
+  { count: 2, last: "2026-11-13T18:02:00Z" },
+);
+assert.deepEqual(
+  L.openings(
+    hist([
+      ["2026-11-13T09:00:00Z", "on"],
+      ["c", "off"],
+    ]),
+  ),
+  { count: 0, last: null },
+); // already open at the start
 const mdays = [
-  { day: "2026-11-02", score: 90, letter: "A-", final: true }, { day: "2026-11-09", score: 80, letter: "B-", final: true },
-  { day: "2026-11-03", score: 60, letter: "D", final: true }, { day: "2026-11-10", score: 70, letter: "C-", final: true },
-  { day: "2026-11-11", score: null, letter: null }, { day: "2026-11-13", score: 99, letter: "A+", final: false },
+  { day: "2026-11-02", score: 90, letter: "A-", final: true },
+  { day: "2026-11-09", score: 80, letter: "B-", final: true },
+  { day: "2026-11-03", score: 60, letter: "D", final: true },
+  { day: "2026-11-10", score: 70, letter: "C-", final: true },
+  { day: "2026-11-11", score: null, letter: null },
+  { day: "2026-11-13", score: 99, letter: "A+", final: false },
 ];
 const rep = L.monthReport(mdays, "en-US");
 assert.equal(rep.graded, 4);
@@ -429,50 +792,150 @@ assert.deepEqual(rep.bestWeekday, { day: "Monday", score: 85 });
 assert.deepEqual(rep.weakWeekday, { day: "Tuesday", score: 65 });
 assert.equal(rep.bestDay.day, "2026-11-02");
 assert.equal(L.monthReport([]), null);
-assert.equal(L.weakestHabit([{ name: "a", eligible: 4, consistency_rate: 0.5 }, { name: "b", eligible: 4, consistency_rate: 0.25 }, { name: "c", eligible: 2, consistency_rate: 0 }]).name, "b");
+assert.equal(
+  L.weakestHabit([
+    { name: "a", eligible: 4, consistency_rate: 0.5 },
+    { name: "b", eligible: 4, consistency_rate: 0.25 },
+    { name: "c", eligible: 2, consistency_rate: 0 },
+  ]).name,
+  "b",
+);
 assert.equal(L.weakestHabit([{ name: "a", eligible: 7, consistency_rate: 0.9 }]), null);
-assert.equal(L.monthReport([{ day: "2026-11-02", score: 80, letter: "B", final: true }, { day: "2026-11-09", score: 80, letter: "B", final: true }, { day: "2026-11-03", score: 81, letter: "B", final: true }, { day: "2026-11-10", score: 80, letter: "B", final: true }]).evenWeekdays, true);
-assert.equal(L.openings(hist([["a", "off"], ["2026-11-13T09:00:00Z", "on"], ["b", "unavailable"], ["c", "on"], ["d", "off"]])).count, 1);
+assert.equal(
+  L.monthReport([
+    { day: "2026-11-02", score: 80, letter: "B", final: true },
+    { day: "2026-11-09", score: 80, letter: "B", final: true },
+    { day: "2026-11-03", score: 81, letter: "B", final: true },
+    { day: "2026-11-10", score: 80, letter: "B", final: true },
+  ]).evenWeekdays,
+  true,
+);
+assert.equal(
+  L.openings(
+    hist([
+      ["a", "off"],
+      ["2026-11-13T09:00:00Z", "on"],
+      ["b", "unavailable"],
+      ["c", "on"],
+      ["d", "off"],
+    ]),
+  ).count,
+  1,
+);
 assert.equal(rep.evenWeekdays, false);
 
 const nf = new Date("2026-11-13T02:00:00Z"); // 9 PM EST the evening before
 const nt = new Date("2026-11-13T13:00:00Z"); // 8 AM EST
 const n4 = new Date("2026-11-13T09:00:00Z"); // 4 AM EST
 const nr = L.nightReport({
-  temp: hist([["2026-11-13T02:00:00Z", 70.04], ["2026-11-13T06:00:00Z", 67.53999], ["2026-11-13T11:00:00Z", 69]]),
+  temp: hist([
+    ["2026-11-13T02:00:00Z", 70.04],
+    ["2026-11-13T06:00:00Z", 67.53999],
+    ["2026-11-13T11:00:00Z", 69],
+  ]),
   // Stamped at the start (open), a dropout, then closed and one real opening.
-  door: hist([["2026-11-13T02:00:00Z", "off"], ["2026-11-13T04:00:00Z", "on"], ["2026-11-13T04:00:30Z", "unavailable"], ["2026-11-13T04:00:40Z", "on"], ["2026-11-13T04:01:00Z", "off"]]),
+  door: hist([
+    ["2026-11-13T02:00:00Z", "off"],
+    ["2026-11-13T04:00:00Z", "on"],
+    ["2026-11-13T04:00:30Z", "unavailable"],
+    ["2026-11-13T04:00:40Z", "on"],
+    ["2026-11-13T04:01:00Z", "off"],
+  ]),
   lights: {
-    "light.a": hist([["2026-11-13T02:00:00Z", "on"], ["2026-11-13T03:30:00Z", "off"]]),
-    "light.b": hist([["2026-11-13T02:00:00Z", "on"], ["2026-11-13T04:52:00Z", "off"], ["2026-11-13T10:00:00Z", "on"]]),
+    "light.a": hist([
+      ["2026-11-13T02:00:00Z", "on"],
+      ["2026-11-13T03:30:00Z", "off"],
+    ]),
+    "light.b": hist([
+      ["2026-11-13T02:00:00Z", "on"],
+      ["2026-11-13T04:52:00Z", "off"],
+      ["2026-11-13T10:00:00Z", "on"],
+    ]),
     "light.c": hist([["2026-11-13T02:00:00Z", "off"]]),
   },
-  from: nf, to: nt, lightsTo: n4,
+  from: nf,
+  to: nt,
+  lightsTo: n4,
 });
 assert.deepEqual(nr, { temp: { min: 67.5, max: 70 }, doorOpenings: 1, lightsOff: "2026-11-13T04:52:00Z" });
 // Nothing changed after 9 PM: no "lights off at 9 PM".
-assert.equal(L.nightReport({ lights: { "light.c": hist([["2026-11-13T02:00:00Z", "off"]]) }, from: nf, to: nt, lightsTo: n4 }), null);
+assert.equal(
+  L.nightReport({
+    lights: { "light.c": hist([["2026-11-13T02:00:00Z", "off"]]) },
+    from: nf,
+    to: nt,
+    lightsTo: n4,
+  }),
+  null,
+);
 // A lamp left on all night.
-assert.deepEqual(L.nightReport({ lights: { "light.a": hist([["2026-11-13T02:00:00Z", "on"]]), "light.b": hist([["2026-11-13T02:00:00Z", "on"], ["2026-11-13T04:00:00Z", "off"]]) }, from: nf, to: nt, lightsTo: n4 }), { lightLeftOn: true });
+assert.deepEqual(
+  L.nightReport({
+    lights: {
+      "light.a": hist([["2026-11-13T02:00:00Z", "on"]]),
+      "light.b": hist([
+        ["2026-11-13T02:00:00Z", "on"],
+        ["2026-11-13T04:00:00Z", "off"],
+      ]),
+    },
+    from: nf,
+    to: nt,
+    lightsTo: n4,
+  }),
+  { lightLeftOn: true },
+);
 // A door already open at 9 PM is not an opening.
-assert.equal(L.nightReport({ door: hist([["2026-11-13T02:00:00Z", "on"], ["2026-11-13T03:00:00Z", "off"]]), from: nf, to: nt }).doorOpenings, 0);
+assert.equal(
+  L.nightReport({
+    door: hist([
+      ["2026-11-13T02:00:00Z", "on"],
+      ["2026-11-13T03:00:00Z", "off"],
+    ]),
+    from: nf,
+    to: nt,
+  }).doorOpenings,
+  0,
+);
 assert.equal(L.nightReport({ from: nf, to: nt }), null);
 
 // Plan: task groups in order, a focused task listed once (under Focus), far-off groups fold to 3.
 const planTasks = {
-  connected: true, error: null, today: "2026-11-14", focus_limit: 3,
-  focus: [{ task_id: 7, title: "Starred", project_title: "Inbox", due_at: "2026-11-14T23:59:00-05:00", done: false }],
+  connected: true,
+  error: null,
+  today: "2026-11-14",
+  focus_limit: 3,
+  focus: [
+    {
+      task_id: 7,
+      title: "Starred",
+      project_title: "Inbox",
+      due_at: "2026-11-14T23:59:00-05:00",
+      done: false,
+    },
+  ],
   groups: {
     overdue: [{ id: 1, title: "Late", due_date: "2026-11-12" }],
-    today: [{ id: 7, title: "Starred", due_date: "2026-11-14" }, { id: 2, title: "Now", due_date: "2026-11-14", focused: false }],
+    today: [
+      { id: 7, title: "Starred", due_date: "2026-11-14" },
+      { id: 2, title: "Now", due_date: "2026-11-14", focused: false },
+    ],
     upcoming: [3, 4, 5, 6].map((id) => ({ id, title: `U${id}`, due_date: "2026-11-16" })),
-    later: [], no_date: [{ id: 8, title: "Someday", done: true }],
+    later: [],
+    no_date: [{ id: 8, title: "Someday", done: true }],
   },
 };
 const pg = L.planTaskGroups(planTasks);
-assert.deepEqual(pg.map((g) => g.key), ["focus", "overdue", "today", "upcoming", "later", "no_date"]);
-assert.deepEqual(pg[0].list, [{ id: 7, title: "Starred", project_title: "Inbox", due_date: "2026-11-14", done: false, focused: true }]);
-assert.deepEqual(pg[2].list.map((t) => t.id), [2]);
+assert.deepEqual(
+  pg.map((g) => g.key),
+  ["focus", "overdue", "today", "upcoming", "later", "no_date"],
+);
+assert.deepEqual(pg[0].list, [
+  { id: 7, title: "Starred", project_title: "Inbox", due_date: "2026-11-14", done: false, focused: true },
+]);
+assert.deepEqual(
+  pg[2].list.map((t) => t.id),
+  [2],
+);
 assert.deepEqual(L.planTaskGroups({ connected: false }), []);
 assert.equal(L.planShown("upcoming", 4), 3);
 assert.equal(L.planShown("upcoming", 4, true), 4);
@@ -487,12 +950,26 @@ assert.deepEqual(
   }),
   { routines: { done: 1, total: 3 }, habits: { left: 2, done: 1, total: 4, rest: false }, tasks: 7 },
 );
-assert.deepEqual(L.planCounts({ routines: null, today: null, tasks: null }), { routines: { done: 0, total: 0 }, habits: { left: 0, done: 0, total: 0, rest: false }, tasks: null });
+assert.deepEqual(L.planCounts({ routines: null, today: null, tasks: null }), {
+  routines: { done: 0, total: 0 },
+  habits: { left: 0, done: 0, total: 0, rest: false },
+  tasks: null,
+});
 // A rest day: the chip and the header both say rest, not "2 left".
-assert.deepEqual(L.planCounts({ today: [habit("a", "pending"), habit("b", "pending")], rest: true }).habits, { left: 0, done: 0, total: 2, rest: true });
+assert.deepEqual(L.planCounts({ today: [habit("a", "pending"), habit("b", "pending")], rest: true }).habits, {
+  left: 0,
+  done: 0,
+  total: 2,
+  rest: true,
+});
 // Upcoming and Later are sorted soonest first before "Show N more" cuts them; undated go last.
 assert.deepEqual(
-  L.planByDue([{ id: 1, due_date: "2026-11-20" }, { id: 2 }, { id: 3, due_date: "2026-11-16" }, { id: 4, due_date: "2026-11-18" }]).map((t) => t.id),
+  L.planByDue([
+    { id: 1, due_date: "2026-11-20" },
+    { id: 2 },
+    { id: 3, due_date: "2026-11-16" },
+    { id: 4, due_date: "2026-11-18" },
+  ]).map((t) => t.id),
   [3, 4, 1, 2],
 );
 assert.deepEqual(L.planByDue(null), []);
@@ -501,7 +978,10 @@ assert.deepEqual(L.planByDue(null), []);
 {
   const at = (h) => new Date(2026, 11, 15, h, 30);
   const w1 = L.calendarWindow(at(1));
-  assert.deepEqual([w1.start.getDate(), w1.start.getHours(), w1.end.getDate(), w1.end.getHours()], [14, 0, 22, 0]);
+  assert.deepEqual(
+    [w1.start.getDate(), w1.start.getHours(), w1.end.getDate(), w1.end.getHours()],
+    [14, 0, 22, 0],
+  );
   const w2 = L.calendarWindow(at(9));
   assert.deepEqual([w2.start.getDate(), w2.start.getHours(), w2.end.getDate()], [15, 0, 22]);
 }
@@ -528,7 +1008,14 @@ assert.deepEqual(L.planByDue(null), []);
     ],
     "2026-12-11",
   );
-  assert.deepEqual(days.map((d) => [d.label, d.list.map((t) => t.id)]), [["Today", [1, 3]], ["Yesterday", [4]], ["Earlier", [2]]]);
+  assert.deepEqual(
+    days.map((d) => [d.label, d.list.map((t) => t.id)]),
+    [
+      ["Today", [1, 3]],
+      ["Yesterday", [4]],
+      ["Earlier", [2]],
+    ],
+  );
   assert.equal(days[0].list[0].time, "4:55 PM");
   assert.equal(days[0].list[1].time, "9:05 AM");
   assert.deepEqual(L.taskHistoryDays(null), []);
@@ -542,7 +1029,13 @@ assert.deepEqual(L.planByDue(null), []);
     ],
     "2026-12-14",
   );
-  assert.deepEqual(late.map((d) => [d.label, d.day, d.list.map((t) => t.id)]), [["Today", "2026-12-14", [5, 6, 8]], ["Yesterday", "2026-12-13", [7]]]);
+  assert.deepEqual(
+    late.map((d) => [d.label, d.day, d.list.map((t) => t.id)]),
+    [
+      ["Today", "2026-12-14", [5, 6, 8]],
+      ["Yesterday", "2026-12-13", [7]],
+    ],
+  );
   assert.equal(late[0].list[0].time, "12:30 AM");
 }
 // Plan pages: link names, old names and the dashboard.
@@ -587,7 +1080,12 @@ assert.equal(L.isRead("sol_habits/action"), false);
 // The Today card: every line is always there, whatever is missing.
 {
   const r = [{ routine_id: "a", name: "Morning", status: "in_progress", completed_steps: 3, total_steps: 7 }];
-  const c = L.todayCard({ grade: { letter: "B+", final: false }, routines: r, dw: { counted_minutes: 52, target_minutes: 90 }, food: { cal: 1640, goal: 2300 } });
+  const c = L.todayCard({
+    grade: { letter: "B+", final: false },
+    routines: r,
+    dw: { counted_minutes: 52, target_minutes: 90 },
+    food: { cal: 1640, goal: 2300 },
+  });
   assert.equal(c.title, "Grade so far B+");
   assert.equal(c.letter, "B+");
   assert.equal(c.routine, "Morning · 3 of 7 steps");
@@ -595,26 +1093,60 @@ assert.equal(L.isRead("sol_habits/action"), false);
   assert.equal(c.food, `${(1640).toLocaleString()} of ${(2300).toLocaleString()} kcal`);
   assert.equal(L.todayCard({ grade: { letter: "A", final: true } }).title, "Grade A");
   const empty = L.todayCard();
-  assert.deepEqual(empty, { title: "No grade yet", letter: null, routine: "None today", deep: "–", food: "Not available" });
+  assert.deepEqual(empty, {
+    title: "No grade yet",
+    letter: null,
+    routine: "None today",
+    deep: "–",
+    food: "Not available",
+  });
   assert.equal(L.todayCard({ rest: true, grade: { letter: "A" } }).title, "Rest day");
   assert.equal(L.todayCard({ rest: true, grade: { letter: "A" } }).letter, null);
-  assert.equal(L.todayCard({ routines: [{ routine_id: "a", name: "M", status: "completed" }] }).routine, "All done");
-  assert.equal(L.todayCard({ dw: { counted_minutes: 10, target_minutes: 90, active: { started_at: "x" } }, dwElapsed: 25 }).deep, `Running · ${L.dwFmt(25)}`);
+  assert.equal(
+    L.todayCard({ routines: [{ routine_id: "a", name: "M", status: "completed" }] }).routine,
+    "All done",
+  );
+  assert.equal(
+    L.todayCard({
+      dw: { counted_minutes: 10, target_minutes: 90, active: { started_at: "x" } },
+      dwElapsed: 25,
+    }).deep,
+    `Running · ${L.dwFmt(25)}`,
+  );
   assert.equal(L.todayCard({ food: { cal: 500, goal: 0 } }).food, "500 kcal");
 }
 // Dashboard cards.
 {
-  const rs = [{ routine_id: "a", status: "completed" }, { routine_id: "b", status: "pending" }, { routine_id: "c", status: "in_progress" }];
+  const rs = [
+    { routine_id: "a", status: "completed" },
+    { routine_id: "b", status: "pending" },
+    { routine_id: "c", status: "in_progress" },
+  ];
   assert.deepEqual(L.planDashRoutines(rs), { done: 1, total: 3, next: rs[2] });
   assert.equal(L.planDashRoutines([rs[0], rs[1]]).next, rs[1]);
   assert.equal(L.planDashRoutines([rs[0]]).next, null);
   assert.equal(L.planDashRoutines([{ routine_id: "m", status: "missed" }]).next.routine_id, "m");
   assert.deepEqual(L.planDashRoutines(null), { done: 0, total: 0, next: null });
-  const hs = [habit("late", "pending", "21:00:00"), habit("done", "completed", "07:00:00"), habit("min", "minimum_completed", "08:00:00"), habit("skip", "skipped", "09:00:00"), habit("none", null), habit("gone", "canceled", "10:00:00"), habit("a", "pending", "12:00:00"), habit("b", "missed", "13:00:00")];
+  const hs = [
+    habit("late", "pending", "21:00:00"),
+    habit("done", "completed", "07:00:00"),
+    habit("min", "minimum_completed", "08:00:00"),
+    habit("skip", "skipped", "09:00:00"),
+    habit("none", null),
+    habit("gone", "canceled", "10:00:00"),
+    habit("a", "pending", "12:00:00"),
+    habit("b", "missed", "13:00:00"),
+  ];
   const dh = L.planDashHabits(hs);
   assert.deepEqual(dh.dots, ["done", "min", "skip", "open", "open", "open"]);
-  assert.deepEqual(dh.next.map((h) => h.habit.id), ["a", "b", "late"]);
-  assert.deepEqual(L.planDashHabits(hs, 1).next.map((h) => h.habit.id), ["a"]);
+  assert.deepEqual(
+    dh.next.map((h) => h.habit.id),
+    ["a", "b", "late"],
+  );
+  assert.deepEqual(
+    L.planDashHabits(hs, 1).next.map((h) => h.habit.id),
+    ["a"],
+  );
   assert.deepEqual(L.planDashHabits(null), { dots: [], left: 0, next: [] });
   // "N to go" counts what is still open, the same number as the sub-bar's "N left": the
   // skipped one is not left, so a day with every habit done or skipped reaches "All done".
@@ -624,37 +1156,89 @@ assert.equal(L.isRead("sol_habits/action"), false);
   const tk = {
     today: "2026-11-17",
     focus: [{ task_id: 5, title: "F", done: false }],
-    groups: { overdue: [{ id: 1, title: "O1" }, { id: 5, title: "F" }], today: [{ id: 2, title: "T1" }, { id: 3, title: "T2", done: true }], upcoming: [{ id: 4, title: "U" }], later: [], no_date: [] },
+    groups: {
+      overdue: [
+        { id: 1, title: "O1" },
+        { id: 5, title: "F" },
+      ],
+      today: [
+        { id: 2, title: "T1" },
+        { id: 3, title: "T2", done: true },
+      ],
+      upcoming: [{ id: 4, title: "U" }],
+      later: [],
+      no_date: [],
+    },
   };
   const dt = L.planDashTasks(tk);
   assert.equal(dt.overdue, 1);
   assert.equal(dt.today, 1);
   assert.equal(dt.open, 4);
-  assert.deepEqual(dt.top.map((t) => t.id), [1, 5, 2]);
+  assert.deepEqual(
+    dt.top.map((t) => t.id),
+    [1, 5, 2],
+  );
   assert.equal(L.planDashTasks(null), null);
   assert.equal(L.planDashTasks({ connected: false }), null);
 }
 // Progress glance: the longest streak, counting today once it's done; under 2 days is no streak.
-const sItem = (id, status) => ({ habit: { id, name: id.toUpperCase() }, occurrence: status ? { status } : null });
-assert.deepEqual(L.bestStreak([sItem("a", "completed"), sItem("b", "pending"), sItem("c", "minimum_completed")], { a: 3, b: 5, c: 4 }), { name: "B", days: 5 });
-assert.deepEqual(L.bestStreak([sItem("a", "completed"), sItem("b", "pending")], { a: 5, b: 5 }), { name: "A", days: 6 });
+const sItem = (id, status) => ({
+  habit: { id, name: id.toUpperCase() },
+  occurrence: status ? { status } : null,
+});
+assert.deepEqual(
+  L.bestStreak([sItem("a", "completed"), sItem("b", "pending"), sItem("c", "minimum_completed")], {
+    a: 3,
+    b: 5,
+    c: 4,
+  }),
+  { name: "B", days: 5 },
+);
+assert.deepEqual(L.bestStreak([sItem("a", "completed"), sItem("b", "pending")], { a: 5, b: 5 }), {
+  name: "A",
+  days: 6,
+});
 assert.equal(L.bestStreak([sItem("a", "pending")], { a: 1 }), null);
 assert.equal(L.bestStreak([sItem("a", "completed")], {}), null);
 assert.equal(L.bestStreak(), null);
 
 // Foods to check: one line per collapsed row.
-assert.equal(L.foodReviewLine({ match: { name: "Almonds" }, quantity: 28, unit: "g", state: "needs_review" }, "2026-03-08"), "Matched Almonds · needs grams");
+assert.equal(
+  L.foodReviewLine(
+    { match: { name: "Almonds" }, quantity: 28, unit: "g", state: "needs_review" },
+    "2026-03-08",
+  ),
+  "Matched Almonds · needs grams",
+);
 // An amount in a unit that can't be converted says what is missing.
-assert.equal(L.foodReviewLine({ match: { name: "Rice" }, quantity: 1, unit: "cup" }), "Matched Rice · 1 cup · how many grams?");
-assert.equal(L.foodReviewLine({ match: { name: "White rice" }, quantity: 1.5, unit: "bowl" }), "Matched White rice · 1.5 bowl · how many grams?");
-assert.equal(L.foodReviewLine({ match: { name: "Eggs" }, quantity: 0.3333, unit: "Serving" }), "Matched Eggs · 0.33 Serving · how many grams?");
+assert.equal(
+  L.foodReviewLine({ match: { name: "Rice" }, quantity: 1, unit: "cup" }),
+  "Matched Rice · 1 cup · how many grams?",
+);
+assert.equal(
+  L.foodReviewLine({ match: { name: "White rice" }, quantity: 1.5, unit: "bowl" }),
+  "Matched White rice · 1.5 bowl · how many grams?",
+);
+assert.equal(
+  L.foodReviewLine({ match: { name: "Eggs" }, quantity: 0.3333, unit: "Serving" }),
+  "Matched Eggs · 0.33 Serving · how many grams?",
+);
 assert.equal(L.foodReviewLine({ match: { name: "Rice" }, quantity: 2 }), "Matched Rice · needs an amount");
-assert.equal(L.foodReviewLine({ candidates: [{}, {}], habit_day: "2026-03-07" }, "2026-03-08"), "Yesterday · 2 close matches · needs a label");
+assert.equal(
+  L.foodReviewLine({ candidates: [{}, {}], habit_day: "2026-03-07" }, "2026-03-08"),
+  "Yesterday · 2 close matches · needs a label",
+);
 assert.equal(L.foodReviewLine({ state: "parsing" }, "2026-03-08"), "Reading the label on the PC");
 assert.equal(L.foodReviewLine({}), "No match yet · needs a label");
 // The chat's meal card uses this line too, on the proposal itself (no day).
-assert.equal(L.foodReviewLine({ kind: "meal_item", match: { name: "Almonds" }, unit: "g", state: "needs_review" }), "Matched Almonds · needs a label");
-assert.equal(L.foodReviewLine({ kind: "meal_item", candidates: [{}], state: "needs_review" }), "1 close match · needs a label");
+assert.equal(
+  L.foodReviewLine({ kind: "meal_item", match: { name: "Almonds" }, unit: "g", state: "needs_review" }),
+  "Matched Almonds · needs a label",
+);
+assert.equal(
+  L.foodReviewLine({ kind: "meal_item", candidates: [{}], state: "needs_review" }),
+  "1 close match · needs a label",
+);
 
 // Today's hero: the first live entry; the wrap-up (null) once no to-do is left, unless something
 // is due now; rows sliding away before the hero, or that were the hero, stay out of the list.
@@ -662,36 +1246,68 @@ const ue = (type, key, rank = 2, leaving = false) => ({ type, key, rank, leaving
 {
   const h = L.todayHero([ue("habit", "h1", 0), ue("task", "t1"), ue("event", "e1", 3), ue("habit", "h2", 3)]);
   assert.equal(h.hero.key, "h1");
-  assert.deepEqual(h.rest.map((e) => e.key), ["t1", "e1", "h2"]);
-  assert.deepEqual(h.then.map((e) => e.key), ["t1", "e1"]);
+  assert.deepEqual(
+    h.rest.map((e) => e.key),
+    ["t1", "e1", "h2"],
+  );
+  assert.deepEqual(
+    h.then.map((e) => e.key),
+    ["t1", "e1"],
+  );
   assert.equal(h.todo, 3);
   // The hero just done is sliding away in front of the new hero: it is not drawn in the list.
-  const g = L.todayHero([ue("habit", "h1", 0, true), ue("task", "t1"), ue("habit", "h2", 3, true), ue("event", "e1", 3)], "h1");
+  const g = L.todayHero(
+    [ue("habit", "h1", 0, true), ue("task", "t1"), ue("habit", "h2", 3, true), ue("event", "e1", 3)],
+    "h1",
+  );
   assert.equal(g.hero.key, "t1");
-  assert.deepEqual(g.rest.map((e) => e.key), ["h2", "e1"]);
-  assert.deepEqual(g.then.map((e) => e.key), ["e1"]);
+  assert.deepEqual(
+    g.rest.map((e) => e.key),
+    ["h2", "e1"],
+  );
+  assert.deepEqual(
+    g.then.map((e) => e.key),
+    ["e1"],
+  );
   // Only an event left: the wrap-up, with the event in the list.
   assert.equal(L.todayHero([ue("event", "e1", 3)]).hero, null);
   // Plan's Today card: Do next is the first live habit or task, never a routine, event or school.
-  assert.equal(L.cardNext([ue("routine", "r1", 0), ue("event", "e1", 0), ue("habit", "h1", 3), ue("task", "t1")]).key, "h1");
+  assert.equal(
+    L.cardNext([ue("routine", "r1", 0), ue("event", "e1", 0), ue("habit", "h1", 3), ue("task", "t1")]).key,
+    "h1",
+  );
   assert.equal(L.cardNext([ue("habit", "h1", 0, true), ue("routine", "r1"), ue("task", "t1")]).key, "t1");
   assert.equal(L.cardNext([ue("routine", "r1", 0), ue("event", "e1", 3)]), null);
   assert.equal(L.cardNext([]), null);
-  assert.deepEqual(L.todayHero([ue("event", "e1", 3)]).rest.map((e) => e.key), ["e1"]);
+  assert.deepEqual(
+    L.todayHero([ue("event", "e1", 3)]).rest.map((e) => e.key),
+    ["e1"],
+  );
   // Only a habit or a task is the hero. A soon event, a routine or school work never is;
   // they stay in the list, and the first habit or task behind them leads.
   assert.equal(L.todayHero([ue("event", "e1", 1), ue("event", "e2", 3)]).hero, null);
   {
-    const r = L.todayHero([ue("routine", "r1", 0), ue("event", "e1", 1), ue("task", "t1"), ue("habit", "h1", 3)]);
+    const r = L.todayHero([
+      ue("routine", "r1", 0),
+      ue("event", "e1", 1),
+      ue("task", "t1"),
+      ue("habit", "h1", 3),
+    ]);
     assert.equal(r.hero.key, "t1");
-    assert.deepEqual(r.rest.map((e) => e.key), ["r1", "e1", "h1"]);
+    assert.deepEqual(
+      r.rest.map((e) => e.key),
+      ["r1", "e1", "h1"],
+    );
     assert.equal(r.todo, 3);
     const only = L.todayHero([ue("routine", "r1", 0)]);
     assert.equal(only.hero, null);
     assert.equal(only.todo, 1);
   }
   // The last to-do was the hero and is sliding away under the wrap-up: no ghost in the list.
-  assert.deepEqual(L.todayHero([ue("habit", "h1", 0, true), ue("event", "e1", 3)], "h1").rest.map((e) => e.key), ["e1"]);
+  assert.deepEqual(
+    L.todayHero([ue("habit", "h1", 0, true), ue("event", "e1", 3)], "h1").rest.map((e) => e.key),
+    ["e1"],
+  );
   assert.deepEqual(L.todayHero([]), { hero: null, rest: [], then: [], todo: 0 });
   assert.equal(L.todayHero(null).hero, null);
 }
@@ -699,34 +1315,112 @@ const ue = (type, key, rank = 2, leaving = false) => ({ type, key, rank, leaving
 // The mascot's bubble on Today: one short line from the Do next entry or the day's state.
 {
   const noon = new Date(2026, 10, 12, 12, 0);
-  const read = { type: "habit", item: { habit: { name: "Read", preferred_time: "12:10:00", habit_type: "duration", target_value: "20.0", target_unit: "minutes" }, occurrence: { status: "pending" } } };
+  const read = {
+    type: "habit",
+    item: {
+      habit: {
+        name: "Read",
+        preferred_time: "12:10:00",
+        habit_type: "duration",
+        target_value: "20.0",
+        target_unit: "minutes",
+      },
+      occurrence: { status: "pending" },
+    },
+  };
   assert.equal(L.mascotLine({ hero: read, now: noon }), "Read is up. 20 minutes!");
-  assert.equal(L.mascotLine({ hero: { type: "habit", item: { habit: { name: "Stretch", habit_type: "boolean", target_value: 1 }, occurrence: { status: "pending" } } }, now: noon }), "Stretch is up!");
-  assert.equal(L.mascotLine({ hero: { type: "habit", item: { habit: { name: "Walk", preferred_time: "08:00:00" }, occurrence: { status: "pending" } } }, now: noon }), "Walk is waiting!");
-  assert.equal(L.mascotLine({ hero: { type: "task", item: { title: "Return the library books", due_date: "2026-11-10" } }, now: noon }), "Return the librar… is overdue!");
-  assert.equal(L.mascotLine({ hero: { type: "task", item: { title: "Call mom", due_date: "2026-11-12" } }, now: noon }), "Call mom is next!");
-  assert.equal(L.mascotLine({ hero: { type: "routine", item: { name: "Morning", status: "in_progress" } }, now: noon }), "Keep going: Morning!");
-  assert.equal(L.mascotLine({ hero: { type: "school", rank: 0, item: { title: "Quiz" } }, now: noon }), "Quiz is late!");
+  assert.equal(
+    L.mascotLine({
+      hero: {
+        type: "habit",
+        item: {
+          habit: { name: "Stretch", habit_type: "boolean", target_value: 1 },
+          occurrence: { status: "pending" },
+        },
+      },
+      now: noon,
+    }),
+    "Stretch is up!",
+  );
+  assert.equal(
+    L.mascotLine({
+      hero: {
+        type: "habit",
+        item: { habit: { name: "Walk", preferred_time: "08:00:00" }, occurrence: { status: "pending" } },
+      },
+      now: noon,
+    }),
+    "Walk is waiting!",
+  );
+  assert.equal(
+    L.mascotLine({
+      hero: { type: "task", item: { title: "Return the library books", due_date: "2026-11-10" } },
+      now: noon,
+    }),
+    "Return the librar… is overdue!",
+  );
+  assert.equal(
+    L.mascotLine({ hero: { type: "task", item: { title: "Call mom", due_date: "2026-11-12" } }, now: noon }),
+    "Call mom is next!",
+  );
+  assert.equal(
+    L.mascotLine({ hero: { type: "routine", item: { name: "Morning", status: "in_progress" } }, now: noon }),
+    "Keep going: Morning!",
+  );
+  assert.equal(
+    L.mascotLine({ hero: { type: "school", rank: 0, item: { title: "Quiz" } }, now: noon }),
+    "Quiz is late!",
+  );
   assert.equal(L.mascotLine({ rest: true, hero: read }), "Rest day. Take it easy!");
   assert.equal(L.mascotLine({ habitsTotal: 4 }), "All done. Nice work!");
   assert.equal(L.mascotLine({}), "A clear day. Enjoy it!");
   assert.equal(L.mascotLine({ loaded: false }), "Getting your day ready.");
   assert.equal(L.mascotLine({ loaded: false, error: true }), "Hang on, I'll keep trying.");
   // A missed occurrence waits even before its time; a habit not yet due is up.
-  assert.equal(L.mascotLine({ hero: { type: "habit", item: { habit: { name: "Read", preferred_time: "20:00:00" }, occurrence: { status: "missed" } } }, now: noon }), "Read is waiting!");
+  assert.equal(
+    L.mascotLine({
+      hero: {
+        type: "habit",
+        item: { habit: { name: "Read", preferred_time: "20:00:00" }, occurrence: { status: "missed" } },
+      },
+      now: noon,
+    }),
+    "Read is waiting!",
+  );
   // Events: on now once started (or with no start), else the start time with ":00" dropped.
-  const ev = (start) => ({ type: "event", item: { summary: "Dentist", start: start ? { dateTime: start.toISOString() } : undefined } });
+  const ev = (start) => ({
+    type: "event",
+    item: { summary: "Dentist", start: start ? { dateTime: start.toISOString() } : undefined },
+  });
   assert.equal(L.mascotLine({ hero: ev(new Date(2026, 10, 12, 11, 30)), now: noon }), "Dentist is on now.");
   assert.equal(L.mascotLine({ hero: ev(null), now: noon }), "Dentist is on now.");
-  assert.equal(L.mascotLine({ hero: ev(new Date(2026, 10, 12, 13, 30)), now: noon }), `Dentist at ${new Date(2026, 10, 12, 13, 30).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}.`);
-  assert.equal(L.mascotLine({ hero: ev(new Date(2026, 10, 12, 14, 0)), now: noon }), `Dentist at ${new Date(2026, 10, 12, 14, 0).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).replace(":00 ", " ")}.`);
+  assert.equal(
+    L.mascotLine({ hero: ev(new Date(2026, 10, 12, 13, 30)), now: noon }),
+    `Dentist at ${new Date(2026, 10, 12, 13, 30).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}.`,
+  );
+  assert.equal(
+    L.mascotLine({ hero: ev(new Date(2026, 10, 12, 14, 0)), now: noon }),
+    `Dentist at ${new Date(2026, 10, 12, 14, 0).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).replace(":00 ", " ")}.`,
+  );
   assert.equal(L.mascotLine({ hero: { type: "event", item: {} }, now: noon }), "Your event is on now.");
   // A routine not started yet; a school item that is not the late one.
-  assert.equal(L.mascotLine({ hero: { type: "routine", item: { name: "Evening", status: "pending" } }, now: noon }), "Time for Evening!");
-  assert.equal(L.mascotLine({ hero: { type: "school", rank: 1, item: { title: "Essay" } }, now: noon }), "Essay is due soon.");
+  assert.equal(
+    L.mascotLine({ hero: { type: "routine", item: { name: "Evening", status: "pending" } }, now: noon }),
+    "Time for Evening!",
+  );
+  assert.equal(
+    L.mascotLine({ hero: { type: "school", rank: 1, item: { title: "Essay" } }, now: noon }),
+    "Essay is due soon.",
+  );
   // Names are cut at 18 characters: exactly 18 stays whole, 19 becomes 17 plus an ellipsis.
-  assert.equal(L.mascotLine({ hero: { type: "task", item: { title: "x".repeat(18) } }, now: noon }), `${"x".repeat(18)} is next!`);
-  assert.equal(L.mascotLine({ hero: { type: "task", item: { title: "x".repeat(19) } }, now: noon }), `${"x".repeat(17)}… is next!`);
+  assert.equal(
+    L.mascotLine({ hero: { type: "task", item: { title: "x".repeat(18) } }, now: noon }),
+    `${"x".repeat(18)} is next!`,
+  );
+  assert.equal(
+    L.mascotLine({ hero: { type: "task", item: { title: "x".repeat(19) } }, now: noon }),
+    `${"x".repeat(17)}… is next!`,
+  );
 }
 
 // An error message ends as a sentence before "Tap to retry."
@@ -738,16 +1432,50 @@ assert.equal(L.sentence(null), "");
 
 // Tasks tile: due today or earlier (open), how many overdue, the first title (focused first).
 assert.deepEqual(
-  L.taskGlance({ today: "2026-03-08", focus: [{ task_id: 2 }], groups: { overdue: [{ id: 1, title: "old" }, { id: 4, title: "gone", done: true }], today: [{ id: 2, title: "now" }, { id: 3, title: "also" }] } }),
+  L.taskGlance({
+    today: "2026-03-08",
+    focus: [{ task_id: 2 }],
+    groups: {
+      overdue: [
+        { id: 1, title: "old" },
+        { id: 4, title: "gone", done: true },
+      ],
+      today: [
+        { id: 2, title: "now" },
+        { id: 3, title: "also" },
+      ],
+    },
+  }),
   { due: 3, overdue: 1, first: "now" },
 );
-assert.deepEqual(L.taskGlance({ focus: [{ task_id: 9, title: "starred", done: false }], groups: { overdue: [], today: [] } }), { due: 0, overdue: 0, first: "starred" });
+assert.deepEqual(
+  L.taskGlance({
+    focus: [{ task_id: 9, title: "starred", done: false }],
+    groups: { overdue: [], today: [] },
+  }),
+  { due: 0, overdue: 0, first: "starred" },
+);
 assert.equal(L.taskGlance({ connected: false }), null);
 assert.equal(L.taskGlance(null), null);
 
 // Food tile: calories and protein against goals; null when food isn't reachable.
-assert.deepEqual(L.foodGlance({ available: true, totals: { calories: 2200.4, protein: 60 }, goals: { calories: 2000, protein: 120 } }), { cal: 2200, goal: 2000, calPct: 1, over: true, protein: 60, proteinGoal: 120, proteinPct: 0.5 });
-assert.deepEqual(L.foodGlance({ available: true, totals: { calories: 500 }, goals: {} }), { cal: 500, goal: 0, calPct: 0, over: false, protein: null, proteinGoal: 0, proteinPct: null });
+assert.deepEqual(
+  L.foodGlance({
+    available: true,
+    totals: { calories: 2200.4, protein: 60 },
+    goals: { calories: 2000, protein: 120 },
+  }),
+  { cal: 2200, goal: 2000, calPct: 1, over: true, protein: 60, proteinGoal: 120, proteinPct: 0.5 },
+);
+assert.deepEqual(L.foodGlance({ available: true, totals: { calories: 500 }, goals: {} }), {
+  cal: 500,
+  goal: 0,
+  calPct: 0,
+  over: false,
+  protein: null,
+  proteinGoal: 0,
+  proteinPct: null,
+});
 assert.equal(L.foodGlance({ available: false }), null);
 assert.equal(L.foodGlance(null), null);
 
@@ -755,13 +1483,41 @@ assert.equal(L.foodGlance(null), null);
 // climate entry with a number); null when neither is known.
 {
   const config = {
-    rooms: [{ entities: [{ entity: "light.a" }, { entity: "light.b" }, { entity: "light.gone" }, { entity: "switch.x" }, { entity: "light.missing" }] }],
-    climate: [{ name: "Outside", temperature: "sensor.out" }, { name: "Bedroom", temperature: "sensor.bed" }],
+    rooms: [
+      {
+        entities: [
+          { entity: "light.a" },
+          { entity: "light.b" },
+          { entity: "light.gone" },
+          { entity: "switch.x" },
+          { entity: "light.missing" },
+        ],
+      },
+    ],
+    climate: [
+      { name: "Outside", temperature: "sensor.out" },
+      { name: "Bedroom", temperature: "sensor.bed" },
+    ],
   };
   const st = (state, attributes = {}) => ({ state, attributes });
-  const states = { "light.a": st("on"), "light.b": st("off"), "light.gone": st("unavailable"), "switch.x": st("on"), "sensor.out": st("50"), "sensor.bed": st("70.6", { unit_of_measurement: "°F" }) };
-  assert.deepEqual(L.homeGlance(config, states), { lightsOn: 1, lights: 2, temp: { name: "Bedroom", value: 71, unit: "°F" } });
-  assert.deepEqual(L.homeGlance(config, { ...states, "sensor.bed": st("unavailable") }).temp, { name: "Outside", value: 50, unit: "" });
+  const states = {
+    "light.a": st("on"),
+    "light.b": st("off"),
+    "light.gone": st("unavailable"),
+    "switch.x": st("on"),
+    "sensor.out": st("50"),
+    "sensor.bed": st("70.6", { unit_of_measurement: "°F" }),
+  };
+  assert.deepEqual(L.homeGlance(config, states), {
+    lightsOn: 1,
+    lights: 2,
+    temp: { name: "Bedroom", value: 71, unit: "°F" },
+  });
+  assert.deepEqual(L.homeGlance(config, { ...states, "sensor.bed": st("unavailable") }).temp, {
+    name: "Outside",
+    value: 50,
+    unit: "",
+  });
   assert.equal(L.homeGlance(config, {}), null);
   assert.equal(L.homeGlance(), null);
 }
@@ -788,15 +1544,34 @@ assert.equal(L.foodGlance(null), null);
 {
   const now = new Date(2026, 2, 8, 12, 0);
   const due = (d, h) => new Date(2026, 2, d, h, 0).toISOString();
-  const school = { configured: true, upcoming: [{ title: "far", due_at: due(20, 9) }, { title: "b", due_at: due(10, 9) }, { title: "late today", due_at: due(8, 9) }, { title: "done", due_at: due(9, 9), done: true }, { title: "yesterday", due_at: due(7, 9) }, { title: "a", due_at: due(9, 9) }] };
-  assert.deepEqual(L.schoolWeek(school, now).map((a) => a.title), ["late today", "a", "b"]);
+  const school = {
+    configured: true,
+    upcoming: [
+      { title: "far", due_at: due(20, 9) },
+      { title: "b", due_at: due(10, 9) },
+      { title: "late today", due_at: due(8, 9) },
+      { title: "done", due_at: due(9, 9), done: true },
+      { title: "yesterday", due_at: due(7, 9) },
+      { title: "a", due_at: due(9, 9) },
+    ],
+  };
+  assert.deepEqual(
+    L.schoolWeek(school, now).map((a) => a.title),
+    ["late today", "a", "b"],
+  );
   assert.deepEqual(L.schoolWeek({ configured: false, upcoming: school.upcoming }, now), []);
   assert.deepEqual(L.schoolWeek(null, now), []);
 }
 
 // Bedtime against now: minutes left, negative once passed; past midnight counts as the same night.
-assert.deepEqual(L.bedtimeStatus("07:00:00", 8, new Date(2026, 2, 8, 21, 0)), { clock: "11:00 PM", left: 120 });
-assert.deepEqual(L.bedtimeStatus("07:00:00", 8, new Date(2026, 2, 8, 1, 0)), { clock: "11:00 PM", left: -120 });
+assert.deepEqual(L.bedtimeStatus("07:00:00", 8, new Date(2026, 2, 8, 21, 0)), {
+  clock: "11:00 PM",
+  left: 120,
+});
+assert.deepEqual(L.bedtimeStatus("07:00:00", 8, new Date(2026, 2, 8, 1, 0)), {
+  clock: "11:00 PM",
+  left: -120,
+});
 assert.deepEqual(L.bedtimeStatus("08:30", 7, new Date(2026, 2, 8, 23, 0)), { clock: "1:30 AM", left: 150 });
 assert.equal(L.bedtimeStatus(null, 8), null);
 assert.equal(L.bedtimeStatus("07:00", 0), null);
@@ -807,9 +1582,15 @@ assert.equal(L.bedtimeStatus("07:00", 0), null);
   const at = (h, m = 0, d = 8) => new Date(2026, 2, d, h, m);
   const sunset = at(18, 0);
   const sunrise = at(6, 30, 9);
-  const up = { state: "above_horizon", attributes: { next_setting: sunset.toISOString(), next_rising: sunrise.toISOString() } };
+  const up = {
+    state: "above_horizon",
+    attributes: { next_setting: sunset.toISOString(), next_rising: sunrise.toISOString() },
+  };
   // After sunset Home Assistant already points next_setting at tomorrow's sunset.
-  const down = { state: "below_horizon", attributes: { next_setting: at(18, 1, 9).toISOString(), next_rising: sunrise.toISOString() } };
+  const down = {
+    state: "below_horizon",
+    attributes: { next_setting: at(18, 1, 9).toISOString(), next_rising: sunrise.toISOString() },
+  };
   const theme = (now, sun, fb) => L.themeFromSun(now, sun, fb);
   // Midday: light; the next change is the 90-minute mark after the coming sunset.
   assert.deepEqual(theme(at(12, 0), up, true), { dark: false, nextChange: at(19, 30) });
@@ -819,14 +1600,28 @@ assert.equal(L.bedtimeStatus("07:00", 0), null);
   // 91 minutes after sunset: dark until the next sunrise.
   assert.deepEqual(theme(at(19, 32), down, false), { dark: true, nextChange: sunrise });
   // 3 AM: dark, next change at sunrise. Before dawn next_setting is today's sunset.
-  const night = { state: "below_horizon", attributes: { next_setting: at(18, 0, 9).toISOString(), next_rising: sunrise.toISOString() } };
+  const night = {
+    state: "below_horizon",
+    attributes: { next_setting: at(18, 0, 9).toISOString(), next_rising: sunrise.toISOString() },
+  };
   assert.deepEqual(theme(at(3, 0, 9), night, false), { dark: true, nextChange: sunrise });
   // One minute before sunrise dark; one minute after (sun.sun flipped) light.
   assert.equal(theme(at(6, 29, 9), night).dark, true);
-  const morning = { state: "above_horizon", attributes: { next_setting: at(18, 0, 9).toISOString(), next_rising: at(6, 31, 10).toISOString() } };
+  const morning = {
+    state: "above_horizon",
+    attributes: { next_setting: at(18, 0, 9).toISOString(), next_rising: at(6, 31, 10).toISOString() },
+  };
   assert.deepEqual(theme(at(6, 31, 9), morning), { dark: false, nextChange: at(19, 30, 9) });
   // Missing entity, unavailable or unknown state, garbage attributes: Home Assistant's setting.
-  for (const sun of [undefined, null, { state: "unavailable", attributes: {} }, { state: "unknown" }, { state: "below_horizon", attributes: { next_setting: "soon", next_rising: 7 } }, { state: "above_horizon" }, { state: "below_horizon", attributes: { next_setting: sunset.toISOString() } }]) {
+  for (const sun of [
+    undefined,
+    null,
+    { state: "unavailable", attributes: {} },
+    { state: "unknown" },
+    { state: "below_horizon", attributes: { next_setting: "soon", next_rising: 7 } },
+    { state: "above_horizon" },
+    { state: "below_horizon", attributes: { next_setting: sunset.toISOString() } },
+  ]) {
     assert.deepEqual(theme(at(3, 0), sun, true), { dark: true, nextChange: null });
     assert.deepEqual(theme(at(3, 0), sun, false), { dark: false, nextChange: null });
   }
@@ -840,11 +1635,17 @@ assert.equal(L.bedtimeStatus("07:00", 0), null);
   assert.deepEqual(theme(sunrise, up), { dark: false, nextChange: null });
   assert.deepEqual(theme(new Date(sunrise.getTime() + 1), up), { dark: false, nextChange: null });
   // Stale above_horizon with no sunrise reported: dark from the mark, no timer.
-  assert.deepEqual(theme(at(7, 0, 9), { state: "above_horizon", attributes: { next_setting: sunset.toISOString() } }), { dark: true, nextChange: null });
+  assert.deepEqual(
+    theme(at(7, 0, 9), { state: "above_horizon", attributes: { next_setting: sunset.toISOString() } }),
+    { dark: true, nextChange: null },
+  );
   // Exact boundaries: at sunset plus 90 minutes it is dark (both directions of staleness).
   assert.deepEqual(theme(at(19, 29), up), { dark: false, nextChange: at(19, 30) });
   assert.deepEqual(theme(at(19, 30), up), { dark: true, nextChange: sunrise });
-  const downExact = { state: "below_horizon", attributes: { next_setting: at(18, 0, 9).toISOString(), next_rising: sunrise.toISOString() } };
+  const downExact = {
+    state: "below_horizon",
+    attributes: { next_setting: at(18, 0, 9).toISOString(), next_rising: sunrise.toISOString() },
+  };
   assert.deepEqual(theme(at(19, 30), downExact), { dark: true, nextChange: sunrise });
   assert.deepEqual(theme(at(19, 29), downExact), { dark: false, nextChange: at(19, 30) });
   // Stale below_horizon (slept through the night): light once its sunrise has passed.
@@ -858,7 +1659,13 @@ assert.equal(L.bedtimeStatus("07:00", 0), null);
   const upHa = { state: "above_horizon", attributes: { next_setting: ha(sunset), next_rising: ha(sunrise) } };
   assert.deepEqual(theme(at(12, 0), upHa), { dark: false, nextChange: at(19, 30) });
   assert.deepEqual(theme(at(23, 0), upHa), { dark: true, nextChange: sunrise });
-  assert.deepEqual(theme(at(3, 0, 9), { state: "below_horizon", attributes: { next_setting: ha(at(18, 0, 9)), next_rising: ha(sunrise) } }), { dark: true, nextChange: sunrise });
+  assert.deepEqual(
+    theme(at(3, 0, 9), {
+      state: "below_horizon",
+      attributes: { next_setting: ha(at(18, 0, 9)), next_rising: ha(sunrise) },
+    }),
+    { dark: true, nextChange: sunrise },
+  );
 }
 
 // Toast names, room Undo, optimistic patches, proposal toasts.
@@ -869,15 +1676,33 @@ assert.equal(L.bedtimeStatus("07:00", 0), null);
   assert.equal(L.shortName("  a   b "), "a b");
 
   // A no_undo device and anything named like a motor never come back on with Undo.
-  const room = [{ entity: "light.lamp", name: "Lamp" }, { entity: "switch.humidifier_pump", name: "Humidifier pump", no_undo: true }, { entity: "switch.heater", name: "Heater" }];
-  assert.deepEqual(L.undoTargets(["light.lamp", "switch.humidifier_pump", "switch.heater"], room), { undo: ["light.lamp", "switch.heater"], held: ["Humidifier pump"] });
+  const room = [
+    { entity: "light.lamp", name: "Lamp" },
+    { entity: "switch.humidifier_pump", name: "Humidifier pump", no_undo: true },
+    { entity: "switch.heater", name: "Heater" },
+  ];
+  assert.deepEqual(L.undoTargets(["light.lamp", "switch.humidifier_pump", "switch.heater"], room), {
+    undo: ["light.lamp", "switch.heater"],
+    held: ["Humidifier pump"],
+  });
   assert.deepEqual(L.undoTargets(["switch.desk_motor"], []), { undo: [], held: ["switch.desk_motor"] });
   assert.deepEqual(L.undoTargets(["light.lamp"], room), { undo: ["light.lamp"], held: [] });
 
   const data = {
     today: [{ habit: { id: "h1" }, occurrence: { id: "o1", status: "pending" } }],
     tasks: { groups: { overdue: [{ id: 1 }], today: [{ id: 2 }] }, focus: [{ task_id: 2, done: false }] },
-    routines: [{ routine_id: "r1", status: "pending", total_steps: 2, completed_steps: 0, steps: [{ step_id: "s1", done: false }, { step_id: "s2", done: false }] }],
+    routines: [
+      {
+        routine_id: "r1",
+        status: "pending",
+        total_steps: 2,
+        completed_steps: 0,
+        steps: [
+          { step_id: "s1", done: false },
+          { step_id: "s2", done: false },
+        ],
+      },
+    ],
   };
   assert.equal(L.patchHabitStatus(data, "o1", "completed"), true);
   assert.equal(data.today[0].occurrence.status, "completed");
@@ -911,7 +1736,17 @@ assert.equal(L.bedtimeStatus("07:00", 0), null);
   assert.equal(L.patchRoutineStart(startData, "nope"), false);
 
   // Queued step taps stay drawn until Sol's data agrees.
-  const pendRoutine = { routine_id: "r1", status: "pending", total_steps: 3, completed_steps: 0, steps: [{ step_id: "a", done: false }, { step_id: "b", done: false }, { step_id: "c", done: false }] };
+  const pendRoutine = {
+    routine_id: "r1",
+    status: "pending",
+    total_steps: 3,
+    completed_steps: 0,
+    steps: [
+      { step_id: "a", done: false },
+      { step_id: "b", done: false },
+      { step_id: "c", done: false },
+    ],
+  };
   const pend = new Map([
     ["a", { routineId: "r1", day: "2026-11-30", done: true, completion: null, acceptedAt: 1000 }],
     ["b", { routineId: "r1", day: "2026-11-30", done: true, completion: "minimum", acceptedAt: 0 }],
@@ -919,21 +1754,48 @@ assert.equal(L.bedtimeStatus("07:00", 0), null);
   ]);
   const shown = L.routinePendingView(pendRoutine, pend, { day: "2026-11-30", sentAt: 900, now: 1500 });
   assert.notEqual(shown, pendRoutine, "a copy");
-  assert.deepEqual(shown.steps.map((s) => [s.done, s.completion]), [[true, "full"], [true, "minimum"], [false, undefined]], "another day's tap does not apply");
+  assert.deepEqual(
+    shown.steps.map((s) => [s.done, s.completion]),
+    [
+      [true, "full"],
+      [true, "minimum"],
+      [false, undefined],
+    ],
+    "another day's tap does not apply",
+  );
   assert.equal(shown.completed_steps, 2);
   assert.equal(shown.status, "in_progress");
   assert.equal(pendRoutine.steps[0].done, false, "Sol's copy is untouched");
   // Accepted and a dashboard that left after it has landed: Sol's copy decides again.
-  assert.equal(L.routinePendingView(pendRoutine, new Map([["a", pend.get("a")]]), { day: "2026-11-30", sentAt: 1200, now: 1500 }), pendRoutine);
+  assert.equal(
+    L.routinePendingView(pendRoutine, new Map([["a", pend.get("a")]]), {
+      day: "2026-11-30",
+      sentAt: 1200,
+      now: 1500,
+    }),
+    pendRoutine,
+  );
   // Accepted with no newer dashboard (its refresh failed) stays, however long ago.
   assert.equal(L.routinePendingLive(pend.get("a"), 0, 7000), true);
   assert.equal(L.routinePendingLive(pend.get("a"), 0, 10 * 60_000), true);
-  assert.equal(L.routinePendingLive(pend.get("a"), 999, 2000), true, "a dashboard that left before the acceptance");
-  assert.equal(L.routinePendingLive(pend.get("a"), 1000, 2000), false, "one that left at the acceptance or after");
+  assert.equal(
+    L.routinePendingLive(pend.get("a"), 999, 2000),
+    true,
+    "a dashboard that left before the acceptance",
+  );
+  assert.equal(
+    L.routinePendingLive(pend.get("a"), 1000, 2000),
+    false,
+    "one that left at the acceptance or after",
+  );
   // ...until its habit day is no longer on screen (the 4 AM rollover, a past day left).
   assert.equal(L.routinePendingLive(pend.get("a"), 0, 2000, ["2026-11-30"]), true);
   assert.equal(L.routinePendingLive(pend.get("a"), 0, 2000, ["2026-12-01"]), false);
-  assert.equal(L.routinePendingLive(pend.get("b"), 0, 2000, ["2026-12-01"]), true, "a write still out is never dropped");
+  assert.equal(
+    L.routinePendingLive(pend.get("b"), 0, 2000, ["2026-12-01"]),
+    true,
+    "a write still out is never dropped",
+  );
   assert.equal(L.routinePendingLive(pend.get("b"), 99999, 99999), true, "not accepted yet");
   assert.equal(L.routinePendingLive(null, 0), false);
   assert.equal(L.routinePendingView(pendRoutine, new Map(), { day: "2026-11-30" }), pendRoutine);
@@ -942,27 +1804,46 @@ assert.equal(L.bedtimeStatus("07:00", 0), null);
   {
     const run = L.serialQueue();
     const log = [];
-    const job = (name, ms, result) => () => new Promise((res, rej) => {
-      log.push(`start ${name}`);
-      setTimeout(() => {
-        log.push(`end ${name}`);
-        if (result === "throw") rej(new Error("boom"));
-        else res(result);
-      }, ms);
-    });
+    const job = (name, ms, result) => () =>
+      new Promise((res, rej) => {
+        log.push(`start ${name}`);
+        setTimeout(() => {
+          log.push(`end ${name}`);
+          if (result === "throw") rej(new Error("boom"));
+          else res(result);
+        }, ms);
+      });
     const origError = console.error;
     console.error = () => {};
-    const results = await Promise.all([run("r1", job("a", 30, true)), run("r1", job("b", 5, false)), run("r1", job("c", 1, "throw")), run("r1", job("d", 1, true)), run("r2", job("x", 1, true))]);
+    const results = await Promise.all([
+      run("r1", job("a", 30, true)),
+      run("r1", job("b", 5, false)),
+      run("r1", job("c", 1, "throw")),
+      run("r1", job("d", 1, true)),
+      run("r2", job("x", 1, true)),
+    ]);
     console.error = origError;
     assert.deepEqual(results, [true, false, false, true, true]);
-    assert.deepEqual(log.filter((l) => !/x/.test(l)), ["start a", "end a", "start b", "end b", "start c", "end c", "start d", "end d"]);
+    assert.deepEqual(
+      log.filter((l) => !/x/.test(l)),
+      ["start a", "end a", "start b", "end b", "start c", "end c", "start d", "end d"],
+    );
     assert.ok(log.indexOf("start x") < log.indexOf("end a"), "another routine's queue runs alongside");
   }
 
-  assert.equal(L.proposalToast({ kind: "task", title: "email the professor" }, "apply"), "Task added: email the professor");
-  assert.equal(L.proposalToast({ kind: "habit_completion", habit_name: "Morning walk" }, "apply"), "Checked off Morning walk");
+  assert.equal(
+    L.proposalToast({ kind: "task", title: "email the professor" }, "apply"),
+    "Task added: email the professor",
+  );
+  assert.equal(
+    L.proposalToast({ kind: "habit_completion", habit_name: "Morning walk" }, "apply"),
+    "Checked off Morning walk",
+  );
   assert.equal(L.proposalToast({ kind: "meal_item", spoken: "oatmeal" }, "apply"), "Logged oatmeal");
-  assert.equal(L.proposalToast({ kind: "task", title: "call the plumber" }, "dismiss"), "Dismissed: call the plumber");
+  assert.equal(
+    L.proposalToast({ kind: "task", title: "call the plumber" }, "dismiss"),
+    "Dismissed: call the plumber",
+  );
   assert.equal(L.proposalToast({ kind: "task", title: "x" }, "undo"), "Put back");
   assert.equal(L.proposalToast(undefined, "apply"), "Done");
 }
@@ -1033,7 +1914,13 @@ assert.equal(L.dayAllDone(null, null), false);
 
 // The Today card's task once it left Up next: done only when the list says so.
 {
-  const tk = { groups: { today: [{ id: 1 }], upcoming: [{ id: 2 }] }, focus: [{ task_id: 3, done: true }, { task_id: 4, done: false }] };
+  const tk = {
+    groups: { today: [{ id: 1 }], upcoming: [{ id: 2 }] },
+    focus: [
+      { task_id: 3, done: true },
+      { task_id: 4, done: false },
+    ],
+  };
   assert.equal(L.cardTaskState(tk, 9), "done"); // gone from every list: Vikunja drops a finished task
   assert.equal(L.cardTaskState(tk, 2), "open"); // moved to tomorrow
   assert.equal(L.cardTaskState(tk, 1), "open");
@@ -1044,7 +1931,10 @@ assert.equal(L.dayAllDone(null, null), false);
 }
 
 // Automatic retries of a failed first load: 5 s, 15 s, 30 s, then none.
-assert.deepEqual([0, 1, 2, 3, 9].map((n) => L.noDataRetryDelay(n)), [5000, 15000, 30000, null, null]);
+assert.deepEqual(
+  [0, 1, 2, 3, 9].map((n) => L.noDataRetryDelay(n)),
+  [5000, 15000, 30000, null, null],
+);
 // Readable entity names.
 assert.equal(L.entityName("light.bathroom_light_1"), "Bathroom light 1");
 assert.equal(L.entityName("sensor.invented_device_3", ""), "Invented device 3");
@@ -1053,7 +1943,10 @@ assert.equal(L.entityName("weird"), "Weird");
 assert.equal(L.entityName(""), "");
 
 // A Home tile's Retry never reverses a change and never repeats a no_undo or confirm entity.
-assert.equal(L.entityRetryAllowed({ entity: "switch.humidifier_pump", no_undo: true }, "switch.humidifier_pump"), false);
+assert.equal(
+  L.entityRetryAllowed({ entity: "switch.humidifier_pump", no_undo: true }, "switch.humidifier_pump"),
+  false,
+);
 assert.equal(L.entityRetryAllowed({ entity: "switch.desk_motor" }, "switch.desk_motor"), false);
 assert.equal(L.entityRetryAllowed({ entity: "switch.fan", confirm: true }, "switch.fan"), false);
 assert.equal(L.entityRetryAllowed({ entity: "light.lamp" }, "light.lamp"), true);
@@ -1079,12 +1972,17 @@ assert.equal(L.toastTopInSheet({ defTop: NaN, toastH: 110, sheetTop: 64 }), null
 
 // Task reopen puts a finished task back where it was and reopens its Focus entry.
 {
-  const d = { tasks: { groups: { today: [{ id: 1 }, { id: 2 }, { id: 3 }] }, focus: [{ task_id: 2, done: false }] } };
+  const d = {
+    tasks: { groups: { today: [{ id: 1 }, { id: 2 }, { id: 3 }] }, focus: [{ task_id: 2, done: false }] },
+  };
   const snap = L.taskSnapshot(d, 2);
   assert.deepEqual(snap, { group: "today", index: 1, task: { id: 2 } });
   L.patchTaskDone(d, 2);
   assert.equal(L.patchTaskReopen(d, 2, snap), true);
-  assert.deepEqual(d.tasks.groups.today.map((x) => x.id), [1, 2, 3]);
+  assert.deepEqual(
+    d.tasks.groups.today.map((x) => x.id),
+    [1, 2, 3],
+  );
   assert.equal(d.tasks.focus[0].done, false);
   // Already back (the refresh landed first): nothing doubles.
   assert.equal(L.patchTaskReopen(d, 2, snap), false);
@@ -1120,21 +2018,45 @@ assert.equal(L.toastTopInSheet({ defTop: NaN, toastH: 110, sheetTop: 64 }), null
 
 // Gym: volume, estimated one-rep max, change, the last seven days, spoken lines.
 {
-  assert.equal(L.gymVolume([{ w: 185, r: 6 }, { w: 185, r: 5 }, { w: 0, r: 10 }]), 2035);
+  assert.equal(
+    L.gymVolume([
+      { w: 185, r: 6 },
+      { w: 185, r: 5 },
+      { w: 0, r: 10 },
+    ]),
+    2035,
+  );
   assert.equal(L.gymVolume(), 0);
   assert.equal(L.gymE1rm(185, 6), 222);
   assert.equal(L.gymE1rm(335, 1), 335);
   assert.equal(L.gymE1rm(0, 5), 0);
-  const days = L.gymDays([{ date: "2026-11-16", volume: 100 }, { date: "2026-11-16", volume: 50 }, { date: "2026-11-09", volume: 999 }], "2026-11-17");
+  const days = L.gymDays(
+    [
+      { date: "2026-11-16", volume: 100 },
+      { date: "2026-11-16", volume: 50 },
+      { date: "2026-11-09", volume: 999 },
+    ],
+    "2026-11-17",
+  );
   assert.equal(days.length, 7);
   assert.equal(days[0].iso, "2026-11-11");
   assert.deepEqual(days[5], { iso: "2026-11-16", volume: 150, sessions: 2, today: false });
   assert.equal(days[6].today, true);
   const names = { bench: "Bench press", squat: "Back squat", deadlift: "Deadlift" };
-  assert.deepEqual(L.gymParse("bench 185 for 5, 3 sets", names), { name: "Bench press", w: 185, r: 5, sets: 3 });
+  assert.deepEqual(L.gymParse("bench 185 for 5, 3 sets", names), {
+    name: "Bench press",
+    w: 185,
+    r: 5,
+    sets: 3,
+  });
   assert.deepEqual(L.gymParse("Squat 225 x 5 x 3", names), { name: "Back squat", w: 225, r: 5, sets: 3 });
   assert.deepEqual(L.gymParse("deadlift 315 for 3", names), { name: "Deadlift", w: 315, r: 3, sets: 1 });
-  assert.deepEqual(L.gymParse("incline press 60 lbs for 10 reps 3 sets", names), { name: "Incline Press", w: 60, r: 10, sets: 3 });
+  assert.deepEqual(L.gymParse("incline press 60 lbs for 10 reps 3 sets", names), {
+    name: "Incline Press",
+    w: 60,
+    r: 10,
+    sets: 3,
+  });
   assert.equal(L.gymParse("went for a run", names), null);
 }
 
@@ -1144,58 +2066,165 @@ assert.equal(L.toastTopInSheet({ defTop: NaN, toastH: 110, sheetTop: 64 }), null
   assert.equal(L.gymName("front_delts"), "Front delts");
   assert.deepEqual(L.gymAreaMuscles("shoulders"), ["front_delts", "side_delts", "rear_delts"]);
   assert.deepEqual(L.gymAreaMuscles("back", { back: ["lats"] }), ["lats"]);
-  assert.equal(L.gymFocusLine([{ area: "chest", exercises: 2 }, { area: "shoulders", exercises: 2 }, { area: "triceps", exercises: 0 }]), "Chest 2 · Shoulders 2");
+  assert.equal(
+    L.gymFocusLine([
+      { area: "chest", exercises: 2 },
+      { area: "shoulders", exercises: 2 },
+      { area: "triceps", exercises: 0 },
+    ]),
+    "Chest 2 · Shoulders 2",
+  );
   assert.deepEqual(L.gymFocusLoad([{ area: "core", exercises: 1 }]), { abs: 1, obliques: 1 });
   const bench = { id: "b", name: "Bench press", primary: ["chest"], secondary: ["triceps", "front_delts"] };
   const fly = { id: "f", name: "Cable fly", primary: ["chest"], secondary: [] };
-  const ohp = { id: "o", name: "Overhead press", primary: ["front_delts", "side_delts"], secondary: ["triceps"] };
+  const ohp = {
+    id: "o",
+    name: "Overhead press",
+    primary: ["front_delts", "side_delts"],
+    secondary: ["triceps"],
+  };
   const set = (id, weight, reps) => ({ id, weight, reps });
-  assert.deepEqual(L.gymLoad([{ exercise: bench, sets: [set(1, 185, 5), set(2, 185, 5)] }, { exercise: fly, sets: [] }]), { chest: 2, triceps: 1, front_delts: 1 });
+  assert.deepEqual(
+    L.gymLoad([
+      { exercise: bench, sets: [set(1, 185, 5), set(2, 185, 5)] },
+      { exercise: fly, sets: [] },
+    ]),
+    { chest: 2, triceps: 1, front_delts: 1 },
+  );
   // Heat is relative to the most-loaded muscle; zeros (the backend sends all 18) get no level.
-  assert.deepEqual(L.gymHeat({ chest: 10, triceps: 5, quads: 1, calves: 0 }), { chest: 5, triceps: 3, quads: 1 });
+  assert.deepEqual(L.gymHeat({ chest: 10, triceps: 5, quads: 1, calves: 0 }), {
+    chest: 5,
+    triceps: 3,
+    quads: 1,
+  });
   assert.deepEqual(L.gymHeat({ chest: 0 }), {});
-  assert.deepEqual(L.gymRanked({ triceps: 2, chest: 6, front_delts: 2, abs: 0 }, 2), [{ muscle: "chest", value: 6 }, { muscle: "front_delts", value: 2 }]);
+  assert.deepEqual(L.gymRanked({ triceps: 2, chest: 6, front_delts: 2, abs: 0 }, 2), [
+    { muscle: "chest", value: 6 },
+    { muscle: "front_delts", value: 2 },
+  ]);
   // Slots: the tapped slot wins, then the first area whose muscles match; the rest are extra.
-  const focus = [{ area: "chest", exercises: 2 }, { area: "shoulders", exercises: 1 }];
-  const sl = L.gymSlots(focus, [{ exercise: ohp, sets: [] }, { exercise: bench, sets: [] }, { exercise: fly, sets: [] }, { exercise: { id: "c", primary: ["biceps"] }, sets: [] }]);
-  assert.deepEqual(sl.slots.map((s) => [s.area, s.index, s.of, s.entry?.exercise.id ?? null]), [["chest", 1, 2, "b"], ["chest", 2, 2, "f"], ["shoulders", 1, 1, "o"]]);
-  assert.deepEqual(sl.extra.map((e) => e.exercise.id), ["c"]);
-  assert.equal(L.gymSlots(focus, [{ exercise: ohp, sets: [], area: "chest" }]).slots[0].entry.exercise.id, "o");
+  const focus = [
+    { area: "chest", exercises: 2 },
+    { area: "shoulders", exercises: 1 },
+  ];
+  const sl = L.gymSlots(focus, [
+    { exercise: ohp, sets: [] },
+    { exercise: bench, sets: [] },
+    { exercise: fly, sets: [] },
+    { exercise: { id: "c", primary: ["biceps"] }, sets: [] },
+  ]);
+  assert.deepEqual(
+    sl.slots.map((s) => [s.area, s.index, s.of, s.entry?.exercise.id ?? null]),
+    [
+      ["chest", 1, 2, "b"],
+      ["chest", 2, 2, "f"],
+      ["shoulders", 1, 1, "o"],
+    ],
+  );
+  assert.deepEqual(
+    sl.extra.map((e) => e.exercise.id),
+    ["c"],
+  );
+  assert.equal(
+    L.gymSlots(focus, [{ exercise: ohp, sets: [], area: "chest" }]).slots[0].entry.exercise.id,
+    "o",
+  );
   assert.equal(L.gymStep(185, 2.5), 187.5);
   assert.equal(L.gymStep(2.5, -5), 0);
   assert.equal(L.gymW(92.5), "92.5");
   // The quick line against a catalog: aliases, all words, the shorter name, bodyweight lines.
-  const cat = [bench, { id: "ib", name: "Incline bench press", primary: ["chest"] }, { id: "sq", name: "Back squat", primary: ["quads"] }, { id: "pu", name: "Pull-up", primary: ["lats"] }, { id: "hc", name: "Hammer curl", primary: ["biceps"] }];
-  assert.deepEqual(L.gymMatch("bench 185 for 5", cat), { exercise: bench, w: 185, r: 5, sets: 1, list: [{ w: 185, r: 5 }] });
+  const cat = [
+    bench,
+    { id: "ib", name: "Incline bench press", primary: ["chest"] },
+    { id: "sq", name: "Back squat", primary: ["quads"] },
+    { id: "pu", name: "Pull-up", primary: ["lats"] },
+    { id: "hc", name: "Hammer curl", primary: ["biceps"] },
+  ];
+  assert.deepEqual(L.gymMatch("bench 185 for 5", cat), {
+    exercise: bench,
+    w: 185,
+    r: 5,
+    sets: 1,
+    list: [{ w: 185, r: 5 }],
+  });
   assert.equal(L.gymMatch("incline bench 135 x 8", cat).exercise.id, "ib");
-  assert.deepEqual(L.gymMatch("squat 225 x 5 x 3", cat), { exercise: cat[2], w: 225, r: 5, sets: 3, list: [{ w: 225, r: 5 }, { w: 225, r: 5 }, { w: 225, r: 5 }] });
-  assert.deepEqual(L.gymMatch("pull ups for 10", cat), { exercise: cat[3], w: 0, r: 10, sets: 1, list: [{ w: 0, r: 10 }] });
+  assert.deepEqual(L.gymMatch("squat 225 x 5 x 3", cat), {
+    exercise: cat[2],
+    w: 225,
+    r: 5,
+    sets: 3,
+    list: [
+      { w: 225, r: 5 },
+      { w: 225, r: 5 },
+      { w: 225, r: 5 },
+    ],
+  });
+  assert.deepEqual(L.gymMatch("pull ups for 10", cat), {
+    exercise: cat[3],
+    w: 0,
+    r: 10,
+    sets: 1,
+    list: [{ w: 0, r: 10 }],
+  });
   assert.equal(L.gymMatch("hammer curls 35 for 12", cat).exercise.id, "hc");
-  const dbs = [...cat, { id: "idc", name: "Incline dumbbell curl", primary: ["biceps"] }, { id: "idb", name: "Incline dumbbell press", primary: ["chest"] }];
+  const dbs = [
+    ...cat,
+    { id: "idc", name: "Incline dumbbell curl", primary: ["biceps"] },
+    { id: "idb", name: "Incline dumbbell press", primary: ["chest"] },
+  ];
   assert.equal(L.gymMatch("incline db 60 x 10 x 2", dbs).exercise.id, "idc");
   assert.equal(L.gymMatch("incline db 60 x 10 x 2", dbs, ["idb"]).exercise.id, "idb");
   assert.equal(L.gymMatch("leg press 300 for 10", cat), null);
   assert.equal(L.gymMatch("went for a run", cat), null);
   // No lift named: the sets go to the lift open in the dock, and only when one is open.
   const hc = cat[4];
-  assert.deepEqual(L.gymMatch("185x5", cat, [], { open: hc }), { exercise: hc, w: 185, r: 5, sets: 1, list: [{ w: 185, r: 5 }] });
+  assert.deepEqual(L.gymMatch("185x5", cat, [], { open: hc }), {
+    exercise: hc,
+    w: 185,
+    r: 5,
+    sets: 1,
+    list: [{ w: 185, r: 5 }],
+  });
   assert.deepEqual(L.gymMatch("185 x 5", cat, [], { open: hc }).list, [{ w: 185, r: 5 }]);
   assert.deepEqual(L.gymMatch("185 5", cat, [], { open: hc }).list, [{ w: 185, r: 5 }]);
   assert.deepEqual(L.gymMatch("185 for 5", cat, [], { open: hc }).list, [{ w: 185, r: 5 }]);
-  assert.deepEqual(L.gymMatch("185x5 175x8", cat, [], { open: hc }).list, [{ w: 185, r: 5 }, { w: 175, r: 8 }]);
+  assert.deepEqual(L.gymMatch("185x5 175x8", cat, [], { open: hc }).list, [
+    { w: 185, r: 5 },
+    { w: 175, r: 8 },
+  ]);
   assert.deepEqual(L.gymMatch("135 x 5 x 3", cat, [], { open: hc }).list.length, 3);
   assert.deepEqual(L.gymMatch("bw 12", cat, [], { open: hc }).list, [{ w: 0, r: 12 }]);
   // The open lift takes only a line that is nothing but sets. A word sends it the named
   // way (an unknown or digits-first name is refused), and a bare number is refused.
   const one = (t, o = { open: hc, reps: 8 }) => L.gymMatch(t, cat, [], o);
   assert.deepEqual(one("185x5"), { exercise: hc, w: 185, r: 5, sets: 1, list: [{ w: 185, r: 5 }] });
-  for (const t of ["185 x 5", "185 5", "185 for 5", "185 lb x 5", "185 lbs x 5 reps", "185 × 5"]) assert.deepEqual([one(t).exercise.id, one(t).list], ["hc", [{ w: 185, r: 5 }]], t);
-  for (const t of ["bw 12", "bw x 12", "bodyweight for 12"]) assert.deepEqual([one(t).exercise.id, one(t).list], ["hc", [{ w: 0, r: 12 }]], t);
-  assert.deepEqual(one("135 x 5 x 3").list, [{ w: 135, r: 5 }, { w: 135, r: 5 }, { w: 135, r: 5 }]);
-  assert.deepEqual(one("135x5 3 sets").list, [{ w: 135, r: 5 }, { w: 135, r: 5 }, { w: 135, r: 5 }]);
-  assert.deepEqual([one("185x5 175x8").exercise.id, one("185 5 175 8").list], ["hc", [{ w: 185, r: 5 }, { w: 175, r: 8 }]]);
+  for (const t of ["185 x 5", "185 5", "185 for 5", "185 lb x 5", "185 lbs x 5 reps", "185 × 5"])
+    assert.deepEqual([one(t).exercise.id, one(t).list], ["hc", [{ w: 185, r: 5 }]], t);
+  for (const t of ["bw 12", "bw x 12", "bodyweight for 12"])
+    assert.deepEqual([one(t).exercise.id, one(t).list], ["hc", [{ w: 0, r: 12 }]], t);
+  assert.deepEqual(one("135 x 5 x 3").list, [
+    { w: 135, r: 5 },
+    { w: 135, r: 5 },
+    { w: 135, r: 5 },
+  ]);
+  assert.deepEqual(one("135x5 3 sets").list, [
+    { w: 135, r: 5 },
+    { w: 135, r: 5 },
+    { w: 135, r: 5 },
+  ]);
+  assert.deepEqual(
+    [one("185x5 175x8").exercise.id, one("185 5 175 8").list],
+    [
+      "hc",
+      [
+        { w: 185, r: 5 },
+        { w: 175, r: 8 },
+      ],
+    ],
+  );
   // "5x5 squat", "3x10 curls": never the open lift (no weight and the name comes last: refused).
-  for (const t of ["5x5 squat", "3x10 curls", "185x5 bench", "3 sets of 10 curls"]) assert.equal(one(t), null, t);
+  for (const t of ["5x5 squat", "3x10 curls", "185x5 bench", "3 sets of 10 curls"])
+    assert.equal(one(t), null, t);
   // "squat 5x5": the named lift, as before (read as 5 lb x 5, like on main).
   assert.equal(one("squat 5x5").exercise.id, "sq");
   assert.equal(one("hammer curls 35 x 10").exercise.id, "hc");
@@ -1209,12 +2238,32 @@ assert.equal(L.toastTopInSheet({ defTop: NaN, toastH: 110, sheetTop: 64 }), null
   assert.equal(L.gymMatch("squat 225 x 5", cat, [], { open: hc }).exercise.id, "sq");
   assert.equal(L.gymMatch("185x500", cat, [], { open: hc }), null);
   // Day cards: next first, the rotation onward, then the days out of it.
-  const days = [{ id: "a", position: 1 }, { id: "b", position: 2 }, { id: "x", position: 3, in_rotation: false }, { id: "c", position: 4 }];
-  assert.deepEqual(L.gymDayOrder(days, "b").map((d) => d.id), ["b", "c", "a", "x"]);
-  assert.deepEqual(L.gymDayOrder(days, null).map((d) => d.id), ["a", "b", "c", "x"]);
+  const days = [
+    { id: "a", position: 1 },
+    { id: "b", position: 2 },
+    { id: "x", position: 3, in_rotation: false },
+    { id: "c", position: 4 },
+  ];
+  assert.deepEqual(
+    L.gymDayOrder(days, "b").map((d) => d.id),
+    ["b", "c", "a", "x"],
+  );
+  assert.deepEqual(
+    L.gymDayOrder(days, null).map((d) => d.id),
+    ["a", "b", "c", "x"],
+  );
   // Optimistic ops on a workout, totals worked out again; the server's copy is untouched.
-  const wk = { id: "w", exercises: [{ exercise: bench, sets: [set("s1", 185, 5)] }], set_count: 1, volume: 925, muscle_load: {} };
-  const added = L.gymApply(wk, [{ op: "add", set: { id: "tmp-1", exercise_id: "f", weight: 30, reps: 12 }, exercise: fly }, { op: "update", id: "s1", weight: 190, reps: 5 }]);
+  const wk = {
+    id: "w",
+    exercises: [{ exercise: bench, sets: [set("s1", 185, 5)] }],
+    set_count: 1,
+    volume: 925,
+    muscle_load: {},
+  };
+  const added = L.gymApply(wk, [
+    { op: "add", set: { id: "tmp-1", exercise_id: "f", weight: 30, reps: 12 }, exercise: fly },
+    { op: "update", id: "s1", weight: 190, reps: 5 },
+  ]);
   assert.equal(added.set_count, 2);
   assert.equal(added.volume, 190 * 5 + 30 * 12);
   assert.equal(added.exercises[1].sets[0].pending, true);
@@ -1236,22 +2285,47 @@ assert.equal(L.toastTopInSheet({ defTop: NaN, toastH: 110, sheetTop: 64 }), null
     // The one new set isn't this entry's lift, weight or reps: unknown.
     assert.equal(L.gymSetFor(before, ws(s("s1", 185, 5), s("s2", 185, 6)), entry), null);
     assert.equal(L.gymSetFor(before, ws(s("s1", 185, 5), s("s2", 190, 5)), entry), null);
-    assert.equal(L.gymSetFor(before, { id: "w", exercises: [{ exercise: bench, sets: [s("s1", 185, 5)] }, { exercise: fly, sets: [{ id: "s2", exercise_id: "f", weight: 185, reps: 5 }] }] }, entry), null);
+    assert.equal(
+      L.gymSetFor(
+        before,
+        {
+          id: "w",
+          exercises: [
+            { exercise: bench, sets: [s("s1", 185, 5)] },
+            { exercise: fly, sets: [{ id: "s2", exercise_id: "f", weight: 185, reps: 5 }] },
+          ],
+        },
+        entry,
+      ),
+      null,
+    );
     // The exercise id may come from the card when a set doesn't carry it.
     assert.equal(L.gymSetFor(before, ws(s("s1", 185, 5), { id: "s2", weight: 185, reps: 5 }), entry), "s2");
     // One side at a time: both sides must match; an ordinary set doesn't match a sided entry.
     const sided = { exercise_id: "b", weight: 50, reps: 9, reps_left: 9, reps_right: 10 };
-    assert.equal(L.gymSetFor(before, ws(s("s1", 185, 5), s("s2", 50, 9, { reps_left: 9, reps_right: 10 })), sided), "s2");
-    assert.equal(L.gymSetFor(before, ws(s("s1", 185, 5), s("s2", 50, 9, { reps_left: 10, reps_right: 9 })), sided), null);
+    assert.equal(
+      L.gymSetFor(before, ws(s("s1", 185, 5), s("s2", 50, 9, { reps_left: 9, reps_right: 10 })), sided),
+      "s2",
+    );
+    assert.equal(
+      L.gymSetFor(before, ws(s("s1", 185, 5), s("s2", 50, 9, { reps_left: 10, reps_right: 9 })), sided),
+      null,
+    );
     assert.equal(L.gymSetFor(before, ws(s("s1", 185, 5), s("s2", 50, 9)), sided), null);
-    assert.equal(L.gymSetFor(before, ws(s("s1", 185, 5), s("s2", 185, 5, { reps_left: 5, reps_right: 6 })), entry), null);
+    assert.equal(
+      L.gymSetFor(before, ws(s("s1", 185, 5), s("s2", 185, 5, { reps_left: 5, reps_right: 6 })), entry),
+      null,
+    );
     // Another workout, or nothing to compare with: unknown.
     assert.equal(L.gymSetFor({ ...before, id: "v" }, ws(s("s1", 185, 5), s("s2", 185, 5)), entry), null);
     assert.equal(L.gymSetFor(null, ws(s("s2", 185, 5)), entry), null);
   }
   // The dock's lift after its card is removed.
   {
-    const card = (id, ...pos) => ({ exercise: { id }, sets: pos.map((p, i) => ({ id: `${id}${i}`, position: p })) });
+    const card = (id, ...pos) => ({
+      exercise: { id },
+      sets: pos.map((p, i) => ({ id: `${id}${i}`, position: p })),
+    });
     const cards = [card("a", 1, 2), card("b", 3), card("c"), card("d", 5)];
     assert.equal(L.gymCurAfter(cards, "d", ["c", "b", "d"]), "b"); // newest queued, not the removed one
     assert.equal(L.gymCurAfter(cards, "d", [], "c"), "c"); // last logged on this phone
@@ -1262,31 +2336,73 @@ assert.equal(L.toastTopInSheet({ defTop: NaN, toastH: 110, sheetTop: 64 }), null
     assert.equal(L.gymCurAfter([card("x", 1)], "x"), null);
     assert.equal(L.gymCurAfter([{ exercise: { id: "t" }, sets: [{ id: "tmp-1" }] }, card("u")], "z"), "t"); // only queued sets: the first card
   }
-  const week = L.gymWeek([{ habit_day: "2026-11-17", finished_at: "x", volume: 1000, minutes: 50, set_count: 10 }, { habit_day: "2026-11-10", finished_at: "x", volume: 999, minutes: 60 }, { habit_day: "2026-11-15", finished_at: null, volume: 5 }], "2026-11-17");
-  assert.deepEqual([week.sessions, week.volume, week.minutes, week.sets, week.days.length, week.days[6].volume], [1, 1000, 50, 10, 7, 1000]);
-  assert.equal(L.gymRecordsIn([{ exercise: bench, date: "2026-11-17" }, { exercise: bench, date: "2026-11-10" }, { exercise: ohp, date: "2026-11-17" }], { habit_day: "2026-11-17", exercises: [{ exercise: bench }] }).length, 1);
+  const week = L.gymWeek(
+    [
+      { habit_day: "2026-11-17", finished_at: "x", volume: 1000, minutes: 50, set_count: 10 },
+      { habit_day: "2026-11-10", finished_at: "x", volume: 999, minutes: 60 },
+      { habit_day: "2026-11-15", finished_at: null, volume: 5 },
+    ],
+    "2026-11-17",
+  );
+  assert.deepEqual(
+    [week.sessions, week.volume, week.minutes, week.sets, week.days.length, week.days[6].volume],
+    [1, 1000, 50, 10, 7, 1000],
+  );
+  assert.equal(
+    L.gymRecordsIn(
+      [
+        { exercise: bench, date: "2026-11-17" },
+        { exercise: bench, date: "2026-11-10" },
+        { exercise: ohp, date: "2026-11-17" },
+      ],
+      { habit_day: "2026-11-17", exercises: [{ exercise: bench }] },
+    ).length,
+    1,
+  );
 }
 
 // The old Progress → Gym screen's helpers are gone with it (Explorer replaced it).
-for (const name of ["gymRange", "gymWeeksShown", "gymPinDefaults", "gymLiftView", "GYM_COMPOUND"]) assert.equal(name in L, false, `${name} should be removed`);
+for (const name of ["gymRange", "gymWeeksShown", "gymPinDefaults", "gymLiftView", "GYM_COMPOUND"])
+  assert.equal(name in L, false, `${name} should be removed`);
 
 // ---- Gym helpers: heat steps, sets split, weeks, quick-line forms, rest timer, plates, the
 // set queue, network errors, stale workouts, picks after Reopen, months.
 {
-  const bench = { id: "b", name: "Barbell bench press", primary: ["chest"], secondary: ["triceps", "front_delts"], equipment: "barbell" };
+  const bench = {
+    id: "b",
+    name: "Barbell bench press",
+    primary: ["chest"],
+    secondary: ["triceps", "front_delts"],
+    equipment: "barbell",
+  };
   const fly = { id: "f", name: "Cable crossover", primary: ["chest"], secondary: ["front_delts"] };
   const set = (id, weight, reps) => ({ id, weight, reps });
 
   // Heat on fixed steps for one workout: one set is pale (level 1), not the darkest colour.
   assert.deepEqual(L.gymHeat({ chest: 1 }, "abs"), { chest: 1 });
-  assert.deepEqual(L.gymHeat({ chest: 0.5, triceps: 3, quads: 5, lats: 8, abs: 12, calves: 30, glutes: 0 }, "abs"), { chest: 1, triceps: 2, quads: 3, lats: 4, abs: 5, calves: 5 });
-  assert.deepEqual(L.gymHeat({ chest: 2.5, triceps: 4.5, quads: 11.5 }, "abs"), { chest: 1, triceps: 2, quads: 4 });
+  assert.deepEqual(
+    L.gymHeat({ chest: 0.5, triceps: 3, quads: 5, lats: 8, abs: 12, calves: 30, glutes: 0 }, "abs"),
+    { chest: 1, triceps: 2, quads: 3, lats: 4, abs: 5, calves: 5 },
+  );
+  assert.deepEqual(L.gymHeat({ chest: 2.5, triceps: 4.5, quads: 11.5 }, "abs"), {
+    chest: 1,
+    triceps: 2,
+    quads: 4,
+  });
   // Relative stays the default (reports over weeks).
   assert.deepEqual(L.gymHeat({ chest: 1 }), { chest: 5 });
 
   // Sets split by role, whole numbers; the words used everywhere.
-  const split = L.gymLoadSplit([{ exercise: bench, sets: [set(1, 185, 5), set(2, 185, 5), set(3, 175, 8)] }, { exercise: fly, sets: [set(4, 30, 12)] }, { exercise: { id: "x", primary: ["lats"] }, sets: [] }]);
-  assert.deepEqual(split, { chest: { main: 4, help: 0 }, triceps: { main: 0, help: 3 }, front_delts: { main: 0, help: 4 } });
+  const split = L.gymLoadSplit([
+    { exercise: bench, sets: [set(1, 185, 5), set(2, 185, 5), set(3, 175, 8)] },
+    { exercise: fly, sets: [set(4, 30, 12)] },
+    { exercise: { id: "x", primary: ["lats"] }, sets: [] },
+  ]);
+  assert.deepEqual(split, {
+    chest: { main: 4, help: 0 },
+    triceps: { main: 0, help: 3 },
+    front_delts: { main: 0, help: 4 },
+  });
   assert.equal(L.gymSetsText(split.chest), "4 sets");
   assert.equal(L.gymSetsText(split.triceps), "3 helping");
   assert.equal(L.gymSetsText({ main: 1, help: 2 }), "1 set +2 helping");
@@ -1299,7 +2415,13 @@ for (const name of ["gymRange", "gymWeeksShown", "gymPinDefaults", "gymLiftView"
 
   // Quick-line forms. Every older form keeps working (above, and the alias test in
   // gym-contract.test.mjs against the real catalog).
-  const cat = [bench, { id: "ohp", name: "Barbell overhead press", primary: ["front_delts"] }, { id: "dip", name: "Chest dip", primary: ["chest", "triceps"] }, { id: "pu", name: "Pull-up", primary: ["lats"] }, { id: "sq", name: "Back squat", primary: ["quads"] }];
+  const cat = [
+    bench,
+    { id: "ohp", name: "Barbell overhead press", primary: ["front_delts"] },
+    { id: "dip", name: "Chest dip", primary: ["chest", "triceps"] },
+    { id: "pu", name: "Pull-up", primary: ["lats"] },
+    { id: "sq", name: "Back squat", primary: ["quads"] },
+  ];
   const m = (line, opts) => {
     const r = L.gymMatch(line, cat, [], opts);
     return r && [r.exercise.id, r.list.map((x) => `${x.w}x${x.r}`).join(" "), r.sets];
@@ -1319,7 +2441,11 @@ for (const name of ["gymRange", "gymWeeksShown", "gymPinDefaults", "gymLiftView"
   assert.equal(m("bench 185x5 185x250"), null);
   // A named lift with compact sets, "W x R x N", is N sets, never "W x 1, 0 x N".
   {
-    const c3 = [...cat, { id: "tp", name: "Triceps pushdown", primary: ["triceps"] }, { id: "idp", name: "Incline dumbbell press", primary: ["chest"] }];
+    const c3 = [
+      ...cat,
+      { id: "tp", name: "Triceps pushdown", primary: ["triceps"] },
+      { id: "idp", name: "Incline dumbbell press", primary: ["chest"] },
+    ];
     const m3 = (line, opts) => {
       const r = L.gymMatch(line, c3, [], opts);
       return r && [r.exercise.id, r.list.map((x) => `${x.w}x${x.r}`).join(" "), r.sets];
@@ -1331,16 +2457,65 @@ for (const name of ["gymRange", "gymWeeksShown", "gymPinDefaults", "gymLiftView"
     assert.deepEqual(m3("bench 185x5x3"), ["b", "185x5 185x5 185x5", 3]);
     // A trailing count after a set count is refused, not dropped; the named way has the
     // open way's limits (100 reps).
-    for (const t of ["bench 185x5x3x2", "bench 185 x 5 x 3 x 2", "bench 185x5 175x8 x2", "bench 185 x 101", "bench 185 for 150", "bench 185 x 5 trailing"]) assert.equal(m3(t), null, t);
+    for (const t of [
+      "bench 185x5x3x2",
+      "bench 185 x 5 x 3 x 2",
+      "bench 185x5 175x8 x2",
+      "bench 185 x 101",
+      "bench 185 for 150",
+      "bench 185 x 5 trailing",
+    ])
+      assert.equal(m3(t), null, t);
     assert.deepEqual(m3("bench 185 x 100"), ["b", "185x100", 1]);
     // One set that may be sets × reps or a slip is shown first (`ask`), but only on a line
     // with no lift name that goes to the open lift: a named line logs at once.
     const open = c3[0];
     const ask = (t, o = { open, reps: 8 }) => Boolean(L.gymMatch(t, c3, [], o)?.ask);
-    for (const t of ["5x5", "3x10", "4x8", "3 x 10", "12 12", "45 45", "1 1", "100 x 100", "7.5 x 12", "0 x 10"]) assert.equal(ask(t), true, t);
-    for (const t of ["185x5", "185 5", "11x12", "12.5 x 12", "bw 12", "bw x 10", "bodyweight for 10", "10 lb x 10", "10 lbs x 12", "5 pounds 5", "bench 185 for 5", "dips bw 12", "pull ups for 10", "squat 225x5"]) assert.equal(ask(t), false, t);
-    const c4 = [...c3, { id: "bc", name: "Barbell curl", primary: ["biceps"] }, { id: "lr", name: "Dumbbell lateral raise", primary: ["side_delts"] }];
-    for (const t of ["bench 5x5", "squat 5x5", "bench 12 12", "bench 2.5x10", "dips 0 x 12", "squat 20x20", "lateral raise 10 x 15", "curls 8x12"]) {
+    for (const t of [
+      "5x5",
+      "3x10",
+      "4x8",
+      "3 x 10",
+      "12 12",
+      "45 45",
+      "1 1",
+      "100 x 100",
+      "7.5 x 12",
+      "0 x 10",
+    ])
+      assert.equal(ask(t), true, t);
+    for (const t of [
+      "185x5",
+      "185 5",
+      "11x12",
+      "12.5 x 12",
+      "bw 12",
+      "bw x 10",
+      "bodyweight for 10",
+      "10 lb x 10",
+      "10 lbs x 12",
+      "5 pounds 5",
+      "bench 185 for 5",
+      "dips bw 12",
+      "pull ups for 10",
+      "squat 225x5",
+    ])
+      assert.equal(ask(t), false, t);
+    const c4 = [
+      ...c3,
+      { id: "bc", name: "Barbell curl", primary: ["biceps"] },
+      { id: "lr", name: "Dumbbell lateral raise", primary: ["side_delts"] },
+    ];
+    for (const t of [
+      "bench 5x5",
+      "squat 5x5",
+      "bench 12 12",
+      "bench 2.5x10",
+      "dips 0 x 12",
+      "squat 20x20",
+      "lateral raise 10 x 15",
+      "curls 8x12",
+    ]) {
       for (const o of [{ open, reps: 8 }, {}]) {
         const r = L.gymMatch(t, c4, [], o);
         assert.ok(r && r.list.length === 1, t);
@@ -1354,7 +2529,15 @@ for (const name of ["gymRange", "gymWeeksShown", "gymPinDefaults", "gymLiftView"
 
   // Rest timer from a stored start time: elapsed, target, done.
   const t0 = Date.parse("2026-11-18T18:00:00Z");
-  assert.deepEqual(L.gymRest(t0, 120, t0 + 84_000), { sec: 84, text: "1:24", target: 120, targetText: "2:00", left: 36, done: false, p: 0.7 });
+  assert.deepEqual(L.gymRest(t0, 120, t0 + 84_000), {
+    sec: 84,
+    text: "1:24",
+    target: 120,
+    targetText: "2:00",
+    left: 36,
+    done: false,
+    p: 0.7,
+  });
   assert.equal(L.gymRest(t0, 120, t0 + 120_000).done, true);
   assert.equal(L.gymRest(t0, 90, t0 - 5000).sec, 0);
   // The "Rest done" haptic: on time or up to 5 s late, never later (back from the background).
@@ -1385,10 +2568,19 @@ for (const name of ["gymRange", "gymWeeksShown", "gymPinDefaults", "gymLiftView"
   q = L.gymQueueAdd(q, { key: "k2", workout: "w1", weight: 185, reps: 5 });
   q = L.gymQueueAdd(q, { key: "k3", workout: "w2", weight: 95, reps: 8 });
   q = L.gymQueueAdd(q, { key: "k1", workout: "w1", weight: 185, reps: 5, state: "waiting" });
-  assert.deepEqual(q.map((e) => e.key), ["k1", "k2", "k3"]);
+  assert.deepEqual(
+    q.map((e) => e.key),
+    ["k1", "k2", "k3"],
+  );
   assert.equal(q[0].state, "waiting");
-  assert.deepEqual(L.gymQueueFor(q, "w1").map((e) => e.key), ["k1", "k2"]);
-  assert.deepEqual(L.gymQueueDrop(q, "k2").map((e) => e.key), ["k1", "k3"]);
+  assert.deepEqual(
+    L.gymQueueFor(q, "w1").map((e) => e.key),
+    ["k1", "k2"],
+  );
+  assert.deepEqual(
+    L.gymQueueDrop(q, "k2").map((e) => e.key),
+    ["k1", "k3"],
+  );
   const clean = L.gymQueueClean(q, "w1");
   assert.deepEqual([clean.keep.map((e) => e.key), clean.dropped.map((e) => e.key)], [["k1", "k2"], ["k3"]]);
   assert.deepEqual(L.gymQueueClean(q, null).keep, []);
@@ -1414,47 +2606,145 @@ for (const name of ["gymRange", "gymWeeksShown", "gymPinDefaults", "gymLiftView"
   assert.equal(why("sol_habits_api_error", "weight: Input should be less than or equal to 2000"), "refused");
   assert.equal(why("sol_habits_api_error", "finish and reopen can't be sent together"), "refused");
   // Backoff: 5 s doubling to a minute.
-  assert.deepEqual([0, 1, 2, 3, 4, 9].map((n) => L.gymBackoff(n)), [5000, 10000, 20000, 40000, 60000, 60000]);
+  assert.deepEqual(
+    [0, 1, 2, 3, 4, 9].map((n) => L.gymBackoff(n)),
+    [5000, 10000, 20000, 40000, 60000, 60000],
+  );
   // Two open copies' queues merged by key, oldest first; a key dropped here never comes back.
-  const mine = [{ key: "a", at: 1 }, { key: "c", at: 3 }];
-  const theirs = [{ key: "a", at: 1 }, { key: "b", at: 2 }, { key: "d", at: 4 }];
-  assert.deepEqual(L.gymQueueMerge(mine, theirs).map((e) => e.key), ["a", "b", "c", "d"]);
-  assert.deepEqual(L.gymQueueMerge(mine, theirs, new Set(["b", "c"])).map((e) => e.key), ["a", "d"]);
+  const mine = [
+    { key: "a", at: 1 },
+    { key: "c", at: 3 },
+  ];
+  const theirs = [
+    { key: "a", at: 1 },
+    { key: "b", at: 2 },
+    { key: "d", at: 4 },
+  ];
+  assert.deepEqual(
+    L.gymQueueMerge(mine, theirs).map((e) => e.key),
+    ["a", "b", "c", "d"],
+  );
+  assert.deepEqual(
+    L.gymQueueMerge(mine, theirs, new Set(["b", "c"])).map((e) => e.key),
+    ["a", "d"],
+  );
   assert.deepEqual(L.gymQueueMerge([], [], null), []);
   // Saved and reloaded (localStorage): a one-side set keeps both sides, an ordinary set stays
   // ordinary, only a refusal is remembered, the rest comes back waiting.
   const toSave = [
-    { key: "s1", workout: "w1", exercise_id: "e1", weight: 35, reps: 8, reps_left: 8, reps_right: 10, exercise: { id: "e1", name: "Dumbbell curl" }, at: 1, state: "sending" },
-    { key: "s2", workout: "w1", exercise_id: "e2", weight: 185, reps: 5, reps_left: null, reps_right: null, exercise: { id: "e2", name: "Bench" }, at: 2, state: "failed" },
+    {
+      key: "s1",
+      workout: "w1",
+      exercise_id: "e1",
+      weight: 35,
+      reps: 8,
+      reps_left: 8,
+      reps_right: 10,
+      exercise: { id: "e1", name: "Dumbbell curl" },
+      at: 1,
+      state: "sending",
+    },
+    {
+      key: "s2",
+      workout: "w1",
+      exercise_id: "e2",
+      weight: 185,
+      reps: 5,
+      reps_left: null,
+      reps_right: null,
+      exercise: { id: "e2", name: "Bench" },
+      at: 2,
+      state: "failed",
+    },
   ];
   const back = L.gymQueueRestore(JSON.parse(JSON.stringify(L.gymQueueStore(toSave))));
-  assert.deepEqual(back.map((e) => [e.key, e.reps, e.reps_left, e.reps_right, e.state]), [["s1", 8, 8, 10, "waiting"], ["s2", 5, null, null, "failed"]]);
+  assert.deepEqual(
+    back.map((e) => [e.key, e.reps, e.reps_left, e.reps_right, e.state]),
+    [
+      ["s1", 8, 8, 10, "waiting"],
+      ["s2", 5, null, null, "failed"],
+    ],
+  );
   assert.equal("reps_left" in L.gymQueueStore(toSave)[1], false);
   assert.deepEqual(L.gymQueueRestore(null), []);
   assert.deepEqual(L.gymQueueRestore([{ key: "x" }, null]), []);
-
 
   // A workout left behind: no set for 3 hours, or an earlier Sol day.
   const now = Date.parse("2026-11-18T22:00:00Z");
   const act = { id: "w", habit_day: "2026-11-18", started_at: "2026-11-18T17:00:00Z", finished_at: null };
   assert.deepEqual(L.gymStale(act, { now, today: "2026-11-18" }), { stale: true, reason: "idle" });
   assert.equal(L.gymStale(act, { now, today: "2026-11-18", lastSetAt: "2026-11-18T20:30:00Z" }).stale, false);
-  assert.deepEqual(L.gymStale({ ...act, started_at: "2026-11-18T21:00:00Z", habit_day: "2026-11-17" }, { now, today: "2026-11-18" }), { stale: true, reason: "day" });
+  assert.deepEqual(
+    L.gymStale(
+      { ...act, started_at: "2026-11-18T21:00:00Z", habit_day: "2026-11-17" },
+      { now, today: "2026-11-18" },
+    ),
+    { stale: true, reason: "day" },
+  );
   assert.equal(L.gymStale({ ...act, finished_at: "x" }, { now }).stale, false);
   // The server's last_set_at counts; a reopen is activity and never stale for the day.
-  assert.equal(L.gymStale({ ...act, last_set_at: "2026-11-18T21:00:00Z" }, { now, today: "2026-11-18" }).stale, false);
-  assert.equal(L.gymStale({ ...act, habit_day: "2026-11-16" }, { now, today: "2026-11-18", reopenedAt: now - 60_000 }).stale, false);
-  assert.deepEqual(L.gymStale({ ...act, habit_day: "2026-11-16" }, { now, today: "2026-11-18", reopenedAt: now - 4 * 3600_000 }), { stale: true, reason: "idle" });
+  assert.equal(
+    L.gymStale({ ...act, last_set_at: "2026-11-18T21:00:00Z" }, { now, today: "2026-11-18" }).stale,
+    false,
+  );
+  assert.equal(
+    L.gymStale({ ...act, habit_day: "2026-11-16" }, { now, today: "2026-11-18", reopenedAt: now - 60_000 })
+      .stale,
+    false,
+  );
+  assert.deepEqual(
+    L.gymStale(
+      { ...act, habit_day: "2026-11-16" },
+      { now, today: "2026-11-18", reopenedAt: now - 4 * 3600_000 },
+    ),
+    { stale: true, reason: "idle" },
+  );
 
   // Picks after Reopen: each exercise in the slot it fills, in the workout's order.
   const ohp = { id: "o", name: "Overhead press", primary: ["front_delts"], secondary: [] };
-  const picks = L.gymPicksFrom({ exercises: [{ exercise: ohp, sets: [set(1, 95, 8)] }, { exercise: bench, sets: [set(2, 185, 5)] }, { exercise: { id: "c", name: "Curl", primary: ["biceps"] }, sets: [set(3, 65, 10)] }] }, [{ area: "chest", exercises: 2 }, { area: "shoulders", exercises: 1 }]);
-  assert.deepEqual(picks.map((p) => [p.id, p.area]), [["o", "shoulders"], ["b", "chest"], ["c", null]]);
+  const picks = L.gymPicksFrom(
+    {
+      exercises: [
+        { exercise: ohp, sets: [set(1, 95, 8)] },
+        { exercise: bench, sets: [set(2, 185, 5)] },
+        { exercise: { id: "c", name: "Curl", primary: ["biceps"] }, sets: [set(3, 65, 10)] },
+      ],
+    },
+    [
+      { area: "chest", exercises: 2 },
+      { area: "shoulders", exercises: 1 },
+    ],
+  );
+  assert.deepEqual(
+    picks.map((p) => [p.id, p.area]),
+    [
+      ["o", "shoulders"],
+      ["b", "chest"],
+      ["c", null],
+    ],
+  );
 
   // All workouts by month, newest first.
-  const months = L.gymByMonth([{ id: 1, habit_day: "2026-11-17" }, { id: 2, habit_day: "2026-11-02" }, { id: 3, habit_day: "2026-10-30" }]);
-  assert.deepEqual(months.map((g) => [g.key, g.label, g.items.length]), [["2026-11", "November 2026", 2], ["2026-10", "October 2026", 1]]);
-  assert.equal(L.gymSetsLine([{ weight: 180, reps: 6 }, { weight: 0, reps: 12 }, { weight: 92.5, reps: 8 }]), "180×6, BW×12, 92.5×8");
+  const months = L.gymByMonth([
+    { id: 1, habit_day: "2026-11-17" },
+    { id: 2, habit_day: "2026-11-02" },
+    { id: 3, habit_day: "2026-10-30" },
+  ]);
+  assert.deepEqual(
+    months.map((g) => [g.key, g.label, g.items.length]),
+    [
+      ["2026-11", "November 2026", 2],
+      ["2026-10", "October 2026", 1],
+    ],
+  );
+  assert.equal(
+    L.gymSetsLine([
+      { weight: 180, reps: 6 },
+      { weight: 0, reps: 12 },
+      { weight: 92.5, reps: 8 },
+    ]),
+    "180×6, BW×12, 92.5×8",
+  );
 }
 console.log("sol-app gym helpers: ok");
 
@@ -1474,9 +2764,17 @@ console.log("sol-app gym helpers: ok");
   assert.equal(L.dwElapsed("2026-11-18T14:00:00Z", t0 + 100 * 60_000), 100);
 
   // The bar ends at the stretch; the target sits on it.
-  assert.deepEqual(L.dwBar({ counted_minutes: 45, target_minutes: 90, stretch_minutes: 150 }), { p: 0.3, target: 0.6, reached: "" });
+  assert.deepEqual(L.dwBar({ counted_minutes: 45, target_minutes: 90, stretch_minutes: 150 }), {
+    p: 0.3,
+    target: 0.6,
+    reached: "",
+  });
   assert.equal(L.dwBar({ counted_minutes: 100, target_minutes: 90, stretch_minutes: 150 }).reached, "target");
-  assert.deepEqual(L.dwBar({ counted_minutes: 200, target_minutes: 90, stretch_minutes: 150 }), { p: 1, target: 0.6, reached: "stretch" });
+  assert.deepEqual(L.dwBar({ counted_minutes: 200, target_minutes: 90, stretch_minutes: 150 }), {
+    p: 1,
+    target: 0.6,
+    reached: "stretch",
+  });
 
   // Points: whole, except a score held just under a letter's line.
   assert.equal(L.gradePoints(81.4), "81");
@@ -1490,11 +2788,17 @@ console.log("sol-app gym helpers: ok");
   assert.match(L.dwIso(nine), /^2026-11-18T09:10:00[+-]\d\d:\d\d$/);
   assert.equal(Date.parse(L.dwIso(nine)), nine.getTime());
   const late = L.dwOnDay("2026-11-18", "01:30");
-  assert.deepEqual([late.getFullYear(), late.getMonth(), late.getDate(), late.getHours(), late.getMinutes()], [2026, 10, 19, 1, 30]);
+  assert.deepEqual(
+    [late.getFullYear(), late.getMonth(), late.getDate(), late.getHours(), late.getMinutes()],
+    [2026, 10, 19, 1, 30],
+  );
   assert.equal(L.dwOnDay("2026-11-18", "09:10").getTime(), nine.getTime());
   assert.equal(L.dwOnDay("2026-11-18", ""), null);
   // An end picked on a clock is the first such time after the start (over midnight too).
-  assert.equal(L.dwAfter(new Date(2026, 10, 18, 23, 0), "01:00").getTime(), new Date(2026, 10, 19, 1, 0).getTime());
+  assert.equal(
+    L.dwAfter(new Date(2026, 10, 18, 23, 0), "01:00").getTime(),
+    new Date(2026, 10, 19, 1, 0).getTime(),
+  );
   assert.equal(L.dwAfter(nine, "10:50").getTime(), new Date(2026, 10, 18, 10, 50).getTime());
   assert.equal(L.dwHhmm(new Date(2026, 10, 18, 7, 5)), "07:05");
 
@@ -1512,11 +2816,23 @@ console.log("sol-app gym helpers: ok");
   assert.equal(night.minutes, 150);
 
   // Time ranges share one AM/PM when they can.
-  const range = L.dwRange({ started_at: nine.toISOString(), ended_at: new Date(2026, 10, 18, 10, 50).toISOString() });
+  const range = L.dwRange({
+    started_at: nine.toISOString(),
+    ended_at: new Date(2026, 10, 18, 10, 50).toISOString(),
+  });
   assert.equal(range, "9:10 – 10:50 AM");
-  assert.equal(L.dwRange({ started_at: new Date(2026, 10, 18, 11, 30).toISOString(), ended_at: new Date(2026, 10, 18, 13, 0).toISOString() }), "11:30 AM – 1:00 PM");
+  assert.equal(
+    L.dwRange({
+      started_at: new Date(2026, 10, 18, 11, 30).toISOString(),
+      ended_at: new Date(2026, 10, 18, 13, 0).toISOString(),
+    }),
+    "11:30 AM – 1:00 PM",
+  );
   assert.equal(L.dwRange({ started_at: nine.toISOString(), ended_at: null }), "9:10 AM – now");
-  assert.equal(L.dwReflectLine({ reflected: true, focus_rating: 4, productivity_rating: 3, intention_met: "partly" }), "Focus 4/5 · Output 3/5 · Partly finished");
+  assert.equal(
+    L.dwReflectLine({ reflected: true, focus_rating: 4, productivity_rating: 3, intention_met: "partly" }),
+    "Focus 4/5 · Output 3/5 · Partly finished",
+  );
   assert.equal(L.dwReflectLine({ reflected: false }), "");
 
   // The reminder's link: noticed, and taken off the address (other parameters kept).
@@ -1533,7 +2849,10 @@ console.log("sol-app gym helpers: ok");
   assert.deepEqual(L.captureLink("?capture=voice"), { voice: true, search: "" });
   assert.deepEqual(L.captureLink("capture=voice"), { voice: true, search: "" });
   assert.deepEqual(L.captureLink("?edit=1&capture=voice&x=2"), { voice: true, search: "?edit=1&x=2" });
-  assert.deepEqual(L.captureLink("?capture=voice&reflect=deep-work"), { voice: true, search: "?reflect=deep-work" });
+  assert.deepEqual(L.captureLink("?capture=voice&reflect=deep-work"), {
+    voice: true,
+    search: "?reflect=deep-work",
+  });
   assert.deepEqual(L.captureLink(""), { voice: false, search: "" });
   assert.deepEqual(L.captureLink(undefined), { voice: false, search: "" });
   assert.deepEqual(L.captureLink("?edit=1"), { voice: false, search: "?edit=1" });
@@ -1542,19 +2861,64 @@ console.log("sol-app gym helpers: ok");
   assert.equal(L.captureLink("?xcapture=voice").voice, false);
 
   // Session answers patched into the day on screen.
-  const s1 = { id: "a", local_date: "2026-11-18", started_at: "2026-11-18T14:00:00Z", ended_at: "2026-11-18T15:40:00Z", running: false, minutes: 100, reflected: false, needs_end_time: false };
-  const day = { day: "2026-11-18", minimum_session_minutes: 15, sessions: [s1], needs_reflection: [s1], active: null };
+  const s1 = {
+    id: "a",
+    local_date: "2026-11-18",
+    started_at: "2026-11-18T14:00:00Z",
+    ended_at: "2026-11-18T15:40:00Z",
+    running: false,
+    minutes: 100,
+    reflected: false,
+    needs_end_time: false,
+  };
+  const day = {
+    day: "2026-11-18",
+    minimum_session_minutes: 15,
+    sessions: [s1],
+    needs_reflection: [s1],
+    active: null,
+  };
   const reflected = L.dwPatchSession(day, { ...s1, reflected: true, focus_rating: 4 });
   assert.equal(reflected.sessions[0].focus_rating, 4);
   assert.deepEqual(reflected.needs_reflection, []);
   assert.equal(day.needs_reflection.length, 1, "the patch copies, never changes the day it was given");
-  const logged = L.dwPatchSession(reflected, { id: "b", local_date: "2026-11-18", started_at: "2026-11-18T12:00:00Z", ended_at: "2026-11-18T12:30:00Z", running: false, minutes: 30, reflected: false });
-  assert.deepEqual(logged.sessions.map((x) => x.id), ["b", "a"]);
-  assert.deepEqual(logged.needs_reflection.map((x) => x.id), ["b"]);
-  const short = L.dwPatchSession(day, { id: "c", local_date: "2026-11-18", started_at: "2026-11-18T16:00:00Z", ended_at: "2026-11-18T16:05:00Z", running: false, minutes: 5, reflected: false });
-  assert.deepEqual(short.needs_reflection.map((x) => x.id), ["a"], "under 15 minutes owes no reflection");
+  const logged = L.dwPatchSession(reflected, {
+    id: "b",
+    local_date: "2026-11-18",
+    started_at: "2026-11-18T12:00:00Z",
+    ended_at: "2026-11-18T12:30:00Z",
+    running: false,
+    minutes: 30,
+    reflected: false,
+  });
+  assert.deepEqual(
+    logged.sessions.map((x) => x.id),
+    ["b", "a"],
+  );
+  assert.deepEqual(
+    logged.needs_reflection.map((x) => x.id),
+    ["b"],
+  );
+  const short = L.dwPatchSession(day, {
+    id: "c",
+    local_date: "2026-11-18",
+    started_at: "2026-11-18T16:00:00Z",
+    ended_at: "2026-11-18T16:05:00Z",
+    running: false,
+    minutes: 5,
+    reflected: false,
+  });
+  assert.deepEqual(
+    short.needs_reflection.map((x) => x.id),
+    ["a"],
+    "under 15 minutes owes no reflection",
+  );
   const other = L.dwPatchSession(day, { ...s1, id: "y", local_date: "2026-11-17", reflected: true });
-  assert.deepEqual(other.sessions.map((x) => x.id), ["a"], "another day's session stays off this day");
+  assert.deepEqual(
+    other.sessions.map((x) => x.id),
+    ["a"],
+    "another day's session stays off this day",
+  );
   const dropped = L.dwDropSession(day, "a");
   assert.deepEqual([dropped.sessions.length, dropped.needs_reflection.length], [0, 0]);
 
@@ -1575,8 +2939,16 @@ console.log("sol-app gym helpers: ok");
   assert.equal(L.dwStillAsk(runAt(160), { now: t0 }), true);
   assert.equal(L.dwStillAsk(runAt(420), { now: t0 }), true);
   assert.equal(L.dwStillAsk(runAt(160), { now: t0, snooze: { id: "r1", until: t0 + 1000 } }), false);
-  assert.equal(L.dwStillAsk(runAt(160), { now: t0, snooze: { id: "r1", until: t0 - 1 } }), true, "the hour is over");
-  assert.equal(L.dwStillAsk(runAt(160), { now: t0, snooze: { id: "other", until: t0 + 1000 } }), true, "another session's yes");
+  assert.equal(
+    L.dwStillAsk(runAt(160), { now: t0, snooze: { id: "r1", until: t0 - 1 } }),
+    true,
+    "the hour is over",
+  );
+  assert.equal(
+    L.dwStillAsk(runAt(160), { now: t0, snooze: { id: "other", until: t0 + 1000 } }),
+    true,
+    "another session's yes",
+  );
   assert.equal(L.dwStillAsk({ ...runAt(300), id: "pending" }, { now: t0 }), false);
   assert.equal(L.dwStillAsk(null, { now: t0 }), false);
 
@@ -1598,14 +2970,23 @@ console.log("sol-app gym helpers: ok");
     { started_at: "2026-11-18T16:00:00Z", intention: null },
     { started_at: "2026-11-18T18:00:00Z", intention: " problem set 6 " },
   ];
-  assert.deepEqual(L.dwRecentIntentions(ses, ["Reading", "essay outline", "Lab report", "Flashcards"]), ["problem set 6", "Essay outline", "Reading", "Lab report"]);
+  assert.deepEqual(L.dwRecentIntentions(ses, ["Reading", "essay outline", "Lab report", "Flashcards"]), [
+    "problem set 6",
+    "Essay outline",
+    "Reading",
+    "Lab report",
+  ]);
   assert.deepEqual(L.dwRecentIntentions([], []), []);
   assert.deepEqual(L.dwRememberIntention(["A", "b", "C"], "B", 3), ["B", "A", "C"]);
   assert.deepEqual(L.dwRememberIntention(["A"], "  "), ["A"]);
   assert.deepEqual(L.dwRememberIntention(null, "X"), ["X"]);
 
   // Checklists: typed text split on commas into items, cleaned, capped at 10 and 120 chars.
-  assert.deepEqual(L.dwSplitItems("problem set 6, email the professor,read ch 4"), ["problem set 6", "email the professor", "read ch 4"]);
+  assert.deepEqual(L.dwSplitItems("problem set 6, email the professor,read ch 4"), [
+    "problem set 6",
+    "email the professor",
+    "read ch 4",
+  ]);
   assert.deepEqual(L.dwSplitItems("  one   two  ,, ,\n three "), ["one two", "three"]);
   assert.deepEqual(L.dwSplitItems(""), []);
   assert.deepEqual(L.dwSplitItems(null), []);
@@ -1621,8 +3002,16 @@ console.log("sol-app gym helpers: ok");
   assert.equal(L.dwJoinItems(long), `${long[0]}, ${long[1]}`, "a third item would pass 300");
   assert.equal(L.dwJoinItems(["z".repeat(120)], 50), "z".repeat(50));
   // "First and N more" for labels; the intention when there are no items.
-  const items3 = [{ text: "Read ch 4", position: 2, done: false }, { text: "Problem set 6", position: 0, done: true }, { text: "Email the professor", position: 1, done: true }];
-  assert.deepEqual(L.dwItems({ items: items3 }).map((x) => x.text), ["Problem set 6", "Email the professor", "Read ch 4"], "by position");
+  const items3 = [
+    { text: "Read ch 4", position: 2, done: false },
+    { text: "Problem set 6", position: 0, done: true },
+    { text: "Email the professor", position: 1, done: true },
+  ];
+  assert.deepEqual(
+    L.dwItems({ items: items3 }).map((x) => x.text),
+    ["Problem set 6", "Email the professor", "Read ch 4"],
+    "by position",
+  );
   assert.deepEqual(L.dwItems({ intention: "x" }), []);
   assert.equal(L.dwWhat({ items: items3, intention: "ignored" }), "Problem set 6 and 2 more");
   assert.equal(L.dwWhat({ items: [items3[0]] }), "Read ch 4");
@@ -1631,7 +3020,16 @@ console.log("sol-app gym helpers: ok");
   assert.equal(L.dwFirstMore(["a", "b"]), "a and 1 more");
   assert.equal(L.dwFirstMore([]), "");
   // The reflect line with a checklist, and what was left.
-  assert.equal(L.dwReflectLine({ reflected: true, focus_rating: 4, productivity_rating: 3, intention_met: "partly", items: items3 }), "Focus 4/5 · Output 3/5 · 2 of 3 done");
+  assert.equal(
+    L.dwReflectLine({
+      reflected: true,
+      focus_rating: 4,
+      productivity_rating: 3,
+      intention_met: "partly",
+      items: items3,
+    }),
+    "Focus 4/5 · Output 3/5 · 2 of 3 done",
+  );
   assert.equal(L.dwDoneCount(items3), 2);
   assert.equal(L.dwLeftCount(items3), 1);
   assert.equal(L.dwLeftCount([]), 0);
@@ -1639,23 +3037,55 @@ console.log("sol-app gym helpers: ok");
   assert.equal(L.dwMetFromChecks(1, 3), "partly");
   assert.equal(L.dwMetFromChecks(0, 3), "no");
   assert.equal(L.dwMetFromChecks(0, 0), null);
-  assert.equal(L.dwLeftLine([{ text: "a", done: false, task_state: "created" }, { text: "b", done: false, task_state: "created" }, { text: "c", done: true }]), "2 left, added to your Vikunja Inbox.");
-  assert.equal(L.dwLeftLine([{ text: "a", done: false, task_state: "created" }, { text: "b", done: false, task_state: "failed" }]), "2 left, will be added to Vikunja when it's reachable.");
-  assert.equal(L.dwLeftLine([{ text: "a", done: false, task_state: "pending" }]), "1 left, will be added to Vikunja when it's reachable.");
+  assert.equal(
+    L.dwLeftLine([
+      { text: "a", done: false, task_state: "created" },
+      { text: "b", done: false, task_state: "created" },
+      { text: "c", done: true },
+    ]),
+    "2 left, added to your Vikunja Inbox.",
+  );
+  assert.equal(
+    L.dwLeftLine([
+      { text: "a", done: false, task_state: "created" },
+      { text: "b", done: false, task_state: "failed" },
+    ]),
+    "2 left, will be added to Vikunja when it's reachable.",
+  );
+  assert.equal(
+    L.dwLeftLine([{ text: "a", done: false, task_state: "pending" }]),
+    "1 left, will be added to Vikunja when it's reachable.",
+  );
   assert.equal(L.dwLeftLine([{ text: "a", done: true }]), "");
   // Suggestions already in the list (by their task or the same words) are not offered again.
-  const sug = [{ text: "Email the professor", task_id: 7 }, { text: "Lab report", task_id: 8 }, { text: "read CH 4", task_id: 9 }];
-  assert.deepEqual(L.dwFreshSuggestions(sug, [{ text: "x", source_task_id: 7 }, { text: "Read ch 4" }]).map((x) => x.task_id), [8]);
+  const sug = [
+    { text: "Email the professor", task_id: 7 },
+    { text: "Lab report", task_id: 8 },
+    { text: "read CH 4", task_id: 9 },
+  ];
+  assert.deepEqual(
+    L.dwFreshSuggestions(sug, [{ text: "x", source_task_id: 7 }, { text: "Read ch 4" }]).map(
+      (x) => x.task_id,
+    ),
+    [8],
+  );
   assert.deepEqual(L.dwFreshSuggestions(null, []), []);
 
   // Log a past session: an hour ending on a 5-minute mark, never before the day's 4 AM.
   const at = (h, m) => new Date(2026, 10, 18, h, m);
-  const lg = (now, runningFrom) => { const r = L.dwLogDefaults({ day: "2026-11-18", now, runningFrom }); return [L.dwHhmm(r.start), L.dwHhmm(r.end)]; };
+  const lg = (now, runningFrom) => {
+    const r = L.dwLogDefaults({ day: "2026-11-18", now, runningFrom });
+    return [L.dwHhmm(r.start), L.dwHhmm(r.end)];
+  };
   assert.deepEqual(lg(at(15, 7)), ["14:05", "15:05"]);
   assert.deepEqual(lg(at(4, 40)), ["04:00", "04:40"]);
   assert.deepEqual(lg(at(4, 2)), ["04:00", "04:02"], "no 4:00 to 4:00 window right after the rollover");
   assert.deepEqual(lg(at(15, 7), at(14, 32).getTime()), ["13:30", "14:30"]);
-  assert.equal(L.dwWindow({ day: "2026-11-18", start: "04:00", end: "04:40", now: at(4, 41) }).minutes, 40, "the defaults pass Sol's check");
+  assert.equal(
+    L.dwWindow({ day: "2026-11-18", start: "04:00", end: "04:40", now: at(4, 41) }).minutes,
+    40,
+    "the defaults pass Sol's check",
+  );
   // Late at night (01:30 belongs to the 18th) nothing is clamped.
   const n2 = L.dwLogDefaults({ day: "2026-11-18", now: new Date(2026, 10, 19, 1, 32) });
   assert.deepEqual([L.dwHhmm(n2.start), L.dwHhmm(n2.end)], ["00:30", "01:30"]);
@@ -1664,7 +3094,11 @@ console.log("sol-app gym helpers: ok");
   // session of 89.6 minutes is "1h 29m" in its reflection, on the card and in the bar, which
   // hasn't reached the 1h 30m target (Sol agrees: 89.6 < 90).
   assert.equal(L.dwFmt(89.6), "1h 29m");
-  assert.equal(L.dwFmt(89.6), L.dwFmt(Math.floor(89.6)), "the card's counted time words a session as its floored minutes");
+  assert.equal(
+    L.dwFmt(89.6),
+    L.dwFmt(Math.floor(89.6)),
+    "the card's counted time words a session as its floored minutes",
+  );
   assert.equal(L.dwSpoken(89.9), "1 hour 29 minutes");
   assert.equal(L.dwFmt(89.99999999), "1h 30m", "float noise doesn't cost a minute");
   assert.equal(L.dwOfLine(89.6, 90), "89 of 90 min");
@@ -1678,43 +3112,123 @@ console.log("sol-app gym helpers: ok");
   const st = new Date(2026, 10, 18, 13, 0, 27);
   const now3 = new Date(2026, 10, 18, 15, 10, 40);
   const ch = L.dwEndChips({ start: st, now: now3, target: 90 });
-  assert.deepEqual(ch.map((c) => [c.key, c.label, c.hhmm]), [["target", "At target", "14:31"], ["60", "1 h ago", "14:10"], ["30", "30 min ago", "14:40"]]);
+  assert.deepEqual(
+    ch.map((c) => [c.key, c.label, c.hhmm]),
+    [
+      ["target", "At target", "14:31"],
+      ["60", "1 h ago", "14:10"],
+      ["30", "30 min ago", "14:40"],
+    ],
+  );
   // "At target" really reaches it, as Set would send it (the first 14:31 after the start).
   const atT = L.dwWindow({ start: st, end: "14:31", now: now3 });
   assert.ok((Date.parse(atT.ended_at) - st.getTime()) / 60000 >= 90);
   // Never before the start, never after now (nor after the end Sol has), at most 12 hours.
-  assert.deepEqual(L.dwEndChips({ start: new Date(2026, 10, 18, 14, 50), now: now3, target: 90 }).map((c) => c.key), [], "40 minutes in: nothing fits");
-  assert.deepEqual(L.dwEndChips({ start: new Date(2026, 10, 18, 14, 25), now: now3, target: 90 }).map((c) => c.key), ["30"]);
-  assert.deepEqual(L.dwEndChips({ start: st, now: now3, target: 0 }).map((c) => c.key), ["60", "30"], "a rest day has no target chip");
+  assert.deepEqual(
+    L.dwEndChips({ start: new Date(2026, 10, 18, 14, 50), now: now3, target: 90 }).map((c) => c.key),
+    [],
+    "40 minutes in: nothing fits",
+  );
+  assert.deepEqual(
+    L.dwEndChips({ start: new Date(2026, 10, 18, 14, 25), now: now3, target: 90 }).map((c) => c.key),
+    ["30"],
+  );
+  assert.deepEqual(
+    L.dwEndChips({ start: st, now: now3, target: 0 }).map((c) => c.key),
+    ["60", "30"],
+    "a rest day has no target chip",
+  );
   for (const c of L.dwEndChips({ start: st, now: now3, target: 90 })) assert.ok(c.at > st && c.at <= now3);
   // The reflection's Change, opened at 18:00 for a session Sol ended at 15:10: bounded by that end.
-  const laterChange = L.dwEndChips({ start: st, now: new Date(2026, 10, 18, 18, 0), upTo: new Date(2026, 10, 18, 15, 10), target: 90 });
-  assert.deepEqual(laterChange.map((c) => [c.label, c.hhmm]), [["At target", "14:31"], ["1 h earlier", "14:10"], ["30 min earlier", "14:40"]]);
+  const laterChange = L.dwEndChips({
+    start: st,
+    now: new Date(2026, 10, 18, 18, 0),
+    upTo: new Date(2026, 10, 18, 15, 10),
+    target: 90,
+  });
+  assert.deepEqual(
+    laterChange.map((c) => [c.label, c.hhmm]),
+    [
+      ["At target", "14:31"],
+      ["1 h earlier", "14:10"],
+      ["30 min earlier", "14:40"],
+    ],
+  );
   // A session cut at 4 AM, its end set the next afternoon: only "At target" (an hour ago is past 12 h).
-  const cut = L.dwEndChips({ start: new Date(2026, 10, 17, 21, 40), now: new Date(2026, 10, 18, 15, 0), target: 90 });
-  assert.deepEqual(cut.map((c) => [c.key, c.hhmm]), [["target", "23:10"]]);
+  const cut = L.dwEndChips({
+    start: new Date(2026, 10, 17, 21, 40),
+    now: new Date(2026, 10, 18, 15, 0),
+    target: 90,
+  });
+  assert.deepEqual(
+    cut.map((c) => [c.key, c.hhmm]),
+    [["target", "23:10"]],
+  );
   // A target in the future is left out; the same minute twice shows once.
-  assert.deepEqual(L.dwEndChips({ start: new Date(2026, 10, 18, 14, 0), now: new Date(2026, 10, 18, 15, 0), target: 90 }).map((c) => c.key), ["30"]);
-  assert.deepEqual(L.dwEndChips({ start: new Date(2026, 10, 18, 13, 40), now: new Date(2026, 10, 18, 15, 10), target: 30 }).map((c) => c.hhmm), ["14:10", "14:40"]);
+  assert.deepEqual(
+    L.dwEndChips({
+      start: new Date(2026, 10, 18, 14, 0),
+      now: new Date(2026, 10, 18, 15, 0),
+      target: 90,
+    }).map((c) => c.key),
+    ["30"],
+  );
+  assert.deepEqual(
+    L.dwEndChips({
+      start: new Date(2026, 10, 18, 13, 40),
+      now: new Date(2026, 10, 18, 15, 10),
+      target: 30,
+    }).map((c) => c.hhmm),
+    ["14:10", "14:40"],
+  );
   // A session left running from 20:03 and cut off by Sol at 4 AM, its end set at 04:30,
   // 05:10 or 10:00: no chip after the cut-off, none before the start, nothing measured from now.
   const cutStart = new Date(2026, 10, 17, 20, 3, 12);
   const cutAt = new Date(2026, 10, 18, 4, 0);
-  for (const [h, m] of [[4, 30], [5, 10], [10, 0]]) {
+  for (const [h, m] of [
+    [4, 30],
+    [5, 10],
+    [10, 0],
+  ]) {
     const at = new Date(2026, 10, 18, h, m);
     for (const target of [90, 0, 600]) {
       const chips = L.dwEndChips({ start: cutStart, now: at, target, cutoff: cutAt });
-      for (const c of chips) assert.ok(c.at > cutStart && c.at <= cutAt, `${h}:${m} target ${target}: ${c.hhmm} inside the session`);
-      assert.ok(chips.every((c) => c.key === "target"), `${h}:${m}: only At target`);
+      for (const c of chips)
+        assert.ok(
+          c.at > cutStart && c.at <= cutAt,
+          `${h}:${m} target ${target}: ${c.hhmm} inside the session`,
+        );
+      assert.ok(
+        chips.every((c) => c.key === "target"),
+        `${h}:${m}: only At target`,
+      );
     }
-    assert.deepEqual(L.dwEndChips({ start: cutStart, now: at, target: 90, cutoff: cutAt }).map((c) => [c.key, c.hhmm]), [["target", "21:34"]]);
-    assert.deepEqual(L.dwEndChips({ start: cutStart, now: at, target: 0, cutoff: cutAt }), [], "a rest day: no chip at all");
+    assert.deepEqual(
+      L.dwEndChips({ start: cutStart, now: at, target: 90, cutoff: cutAt }).map((c) => [c.key, c.hhmm]),
+      [["target", "21:34"]],
+    );
+    assert.deepEqual(
+      L.dwEndChips({ start: cutStart, now: at, target: 0, cutoff: cutAt }),
+      [],
+      "a rest day: no chip at all",
+    );
     // A target past the cut-off (started 03:00, 90 minutes) offers nothing.
-    assert.deepEqual(L.dwEndChips({ start: new Date(2026, 10, 18, 3, 0), now: at, target: 90, cutoff: cutAt }), []);
+    assert.deepEqual(
+      L.dwEndChips({ start: new Date(2026, 10, 18, 3, 0), now: at, target: 90, cutoff: cutAt }),
+      [],
+    );
     assert.deepEqual(L.dwEndChips({ start: cutStart, now: at, target: 90, cutoff: "not a time" }), []);
   }
   // A cut-off passed as the ISO string Sol sends; the same answer.
-  assert.deepEqual(L.dwEndChips({ start: cutStart, now: new Date(2026, 10, 18, 10, 0), target: 90, cutoff: cutAt.toISOString() }).map((c) => c.hhmm), ["21:34"]);
+  assert.deepEqual(
+    L.dwEndChips({
+      start: cutStart,
+      now: new Date(2026, 10, 18, 10, 0),
+      target: 90,
+      cutoff: cutAt.toISOString(),
+    }).map((c) => c.hhmm),
+    ["21:34"],
+  );
 }
 console.log("sol-app deep work helpers: ok");
 
@@ -1728,10 +3242,22 @@ console.log("sol-app deep work helpers: ok");
   assert.equal(L.gymSides(null), null);
   assert.equal(L.gymRepsText({ reps: 8, reps_left: 8, reps_right: 10 }), "L8 R10");
   assert.equal(L.gymRepsText({ reps: 8 }), "8");
-  assert.equal(L.gymSetsLine([{ weight: 35, reps: 8, reps_left: 8, reps_right: 10 }, { weight: 0, reps: 12, reps_left: null, reps_right: null }]), "35×L8 R10, BW×12");
+  assert.equal(
+    L.gymSetsLine([
+      { weight: 35, reps: 8, reps_left: 8, reps_right: 10 },
+      { weight: 0, reps: 12, reps_left: null, reps_right: null },
+    ]),
+    "35×L8 R10, BW×12",
+  );
 
   // Volume counts both sides of a one-side set; an ordinary set is weight x reps as before.
-  assert.equal(L.gymVolume([{ w: 35, r: 8, l: 8, rr: 10 }, { w: 100, r: 5, l: null, rr: null }]), 35 * 18 + 500);
+  assert.equal(
+    L.gymVolume([
+      { w: 35, r: 8, l: 8, rr: 10 },
+      { w: 100, r: 5, l: null, rr: null },
+    ]),
+    35 * 18 + 500,
+  );
   assert.equal(L.gymRepsDone({ r: 6 }), 6);
   assert.equal(L.gymRepsDone({ r: 6, l: 6, rr: 7 }), 13);
 
@@ -1747,13 +3273,31 @@ console.log("sol-app deep work helpers: ok");
   // The phone's copy: an added one-side set is one set and counts both sides; an update with
   // sides replaces them, one with reps_left: null makes it ordinary, one without leaves them.
   const row = { id: "r", name: "One-arm dumbbell row", primary: ["lats"], secondary: [] };
-  const wk = { id: "w", exercises: [{ exercise: row, sets: [{ id: "s1", exercise_id: "r", weight: 50, reps: 8, reps_left: 8, reps_right: 10 }] }], volume: 900, set_count: 1 };
-  const added = L.gymApply(wk, [{ op: "add", set: { id: "tmp-1", exercise_id: "r", weight: 50, reps: 9, reps_left: 9, reps_right: 9 }, exercise: row }]);
+  const wk = {
+    id: "w",
+    exercises: [
+      {
+        exercise: row,
+        sets: [{ id: "s1", exercise_id: "r", weight: 50, reps: 8, reps_left: 8, reps_right: 10 }],
+      },
+    ],
+    volume: 900,
+    set_count: 1,
+  };
+  const added = L.gymApply(wk, [
+    {
+      op: "add",
+      set: { id: "tmp-1", exercise_id: "r", weight: 50, reps: 9, reps_left: 9, reps_right: 9 },
+      exercise: row,
+    },
+  ]);
   assert.equal(added.set_count, 2);
   assert.equal(added.volume, 50 * 18 + 50 * 18);
   const weightOnly = L.gymApply(wk, [{ op: "update", id: "s1", weight: 55 }]).exercises[0].sets[0];
   assert.deepEqual([weightOnly.weight, weightOnly.reps_left, weightOnly.reps_right], [55, 8, 10]);
-  const plain = L.gymApply(wk, [{ op: "update", id: "s1", weight: 50, reps: 9, reps_left: null, reps_right: null }]);
+  const plain = L.gymApply(wk, [
+    { op: "update", id: "s1", weight: 50, reps: 9, reps_left: null, reps_right: null },
+  ]);
   assert.deepEqual([plain.exercises[0].sets[0].reps_left, plain.volume], [null, 450]);
   const resided = L.gymApply(wk, [{ op: "update", id: "s1", weight: 50, ...L.gymRepsFields(0, [12, 11]) }]);
   assert.deepEqual([resided.exercises[0].sets[0].reps, resided.volume], [11, 50 * 23]);
@@ -1763,7 +3307,14 @@ console.log("sol-app gym one-side helpers: ok");
 // ---- Drop sets.
 {
   const raise = { id: "l", name: "Dumbbell lateral raise", primary: ["side_delts"], secondary: ["traps"] };
-  const s = (id, weight, reps, drop_of = null, extra = {}) => ({ id, exercise_id: "l", weight, reps, drop_of, ...extra });
+  const s = (id, weight, reps, drop_of = null, extra = {}) => ({
+    id,
+    exercise_id: "l",
+    weight,
+    reps,
+    drop_of,
+    ...extra,
+  });
   const main = [s("m1", 25, 6)];
 
   // Recognising a drop at Log: lighter than the lift's last main set, at most 90 s after the
@@ -1785,73 +3336,198 @@ console.log("sol-app gym one-side helpers: ok");
 
   // The quick line: each lighter set directly after a heavier one is a drop of the main set before it.
   const line = L.gymMatch("25x6 20x7 25x6 20x5", [raise], [], { open: raise }).list;
-  assert.deepEqual(line, [{ w: 25, r: 6 }, { w: 20, r: 7 }, { w: 25, r: 6 }, { w: 20, r: 5 }]);
+  assert.deepEqual(line, [
+    { w: 25, r: 6 },
+    { w: 20, r: 7 },
+    { w: 25, r: 6 },
+    { w: 20, r: 5 },
+  ]);
   assert.deepEqual(L.gymLineDrops(line), [null, 0, null, 2], "two main sets, each with a drop");
-  assert.deepEqual(L.gymLineDrops([{ w: 25, r: 6 }, { w: 20, r: 7 }, { w: 15, r: 8 }]), [null, 0, 0], "a double drop");
-  assert.deepEqual(L.gymLineDrops([{ w: 20, r: 7 }, { w: 15, r: 8 }, { w: 25, r: 6 }], true), [-1, -1, null], "the first set by the Log rule");
-  assert.deepEqual(L.gymLineDrops([{ w: 25, r: 6 }, { w: 25, r: 6 }, { w: 30, r: 4 }]), [null, null, null]);
-  assert.deepEqual(L.gymLineDrops(line, true, false), [null, null, null, null], "a backend without drop_sets");
+  assert.deepEqual(
+    L.gymLineDrops([
+      { w: 25, r: 6 },
+      { w: 20, r: 7 },
+      { w: 15, r: 8 },
+    ]),
+    [null, 0, 0],
+    "a double drop",
+  );
+  assert.deepEqual(
+    L.gymLineDrops(
+      [
+        { w: 20, r: 7 },
+        { w: 15, r: 8 },
+        { w: 25, r: 6 },
+      ],
+      true,
+    ),
+    [-1, -1, null],
+    "the first set by the Log rule",
+  );
+  assert.deepEqual(
+    L.gymLineDrops([
+      { w: 25, r: 6 },
+      { w: 25, r: 6 },
+      { w: 30, r: 4 },
+    ]),
+    [null, null, null],
+  );
+  assert.deepEqual(
+    L.gymLineDrops(line, true, false),
+    [null, null, null, null],
+    "a backend without drop_sets",
+  );
 
   // Counting: a main set and its drops are one set; volume counts every rep.
   const wk = { id: "w", exercises: [{ exercise: raise, sets: [s("m1", 25, 6)] }], set_count: 1, volume: 150 };
-  const add = (id, weight, reps, drop_of) => ({ op: "add", set: s(id, weight, reps, drop_of), exercise: raise });
+  const add = (id, weight, reps, drop_of) => ({
+    op: "add",
+    set: s(id, weight, reps, drop_of),
+    exercise: raise,
+  });
   const one = L.gymApply(wk, [add("tmp-a", 20, 7, "m1")]);
-  assert.deepEqual([one.set_count, one.drop_count, one.volume], [1, 1, 150 + 140], "1 set while the drop is pending");
+  assert.deepEqual(
+    [one.set_count, one.drop_count, one.volume],
+    [1, 1, 150 + 140],
+    "1 set while the drop is pending",
+  );
   assert.deepEqual(one.muscle_load, { side_delts: 1, traps: 0.5 });
   assert.deepEqual(L.gymLoad(one.exercises), { side_delts: 1, traps: 0.5 });
-  assert.deepEqual(L.gymLoadSplit(one.exercises), { side_delts: { main: 1, help: 0 }, traps: { main: 0, help: 1 } });
+  assert.deepEqual(L.gymLoadSplit(one.exercises), {
+    side_delts: { main: 1, help: 0 },
+    traps: { main: 0, help: 1 },
+  });
   // A drop is drawn directly after its main set, whatever was logged between.
-  const two = L.gymApply(wk, [add("tmp-b", 25, 6, null), add("tmp-a", 20, 7, "m1"), add("tmp-c", 20, 5, "tmp-b")]);
-  assert.deepEqual(two.exercises[0].sets.map((x) => x.id), ["m1", "tmp-a", "tmp-b", "tmp-c"]);
+  const two = L.gymApply(wk, [
+    add("tmp-b", 25, 6, null),
+    add("tmp-a", 20, 7, "m1"),
+    add("tmp-c", 20, 5, "tmp-b"),
+  ]);
+  assert.deepEqual(
+    two.exercises[0].sets.map((x) => x.id),
+    ["m1", "tmp-a", "tmp-b", "tmp-c"],
+  );
   assert.equal(two.set_count, 2);
   // A drop whose main set is not there (refused, discarded) is an ordinary set, as Sol saves it.
   const orphan = L.gymApply(wk, [add("tmp-a", 20, 7, "tmp-gone")]);
   assert.deepEqual([orphan.set_count, orphan.exercises[0].sets[1].drop_of], [2, null]);
   // "Not a drop" and the Drop pill: an update with drop_of.
-  const sent = { id: "w", exercises: [{ exercise: raise, sets: [s("m1", 25, 6), s("d1", 20, 7, "m1"), s("m2", 25, 6)] }] };
+  const sent = {
+    id: "w",
+    exercises: [{ exercise: raise, sets: [s("m1", 25, 6), s("d1", 20, 7, "m1"), s("m2", 25, 6)] }],
+  };
   const undropped = L.gymApply(sent, [{ op: "update", id: "d1", drop_of: null }]);
-  assert.deepEqual([undropped.set_count, undropped.exercises[0].sets[1].weight, undropped.exercises[0].sets[1].drop_of], [3, 20, null]);
+  assert.deepEqual(
+    [undropped.set_count, undropped.exercises[0].sets[1].weight, undropped.exercises[0].sets[1].drop_of],
+    [3, 20, null],
+  );
   const redropped = L.gymApply(undropped, [{ op: "update", id: "d1", drop_of: "m1" }]);
   assert.deepEqual([redropped.set_count, redropped.exercises[0].sets[1].drop_of], [2, "m1"]);
   // Deleting a main set removes its drops; deleting a drop leaves the main set.
   const gone = L.gymApply(sent, [{ op: "delete", id: "m1" }]);
-  assert.deepEqual(gone.exercises[0].sets.map((x) => x.id), ["m2"]);
+  assert.deepEqual(
+    gone.exercises[0].sets.map((x) => x.id),
+    ["m2"],
+  );
   assert.equal(gone.set_count, 1);
-  assert.deepEqual(L.gymApply(sent, [{ op: "delete", id: "d1" }]).exercises[0].sets.map((x) => x.id), ["m1", "m2"]);
-  assert.equal(L.gymApply({ id: "w", exercises: [{ exercise: raise, sets: [s("m1", 25, 6), s("d1", 20, 7, "m1")] }] }, [{ op: "delete", id: "m1" }]).exercises.length, 0);
+  assert.deepEqual(
+    L.gymApply(sent, [{ op: "delete", id: "d1" }]).exercises[0].sets.map((x) => x.id),
+    ["m1", "m2"],
+  );
+  assert.equal(
+    L.gymApply({ id: "w", exercises: [{ exercise: raise, sets: [s("m1", 25, 6), s("d1", 20, 7, "m1")] }] }, [
+      { op: "delete", id: "m1" },
+    ]).exercises.length,
+    0,
+  );
 
   // Numbering by main set: "set 2", "drop after set 2".
   const sets = sent.exercises[0].sets;
-  assert.deepEqual(L.gymSetNos(sets), [{ n: 1, drop: false }, { n: 1, drop: true }, { n: 2, drop: false }]);
-  assert.deepEqual(L.gymSetNos([...sets, s("d2", 20, 5, "m2"), s("d3", 15, 6, "m2")]).slice(3), [{ n: 2, drop: true }, { n: 2, drop: true }]);
+  assert.deepEqual(L.gymSetNos(sets), [
+    { n: 1, drop: false },
+    { n: 1, drop: true },
+    { n: 2, drop: false },
+  ]);
+  assert.deepEqual(L.gymSetNos([...sets, s("d2", 20, 5, "m2"), s("d3", 15, 6, "m2")]).slice(3), [
+    { n: 2, drop: true },
+    { n: 2, drop: true },
+  ]);
   assert.equal(L.gymMainSets(sets).length, 2);
-  assert.equal(L.gymLastMain([...sets, s("d2", 20, 5, "m2")]).id, "m2", "the logger, Same again and the card read the last main set");
+  assert.equal(
+    L.gymLastMain([...sets, s("d2", 20, 5, "m2")]).id,
+    "m2",
+    "the logger, Same again and the card read the last main set",
+  );
   assert.equal(L.gymLastMain([]), null);
-  assert.deepEqual(L.gymSetGroups(sets).map((g) => g.map((x) => x.id)), [["m1", "d1"], ["m2"]]);
+  assert.deepEqual(
+    L.gymSetGroups(sets).map((g) => g.map((x) => x.id)),
+    [["m1", "d1"], ["m2"]],
+  );
 
   // Lines of sets: a drop follows its main set with ↘.
-  assert.equal(L.gymSetsLine([{ weight: 25, reps: 6 }, { weight: 20, reps: 7, drop: true }, { weight: 25, reps: 6 }]), "25×6 ↘ 20×7, 25×6");
+  assert.equal(
+    L.gymSetsLine([
+      { weight: 25, reps: 6 },
+      { weight: 20, reps: 7, drop: true },
+      { weight: 25, reps: 6 },
+    ]),
+    "25×6 ↘ 20×7, 25×6",
+  );
   assert.equal(L.gymSetsLine([{ weight: 20, reps: 7, drop: true }]), "↘ 20×7");
-  assert.equal(L.gymSetsLine([{ weight: 180, reps: 6, drop: false }, { weight: 175, reps: 8 }]), "180×6, 175×8");
+  assert.equal(
+    L.gymSetsLine([
+      { weight: 180, reps: 6, drop: false },
+      { weight: 175, reps: 8 },
+    ]),
+    "180×6, 175×8",
+  );
 
   // The queue keeps a drop's link through a reload, and names the main set on screen.
-  const q = [{ key: "k1", workout: "w", exercise_id: "l", weight: 25, reps: 6, state: "waiting" }, { key: "k2", workout: "w", exercise_id: "l", weight: 20, reps: 7, drop_of_key: "k1", state: "waiting" }, { key: "k3", workout: "w", exercise_id: "l", weight: 20, reps: 7, drop_of: "m1", state: "waiting" }];
+  const q = [
+    { key: "k1", workout: "w", exercise_id: "l", weight: 25, reps: 6, state: "waiting" },
+    { key: "k2", workout: "w", exercise_id: "l", weight: 20, reps: 7, drop_of_key: "k1", state: "waiting" },
+    { key: "k3", workout: "w", exercise_id: "l", weight: 20, reps: 7, drop_of: "m1", state: "waiting" },
+  ];
   const back = L.gymQueueRestore(JSON.parse(JSON.stringify(L.gymQueueStore(q))));
-  assert.deepEqual(back.map((e) => [e.drop_of_key, e.drop_of]), [[null, null], ["k1", null], [null, "m1"]]);
+  assert.deepEqual(
+    back.map((e) => [e.drop_of_key, e.drop_of]),
+    [
+      [null, null],
+      ["k1", null],
+      [null, "m1"],
+    ],
+  );
   assert.equal("drop_of_key" in L.gymQueueStore(q)[0], false);
   assert.equal(L.gymQueueParent(q[1], q), "tmp-k1", "its main set is still queued");
-  assert.equal(L.gymQueueParent(q[1], [q[1]], new Map([["k1", "m9"]])), "m9", "its main set was sent: the id Sol gave it");
+  assert.equal(
+    L.gymQueueParent(q[1], [q[1]], new Map([["k1", "m9"]])),
+    "m9",
+    "its main set was sent: the id Sol gave it",
+  );
   assert.equal(L.gymQueueParent(q[1], [q[1]], new Map()), null, "sent, but its id is not known");
-  assert.equal(L.gymQueueParent(q[1], [{ ...q[0], state: "failed" }, q[1]]), null, "a refused main set: its drop is an ordinary set");
+  assert.equal(
+    L.gymQueueParent(q[1], [{ ...q[0], state: "failed" }, q[1]]),
+    null,
+    "a refused main set: its drop is an ordinary set",
+  );
   assert.equal(L.gymQueueParent(q[2], q), "m1");
   assert.equal(L.gymQueueParent(q[0], q), null);
 
   // Progress → Gym: the newest drop, and the change in reps against the latest earlier drop with
   // the same two weights.
-  const pts = [{ date: "2026-11-14", weight: 20, reps: 5, from_weight: 25, from_reps: 6 }, { date: "2026-11-21", weight: 20, reps: 6, from_weight: 25, from_reps: 6 }, { date: "2026-11-25", weight: 17.5, reps: 8, from_weight: 25, from_reps: 7 }, { date: "2026-11-28", weight: 20, reps: 7, from_weight: 25, from_reps: 6 }];
+  const pts = [
+    { date: "2026-11-14", weight: 20, reps: 5, from_weight: 25, from_reps: 6 },
+    { date: "2026-11-21", weight: 20, reps: 6, from_weight: 25, from_reps: 6 },
+    { date: "2026-11-25", weight: 17.5, reps: 8, from_weight: 25, from_reps: 7 },
+    { date: "2026-11-28", weight: 20, reps: 7, from_weight: 25, from_reps: 6 },
+  ];
   const t = L.gymDropTrend(pts);
   assert.deepEqual([t.last.date, t.prev.date, t.change], ["2026-11-28", "2026-11-21", 1]);
-  assert.deepEqual([L.gymDropTrend(pts.slice(0, 3)).prev, L.gymDropTrend(pts.slice(0, 3)).change], [null, null], "no earlier drop at these weights");
+  assert.deepEqual(
+    [L.gymDropTrend(pts.slice(0, 3)).prev, L.gymDropTrend(pts.slice(0, 3)).change],
+    [null, null],
+    "no earlier drop at these weights",
+  );
   assert.equal(L.gymDropTrend([]), null);
   assert.equal(L.gymDropTrend(undefined), null);
 }
@@ -1860,7 +3536,18 @@ console.log("sol-app gym drop sets: ok");
 // Only https links are drawn (Money's link to Sure).
 {
   assert.equal(L.httpsLink("https://sure.example.com/1"), true);
-  for (const bad of ["javascript:alert(1)", "http://x.example", "JAVASCRIPT:https://x", " https://x", "https://", "", null, undefined, 5]) assert.equal(L.httpsLink(bad), false, String(bad));
+  for (const bad of [
+    "javascript:alert(1)",
+    "http://x.example",
+    "JAVASCRIPT:https://x",
+    " https://x",
+    "https://",
+    "",
+    null,
+    undefined,
+    5,
+  ])
+    assert.equal(L.httpsLink(bad), false, String(bad));
 }
 console.log("sol-app links: ok");
 
@@ -1881,7 +3568,10 @@ console.log("sol-app links: ok");
   assert.match(L.backdateTime("2026-12-10", "08:00", now).occurredAt, /[+-]\d{2}:\d{2}$/);
   // occurred_at only when backdated.
   assert.equal("occurred_at" in L.habitActionMessage("h", "o", "complete", "k-12345678"), false);
-  assert.equal(L.habitActionMessage("h", "o", "complete", "k-12345678", "2026-12-10T08:00:00-05:00").occurred_at, "2026-12-10T08:00:00-05:00");
+  assert.equal(
+    L.habitActionMessage("h", "o", "complete", "k-12345678", "2026-12-10T08:00:00-05:00").occurred_at,
+    "2026-12-10T08:00:00-05:00",
+  );
 }
 console.log("sol-app backdate: ok");
 
@@ -1901,10 +3591,19 @@ console.log("sol-app backdate: ok");
   assert.equal(L.fnAgo("2026-12-09T12:00:00Z", now), "yesterday");
   assert.equal(L.fnAgo("2026-12-01T12:00:00Z", now), "Dec 1");
   assert.equal(L.fnAgo(null, now), "");
-  assert.equal(L.fnUpdated({ synced_at: "2026-12-10T19:48:00Z", sync_state: "ok" }, now), "Banks synced 12 min ago");
+  assert.equal(
+    L.fnUpdated({ synced_at: "2026-12-10T19:48:00Z", sync_state: "ok" }, now),
+    "Banks synced 12 min ago",
+  );
   assert.equal(L.fnUpdated({ sync_state: "running" }, now), "Syncing your banks now");
-  assert.equal(L.fnUpdated({ failed: 1, sync_state: "failed", synced_at: "2026-12-10T17:00:00Z" }, now), "Last bank sync failed 3 h ago");
-  assert.equal(L.fnUpdated({ stale: true, fetched_at: "2026-12-10T19:40:00Z" }, now), "Sure didn't answer · numbers from 20 min ago");
+  assert.equal(
+    L.fnUpdated({ failed: 1, sync_state: "failed", synced_at: "2026-12-10T17:00:00Z" }, now),
+    "Last bank sync failed 3 h ago",
+  );
+  assert.equal(
+    L.fnUpdated({ stale: true, fetched_at: "2026-12-10T19:40:00Z" }, now),
+    "Sure didn't answer · numbers from 20 min ago",
+  );
   assert.equal(L.fnUpdated({ synced_at: null, sync_state: null }, now), "Not synced yet");
 }
 console.log("sol-app finance: ok");
@@ -1918,9 +3617,29 @@ console.log("sol-app finance: ok");
   assert.equal(L.gymLiveDetail({ setNo: 0, weight: 50, reps: 5 }), "Set 1 · 50 × 5");
 
   const start = Date.parse("2026-12-10T22:00:00Z");
-  const set = L.gymLiveFields("set", { rest: { start, target: 120 }, exercise: "Bench press", detail: "Set 3 · 185 × 8", setsDone: 7, workoutId: 42 });
-  assert.deepEqual(set, { kind: "set", rest_end: "2026-12-10T22:02:00.000Z", rest_seconds: 120, exercise: "Bench press", detail: "Set 3 · 185 × 8", sets_done: 7, workout_id: "42" });
-  const rest = L.gymLiveFields("rest", { rest: { start, target: 150 }, exercise: "Bench press", detail: "Set 3 · 185 × 8", setsDone: 7, workoutId: "w1" });
+  const set = L.gymLiveFields("set", {
+    rest: { start, target: 120 },
+    exercise: "Bench press",
+    detail: "Set 3 · 185 × 8",
+    setsDone: 7,
+    workoutId: 42,
+  });
+  assert.deepEqual(set, {
+    kind: "set",
+    rest_end: "2026-12-10T22:02:00.000Z",
+    rest_seconds: 120,
+    exercise: "Bench press",
+    detail: "Set 3 · 185 × 8",
+    sets_done: 7,
+    workout_id: "42",
+  });
+  const rest = L.gymLiveFields("rest", {
+    rest: { start, target: 150 },
+    exercise: "Bench press",
+    detail: "Set 3 · 185 × 8",
+    setsDone: 7,
+    workoutId: "w1",
+  });
   assert.equal(rest.kind, "rest");
   assert.equal(rest.rest_end, "2026-12-10T22:02:30.000Z");
   assert.equal(rest.rest_seconds, 150);
@@ -1934,8 +3653,15 @@ console.log("sol-app finance: ok");
   assert.deepEqual(L.gymLiveFields("front"), { kind: "front" });
   assert.deepEqual(L.gymLiveFields("back", { workoutId: "x" }), { kind: "back" });
   // Long names are cut for the lock screen.
-  assert.equal(L.gymLiveFields("set", { rest: { start, target: 90 }, exercise: "x".repeat(80), workoutId: "w" }).exercise.length, 60);
-  assert.equal(L.gymLiveFields("set", { rest: { start, target: 90 }, exercise: "", workoutId: "w" }).exercise, "Exercise");
+  assert.equal(
+    L.gymLiveFields("set", { rest: { start, target: 90 }, exercise: "x".repeat(80), workoutId: "w" }).exercise
+      .length,
+    60,
+  );
+  assert.equal(
+    L.gymLiveFields("set", { rest: { start, target: 90 }, exercise: "", workoutId: "w" }).exercise,
+    "Exercise",
+  );
 
   const A = (o) => L.gymAutoOpen({ known: true, active: true, ...o });
   assert.equal(A({}), "open");
@@ -1960,7 +3686,14 @@ console.log("sol-app finance: ok");
 console.log("sol-app gym live: ok");
 // Money analytics: colour slots follow the category, axis steps, columns, limits.
 {
-  const cats = Array.from({ length: 9 }, (_, i) => ({ key: `k${i}`, name: `C${i}`, suggested_month_cents: 1000 * (i + 1), suggested_week_cents: 500, this_month_cents: 9 - i, median_month_cents: 100 * i }));
+  const cats = Array.from({ length: 9 }, (_, i) => ({
+    key: `k${i}`,
+    name: `C${i}`,
+    suggested_month_cents: 1000 * (i + 1),
+    suggested_week_cents: 500,
+    this_month_cents: 9 - i,
+    median_month_cents: 100 * i,
+  }));
   const slots = L.faSlots(cats);
   assert.equal(slots.k0, 1);
   assert.equal(slots.k6, 7);
@@ -1976,14 +3709,29 @@ console.log("sol-app gym live: ok");
   assert.equal(L.faWeek("2026-10-05"), "Oct 5");
   const data = {
     categories: cats,
-    totals: { suggested_month_cents: 40000, suggested_week_cents: 9500, this_month_cents: 10000, median_month_cents: 39250, limit_basis: "median" },
-    months: [{ month: "2026-11", full: true, current: false, by_category: { k0: 500, k1: 300, k7: 200, k8: 100 } }],
+    totals: {
+      suggested_month_cents: 40000,
+      suggested_week_cents: 9500,
+      this_month_cents: 10000,
+      median_month_cents: 39250,
+      limit_basis: "median",
+    },
+    months: [
+      { month: "2026-11", full: true, current: false, by_category: { k0: 500, k1: 300, k7: 200, k8: 100 } },
+    ],
     weeks: [{ week: "2026-11-30", full: true, current: false, by_category: { k1: 50 } }],
   };
   const [nov] = L.faColumns(data, "month");
   assert.equal(nov.label, "Nov");
   assert.equal(nov.total, 1100);
-  assert.deepEqual(nov.segs.map((s) => [s.key, s.slot, s.cents]), [["k0", 1, 500], ["k1", 2, 300], ["other", 0, 300]]);
+  assert.deepEqual(
+    nov.segs.map((s) => [s.key, s.slot, s.cents]),
+    [
+      ["k0", 1, 500],
+      ["k1", 2, 300],
+      ["other", 0, 300],
+    ],
+  );
   // A chosen category keeps its own slot, even one folded into Other in the full view.
   assert.deepEqual(L.faColumns(data, "month", "k7")[0].segs, [{ key: "k7", slot: 0, cents: 200 }]);
   assert.equal(L.faColumns(data, "week")[0].label, "Nov 30");
@@ -1995,7 +3743,10 @@ console.log("sol-app gym live: ok");
   const sum = L.faSummary(data);
   assert.equal(sum.month, 10000);
   assert.equal(sum.limit, 40000);
-  assert.deepEqual(sum.top.map((c) => c.key), ["k0", "k1", "k2"]);
+  assert.deepEqual(
+    sum.top.map((c) => c.key),
+    ["k0", "k1", "k2"],
+  );
   assert.equal(L.faSummary({ totals: null }), null);
   assert.equal(Math.round(L.faMonthDone("2026-12-11") * 1000), 355);
   // The month's pace: worded against the limit and the full months cut at the same day.
@@ -2006,31 +3757,84 @@ console.log("sol-app gym live: ok");
   assert.deepEqual(L.faDrift(40000, 34000), { diff: 6000, text: "$60 more", drift: false }, "under 25% over");
   assert.equal(L.faDrift(10300, 10000).text, "about usual");
   assert.equal(L.faDrift(7000, 10000).text, "$30 less");
-  assert.equal(L.faUnusualWhy({ basis: "payee", amount_cents: 38900, typical_cents: 4820, of: 4 }), "8.1x your usual $48 there (median of 4 earlier)");
-  assert.equal(L.faUnusualWhy({ basis: "category", amount_cents: 20000, typical_cents: 2805, of: 20 }, "Shopping"), "over the top 5% of 20 earlier Shopping purchases ($28 and up)");
+  assert.equal(
+    L.faUnusualWhy({ basis: "payee", amount_cents: 38900, typical_cents: 4820, of: 4 }),
+    "8.1x your usual $48 there (median of 4 earlier)",
+  );
+  assert.equal(
+    L.faUnusualWhy({ basis: "category", amount_cents: 20000, typical_cents: 2805, of: 20 }, "Shopping"),
+    "over the top 5% of 20 earlier Shopping purchases ($28 and up)",
+  );
   // Savings rate.
   const kept = L.faKept([
     { month: "2026-10", full: true, income_cents: 200000, spending_cents: 150000, invested_cents: 10000 },
     { month: "2026-11", full: true, income_cents: 0, spending_cents: 90000 },
     { month: "2026-12", full: false, income_cents: 150000, spending_cents: 50000 },
   ]);
-  assert.deepEqual(kept.list.map((x) => x.pct), [25, null]);
+  assert.deepEqual(
+    kept.list.map((x) => x.pct),
+    [25, null],
+  );
   assert.equal(kept.line, "Kept of income, full months: Oct 25% · Nov –");
   assert.equal(kept.invested, 10000);
-  assert.equal(L.faKept([{ month: "2026-09", full: true, income_cents: 100000, spending_cents: 120000 }, { month: "2026-10", full: true, income_cents: 100000, spending_cents: 70000 }]).line, "Kept of income, full months: Sep -20% · Oct 30% · median 5%");
+  assert.equal(
+    L.faKept([
+      { month: "2026-09", full: true, income_cents: 100000, spending_cents: 120000 },
+      { month: "2026-10", full: true, income_cents: 100000, spending_cents: 70000 },
+    ]).line,
+    "Kept of income, full months: Sep -20% · Oct 30% · median 5%",
+  );
   assert.equal(L.faKept([]).line, "Kept of income: needs a full month");
-  assert.deepEqual([1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 31].map(L.faOrdinal), ["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "23rd", "31st"]);
-  const paceData = { today: "2026-12-11", full_months: 2, totals: { this_month_cents: 10000, typical_by_today_cents: 32000, forecast_month_cents: 17250, forecast_low_cents: 14500, forecast_high_cents: 20000, days_left: 20, suggested_month_cents: 40000 } };
+  assert.deepEqual([1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 31].map(L.faOrdinal), [
+    "1st",
+    "2nd",
+    "3rd",
+    "4th",
+    "11th",
+    "12th",
+    "13th",
+    "21st",
+    "22nd",
+    "23rd",
+    "31st",
+  ]);
+  const paceData = {
+    today: "2026-12-11",
+    full_months: 2,
+    totals: {
+      this_month_cents: 10000,
+      typical_by_today_cents: 32000,
+      forecast_month_cents: 17250,
+      forecast_low_cents: 14500,
+      forecast_high_cents: 20000,
+      days_left: 20,
+      suggested_month_cents: 40000,
+    },
+  };
   let p = L.faPace(paceData, paceData.totals);
-  assert.deepEqual([p.title, p.span, p.byDay, p.end, p.basis, p.need], ["On track for $173 by Dec 31", "Dec 1–11", "by the 11th", "Dec 31", "median of 2 full months", null]);
+  assert.deepEqual(
+    [p.title, p.span, p.byDay, p.end, p.basis, p.need],
+    ["On track for $173 by Dec 31", "Dec 1–11", "by the 11th", "Dec 31", "median of 2 full months", null],
+  );
   assert.equal(p.vsLimit, "$228 under the $400 limit");
   assert.equal(p.room, "$15 a day for the 20 days left stays within $400");
   p = L.faPace(paceData, { ...paceData.totals, this_month_cents: 45000, forecast_month_cents: 52250 });
   assert.equal(p.vsLimit, "$123 over the $400 limit");
   assert.equal(p.room, "$50 past the $400 limit already");
   // No full month: nothing guessed, and it says what it needs.
-  p = L.faPace({ today: "2026-12-01", full_months: 0, totals: { days_left: 30 } }, { this_month_cents: 500, forecast_month_cents: null, typical_by_today_cents: null, suggested_month_cents: 46000 });
-  assert.deepEqual([p.title, p.need, p.span, p.vsLimit], ["Month-end forecast", "Needs 1 full month of history, has 0", "Dec 1", undefined]);
+  p = L.faPace(
+    { today: "2026-12-01", full_months: 0, totals: { days_left: 30 } },
+    {
+      this_month_cents: 500,
+      forecast_month_cents: null,
+      typical_by_today_cents: null,
+      suggested_month_cents: 46000,
+    },
+  );
+  assert.deepEqual(
+    [p.title, p.need, p.span, p.vsLimit],
+    ["Month-end forecast", "Needs 1 full month of history, has 0", "Dec 1", undefined],
+  );
   assert.equal(L.faPace(null, {}), null);
 }
 console.log("sol-app money analytics: ok");
@@ -2038,13 +3842,23 @@ console.log("sol-app money analytics: ok");
 // ---- Travel mode (panel/travel.js) ---------------------------------------------------------------
 {
   // Which pages it hides; nothing while it is off.
-  const hidden = (on) => [["plan", ["dash", "today", "routines", "habits", "tasks", "gym", "wake"]], ["manage", ["dash", "money"]], ["progress", ["dash", "grades", "food", "gym"]]]
-    .flatMap(([tab, views]) => views.filter((v) => L.travelHides(tab, v, on)).map((v) => `${tab}:${v}`));
+  const hidden = (on) =>
+    [
+      ["plan", ["dash", "today", "routines", "habits", "tasks", "gym", "wake"]],
+      ["manage", ["dash", "money"]],
+      ["progress", ["dash", "grades", "food", "gym"]],
+    ].flatMap(([tab, views]) => views.filter((v) => L.travelHides(tab, v, on)).map((v) => `${tab}:${v}`));
   assert.deepEqual(hidden(true), ["plan:routines", "plan:wake"]);
   assert.deepEqual(hidden(false), []);
   // Old links and saved pages land on the tab's dashboard; the rest, and everything while off, as before.
-  assert.deepEqual(["routines", "wake", "habits", "today", "dw"].map((v) => L.subView("plan", v, true)), ["dash", "dash", "habits", "today", "today"]);
-  assert.deepEqual(["routines", "wake"].map((v) => L.subView("plan", v)), ["routines", "wake"]);
+  assert.deepEqual(
+    ["routines", "wake", "habits", "today", "dw"].map((v) => L.subView("plan", v, true)),
+    ["dash", "dash", "habits", "today", "today"],
+  );
+  assert.deepEqual(
+    ["routines", "wake"].map((v) => L.subView("plan", v)),
+    ["routines", "wake"],
+  );
   assert.equal(L.subView("progress", "grades", true), "grades");
   assert.equal(L.subView("plan", "nowhere", true), null);
   assert.equal(L.subView("home", "x", true), null);
@@ -2052,25 +3866,42 @@ console.log("sol-app money analytics: ok");
   // The answer: only one with a boolean `active` counts.
   assert.equal(L.travelState(null), null);
   assert.equal(L.travelState({ habit_ids: ["a"] }), null);
-  assert.deepEqual(L.travelState({ active: false, start_day: null, end_day: null, habit_ids: [], periods: [] }), { active: false, start_day: null, habit_ids: [], periods: [] });
+  assert.deepEqual(
+    L.travelState({ active: false, start_day: null, end_day: null, habit_ids: [], periods: [] }),
+    { active: false, start_day: null, habit_ids: [], periods: [] },
+  );
 
   // The dashboard's data: the kept habits alone, no routines, alarms or school; whole again after.
   const row = (id) => ({ habit: { id }, occurrence: { id: `o${id}`, status: "pending" } });
-  const data = { habit_day: { day: "2026-12-24", current_day: "2026-12-24" }, today: [row("a"), row("b")], routines: [{ routine_id: "r" }], wake: { next: {} }, school: { items: [] }, tasks: { groups: {} } };
+  const data = {
+    habit_day: { day: "2026-12-24", current_day: "2026-12-24" },
+    today: [row("a"), row("b")],
+    routines: [{ routine_id: "r" }],
+    wake: { next: {} },
+    school: { items: [] },
+    tasks: { groups: {} },
+  };
   const on = { active: true, start_day: "2026-12-20", habit_ids: ["a"], periods: [] };
   const off = { active: false, start_day: null, habit_ids: [], periods: [] };
   assert.equal(L.travelView(data, off), data, "off: the same object");
   assert.equal(L.travelView(null, on), null);
   const cut = L.travelView(data, on);
-  assert.deepEqual(cut.today.map((x) => x.habit.id), ["a"]);
+  assert.deepEqual(
+    cut.today.map((x) => x.habit.id),
+    ["a"],
+  );
   assert.deepEqual([cut.routines, cut.wake, cut.school], [[], null, null]);
   assert.equal(cut.tasks, data.tasks);
   assert.equal(cut.today[0], data.today[0], "the same row, so a tap's patch reaches both copies");
   assert.deepEqual(L.travelView(cut, off), data);
-  assert.deepEqual(L.travelView(cut, { ...on, habit_ids: ["b"] }).today.map((x) => x.habit.id), ["b"]);
+  assert.deepEqual(
+    L.travelView(cut, { ...on, habit_ids: ["b"] }).today.map((x) => x.habit.id),
+    ["b"],
+  );
   assert.deepEqual(L.travelView(cut, on), cut, "cutting twice changes nothing");
   // A day before the trip is whole; a day of it is cut.
-  const past = (day) => L.travelView({ ...data, habit_day: { day, current_day: "2026-12-24" } }, on).today.length;
+  const past = (day) =>
+    L.travelView({ ...data, habit_day: { day, current_day: "2026-12-24" } }, on).today.length;
   assert.deepEqual([past("2026-12-19"), past("2026-12-20")], [2, 1]);
 
   // The habits ticked at first: every active one, the saved ones while on, else the last trip's.
@@ -2080,7 +3911,11 @@ console.log("sol-app money analytics: ok");
   assert.deepEqual(L.travelPicks(habits, { ...on, habit_ids: ["h2", "gone"] }), ["h2"]);
   assert.deepEqual(L.travelPicks(habits, { ...off, periods: [{ habit_ids: ["h1"] }] }), ["h1"]);
   // Saving keeps a kept habit that is paused now, and nothing else unticked.
-  const mixed = [{ id: "a", active: true }, { id: "p", active: false }, { id: "q", active: false }];
+  const mixed = [
+    { id: "a", active: true },
+    { id: "p", active: false },
+    { id: "q", active: false },
+  ];
   assert.deepEqual(L.travelSaveIds(["a"], mixed, { ...on, habit_ids: ["a", "p", "z"] }), ["a", "p"]);
   assert.deepEqual(L.travelSaveIds([], mixed, off), []);
   assert.equal(L.travelSince(off), "");

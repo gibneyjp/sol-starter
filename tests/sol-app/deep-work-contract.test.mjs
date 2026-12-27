@@ -28,7 +28,8 @@ const kind = (v) => {
   if (v === null || v === undefined) return "null";
   if (typeof v === "boolean") return "bool";
   if (typeof v === "number") return "number";
-  if (typeof v === "string") return UUID.test(v) ? "uuid" : DATE.test(v) ? "date" : DATETIME.test(v) ? "datetime" : "str";
+  if (typeof v === "string")
+    return UUID.test(v) ? "uuid" : DATE.test(v) ? "date" : DATETIME.test(v) ? "datetime" : "str";
   return Array.isArray(v) ? "list" : "obj";
 };
 const merge = (a, b) => {
@@ -71,7 +72,8 @@ for (const mode of ["", "running", "reflect", "endtime", "short", "list"]) {
 const problems = [];
 const compare = (real, fake, path) => {
   const kinds = real.t.map(same);
-  for (const t of fake.t) if (!kinds.includes(same(t))) problems.push(`${path}: the fake sends ${t}, the API ${real.t.join("/")}`);
+  for (const t of fake.t)
+    if (!kinds.includes(same(t))) problems.push(`${path}: the fake sends ${t}, the API ${real.t.join("/")}`);
   if (fake.k || real.k) {
     for (const name of new Set([...Object.keys(real.k || {}), ...Object.keys(fake.k || {})])) {
       if (!real.k?.[name]) problems.push(`${path}.${name}: only the fake sends it`);
@@ -86,12 +88,31 @@ assert.deepEqual(problems, [], `dw-fake.js and the API differ:\n${problems.join(
 
 // ---- 2. What the app reads is what the API sends ---------------------------------------------
 const APP_READS = [
-  "start", "end", "current_day", "graded_from",
-  "days[]day", "days[]graded", "days[]target_minutes", "days[]minutes", "days[]counted_minutes", "days[]quality", "days[]sessions",
-  "sessions[]local_date", "sessions[]started_at", "sessions[]minutes", "sessions[]counted_minutes", "sessions[]reflected",
-  "sessions[]focus_rating", "sessions[]productivity_rating", "sessions[]intention_met", "sessions[]needs_end_time", "sessions[]running", "sessions[]intention",
+  "start",
+  "end",
+  "current_day",
+  "graded_from",
+  "days[]day",
+  "days[]graded",
+  "days[]target_minutes",
+  "days[]minutes",
+  "days[]counted_minutes",
+  "days[]quality",
+  "days[]sessions",
+  "sessions[]local_date",
+  "sessions[]started_at",
+  "sessions[]minutes",
+  "sessions[]counted_minutes",
+  "sessions[]reflected",
+  "sessions[]focus_rating",
+  "sessions[]productivity_rating",
+  "sessions[]intention_met",
+  "sessions[]needs_end_time",
+  "sessions[]running",
+  "sessions[]intention",
   // The checklist and the grade's intention credit (life-stats.js deepTrends).
-  "sessions[]items", "sessions[]intention_credit",
+  "sessions[]items",
+  "sessions[]intention_credit",
 ];
 const at = (s, path) => {
   let cur = s;
@@ -113,9 +134,14 @@ const m = ws.match(/vol\.Required\("type"\): f"\{DOMAIN\}\/deep_work_range",([\s
 assert.ok(m, "the deep_work_range command's schema was not found in websocket.py");
 const keys = [...m[1].matchAll(/vol\.(?:Required|Optional)\("([a-z_]+)"/g)].map((x) => x[1]);
 assert.deepEqual(keys.sort(), [...DW_RANGE_KEYS].sort());
-assert.throws(() => createDwFake().handle({ type: "sol_habits/deep_work_range", nope: 1 }), (e) => e.code === "invalid_format");
+assert.throws(
+  () => createDwFake().handle({ type: "sol_habits/deep_work_range", nope: 1 }),
+  (e) => e.code === "invalid_format",
+);
 // The app's own message sends only those keys.
-const life = readFileSync(resolve(root, "apps/sol-app/src/panel/life.js"), "utf8") + readFileSync(resolve(root, "apps/sol-app/src/panel/week-review.js"), "utf8");
+const life =
+  readFileSync(resolve(root, "apps/sol-app/src/panel/life.js"), "utf8") +
+  readFileSync(resolve(root, "apps/sol-app/src/panel/week-review.js"), "utf8");
 for (const msg of life.matchAll(/\{ type: "sol_habits\/deep_work_range"([^}]*)\}/g)) {
   const sent = [...msg[1].matchAll(/([a-z_]+):/g)].map((x) => x[1]);
   for (const k of sent) assert.ok(DW_RANGE_KEYS.includes(k), `the app sends ${k} with deep_work_range`);

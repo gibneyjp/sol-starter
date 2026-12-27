@@ -15,9 +15,12 @@ export class SheetsMethods {
       const t = iso ? new Date(iso) : null;
       if (!t || Number.isNaN(t.getTime())) return "";
       const today = solAppLogic.localIso();
-      return solAppLogic.localIso(t) === today ? t.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : t.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+      return solAppLogic.localIso(t) === today
+        ? t.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
+        : t.toLocaleDateString(undefined, { month: "short", day: "numeric" });
     };
-    const lead = (id, cls = "") => `<span class="lead${cls}" aria-hidden="true"><ha-icon icon="${DOMAIN_ICONS[String(id).split(".")[0]] || DOMAIN_ICON_DEFAULT}"></ha-icon></span>`;
+    const lead = (id, cls = "") =>
+      `<span class="lead${cls}" aria-hidden="true"><ha-icon icon="${DOMAIN_ICONS[String(id).split(".")[0]] || DOMAIN_ICON_DEFAULT}"></ha-icon></span>`;
     const meta = (list) => {
       const parts = list.filter(Boolean);
       if (!parts.length) return "";
@@ -29,7 +32,8 @@ export class SheetsMethods {
     const paged = this._pageHasHead();
     if (paged) this._sheet.page.sub = said;
     let body = paged ? "" : `<h3 id="sheet-title">Needs attention</h3>${said ? `<p>${said}</p>` : ""}`;
-    if (!a.count && !a.critical.length) body += `<div class="card empty pgstate"><ha-icon icon="mdi:check-circle-outline" aria-hidden="true"></ha-icon><b>All clear</b><span>Nothing needs attention right now.</span></div>`;
+    if (!a.count && !a.critical.length)
+      body += `<div class="card empty pgstate"><ha-icon icon="mdi:check-circle-outline" aria-hidden="true"></ha-icon><b>All clear</b><span>Nothing needs attention right now.</span></div>`;
     const crit = (this._config.critical || []).filter((c) => this._hass?.states[c.entity]?.state === c.bad);
     if (crit.length) {
       body += `<div class="card sticker c-tomato list attn-crit">${crit
@@ -48,7 +52,8 @@ export class SheetsMethods {
           const friendly = st?.attributes?.friendly_name;
           const name = solAppLogic.entityName(id, friendly);
           const since = when(st?.last_changed);
-          const down = st?.state === "unavailable" || st?.state === "unknown" || /not responding/i.test(src.label || "");
+          const down =
+            st?.state === "unavailable" || st?.state === "unknown" || /not responding/i.test(src.label || "");
           return `<button class="row" data-act="more" data-entity="${esc(id)}">${lead(id, down ? " off" : "")}<div class="main"><div class="title">${esc(name)}</div>${meta([down ? "Not responding" : st?.state === "on" && id.startsWith("update.") ? "Update available" : "", since ? `since ${since}` : "", friendly ? id : ""])}</div><ha-icon class="trail" icon="mdi:chevron-right" aria-hidden="true"></ha-icon></button>`;
         })
         .join("")}</div>`;
@@ -56,15 +61,17 @@ export class SheetsMethods {
     return body;
   }
 
-
   // "Done earlier…": when it was really done, in the habit day the sheet was opened on (fixed in
   // `s.day`). Laid out like the alarm sheet. A time before 4 AM is after midnight, in the same
   // habit day (logic.js backdateTime); a time that hasn't come yet is refused on Mark done.
   _renderHabitEarlierSheet(s) {
     const item = (this._habitSource()?.today || []).find((x) => x.habit.id === s.habitId);
     const o = item?.occurrence;
-    if (!item || !o || o.id !== s.occurrenceId) return `<h3 id="sheet-title">Habit not found</h3><p>It may have changed. Close and try again.</p><div class="actions"><button class="btn" data-act="close">Close</button></div>`;
-    const lead = s.pastDay ? "Any time that day, from 4 AM until 4 AM the next morning." : "Any time since 4 AM today.";
+    if (!item || !o || o.id !== s.occurrenceId)
+      return `<h3 id="sheet-title">Habit not found</h3><p>It may have changed. Close and try again.</p><div class="actions"><button class="btn" data-act="close">Close</button></div>`;
+    const lead = s.pastDay
+      ? "Any time that day, from 4 AM until 4 AM the next morning."
+      : "Any time since 4 AM today.";
     return `<h3 id="sheet-title">When did you do ${esc(solAppLogic.shortName(item.habit.name))}?</h3><p>${lead}</p>
       <form data-form="habit-earlier"><div class="card"><label class="field"><span>Done at</span><input type="time" name="earlier-time" value="${esc(s.clock)}" required></label></div>
       <div class="actions"><button class="btn primary" type="submit">Mark done</button><button class="btn" type="button" data-act="close">Cancel</button></div></form>`;
@@ -79,12 +86,15 @@ export class SheetsMethods {
       } else if (s.kind === "habit") {
         // Looked up fresh on every render, so the sheet never acts on a stale occurrence.
         const item = (this._habitSource()?.today || []).find((x) => x.habit.id === s.habitId);
-        if (!item || !item.occurrence) return `<h3 id="sheet-title">Habit not found</h3><p>It may have changed. Close and try again.</p><div class="actions"><button class="btn" data-act="close">Close</button></div>`;
+        if (!item || !item.occurrence)
+          return `<h3 id="sheet-title">Habit not found</h3><p>It may have changed. Close and try again.</p><div class="actions"><button class="btn" data-act="close">Close</button></div>`;
         const h = item.habit;
         const o = item.occurrence;
         const closed = CLOSED_STATUSES.has(o.status);
-        const btn = (action, label, cls = "") => `<button class="btn ${cls}" data-act="habit-action" data-action="${action}" data-habit="${esc(h.id)}" data-occ="${esc(o.id)}">${label}</button>`;
-        const target = h.habit_type !== "boolean" && h.target_value ? `${num(h.target_value)} ${h.target_unit || ""}` : "";
+        const btn = (action, label, cls = "") =>
+          `<button class="btn ${cls}" data-act="habit-action" data-action="${action}" data-habit="${esc(h.id)}" data-occ="${esc(o.id)}">${label}</button>`;
+        const target =
+          h.habit_type !== "boolean" && h.target_value ? `${num(h.target_value)} ${h.target_unit || ""}` : "";
         const minimum = h.minimum_value ? `${num(h.minimum_value)} ${h.minimum_unit || ""}` : "";
         body = `<h3 id="sheet-title">${esc(h.name)}</h3><p>${esc(h.description || target || "")}</p>`;
         if (o.status === "missed") body += `<p>Marked missed, but it still counts if you do it now.</p>`;
@@ -92,7 +102,9 @@ export class SheetsMethods {
         // "Done earlier…" only from a backend that takes a time (habit_day.features), decided when
         // the sheet opens so a refresh mid-visit can't add a button above the ones below.
         s.backdate ??= (this._habitSource()?.habit_day?.features || []).includes("backdate");
-        const earlier = s.backdate ? `<button class="btn" data-act="habit-earlier" data-habit="${esc(h.id)}" data-occ="${esc(o.id)}">Done earlier…</button>` : "";
+        const earlier = s.backdate
+          ? `<button class="btn" data-act="habit-earlier" data-habit="${esc(h.id)}" data-occ="${esc(o.id)}">Done earlier…</button>`
+          : "";
         // The X is the only way out (no bottom Close or Cancel), and Skip sits apart
         // at the end, after a gap and a line, never next to Done.
         body += closed

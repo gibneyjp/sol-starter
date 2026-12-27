@@ -34,12 +34,25 @@ export function createWrFake({ week, grades, today }) {
     const days = [...Array(7).keys()].map((i) => add(start, i)).filter((d) => d <= today).length;
     const eligible = habits.length * days;
     const kept = Math.round(eligible * factor);
-    return { start_date: start, end_date: add(start, 6), scheduled: habits.length * 7, eligible, completed: kept, minimum_completed: 0, missed: eligible - kept, skipped: 0, completion_rate: eligible ? kept / eligible : 0, consistency_rate: eligible ? kept / eligible : 0 };
+    return {
+      start_date: start,
+      end_date: add(start, 6),
+      scheduled: habits.length * 7,
+      eligible,
+      completed: kept,
+      minimum_completed: 0,
+      missed: eligible - kept,
+      skipped: 0,
+      completion_rate: eligible ? kept / eligible : 0,
+      consistency_rate: eligible ? kept / eligible : 0,
+    };
   };
   return {
     weekly(day) {
       const start = monday(day);
-      const shift = Math.round((new Date(`${monday(today)}T12:00:00`) - new Date(`${start}T12:00:00`)) / (7 * 864e5));
+      const shift = Math.round(
+        (new Date(`${monday(today)}T12:00:00`) - new Date(`${start}T12:00:00`)) / (7 * 864e5),
+      );
       const factor = [0.78, 0.66, 0.84, 0.59][shift % 4];
       const days = [...Array(7).keys()].map((i) => add(start, i)).filter((d) => d <= today).length;
       return {
@@ -52,9 +65,27 @@ export function createWrFake({ week, grades, today }) {
         habits: habits.map((h, i) => {
           const rate = Math.max(0, Math.min(1, factor + [0.2, 0.1, -0.05, -0.3, 0.15][i % 5]));
           const kept = Math.round(rate * days);
-          return { ...h, category: "health", scheduled: 7, eligible: days, completed: kept, minimum_completed: 0, skipped: 0, missed: days - kept, consistency_rate: days ? kept / days : 0 };
+          return {
+            ...h,
+            category: "health",
+            scheduled: 7,
+            eligible: days,
+            completed: kept,
+            minimum_completed: 0,
+            skipped: 0,
+            missed: days - kept,
+            consistency_rate: days ? kept / days : 0,
+          };
         }),
-        routines: (week.routines || []).map((r) => ({ ...r, routine_id: "00000000-0000-4000-8000-000000000777", days, completed: Math.max(0, days - 2), partial: Math.min(1, days), not_recorded: days > 3 ? 1 : 0, today_open: false })),
+        routines: (week.routines || []).map((r) => ({
+          ...r,
+          routine_id: "00000000-0000-4000-8000-000000000777",
+          days,
+          completed: Math.max(0, days - 2),
+          partial: Math.min(1, days),
+          not_recorded: days > 3 ? 1 : 0,
+          today_open: false,
+        })),
         wake: week.wake,
       };
     },
@@ -65,18 +96,48 @@ export function createWrFake({ week, grades, today }) {
       const length = new Date(y, m, 0).getDate();
       const days = [...Array(length).keys()].map((i) => {
         const d = `${day.slice(0, 7)}-${pad(i + 1)}`;
-        if (d >= today) return { day: d, status: d === today ? "in_progress" : "future", final: false, score: null, letter: null, categories: [] };
+        if (d >= today)
+          return {
+            day: d,
+            status: d === today ? "in_progress" : "future",
+            final: false,
+            score: null,
+            letter: null,
+            categories: [],
+          };
         const score = scoreOf(d);
         // Invented category scores around the day's score, so What moved the grade
         // has a week before to compare with.
         const cap = (x) => Math.max(0, Math.min(100, Math.round(x)));
         const cat = (key, label, weight, sc) => ({ key, label, weight, score: cap(sc), items: [] });
-        const categories = [cat("deep_work", "Deep work", 0.35, score - 15), cat("habits", "Habits", 0.35, score + 8), cat("routines", "Routines", 0.2, score + 7), cat("wake", "Getting up", 0.1, score + 6)];
-        return { day: d, status: "graded", final: true, score, letter: LETTER(score), formula: "deep_work", note: null, categories };
+        const categories = [
+          cat("deep_work", "Deep work", 0.35, score - 15),
+          cat("habits", "Habits", 0.35, score + 8),
+          cat("routines", "Routines", 0.2, score + 7),
+          cat("wake", "Getting up", 0.1, score + 6),
+        ];
+        return {
+          day: d,
+          status: "graded",
+          final: true,
+          score,
+          letter: LETTER(score),
+          formula: "deep_work",
+          note: null,
+          categories,
+        };
       });
       const graded = days.filter((d) => d.final);
       const avg = graded.length ? graded.reduce((t, d) => t + d.score, 0) / graded.length : null;
-      return { month_start: first, month_end: `${day.slice(0, 7)}-${pad(length)}`, current_day: today, days, graded_days: graded.length, average_score: avg, average_letter: avg == null ? null : LETTER(avg) };
+      return {
+        month_start: first,
+        month_end: `${day.slice(0, 7)}-${pad(length)}`,
+        current_day: today,
+        days,
+        graded_days: graded.length,
+        average_score: avg,
+        average_letter: avg == null ? null : LETTER(avg),
+      };
     },
     foodWeek(day) {
       const goals = { calories: 2200, protein: 160 };
@@ -85,7 +146,13 @@ export function createWrFake({ week, grades, today }) {
           const d = add(start, i);
           const s = scoreOf(d);
           const logged = d <= today && s !== 71 && s !== 66;
-          return { day: d, logged, complete: d < today, calories: logged ? 1500 + s * 8 : 0, protein: logged ? Math.round(s * 1.8) : 0 };
+          return {
+            day: d,
+            logged,
+            complete: d < today,
+            calories: logged ? 1500 + s * 8 : 0,
+            protein: logged ? Math.round(s * 1.8) : 0,
+          };
         });
       const sum = (days) => {
         const c = days.filter((x) => x.logged && x.complete);
@@ -94,14 +161,26 @@ export function createWrFake({ week, grades, today }) {
           days: days.filter((x) => x.complete).length,
           logged_days: n,
           protein_met_days: c.filter((x) => x.protein >= goals.protein).length,
-          calories_in_band_days: c.filter((x) => Math.abs(x.calories - goals.calories) <= goals.calories * 0.1).length,
+          calories_in_band_days: c.filter(
+            (x) => Math.abs(x.calories - goals.calories) <= goals.calories * 0.1,
+          ).length,
           average_protein: n ? Math.round((c.reduce((t, x) => t + x.protein, 0) / n) * 10) / 10 : null,
           average_calories: n ? Math.round(c.reduce((t, x) => t + x.calories, 0) / n) : null,
         };
       };
       const start = monday(day);
       const days = week(start);
-      return { start, end: add(start, 6), available: true, reason: null, goals, calorie_band: 0.1, days, summary: sum(days), previous: { start: add(start, -7), summary: sum(week(add(start, -7))) } };
+      return {
+        start,
+        end: add(start, 6),
+        available: true,
+        reason: null,
+        goals,
+        calorie_band: 0.1,
+        days,
+        summary: sum(days),
+        previous: { start: add(start, -7), summary: sum(week(add(start, -7))) },
+      };
     },
   };
 }

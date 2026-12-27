@@ -33,7 +33,22 @@ const DW_BACK_DAYS = 13;
 // What one view of the deep work page is made of (_dwPush keeps a copy per level).
 // `items` (a list being edited: { key, id, text, source_task_id, done }), `items0` (what it
 // started as) and `checked` (the reflection's ticked item ids) too, so they survive Change and Back.
-const DW_VIEW_KEYS = ["kind", "day", "id", "mode", "session", "focus", "prod", "met", "note", "earlier", "endPick", "items", "items0", "checked"];
+const DW_VIEW_KEYS = [
+  "kind",
+  "day",
+  "id",
+  "mode",
+  "session",
+  "focus",
+  "prod",
+  "met",
+  "note",
+  "earlier",
+  "endPick",
+  "items",
+  "items0",
+  "checked",
+];
 // The fields that take typed items (Enter adds what was typed; commas make several).
 const DW_NEW_FIELDS = new Set(["dw-intention", "dw-int"]);
 // Sessions Home Assistant started with focus mode (script.sol_focus_toggle, or a button that runs it).
@@ -185,7 +200,9 @@ export class DeepWorkMethods {
   _dwFind(id) {
     const days = [this._dwDay(), this._dwS?.prev, ...Object.values(this._dwDays || {}).map((x) => x.data)];
     for (const d of days) {
-      const hit = [d?.active, ...(d?.sessions || []), ...(d?.needs_reflection || [])].find((x) => x && x.id === id);
+      const hit = [d?.active, ...(d?.sessions || []), ...(d?.needs_reflection || [])].find(
+        (x) => x && x.id === id,
+      );
       if (hit) return hit;
     }
     return null;
@@ -209,7 +226,8 @@ export class DeepWorkMethods {
     const d = this._dwDay();
     if (!d) {
       // Nothing yet: a quiet line while the first read fails (not for an older integration).
-      if (s.error && !s.missing) return `<div class="card dwc dwc-off"><ha-icon icon="mdi:head-lightbulb-outline" aria-hidden="true"></ha-icon><span>Deep work didn't load.</span><button class="link-inline" data-act="refresh">Try again</button></div>`;
+      if (s.error && !s.missing)
+        return `<div class="card dwc dwc-off"><ha-icon icon="mdi:head-lightbulb-outline" aria-hidden="true"></ha-icon><span>Deep work didn't load.</span><button class="link-inline" data-act="refresh">Try again</button></div>`;
       return "";
     }
     const a = d.active;
@@ -231,14 +249,20 @@ export class DeepWorkMethods {
     const grade = away ? "Not graded while away" : d.graded ? "35% of today's grade" : "Not in the grade yet";
     let score;
     if (away) score = "";
-    else if (d.score != null) score = `<span class="dwc-score well" aria-hidden="true">Score ${Math.round(d.score)}</span>`;
-    else if (d.graded) score = `<span class="dwc-score well quiet" aria-hidden="true">Counts at ${esc(DL.dwFmt(d.target_minutes))}</span>`;
+    else if (d.score != null)
+      score = `<span class="dwc-score well" aria-hidden="true">Score ${Math.round(d.score)}</span>`;
+    else if (d.graded)
+      score = `<span class="dwc-score well quiet" aria-hidden="true">Counts at ${esc(DL.dwFmt(d.target_minutes))}</span>`;
     else score = "";
     const head = `<div class="dwc-head"><span class="dwc-ic" aria-hidden="true"><ha-icon icon="mdi:head-lightbulb-outline"></ha-icon></span><span class="dwc-kv"><h2 class="dwc-k" id="dw-h">Deep work</h2><span class="dwc-w">${esc(grade)}</span></span><button class="dwc-more" data-act="dw" data-action="day" aria-label="Today's deep work sessions${n ? `, ${n}` : ""}">Sessions${n ? `<span class="count-pill">${n}</span>` : ""}<ha-icon icon="mdi:chevron-right" aria-hidden="true"></ha-icon></button></div>`;
     // While a session runs or one of today's waits for its reflection, the big number
     // holds it at half; a small line under it says so (no number changes).
     const minLen = Number(d.minimum_session_minutes) || 15;
-    const half = running || (d.sessions || []).some((x) => !x.running && !x.reflected && !x.needs_end_time && (Number(x.minutes) || 0) >= minLen);
+    const half =
+      running ||
+      (d.sessions || []).some(
+        (x) => !x.running && !x.reflected && !x.needs_end_time && (Number(x.minutes) || 0) >= minLen,
+      );
     const spokenBar = `${DL.dwSpoken(counted)} counted of a ${DL.dwSpoken(d.target_minutes)} target. An A needs ${DL.dwSpoken(d.stretch_minutes)}${d.score != null ? `. Deep work score ${Math.round(d.score)}` : ""}.${half ? " A session counts in full after you reflect." : ""}`;
     const nums = `<div class="dwc-nums"><span class="dwc-v">${esc(DL.dwFmt(counted))}</span><span class="dwc-of">of ${esc(DL.dwFmt(d.target_minutes))}</span>${score}<span class="dwc-half${half ? "" : " off"}" aria-hidden="true">Counts in full after you reflect</span></div>`;
     const track = `<div class="dwbar" role="img" aria-label="${esc(spokenBar)}"><span class="progress candy ${running ? "c-sun" : "c-grape"}"><i style="width:${Math.round(bar.p * 100)}%"></i></span><span class="dwmark" style="left:${(bar.target * 100).toFixed(1)}%"></span></div>
@@ -297,7 +321,10 @@ export class DeepWorkMethods {
       .join("");
     const list = items.length ? `<ul class="dwchecks" aria-label="This session's list">${rows}</ul>` : "";
     const full = items.length >= DL.DW_MAX_ITEMS;
-    const add = full || this._dwItemsOff() ? "" : `<button class="btn small dwc-additem" data-act="dw" data-action="add-item" ${pending ? "disabled" : ""}><ha-icon icon="mdi:plus" aria-hidden="true"></ha-icon>${items.length ? "Add item" : "Add what you're working on"}</button>`;
+    const add =
+      full || this._dwItemsOff()
+        ? ""
+        : `<button class="btn small dwc-additem" data-act="dw" data-action="add-item" ${pending ? "disabled" : ""}><ha-icon icon="mdi:plus" aria-hidden="true"></ha-icon>${items.length ? "Add item" : "Add what you're working on"}</button>`;
     return `<div class="dwc-list">${list}${add}</div>`;
   }
 
@@ -367,7 +394,10 @@ export class DeepWorkMethods {
         this._haptic("selection");
         this._queueRender(true);
         // A removed row's buttons are gone: focus goes to the field that adds items.
-        if (d.action === "item-remove") requestAnimationFrame(() => this.shadowRoot?.querySelector("#sheet [data-dw-new]")?.focus({ preventScroll: true }));
+        if (d.action === "item-remove")
+          requestAnimationFrame(() =>
+            this.shadowRoot?.querySelector("#sheet [data-dw-new]")?.focus({ preventScroll: true }),
+          );
         return;
       }
       // "Left from last time": a tap adds that item, linked to its Vikunja task.
@@ -375,7 +405,8 @@ export class DeepWorkMethods {
         const s = this._sheet;
         if (!Array.isArray(s?.items)) return;
         this._dwSyncItems(s);
-        if (s.items.length >= DL.DW_MAX_ITEMS) return this._showToast(`${DL.DW_MAX_ITEMS} items is the most a session holds.`);
+        if (s.items.length >= DL.DW_MAX_ITEMS)
+          return this._showToast(`${DL.DW_MAX_ITEMS} items is the most a session holds.`);
         const text = DL.dwItemClean(d.text);
         if (!text) return;
         s.items.push({ key: dwRowKey(), text, source_task_id: Number(d.task) || null });
@@ -387,7 +418,9 @@ export class DeepWorkMethods {
         const s = this._sheet;
         if (s?.kind !== "dw-reflect" || !d.id) return;
         const on = el ? Boolean(el.checked) : !(s.checked || []).includes(d.id);
-        s.checked = on ? [...new Set([...(s.checked || []), d.id])] : (s.checked || []).filter((x) => x !== d.id);
+        s.checked = on
+          ? [...new Set([...(s.checked || []), d.id])]
+          : (s.checked || []).filter((x) => x !== d.id);
         this._haptic("selection");
         return this._queueRender(true);
       }
@@ -405,7 +438,9 @@ export class DeepWorkMethods {
         return this._dwStop();
       case "reflect": {
         const x = this._dwFind(d.id);
-        return x ? this._dwOpenReflect(x) : this._showToast("That session isn't here any more. Pull to refresh.");
+        return x
+          ? this._dwOpenReflect(x)
+          : this._showToast("That session isn't here any more. Pull to refresh.");
       }
       case "rate": {
         const s = this._sheet;
@@ -421,7 +456,11 @@ export class DeepWorkMethods {
         // From a day's grade ("Sessions that day"): Back returns to that grade rather than
         // closing everything.
         const g = this._sheet?.kind === "grade" ? this._sheet : null;
-        if (g) return this._dwOpenPage({ kind: "dw-day", day }, { back: g.page?.title || this._gradeShortDay(g.day), ret: g });
+        if (g)
+          return this._dwOpenPage(
+            { kind: "dw-day", day },
+            { back: g.page?.title || this._gradeShortDay(g.day), ret: g },
+          );
         return this._dwShow({ kind: "dw-day", day });
       }
       case "day-nav": {
@@ -445,7 +484,12 @@ export class DeepWorkMethods {
       case "edit": {
         const x = this._dwFind(d.id);
         if (!x) return;
-        return this._dwShow({ kind: "dw-edit", mode: x.needs_end_time ? "end" : "edit", id: x.id, day: x.local_date });
+        return this._dwShow({
+          kind: "dw-edit",
+          mode: x.needs_end_time ? "end" : "edit",
+          id: x.id,
+          day: x.local_date,
+        });
       }
       case "end": {
         const x = this._dwFind(d.id);
@@ -529,11 +573,14 @@ export class DeepWorkMethods {
         const have = new Set(s.items.map((x) => DL.dwItemClean(x.text).toLowerCase()));
         const parts = DL.dwSplitItems(d.text || "").filter((t) => !have.has(t.toLowerCase()));
         const room = DL.DW_MAX_ITEMS - s.items.length;
-        for (const text of parts.slice(0, Math.max(0, room))) s.items.push({ key: dwRowKey(), text, source_task_id: null });
+        for (const text of parts.slice(0, Math.max(0, room)))
+          s.items.push({ key: dwRowKey(), text, source_task_id: null });
         if (parts.length > room) this._showToast(`${DL.DW_MAX_ITEMS} items is the most a session holds.`);
         this._haptic("selection");
         this._queueRender(true);
-        requestAnimationFrame(() => this.shadowRoot?.querySelector("#sheet [data-dw-new]")?.focus({ preventScroll: true }));
+        requestAnimationFrame(() =>
+          this.shadowRoot?.querySelector("#sheet [data-dw-new]")?.focus({ preventScroll: true }),
+        );
         return;
       }
       default:
@@ -634,7 +681,13 @@ export class DeepWorkMethods {
 
   // A session's items as rows of the list editor.
   _dwRows(session) {
-    return DL.dwItems(session).map((x) => ({ key: dwRowKey(), id: x.id, text: x.text, source_task_id: x.source_task_id ?? null, done: Boolean(x.done) }));
+    return DL.dwItems(session).map((x) => ({
+      key: dwRowKey(),
+      id: x.id,
+      text: x.text,
+      source_task_id: x.source_task_id ?? null,
+      done: Boolean(x.done),
+    }));
   }
 
   // The rows' fields into the view's list (what was typed in a row since it was drawn).
@@ -655,8 +708,10 @@ export class DeepWorkMethods {
     const f = this.shadowRoot?.querySelector("#sheet [data-dw-new]");
     const typed = f ? DL.dwSplitItems(f.value, Number.MAX_SAFE_INTEGER) : [];
     const room = DL.DW_MAX_ITEMS - rows.length;
-    for (const text of typed.slice(0, Math.max(0, room))) rows.push({ key: dwRowKey(), text, source_task_id: null });
-    if (typed.length > room) this._showToast(`Only ${DL.DW_MAX_ITEMS} items fit. ${typed.length - Math.max(0, room)} left out.`);
+    for (const text of typed.slice(0, Math.max(0, room)))
+      rows.push({ key: dwRowKey(), text, source_task_id: null });
+    if (typed.length > room)
+      this._showToast(`Only ${DL.DW_MAX_ITEMS} items fit. ${typed.length - Math.max(0, room)} left out.`);
     return rows;
   }
 
@@ -669,8 +724,10 @@ export class DeepWorkMethods {
     this._dwSyncItems(s);
     const parts = DL.dwSplitItems(f.value, Number.MAX_SAFE_INTEGER);
     const room = DL.DW_MAX_ITEMS - s.items.length;
-    for (const text of parts.slice(0, Math.max(0, room))) s.items.push({ key: dwRowKey(), text, source_task_id: null });
-    if (parts.length > room) this._showToast(`Only ${DL.DW_MAX_ITEMS} items fit. ${parts.length - Math.max(0, room)} left out.`);
+    for (const text of parts.slice(0, Math.max(0, room)))
+      s.items.push({ key: dwRowKey(), text, source_task_id: null });
+    if (parts.length > room)
+      this._showToast(`Only ${DL.DW_MAX_ITEMS} items fit. ${parts.length - Math.max(0, room)} left out.`);
     f.value = "";
     this._haptic("selection");
     this._queueRender(true);
@@ -706,7 +763,8 @@ export class DeepWorkMethods {
     const rows = items
       .map((it, i) => {
         const name = DL.dwItemClean(it.text) || `item ${i + 1}`;
-        const btn = (action, dir, icon, aria, off) => `<button type="button" class="iconbtn dwib" data-act="dw" data-action="${action}" data-id="${esc(it.key)}"${dir ? ` data-value="${dir}"` : ""} aria-label="${esc(aria)}" ${off ? "disabled" : ""}><ha-icon icon="${icon}" aria-hidden="true"></ha-icon></button>`;
+        const btn = (action, dir, icon, aria, off) =>
+          `<button type="button" class="iconbtn dwib" data-act="dw" data-action="${action}" data-id="${esc(it.key)}"${dir ? ` data-value="${dir}"` : ""} aria-label="${esc(aria)}" ${off ? "disabled" : ""}><ha-icon icon="${icon}" aria-hidden="true"></ha-icon></button>`;
         return `<li class="dwitem${it.done ? " done" : ""}"><input type="text" name="dw-item-${esc(it.key)}" value="${esc(it.text)}" maxlength="${DL.DW_ITEM_LEN}" autocomplete="off" enterkeyhint="next" aria-label="Item ${i + 1} of ${n}${it.done ? ", done" : ""}"><span class="dwibs">${btn("item-move", "-1", "mdi:arrow-up", `Move ${name} up`, i === 0)}${btn("item-move", "1", "mdi:arrow-down", `Move ${name} down`, i === n - 1)}${btn("item-remove", "", "mdi:close", `Remove ${name}`, false)}</span></li>`;
       })
       .join("");
@@ -726,7 +784,9 @@ export class DeepWorkMethods {
     s.suggReading = this._send({ type: "sol_habits/deep_work_suggestions" })
       .then(
         (r) => {
-          const items = (Array.isArray(r?.items) ? r.items : []).filter((x) => x && DL.dwItemClean(x.text)).slice(0, 6);
+          const items = (Array.isArray(r?.items) ? r.items : [])
+            .filter((x) => x && DL.dwItemClean(x.text))
+            .slice(0, 6);
           s.sugg = { items, at: Date.now() };
           // The start sheet opened before the first answer: filled once, then kept for the visit.
           const sh = this._sheet;
@@ -736,7 +796,8 @@ export class DeepWorkMethods {
           }
         },
         (error) => {
-          if (this._chatUnknown(error) && this._dashOkGen != null && this._dashOkGen === this._connGen) s.suggOffGen = this._connGen;
+          if (this._chatUnknown(error) && this._dashOkGen != null && this._dashOkGen === this._connGen)
+            s.suggOffGen = this._connGen;
         },
       )
       .finally(() => {
@@ -794,21 +855,40 @@ export class DeepWorkMethods {
       onResult: (session) => {
         if (session?.id) this._dwPatch(session);
         const line = DL.dwLeftLine(DL.dwItems(session));
-        this._showToast(DL.dwItems(session).some((it) => !it.done && it.task_state === "failed") ? "Vikunja still couldn't take them." : line || "Added to Vikunja.");
+        this._showToast(
+          DL.dwItems(session).some((it) => !it.done && it.task_state === "failed")
+            ? "Vikunja still couldn't take them."
+            : line || "Added to Vikunja.",
+        );
       },
     });
   }
 
   // Replaces a session's list (deep_work_items): the running card's ticks, Add item, a session's
   // form. An integration without the command: the list is kept as the intention line instead.
-  _dwSaveItems(x, rows, { words = null, failText = "Couldn't save the list.", onFail = null, haptic = "success" } = {}) {
-    const items = rows.map((it) => ({ ...(it.id && !String(it.id).startsWith("pending") ? { id: it.id } : {}), text: DL.dwItemClean(it.text), ...(it.source_task_id != null ? { source_task_id: it.source_task_id } : {}), done: Boolean(it.done) })).filter((it) => it.text);
+  _dwSaveItems(
+    x,
+    rows,
+    { words = null, failText = "Couldn't save the list.", onFail = null, haptic = "success" } = {},
+  ) {
+    const items = rows
+      .map((it) => ({
+        ...(it.id && !String(it.id).startsWith("pending") ? { id: it.id } : {}),
+        text: DL.dwItemClean(it.text),
+        ...(it.source_task_id != null ? { source_task_id: it.source_task_id } : {}),
+        done: Boolean(it.done),
+      }))
+      .filter((it) => it.text);
     this._dwSeq = (this._dwSeq || 0) + 1;
     const msg = { type: "sol_habits/deep_work_items", session_id: x.id, items };
     const fallback = (e) => {
       if (!this._chatUnknown(e)) return null;
       (this._dwS ||= {}).noItemsCmdGen = this._connGen;
-      return { type: "sol_habits/deep_work_session", session_id: x.id, intention: DL.dwJoinItems(items) || null };
+      return {
+        type: "sol_habits/deep_work_session",
+        session_id: x.id,
+        intention: DL.dwJoinItems(items) || null,
+      };
     };
     return this._dwRunCompat("dw-items", msg, fallback, words, {
       needsFresh: false,
@@ -865,12 +945,26 @@ export class DeepWorkMethods {
       return this._showToast("That session has stopped. Add items from its reflection or Sessions.");
     }
     const have = DL.dwItems(x);
-    const parts = DL.dwSplitItems(form.querySelector('[name="dw-add-text"]')?.value || "", Number.MAX_SAFE_INTEGER);
+    const parts = DL.dwSplitItems(
+      form.querySelector('[name="dw-add-text"]')?.value || "",
+      Number.MAX_SAFE_INTEGER,
+    );
     if (!parts.length) return this._showToast("Type an item first.");
     const room = DL.DW_MAX_ITEMS - have.length;
     if (room <= 0) return this._showToast(`${DL.DW_MAX_ITEMS} items is the most a session holds.`);
-    const rows = [...have, ...parts.slice(0, room).map((text) => ({ text, source_task_id: null, done: false }))];
-    const ok = await this._dwSaveItems(x, rows, { words: parts.length > room ? `Added ${room}. ${DL.DW_MAX_ITEMS} items is the most.` : parts.length > 1 ? `${parts.length} items added` : "Item added", failText: "Couldn't add that." });
+    const rows = [
+      ...have,
+      ...parts.slice(0, room).map((text) => ({ text, source_task_id: null, done: false })),
+    ];
+    const ok = await this._dwSaveItems(x, rows, {
+      words:
+        parts.length > room
+          ? `Added ${room}. ${DL.DW_MAX_ITEMS} items is the most.`
+          : parts.length > 1
+            ? `${parts.length} items added`
+            : "Item added",
+      failText: "Couldn't add that.",
+    });
     if (ok && this._sheet === s) this._closeSheet();
     return ok;
   }
@@ -891,37 +985,81 @@ export class DeepWorkMethods {
     // Only the start sheet: Retry on a failed start (a toast over whatever is open by then) must
     // never close another sheet or page, nor what was typed in it.
     if (this._sheet?.kind === "dw-start") this._closeSheet();
-    if (intention) this._writePref("dw-intents", JSON.stringify(DL.dwRememberIntention(this._dwSavedIntentions(), intention)));
+    if (intention)
+      this._writePref(
+        "dw-intents",
+        JSON.stringify(DL.dwRememberIntention(this._dwSavedIntentions(), intention)),
+      );
     const s = (this._dwS ||= {});
     const before = s.data;
     this._dwSeq = (this._dwSeq || 0) + 1;
     if (before && !before.active) {
       const now = new Date().toISOString();
-      const rows = items.map((x, i) => ({ id: `pending-${i}`, position: i, text: x.text, done: false, done_at: null, source_task_id: x.source_task_id, task_id: null, task_state: null }));
-      s.data = { ...before, active: { id: "pending", local_date: before.day, started_at: now, ended_at: null, running: true, minutes: 0, counted_minutes: 0, intention, items: rows, intention_credit: null, start_source: "app", reflected: false, needs_end_time: false } };
+      const rows = items.map((x, i) => ({
+        id: `pending-${i}`,
+        position: i,
+        text: x.text,
+        done: false,
+        done_at: null,
+        source_task_id: x.source_task_id,
+        task_id: null,
+        task_state: null,
+      }));
+      s.data = {
+        ...before,
+        active: {
+          id: "pending",
+          local_date: before.day,
+          started_at: now,
+          ended_at: null,
+          running: true,
+          minutes: 0,
+          counted_minutes: 0,
+          intention,
+          items: rows,
+          intention_credit: null,
+          start_source: "app",
+          reflected: false,
+          needs_end_time: false,
+        },
+      };
       this._queueRender(true);
     }
-    const wire = items.map((x) => ({ text: x.text, ...(x.source_task_id != null ? { source_task_id: x.source_task_id } : {}) }));
-    const base = { type: "sol_habits/deep_work_action", action: "start", ...(intention ? { intention } : {}) };
+    const wire = items.map((x) => ({
+      text: x.text,
+      ...(x.source_task_id != null ? { source_task_id: x.source_task_id } : {}),
+    }));
+    const base = {
+      type: "sol_habits/deep_work_action",
+      action: "start",
+      ...(intention ? { intention } : {}),
+    };
     // An older integration refuses `items`: the same start again with the intention only.
     const msg = wire.length && !this._dwItemsOff() ? { ...base, items: wire } : base;
     const what = DL.dwFirstMore(items);
-    const ok = await this._dwRunCompat("dw", msg, (e) => (msg.items && this._dwRefused(e) ? base : null), null, {
-      needsFresh: false,
-      early: true,
-      haptic: "medium",
-      failText: "Couldn't start deep work.",
-      retry: () => this._dwStart(items),
-      onFail: () => {
-        if (s.data?.active?.id === "pending") s.data = before;
+    const ok = await this._dwRunCompat(
+      "dw",
+      msg,
+      (e) => (msg.items && this._dwRefused(e) ? base : null),
+      null,
+      {
+        needsFresh: false,
+        early: true,
+        haptic: "medium",
+        failText: "Couldn't start deep work.",
+        retry: () => this._dwStart(items),
+        onFail: () => {
+          if (s.data?.active?.id === "pending") s.data = before;
+        },
+        onResult: (result) => {
+          this._dwSeq = (this._dwSeq || 0) + 1;
+          this._dwTake(result);
+          if (result && result.changed === false)
+            this._showToast("A session was already running. It carries on.");
+          else this._showToast(what ? `Deep work started: ${what}` : "Deep work started");
+        },
       },
-      onResult: (result) => {
-        this._dwSeq = (this._dwSeq || 0) + 1;
-        this._dwTake(result);
-        if (result && result.changed === false) this._showToast("A session was already running. It carries on.");
-        else this._showToast(what ? `Deep work started: ${what}` : "Deep work started");
-      },
-    });
+    );
     return ok;
   }
 
@@ -950,16 +1088,21 @@ export class DeepWorkMethods {
         const x = result?.session;
         const min = Number(result?.minimum_session_minutes) || 15;
         const today = result?.current_day || result?.day;
-        if (!x && shown && shown.id !== "pending" && today && shown.local_date && shown.local_date < today) return this._dwStoppedAtRollover(shown);
+        if (!x && shown && shown.id !== "pending" && today && shown.local_date && shown.local_date < today)
+          return this._dwStoppedAtRollover(shown);
         if (!x) return this._showToast("Nothing was running. It may have been stopped with focus mode.");
-        if (result.changed === false && x.reflected) return this._showToast("That session was already stopped.");
+        if (result.changed === false && x.reflected)
+          return this._showToast("That session was already stopped.");
         if (earlier && result.changed !== false && !x.needs_end_time) {
           // The reflection, with its end time over it: Back from the end time lands on it.
           this._dwOpenReflect(x);
           return this._dwOpenEnd(x, { earlier: true });
         }
         if ((Number(x.minutes) || 0) >= min) return this._dwOpenReflect(x);
-        this._showToast(`${DL.dwFmt(x.minutes)} is too short to count (${min} min minimum).`, { label: "Delete it", run: () => this._dwDelete(x) });
+        this._showToast(`${DL.dwFmt(x.minutes)} is too short to count (${min} min minimum).`, {
+          label: "Delete it",
+          run: () => this._dwDelete(x),
+        });
       },
     });
     if (!ok) this._dwStopping = false;
@@ -992,7 +1135,9 @@ export class DeepWorkMethods {
       met: session.intention_met || null,
       note: null,
       // The ticks as Sol has them (an item ticked on the card arrives ticked).
-      checked: DL.dwItems(session).filter((x) => x.done && x.id).map((x) => String(x.id)),
+      checked: DL.dwItems(session)
+        .filter((x) => x.done && x.id)
+        .map((x) => String(x.id)),
     };
   }
 
@@ -1019,37 +1164,71 @@ export class DeepWorkMethods {
     if (s?.kind !== "dw-reflect") return;
     const x = this._dwFind(s.id) || s.session || {};
     const items = this._dwReflectItems(x);
-    if (!s.focus || !s.prod || (!items.length && !s.met)) return this._showToast(items.length ? "Pick focus and productivity." : "Pick focus, productivity and whether you finished.");
-    const text = String(form.querySelector('[name="dw-accomplished"]')?.value || "").trim().slice(0, 2000);
+    if (!s.focus || !s.prod || (!items.length && !s.met))
+      return this._showToast(
+        items.length ? "Pick focus and productivity." : "Pick focus, productivity and whether you finished.",
+      );
+    const text = String(form.querySelector('[name="dw-accomplished"]')?.value || "")
+      .trim()
+      .slice(0, 2000);
     const ids = new Set(items.map((it) => String(it.id)));
     const checked = (s.checked || []).filter((id) => ids.has(id));
-    const base = { type: "sol_habits/deep_work_reflect", session_id: s.id, focus_rating: s.focus, productivity_rating: s.prod, ...(text ? { accomplished: text } : {}) };
+    const base = {
+      type: "sol_habits/deep_work_reflect",
+      session_id: s.id,
+      focus_rating: s.focus,
+      productivity_rating: s.prod,
+      ...(text ? { accomplished: text } : {}),
+    };
     const msg = items.length ? { ...base, checked } : { ...base, intention_met: s.met };
     // An older integration refuses `checked`: Yes / Partly / No from the ticks instead.
-    const fallback = (e) => (items.length && this._dwRefused(e) ? { ...base, intention_met: DL.dwMetFromChecks(checked.length, items.length) } : null);
+    const fallback = (e) =>
+      items.length && this._dwRefused(e)
+        ? { ...base, intention_met: DL.dwMetFromChecks(checked.length, items.length) }
+        : null;
     this._dwSeq = (this._dwSeq || 0) + 1;
     const edit = Boolean(s.session?.reflected);
     const said = edit ? "Reflection updated" : "Reflection saved. It counts in full now.";
-    const ok = await this._dwRunCompat("dw-reflect", msg, fallback, (session) => {
-      // What became of the items left unticked (Vikunja tasks, made by Sol).
-      const after = DL.dwItems(session?.items ? session : { items: items.map((it) => ({ ...it, done: checked.includes(String(it.id)), task_state: "created" })) });
-      const line = items.length ? DL.dwLeftLine(after) : "";
-      // Sol gave up on a task (Vikunja refused it): Retry asks it to try again.
-      const failed = after.some((it) => !it.done && it.task_state === "failed");
-      return { text: line ? `${said} ${line}` : said, action: failed && session?.id ? { label: "Retry", run: () => this._dwRetryTasks(session.id) } : null };
-    }, {
-      needsFresh: false,
-      early: true,
-      failText: "Couldn't save the reflection.",
-      onResult: (session) => {
-        if (session?.id) this._dwPatch(session);
-        // The items left over are next time's suggestions.
-        if (items.length && this._dwS) {
-          this._dwS.sugg = null;
-          this._dwLoadSugg(true);
-        }
+    const ok = await this._dwRunCompat(
+      "dw-reflect",
+      msg,
+      fallback,
+      (session) => {
+        // What became of the items left unticked (Vikunja tasks, made by Sol).
+        const after = DL.dwItems(
+          session?.items
+            ? session
+            : {
+                items: items.map((it) => ({
+                  ...it,
+                  done: checked.includes(String(it.id)),
+                  task_state: "created",
+                })),
+              },
+        );
+        const line = items.length ? DL.dwLeftLine(after) : "";
+        // Sol gave up on a task (Vikunja refused it): Retry asks it to try again.
+        const failed = after.some((it) => !it.done && it.task_state === "failed");
+        return {
+          text: line ? `${said} ${line}` : said,
+          action:
+            failed && session?.id ? { label: "Retry", run: () => this._dwRetryTasks(session.id) } : null,
+        };
       },
-    });
+      {
+        needsFresh: false,
+        early: true,
+        failText: "Couldn't save the reflection.",
+        onResult: (session) => {
+          if (session?.id) this._dwPatch(session);
+          // The items left over are next time's suggestions.
+          if (items.length && this._dwS) {
+            this._dwS.sugg = null;
+            this._dwLoadSugg(true);
+          }
+        },
+      },
+    );
     // The view goes only once Sol has it, so nothing typed is lost on a failure: back to the
     // list it was opened from, else the page closes.
     if (ok && this._sheet === s && s.kind === "dw-reflect") {
@@ -1070,7 +1249,8 @@ export class DeepWorkMethods {
     // The list (rows and what is still typed), unless this session keeps its single line.
     const listed = s.mode !== "end" && Array.isArray(s.items) && !this._dwEditLegacy(s, x);
     const rows = listed ? this._dwCollect(s) : null;
-    const changed = listed && rows.map((it) => `${it.id || ""}:${it.text}`).join("\n") !== (s.items0 || []).join("\n");
+    const changed =
+      listed && rows.map((it) => `${it.id || ""}:${it.text}`).join("\n") !== (s.items0 || []).join("\n");
     // The intention line: typed in the single field, or the list joined (old integrations keep it).
     const line = listed ? DL.dwJoinItems(rows) || null : val("dw-int") || null;
     let msg;
@@ -1081,35 +1261,69 @@ export class DeepWorkMethods {
     } else if (s.mode === "edit" && x.running) {
       const st = DL.dwOnDay(x.local_date, val("dw-start"));
       if (!st || st.getTime() > Date.now() + 60_000) return this._showToast("That start is still to come.");
-      msg = { type: "sol_habits/deep_work_session", session_id: x.id, started_at: DL.dwIso(st), ...(listed ? {} : { intention: line }) };
+      msg = {
+        type: "sol_habits/deep_work_session",
+        session_id: x.id,
+        started_at: DL.dwIso(st),
+        ...(listed ? {} : { intention: line }),
+      };
     } else {
-      const w = DL.dwWindow({ day: s.mode === "log" ? s.day : x.local_date, start: val("dw-start"), end: val("dw-end") });
+      const w = DL.dwWindow({
+        day: s.mode === "log" ? s.day : x.local_date,
+        start: val("dw-start"),
+        end: val("dw-end"),
+      });
       if (w.error) return this._showToast(w.error);
-      msg = { type: "sol_habits/deep_work_session", started_at: w.started_at, ended_at: w.ended_at, ...(x ? { session_id: x.id } : {}) };
+      msg = {
+        type: "sol_habits/deep_work_session",
+        started_at: w.started_at,
+        ended_at: w.ended_at,
+        ...(x ? { session_id: x.id } : {}),
+      };
       // A logged session carries its list; an edited one sends its list on its own below.
       if (s.mode === "log") {
         if (line) msg.intention = line;
-        if (listed && rows.length) msg.items = rows.map((it) => ({ text: it.text, ...(it.source_task_id != null ? { source_task_id: it.source_task_id } : {}) }));
+        if (listed && rows.length)
+          msg.items = rows.map((it) => ({
+            text: it.text,
+            ...(it.source_task_id != null ? { source_task_id: it.source_task_id } : {}),
+          }));
       } else if (!listed) msg.intention = line;
     }
     if (msg.intention === null && s.mode === "log") delete msg.intention;
     this._dwSeq = (this._dwSeq || 0) + 1;
-    const words = s.mode === "log" ? "Session logged" : s.mode === "end" ? (x.needs_end_time ? "End time set. It counts now." : "End time set") : "Session updated";
+    const words =
+      s.mode === "log"
+        ? "Session logged"
+        : s.mode === "end"
+          ? x.needs_end_time
+            ? "End time set. It counts now."
+            : "End time set"
+          : "Session updated";
     // The list of an existing session goes after its times (deep_work_items keeps each item's
     // link to its Vikunja task); the toast waits for it.
     const more = Boolean(x && changed && s.mode !== "log");
-    const ok = await this._dwRunCompat("dw-edit", msg.items && !this._dwItemsOff() ? msg : dwWithout(msg, "items"), (e) => (msg.items && this._dwRefused(e) ? dwWithout(msg, "items") : null), more ? null : words, {
-      needsFresh: false,
-      early: true,
-      failText: s.mode === "log" ? "Couldn't log the session." : "Couldn't save the session.",
-      onResult: (session) => {
-        if (session?.id) this._dwPatch(session);
+    const ok = await this._dwRunCompat(
+      "dw-edit",
+      msg.items && !this._dwItemsOff() ? msg : dwWithout(msg, "items"),
+      (e) => (msg.items && this._dwRefused(e) ? dwWithout(msg, "items") : null),
+      more ? null : words,
+      {
+        needsFresh: false,
+        early: true,
+        failText: s.mode === "log" ? "Couldn't log the session." : "Couldn't save the session.",
+        onResult: (session) => {
+          if (session?.id) this._dwPatch(session);
+        },
       },
-    });
+    );
     if (!ok) return false;
     if (more) {
       const fresh = this._dwFind(x.id) || x;
-      const done = await this._dwSaveItems(fresh, rows, { words, failText: "The times were saved, but the list wasn't." });
+      const done = await this._dwSaveItems(fresh, rows, {
+        words,
+        failText: "The times were saved, but the list wasn't.",
+      });
       if (!done) return false;
     }
     const day = s.day;
@@ -1128,12 +1342,17 @@ export class DeepWorkMethods {
 
   async _dwDelete(x, { back = null } = {}) {
     this._dwSeq = (this._dwSeq || 0) + 1;
-    const ok = await this._run("dw-edit", { type: "sol_habits/deep_work_session", session_id: x.id, delete: true }, "Session deleted", {
-      needsFresh: false,
-      early: true,
-      failText: "Couldn't delete the session.",
-      onResult: () => this._dwPatch(x, { drop: true }),
-    });
+    const ok = await this._run(
+      "dw-edit",
+      { type: "sol_habits/deep_work_session", session_id: x.id, delete: true },
+      "Session deleted",
+      {
+        needsFresh: false,
+        early: true,
+        failText: "Couldn't delete the session.",
+        onResult: () => this._dwPatch(x, { drop: true }),
+      },
+    );
     if (ok && x.local_date !== this._dwDay()?.day) this._dwLoadDay(x.local_date, true);
     if (ok && back && !this._sheet) this._openSheet(back);
     this._queueRender(true);
@@ -1197,7 +1416,8 @@ export class DeepWorkMethods {
     // With nothing running any more, or an integration too old for lists, just the card.
     if (list) {
       const active = s.data.active;
-      if (active && active.id !== "pending" && !this._dwItemsOff()) return this._openSheet({ kind: "dw-add", id: active.id });
+      if (active && active.id !== "pending" && !this._dwItemsOff())
+        return this._openSheet({ kind: "dw-add", id: active.id });
       return this._dwShowCard();
     }
     const x = (s.data.needs_reflection || [])[0];
@@ -1215,7 +1435,12 @@ export class DeepWorkMethods {
         const scroller = root?.querySelector(".scroller");
         if (!card || !scroller) return;
         const bar = root.querySelector("#navbar")?.offsetHeight || 0;
-        const top = scroller.scrollTop + card.getBoundingClientRect().top - scroller.getBoundingClientRect().top - bar - 12;
+        const top =
+          scroller.scrollTop +
+          card.getBoundingClientRect().top -
+          scroller.getBoundingClientRect().top -
+          bar -
+          12;
         scroller.scrollTo({ top: Math.max(0, top), behavior: this._reduceMotion() ? "auto" : "smooth" });
         card.querySelector("#dw-h")?.setAttribute("tabindex", "-1");
         card.querySelector("#dw-h")?.focus({ preventScroll: true });
@@ -1258,16 +1483,28 @@ export class DeepWorkMethods {
     const d = this._dwDay();
     // Whole minutes as the card shows them, so 89.6 of 90 leaves "1 min", not "0 min".
     const left = d ? Math.max(0, (Number(d.target_minutes) || 0) - DL.dwWhole(d.counted_minutes)) : 0;
-    const line = d ? (left ? `${DL.dwFmt(left)} to today's target · an A needs ${DL.dwFmt(d.stretch_minutes)}` : `Target reached · an A needs ${DL.dwFmt(d.stretch_minutes)}`) : "";
+    const line = d
+      ? left
+        ? `${DL.dwFmt(left)} to today's target · an A needs ${DL.dwFmt(d.stretch_minutes)}`
+        : `Target reached · an A needs ${DL.dwFmt(d.stretch_minutes)}`
+      : "";
     // "Left from last time" (unticked items whose Vikunja task is still open): a tap adds
     // one, linked to its task. Then recent intentions: a tap adds their items. Start still starts.
     const sugg = this._dwItemsOff() ? [] : DL.dwFreshSuggestions(s.sugg || [], s.items);
-    const left2 = sugg.length ? `<div class="dwrecent dwleft" role="group" aria-labelledby="dw-left-l"><div class="dwsugl" id="dw-left-l">Left from last time</div>${sugg.map((x) => `<button type="button" class="chip dwchip" data-act="dw" data-action="suggest" data-text="${esc(x.text)}" data-task="${esc(x.task_id ?? "")}" aria-label="Add ${esc(x.text)}"><ha-icon icon="mdi:plus" aria-hidden="true"></ha-icon><span>${esc(x.text)}</span></button>`).join("")}</div>` : "";
+    const left2 = sugg.length
+      ? `<div class="dwrecent dwleft" role="group" aria-labelledby="dw-left-l"><div class="dwsugl" id="dw-left-l">Left from last time</div>${sugg.map((x) => `<button type="button" class="chip dwchip" data-act="dw" data-action="suggest" data-text="${esc(x.text)}" data-task="${esc(x.task_id ?? "")}" aria-label="Add ${esc(x.text)}"><ha-icon icon="mdi:plus" aria-hidden="true"></ha-icon><span>${esc(x.text)}</span></button>`).join("")}</div>`
+      : "";
     const recent = this._dwRecentIntentions();
-    const chips = recent.length ? `<div class="dwrecent" role="group" aria-label="Recent intentions">${recent.map((t) => `<button type="button" class="chip dwchip" data-act="dw" data-action="intent" data-text="${esc(t)}" aria-label="Use ${esc(DL.dwFirstMore(DL.dwSplitItems(t)) || t)}"><span>${esc(t)}</span></button>`).join("")}</div>` : "";
+    const chips = recent.length
+      ? `<div class="dwrecent" role="group" aria-label="Recent intentions">${recent.map((t) => `<button type="button" class="chip dwchip" data-act="dw" data-action="intent" data-text="${esc(t)}" aria-label="Use ${esc(DL.dwFirstMore(DL.dwSplitItems(t)) || t)}"><span>${esc(t)}</span></button>`).join("")}</div>`
+      : "";
     const editor = this._dwItemsOff()
       ? `<label class="field dwfield stack"><span>Your intention <small>Optional</small></span><input type="text" name="dw-intention" data-dw-new data-dw-legacy maxlength="300" placeholder="One line, like Problem set 6" autocomplete="off" enterkeyhint="go"></label>`
-      : this._dwListEditor(s, { input: "dw-intention", label: "What you'll get done", placeholder: "Problem set 6, email the professor" });
+      : this._dwListEditor(s, {
+          input: "dw-intention",
+          label: "What you'll get done",
+          placeholder: "Problem set 6, email the professor",
+        });
     return `<h3 id="sheet-title">What will you work on?</h3>${line ? `<p>${esc(line)}</p>` : ""}
       <form data-form="dw-start"><div class="card">${editor}${left2}${chips}</div>
       <p class="sub dwhint">Sessions under 15 minutes don't count. Stop it here, or by ending focus mode if that started it.</p>
@@ -1293,31 +1530,49 @@ export class DeepWorkMethods {
         return `<button type="button" class="dwpick${on ? " on" : ""}" role="radio" aria-checked="${on}" data-act="dw" data-action="rate" data-scale="${key}" data-value="${n}" aria-label="${n}, ${esc(a)}">${n}</button>`;
       })
       .join("");
-    const anchor = value ? `<span class="dwanchor on"><b>${value}</b> ${esc(anchors[value - 1])}</span>` : `<span class="dwanchor">1 ${esc(anchors[0].toLowerCase())} · 5 ${esc(anchors[4].toLowerCase())}</span>`;
+    const anchor = value
+      ? `<span class="dwanchor on"><b>${value}</b> ${esc(anchors[value - 1])}</span>`
+      : `<span class="dwanchor">1 ${esc(anchors[0].toLowerCase())} · 5 ${esc(anchors[4].toLowerCase())}</span>`;
     return `<div class="dwscale"><div class="dwq" id="${id}">${esc(label)}</div><div class="dwpicks" role="radiogroup" aria-labelledby="${id}">${buttons}</div>${anchor}</div>`;
   }
 
   _dwReflectSheet(s) {
     const x = this._dwFind(s.id) || s.session;
-    const when = x.local_date && x.local_date !== this._dwDay()?.day ? `${DL.relativeDay(x.local_date, this._dwDay()?.day || DL.habitDay())} · ` : "";
+    const when =
+      x.local_date && x.local_date !== this._dwDay()?.day
+        ? `${DL.relativeDay(x.local_date, this._dwDay()?.day || DL.habitDay())} · `
+        : "";
     // A session may have run on after the work stopped: "Change" at the end of its time range
     // (the range already says when it ended), one tap from fixing. Every finished
     // session has it.
-    const change = x.ended_at && !x.running ? ` · <button type="button" class="link-inline dwchange" data-act="dw" data-action="change-end" aria-label="Change when it ended">Change</button>` : "";
+    const change =
+      x.ended_at && !x.running
+        ? ` · <button type="button" class="link-inline dwchange" data-act="dw" data-action="change-end" aria-label="Change when it ended">Change</button>`
+        : "";
     const paged = this._pageHasHead(s);
     // A checklist replaces Yes / Partly / No (Sol works it out from the ticks).
     const items = this._dwReflectItems(x);
     const ready = s.focus && s.prod && (items.length || s.met);
     const busy = this._busy.has("dw-reflect");
     // The page: Save in the header (disabled until the three answers are in), Back is Later.
-    if (paged) this._dwPageHead(s, "How did it go?", { label: busy ? "Saving…" : "Save", submit: "dw-reflect-form", disabled: !ready || busy, aria: x.reflected ? "Save changes" : "Save reflection" });
+    if (paged)
+      this._dwPageHead(s, "How did it go?", {
+        label: busy ? "Saving…" : "Save",
+        submit: "dw-reflect-form",
+        disabled: !ready || busy,
+        aria: x.reflected ? "Save changes" : "Save reflection",
+      });
     const head = `${paged ? "" : `<h3 id="sheet-title">How did it go?</h3>`}<p class="dwmeta${change ? " dwch" : ""}"><span>${esc(when)}${esc(DL.dwRange(x))} · ${esc(DL.dwFmt(x.minutes))}</span>${change}</p>`;
-    const half = x.reflected ? "" : `<p class="dwhalf"><ha-icon icon="mdi:scale-balance" aria-hidden="true"></ha-icon><span>Until you reflect, this session counts half its time.</span></p>`;
+    const half = x.reflected
+      ? ""
+      : `<p class="dwhalf"><ha-icon icon="mdi:scale-balance" aria-hidden="true"></ha-icon><span>Until you reflect, this session counts half its time.</span></p>`;
     const met = DW_MET.map(([v, label]) => {
       const on = s.met === v;
       return `<button type="button" class="dwmet${on ? " on" : ""}" role="radio" aria-checked="${on}" data-act="dw" data-action="rate" data-scale="met" data-value="${v}">${label}</button>`;
     }).join("");
-    const intention = x.intention ? `<div class="dwintent well"><span class="eyebrow">You set out to</span><span>${esc(x.intention)}</span></div>` : "";
+    const intention = x.intention
+      ? `<div class="dwintent well"><span class="eyebrow">You set out to</span><span>${esc(x.intention)}</span></div>`
+      : "";
     const ticked = new Set(s.checked || []);
     const checklist = items.length
       ? `<div class="dwscale dwchk"><div class="dwq" id="dw-chk-l">What did you finish?</div><p class="sub dwchk-n" id="dw-chk-n">Anything left unticked goes to your Vikunja Inbox.</p><ul class="dwchecks" aria-labelledby="dw-chk-l" aria-describedby="dw-chk-n">${items
@@ -1330,11 +1585,19 @@ export class DeepWorkMethods {
       : "";
     // While Save can't be pressed, a line under the note says what it still needs (the last thing
     // on the page, so its length never moves a control).
-    const need = [!s.focus && "focus", !s.prod && "productivity", !items.length && !s.met && "whether you finished"].filter(Boolean);
+    const need = [
+      !s.focus && "focus",
+      !s.prod && "productivity",
+      !items.length && !s.met && "whether you finished",
+    ].filter(Boolean);
     const needLine = `<p class="sub dwneed" role="status">${need.length ? `Still needed to save: ${esc(need.length > 1 ? `${need.slice(0, -1).join(", ")} and ${need[need.length - 1]}` : need[0])}.` : busy ? "Saving…" : "Ready to save."}</p>`;
     const note = s.note != null ? s.note : x.accomplished || "";
-    const foot = paged ? needLine : `<div class="actions"><button class="btn primary" type="submit" ${ready && !busy ? "" : "disabled"}>${busy ? "Saving…" : x.reflected ? "Save changes" : "Save reflection"}</button><button class="btn" type="button" data-act="close">Later</button></div>`;
-    const metQ = items.length ? "" : `<div class="dwscale"><div class="dwq" id="dw-met-l">Did you finish what you set out to do?</div>${intention}<div class="dwmets" role="radiogroup" aria-labelledby="dw-met-l">${met}</div></div>`;
+    const foot = paged
+      ? needLine
+      : `<div class="actions"><button class="btn primary" type="submit" ${ready && !busy ? "" : "disabled"}>${busy ? "Saving…" : x.reflected ? "Save changes" : "Save reflection"}</button><button class="btn" type="button" data-act="close">Later</button></div>`;
+    const metQ = items.length
+      ? ""
+      : `<div class="dwscale"><div class="dwq" id="dw-met-l">Did you finish what you set out to do?</div>${intention}<div class="dwmets" role="radiogroup" aria-labelledby="dw-met-l">${met}</div></div>`;
     return `${head}${half}<form id="dw-reflect-form" data-form="dw-reflect" class="dwreflect">
       ${checklist}
       ${this._dwScale("focus", "Focus", DW_FOCUS, s.focus)}
@@ -1350,31 +1613,45 @@ export class DeepWorkMethods {
     const label = s.day === today ? "Today" : DL.relativeDay(s.day, today);
     const paged = this._pageHasHead(s);
     if (paged) this._dwPageHead(s, "Deep work");
-    const closeRow = paged ? "" : `<div class="actions"><button class="btn" data-act="close">Close</button></div>`;
+    const closeRow = paged
+      ? ""
+      : `<div class="actions"><button class="btn" data-act="close">Close</button></div>`;
     const nav = `<div class="navrow dwnav"><button class="iconbtn" data-act="dw" data-action="day-nav" data-dir="-1" aria-label="Earlier day" ${s.day <= DL.addDays(today, -DW_BACK_DAYS) ? "disabled" : ""}><ha-icon icon="mdi:chevron-left"></ha-icon></button><b>${esc(label)}</b><button class="iconbtn" data-act="dw" data-action="day-nav" data-dir="1" aria-label="Later day" ${s.day >= today ? "disabled" : ""}><ha-icon icon="mdi:chevron-right"></ha-icon></button></div>`;
     let body = `${paged ? "" : `<h3 id="sheet-title">Deep work</h3>`}${nav}`;
     if (!d) {
       const err = this._dwDayErr?.[s.day];
-      body += err ? `<div class="card empty">Couldn't load that day. <button class="link-inline" data-act="dw" data-action="day-retry" data-day="${esc(s.day)}">Try again</button></div>` : `<div class="card empty" role="status">Loading…</div>`;
+      body += err
+        ? `<div class="card empty">Couldn't load that day. <button class="link-inline" data-act="dw" data-action="day-retry" data-day="${esc(s.day)}">Try again</button></div>`
+        : `<div class="card empty" role="status">Loading…</div>`;
       return body + closeRow;
     }
     const counted = Number(d.counted_minutes) || 0;
     const q = d.quality != null ? ` · quality ${Math.round(d.quality * 100)}%` : "";
     const trip = this._tvOn?.() ? this._tvNow().start_day : null;
-    const scoreLine = trip && s.day >= trip ? "Not graded while away" : d.score != null ? `Score ${Math.round(d.score)}${q}` : d.graded ? `Counts in the grade at ${DL.dwFmt(d.target_minutes)}${q}` : `Not in that day's grade${q}`;
+    const scoreLine =
+      trip && s.day >= trip
+        ? "Not graded while away"
+        : d.score != null
+          ? `Score ${Math.round(d.score)}${q}`
+          : d.graded
+            ? `Counts in the grade at ${DL.dwFmt(d.target_minutes)}${q}`
+            : `Not in that day's grade${q}`;
     const bar = DL.dwBar(d);
     body += `<div class="card dwsum"><div class="dwc-nums"><span class="dwc-v">${esc(DL.dwFmt(counted))}</span><span class="dwc-of">counted of ${esc(DL.dwFmt(d.target_minutes))}</span></div>
       <div class="dwbar" aria-hidden="true"><span class="progress candy c-grape"><i style="width:${Math.round(bar.p * 100)}%"></i></span><span class="dwmark" style="left:${(bar.target * 100).toFixed(1)}%"></span></div>
       <div class="sub">${esc(scoreLine)} · an A needs ${esc(DL.dwFmt(d.stretch_minutes))}</div></div>`;
     const list = [...(d.sessions || [])];
     if (d.active && !list.some((x) => x.id === d.active.id)) list.push(d.active);
-    if (!list.length) body += `<div class="card empty">${s.day === today ? "No sessions yet today." : "No sessions that day."}</div>`;
+    if (!list.length)
+      body += `<div class="card empty">${s.day === today ? "No sessions yet today." : "No sessions that day."}</div>`;
     else body += `<div class="card list dwlist">${list.map((x) => this._dwRow(x, d)).join("")}</div>`;
     const hint = `<p class="sub dwhint">A session counts once it reaches ${Number(d.minimum_session_minutes) || 15} minutes; one you haven't reflected on counts half.</p>`;
     const log = `<button class="btn" data-act="dw" data-action="log" data-day="${esc(s.day)}"><ha-icon icon="mdi:plus" aria-hidden="true"></ha-icon>Log a past session</button>`;
     // The page: Log a past session under the list (not a sticky bar), then the hint.
     if (paged) return body + `<div class="dwlogrow">${log}</div>` + hint;
-    return body + hint + `<div class="actions">${log}<button class="btn" data-act="close">Close</button></div>`;
+    return (
+      body + hint + `<div class="actions">${log}<button class="btn" data-act="close">Close</button></div>`
+    );
   }
 
   // One session in the day sheet: its time, length and intention; what it still needs (reflect,
@@ -1397,11 +1674,17 @@ export class DeepWorkMethods {
     } else {
       state = `<button class="dwrefl" data-act="dw" data-action="reflect" data-id="${esc(x.id)}" aria-label="Reflection: ${esc(DL.dwReflectLine(x))}. Edit it">${esc(DL.dwReflectLine(x))}<ha-icon icon="mdi:pencil" aria-hidden="true"></ha-icon></button>`;
     }
-    const src = DW_FOCUS_START.has(x.start_source) ? " · focus mode" : x.start_source === "manual" ? " · logged" : "";
+    const src = DW_FOCUS_START.has(x.start_source)
+      ? " · focus mode"
+      : x.start_source === "manual"
+        ? " · logged"
+        : "";
     const done = x.accomplished ? `<div class="sub dwdone">${esc(x.accomplished)}</div>` : "";
     // Items Sol couldn't add to Vikunja, with Retry.
     const nFailed = DL.dwItems(x).filter((it) => !it.done && it.task_state === "failed").length;
-    const failedLine = nFailed ? `<div class="sub dwfail">${nFailed} ${nFailed === 1 ? "item" : "items"} couldn't be added to Vikunja. <button class="link-inline" data-act="dw" data-action="tasks-retry" data-id="${esc(x.id)}">Retry</button></div>` : "";
+    const failedLine = nFailed
+      ? `<div class="sub dwfail">${nFailed} ${nFailed === 1 ? "item" : "items"} couldn't be added to Vikunja. <button class="link-inline" data-act="dw" data-action="tasks-retry" data-id="${esc(x.id)}">Retry</button></div>`
+      : "";
     // The session's list, each item ticked or not (read as "done" / "not done").
     const items = DL.dwItems(x);
     const what = items.length
@@ -1427,7 +1710,15 @@ export class DeepWorkMethods {
   _dwEditInit(s, x) {
     if (Array.isArray(s.items)) return;
     const own = x ? this._dwRows(x) : [];
-    s.items = own.length || !x ? own : DL.dwSplitItems(x.intention || "").map((text) => ({ key: dwRowKey(), text, source_task_id: null, done: false }));
+    s.items =
+      own.length || !x
+        ? own
+        : DL.dwSplitItems(x.intention || "").map((text) => ({
+            key: dwRowKey(),
+            text,
+            source_task_id: null,
+            done: false,
+          }));
     s.items0 = s.items.map((it) => `${it.id || ""}:${DL.dwItemClean(it.text)}`);
   }
 
@@ -1443,12 +1734,21 @@ export class DeepWorkMethods {
     // The page: the title and Save in the header; Delete at the very end, apart, in the danger
     // style (never in a sticky bar beside Save).
     const save = (label, title, aria) => {
-      if (paged) this._dwPageHead(s, title, { label: busy ? "Saving…" : label, submit: "dw-edit-form", disabled: busy, aria });
+      if (paged)
+        this._dwPageHead(s, title, {
+          label: busy ? "Saving…" : label,
+          submit: "dw-edit-form",
+          disabled: busy,
+          aria,
+        });
       return paged ? "" : null;
     };
-    const delFoot = (id) => `<div class="dwdanger"><button class="btn danger" type="button" data-act="dw" data-action="delete" data-id="${esc(id)}">Delete session</button></div>`;
-    const field = (name, label, value, extra = "") => `<label class="field"><span>${label}</span><input type="time" name="${name}" value="${esc(value)}" required ${extra}></label>`;
-    const intent = (value) => `<label class="field dwfield stack"><span>What it was for <small>Optional</small></span><input type="text" name="dw-int" maxlength="300" value="${esc(value || "")}" placeholder="One line" autocomplete="off"></label>`;
+    const delFoot = (id) =>
+      `<div class="dwdanger"><button class="btn danger" type="button" data-act="dw" data-action="delete" data-id="${esc(id)}">Delete session</button></div>`;
+    const field = (name, label, value, extra = "") =>
+      `<label class="field"><span>${label}</span><input type="time" name="${name}" value="${esc(value)}" required ${extra}></label>`;
+    const intent = (value) =>
+      `<label class="field dwfield stack"><span>What it was for <small>Optional</small></span><input type="text" name="dw-int" maxlength="300" value="${esc(value || "")}" placeholder="One line" autocomplete="off"></label>`;
     // The list editor, or the single line for a session that stays without a list.
     const listOrLine = (session) => {
       if (this._dwEditLegacy(s, session)) return intent(session?.intention);
@@ -1460,7 +1760,8 @@ export class DeepWorkMethods {
       const startWords = `${esc(DL.relativeDay(x.local_date, this._dwDay()?.current_day || DL.habitDay()).toLowerCase())} at ${esc(DL.dwAt(start))}${DL.dwWhat(x) ? `: ${esc(DL.dwWhat(x))}` : ""}`;
       // Quick ends above the clock (a tap sets it; Set still saves). Sol's own end bounds
       // them, except the 4 AM stop, which isn't a real end.
-      const target = Number(this._dwDayFor(x.local_date)?.target_minutes ?? this._dwDay()?.target_minutes) || 0;
+      const target =
+        Number(this._dwDayFor(x.local_date)?.target_minutes ?? this._dwDay()?.target_minutes) || 0;
       // A session Sol cut off at 4 AM gets no chip later than that cut-off (and none measured
       // from now: the next morning "1 h ago" would be hours after it).
       const now = new Date();
@@ -1475,9 +1776,26 @@ export class DeepWorkMethods {
       // start with seconds), else 90 minutes in (or now), as a guess. A chip picked earlier in this
       // sheet stays picked across a re-render.
       const atTarget = quick.find((c) => c.key === "target")?.hhmm;
-      const guess = s.endPick || (x.needs_end_time || s.earlier || !x.ended_at ? atTarget || DL.dwHhmm(new Date(Math.min(now.getTime(), cutoff ? Date.parse(cutoff) || Infinity : Infinity, start.getTime() + 90 * 60000))) : DL.dwHhmm(new Date(x.ended_at)));
-      const chips = quick.length ? `<div class="dwrecent dwends" role="group" aria-label="Quick end times">${quick.map((c) => `<button type="button" class="chip dwchip${s.endPick === c.hhmm ? " on" : ""}" aria-pressed="${s.endPick === c.hhmm}" data-act="dw" data-action="end-at" data-hhmm="${c.hhmm}" aria-label="${esc(c.label)}, ${esc(DL.dwAt(c.at))}"><span>${esc(c.label)}</span><small>${esc(chipAt(c))}</small></button>`).join("")}</div>` : "";
-      const text = x.needs_end_time ? `Started ${startWords}. It was left running, so Sol stopped it at 4 AM and it counts nothing until you set the real end.` : `Started ${startWords}. Set when you really stopped${s.stack?.[s.stack.length - 1]?.kind === "dw-reflect" && !x.reflected ? "; the reflection comes next" : ""}.`;
+      const guess =
+        s.endPick ||
+        (x.needs_end_time || s.earlier || !x.ended_at
+          ? atTarget ||
+            DL.dwHhmm(
+              new Date(
+                Math.min(
+                  now.getTime(),
+                  cutoff ? Date.parse(cutoff) || Infinity : Infinity,
+                  start.getTime() + 90 * 60000,
+                ),
+              ),
+            )
+          : DL.dwHhmm(new Date(x.ended_at)));
+      const chips = quick.length
+        ? `<div class="dwrecent dwends" role="group" aria-label="Quick end times">${quick.map((c) => `<button type="button" class="chip dwchip${s.endPick === c.hhmm ? " on" : ""}" aria-pressed="${s.endPick === c.hhmm}" data-act="dw" data-action="end-at" data-hhmm="${c.hhmm}" aria-label="${esc(c.label)}, ${esc(DL.dwAt(c.at))}"><span>${esc(c.label)}</span><small>${esc(chipAt(c))}</small></button>`).join("")}</div>`
+        : "";
+      const text = x.needs_end_time
+        ? `Started ${startWords}. It was left running, so Sol stopped it at 4 AM and it counts nothing until you set the real end.`
+        : `Started ${startWords}. Set when you really stopped${s.stack?.[s.stack.length - 1]?.kind === "dw-reflect" && !x.reflected ? "; the reflection comes next" : ""}.`;
       // Opened from the reflection: Back is "keep the time", Save returns to it; no Delete there.
       const fromReflect = s.stack?.[s.stack.length - 1]?.kind === "dw-reflect";
       if (paged) {
@@ -1494,8 +1812,14 @@ export class DeepWorkMethods {
       const isToday = s.day === today;
       // Ends now (or where a running session began, so the two don't overlap), an hour long, never
       // before the day's 4 AM (between 4 and 5 AM an hour back is the night before, which Sol refuses).
-      const runningFrom = isToday && this._dwDay()?.active ? Date.parse(this._dwDay().active.started_at) : Infinity;
-      const { start, end } = isToday ? DL.dwLogDefaults({ day: s.day, now: new Date(), runningFrom }) : { start: new Date(DL.dwOnDay(s.day, "11:00").getTime() - 60 * 60000), end: DL.dwOnDay(s.day, "11:00") };
+      const runningFrom =
+        isToday && this._dwDay()?.active ? Date.parse(this._dwDay().active.started_at) : Infinity;
+      const { start, end } = isToday
+        ? DL.dwLogDefaults({ day: s.day, now: new Date(), runningFrom })
+        : {
+            start: new Date(DL.dwOnDay(s.day, "11:00").getTime() - 60 * 60000),
+            end: DL.dwOnDay(s.day, "11:00"),
+          };
       const when = `<p>${isToday ? "Today" : esc(DL.relativeDay(s.day, today))}. Times before 4 AM belong to the night after.</p>`;
       const fields = `<div class="card">${field("dw-start", "Started", DL.dwHhmm(start))}${field("dw-end", "Ended", DL.dwHhmm(end))}${listOrLine(null)}</div>`;
       if (paged) {
@@ -1506,7 +1830,10 @@ export class DeepWorkMethods {
         <form id="dw-edit-form" data-form="dw-edit">${fields}
         <div class="actions"><button class="btn primary" type="submit" ${busy ? "disabled" : ""}>Log session</button>${cancelBtn}</div></form>`;
     }
-    const reflect = !x.running && x.reflected ? `<button class="btn" type="button" data-act="dw" data-action="reflect" data-id="${esc(x.id)}">Edit reflection</button>` : "";
+    const reflect =
+      !x.running && x.reflected
+        ? `<button class="btn" type="button" data-act="dw" data-action="reflect" data-id="${esc(x.id)}">Edit reflection</button>`
+        : "";
     const fieldsE = `<div class="card">${field("dw-start", "Started", DL.dwHhmm(x.started_at))}${x.running ? "" : field("dw-end", "Ended", DL.dwHhmm(x.ended_at))}${listOrLine(x)}</div>`;
     const meta = `<p>${esc(DL.dwRange(x))} · ${esc(DL.dwFmt(x.running ? DL.dwElapsed(x.started_at) : x.minutes))}${x.running ? " so far" : ""}</p>`;
     if (paged) {
@@ -1532,8 +1859,16 @@ export class DeepWorkMethods {
     const x = s.session || {};
     // A note kept from before the end-time view (the field itself is compared by _sheetDirty).
     if (s.note != null && s.note !== (x.accomplished || "")) return true;
-    const was = DL.dwItems(this._dwFind(s.id) || x).filter((it) => it.done && it.id).map((it) => String(it.id)).sort().join(",");
+    const was = DL.dwItems(this._dwFind(s.id) || x)
+      .filter((it) => it.done && it.id)
+      .map((it) => String(it.id))
+      .sort()
+      .join(",");
     if (Array.isArray(s.checked) && [...s.checked].sort().join(",") !== was) return true;
-    return (s.focus || null) !== (x.focus_rating || null) || (s.prod || null) !== (x.productivity_rating || null) || (s.met || null) !== (x.intention_met || null);
+    return (
+      (s.focus || null) !== (x.focus_rating || null) ||
+      (s.prod || null) !== (x.productivity_rating || null) ||
+      (s.met || null) !== (x.intention_met || null)
+    );
   }
 }

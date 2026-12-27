@@ -60,7 +60,8 @@ export const solLifeStats = {
     if (!mine.length) return { thin: "No graded day this week yet.", graded: 0 };
     const avg = (list) => {
       const sums = {};
-      for (const d of list) for (const [k, v] of Object.entries(this.dayPointsLost(d))) sums[k] = (sums[k] || 0) + v;
+      for (const d of list)
+        for (const [k, v] of Object.entries(this.dayPointsLost(d))) sums[k] = (sums[k] || 0) + v;
       return Object.fromEntries(Object.entries(sums).map(([k, v]) => [k, v / list.length]));
     };
     const a = avg(mine);
@@ -85,10 +86,12 @@ export const solLifeStats = {
   pointsLine(p) {
     if (!p || p.thin) return p?.thin || "";
     const top = p.rows.find((r) => r.key === p.top);
-    if (!top) return `Nothing cost points on the ${p.graded === 1 ? "graded day" : `${p.graded} graded days`}.`;
+    if (!top)
+      return `Nothing cost points on the ${p.graded === 1 ? "graded day" : `${p.graded} graded days`}.`;
     const pts = (x) => `${x} point${x === 1 ? "" : "s"}`;
     let line = `${top.label} cost the most: ${pts(top.lost)} a day`;
-    if (top.change == null) line += `, over ${p.graded === 1 ? "1 graded day" : `${p.graded} graded days`}. Last week had too few graded days to compare.`;
+    if (top.change == null)
+      line += `, over ${p.graded === 1 ? "1 graded day" : `${p.graded} graded days`}. Last week had too few graded days to compare.`;
     else if (Math.abs(top.change) < 1) line += ", about the same as last week.";
     else line += `, ${pts(Math.abs(top.change))} ${top.change < 0 ? "fewer" : "more"} than last week.`;
     return line;
@@ -119,7 +122,11 @@ export const solLifeStats = {
     }
     const MIN = 3;
     const r0 = (x) => Math.round(x);
-    const rows = grade.map((xs, i) => ({ wd: NAMES[i], mean: xs.length >= MIN ? r0(lsMean(xs)) : null, n: xs.length }));
+    const rows = grade.map((xs, i) => ({
+      wd: NAMES[i],
+      mean: xs.length >= MIN ? r0(lsMean(xs)) : null,
+      n: xs.length,
+    }));
     const counted = rows.filter((r) => r.mean != null);
     const ends = (list) => {
       if (list.length < 2) return null;
@@ -128,10 +135,21 @@ export const solLifeStats = {
       return hi.mean === lo.mean ? null : { high: hi, low: lo, spread: hi.mean - lo.mean };
     };
     const catRows = LS_CATS.map((c) => {
-      const list = cats[c.key].map((xs, i) => ({ wd: NAMES[i], mean: xs.length >= MIN ? r0(lsMean(xs)) : null, n: xs.length })).filter((x) => x.mean != null);
+      const list = cats[c.key]
+        .map((xs, i) => ({ wd: NAMES[i], mean: xs.length >= MIN ? r0(lsMean(xs)) : null, n: xs.length }))
+        .filter((x) => x.mean != null);
       return { key: c.key, label: c.label, ...(ends(list) || { thin: true }) };
     });
-    return { from, rows, grade: ends(counted), cats: catRows, thin: counted.length < 2 ? `Needs ${MIN} graded days on at least two weekdays in these ${weeks} weeks.` : null };
+    return {
+      from,
+      rows,
+      grade: ends(counted),
+      cats: catRows,
+      thin:
+        counted.length < 2
+          ? `Needs ${MIN} graded days on at least two weekdays in these ${weeks} weeks.`
+          : null,
+    };
   },
 
   // "Deep work runs highest on Tuesday (78, 5 days) and lowest on Saturday (41, 6 days)."
@@ -151,7 +169,8 @@ export const solLifeStats = {
   habitStrip(occurrences, today, weeks = 8) {
     const DONE = { completed: "done", minimum_completed: "min" };
     const byDay = new Map();
-    for (const o of occurrences || []) if (o?.local_date && o.status !== "canceled") byDay.set(o.local_date, o.status);
+    for (const o of occurrences || [])
+      if (o?.local_date && o.status !== "canceled") byDay.set(o.local_date, o.status);
     const first = lsAdd(this.weekStart(today), -7 * (weeks - 1));
     const cells = [];
     const wk = [];
@@ -168,7 +187,7 @@ export const solLifeStats = {
         else if (st === "skipped") c = "skip";
         else if (iso === today && st !== "missed") c = "open";
         else c = "missed";
-        if (c === "done" || c === "min") (kept += 1), (due += 1);
+        if (c === "done" || c === "min") ((kept += 1), (due += 1));
         else if (c === "missed") due += 1;
         cells.push({ day: iso, c });
       }
@@ -191,13 +210,27 @@ export const solLifeStats = {
       else if (st === "skipped" || (d === today && st !== "missed")) continue;
       else break;
     }
-    return { cells, weeks: wk, kept, due, rate: due ? Math.round((kept / due) * 100) : null, current, best, since: rows.length ? rows[0][0] : null };
+    return {
+      cells,
+      weeks: wk,
+      kept,
+      due,
+      rate: due ? Math.round((kept / due) * 100) : null,
+      current,
+      best,
+      since: rows.length ? rows[0][0] : null,
+    };
   },
 
   // Habits sorted for the page: the most due first, ties by name; habits with nothing due in the
   // strip last. `list`: [{ id, name, strip }].
   habitOrder(list) {
-    return [...list].sort((a, b) => (b.strip.due > 0) - (a.strip.due > 0) || (a.strip.rate ?? 101) - (b.strip.rate ?? 101) || a.name.localeCompare(b.name));
+    return [...list].sort(
+      (a, b) =>
+        (b.strip.due > 0) - (a.strip.due > 0) ||
+        (a.strip.rate ?? 101) - (b.strip.rate ?? 101) ||
+        a.name.localeCompare(b.name),
+    );
   },
 
   // ---- Month so far against the same days of last month (Progress → Grades) ----
@@ -215,7 +248,13 @@ export const solLifeStats = {
     const pick = (key) => {
       const seen = new Set();
       return (days || []).filter((x) => {
-        if (!lsFinal(x) || x.day.slice(0, 7) !== key || Number(x.day.slice(8, 10)) >= dayNo || seen.has(x.day)) return false;
+        if (
+          !lsFinal(x) ||
+          x.day.slice(0, 7) !== key ||
+          Number(x.day.slice(8, 10)) >= dayNo ||
+          seen.has(x.day)
+        )
+          return false;
         seen.add(x.day);
         return true;
       });
@@ -226,13 +265,26 @@ export const solLifeStats = {
     const mean = (xs) => Math.round(lsMean(xs.map((x) => Number(x.score))));
     const now = mean(a);
     const then = mean(b);
-    return { now, then, diff: now - then, n: a.length, prevN: b.length, through: dayNo - 1, prevMonth: d.toLocaleDateString("en-US", { month: "short" }), month: new Date(`${curKey}-01T12:00:00`).toLocaleDateString("en-US", { month: "short" }) };
+    return {
+      now,
+      then,
+      diff: now - then,
+      n: a.length,
+      prevN: b.length,
+      through: dayNo - 1,
+      prevMonth: d.toLocaleDateString("en-US", { month: "short" }),
+      month: new Date(`${curKey}-01T12:00:00`).toLocaleDateString("en-US", { month: "short" }),
+    };
   },
 
   monthToDateLine(m) {
     if (!m) return "";
-    const span = m.through === 1 ? "the 1st" : `the 1st to the ${m.through}${["th", "st", "nd", "rd"][(m.through % 100 >= 11 && m.through % 100 <= 13) || m.through % 10 > 3 ? 0 : m.through % 10]}`;
-    const vs = Math.abs(m.diff) < 2 ? "about the same as" : `${Math.abs(m.diff)} ${m.diff > 0 ? "above" : "below"}`;
+    const span =
+      m.through === 1
+        ? "the 1st"
+        : `the 1st to the ${m.through}${["th", "st", "nd", "rd"][(m.through % 100 >= 11 && m.through % 100 <= 13) || m.through % 10 > 3 ? 0 : m.through % 10]}`;
+    const vs =
+      Math.abs(m.diff) < 2 ? "about the same as" : `${Math.abs(m.diff)} ${m.diff > 0 ? "above" : "below"}`;
     return `${m.month} ${span}: ${m.now} average (${m.n} graded days), ${vs} ${m.prevMonth}'s same days (${m.then}, ${m.prevN} days)`;
   },
 
@@ -270,7 +322,8 @@ export const solLifeStats = {
       const cur = ws[weeks - 1];
       const latest = cur.value != null ? cur : ws[weeks - 2]?.value != null ? ws[weeks - 2] : null;
       const row = { key: c.key, label: c.label, weeks: ws, median, medianWeeks: past.length, latest };
-      if (median == null) row.thin = past.length ? `usual after 3 weeks (${past.length} so far)` : "Not graded in these weeks";
+      if (median == null)
+        row.thin = past.length ? `usual after 3 weeks (${past.length} so far)` : "Not graded in these weeks";
       else if (latest) row.diff = latest.value - median;
       return row;
     });
@@ -311,7 +364,10 @@ export const solLifeStats = {
 
   // The middle value (the mean of the two middle ones for an even count); null for none.
   median(xs) {
-    const v = (xs || []).filter((x) => x != null && Number.isFinite(Number(x))).map(Number).sort((a, b) => a - b);
+    const v = (xs || [])
+      .filter((x) => x != null && Number.isFinite(Number(x)))
+      .map(Number)
+      .sort((a, b) => a - b);
     if (!v.length) return null;
     const mid = Math.floor(v.length / 2);
     return v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2;
@@ -329,11 +385,28 @@ export const solLifeStats = {
     const today = range?.current_day || range?.end || "";
     const days = (range?.days || []).filter((d) => d.day <= today);
     const minLen = Number(range?.minimum_session_minutes) || 15;
-    const sessions = (range?.sessions || []).filter((x) => !x.running && !x.needs_end_time && Number(x.minutes) >= minLen);
+    const sessions = (range?.sessions || []).filter(
+      (x) => !x.running && !x.needs_end_time && Number(x.minutes) >= minLen,
+    );
     const weeks = new Map();
     const wk = (iso) => {
       const k = this.weekStart(iso);
-      if (!weeks.has(k)) weeks.set(k, { start: k, counted: 0, raw: 0, target: 0, days: 0, onTarget: 0, sessions: 0, qMin: 0, focus: 0, prod: 0, met: 0, reflected: 0, current: k === this.weekStart(today) });
+      if (!weeks.has(k))
+        weeks.set(k, {
+          start: k,
+          counted: 0,
+          raw: 0,
+          target: 0,
+          days: 0,
+          onTarget: 0,
+          sessions: 0,
+          qMin: 0,
+          focus: 0,
+          prod: 0,
+          met: 0,
+          reflected: 0,
+          current: k === this.weekStart(today),
+        });
       return weeks.get(k);
     };
     for (const d of days) {
@@ -342,7 +415,8 @@ export const solLifeStats = {
       w.raw += Number(d.minutes) || 0;
       w.target += Number(d.target_minutes) || 0;
       w.days += 1;
-      if (Number(d.target_minutes) > 0 && Number(d.counted_minutes) >= Number(d.target_minutes)) w.onTarget += 1;
+      if (Number(d.target_minutes) > 0 && Number(d.counted_minutes) >= Number(d.target_minutes))
+        w.onTarget += 1;
     }
     // The Habit API's own intention credit for each session (the grade's: yes 1, partly
     // 0.7, no 0.3, a checklist 0.3 + 0.7 x the share ticked). An older API without it: the
@@ -367,21 +441,23 @@ export const solLifeStats = {
         w.reflected += 1;
       }
     }
-    const list = [...weeks.values()].sort((a, b) => a.start.localeCompare(b.start)).map((w) => ({
-      start: w.start,
-      current: w.current,
-      days: w.days,
-      counted: Math.round(w.counted),
-      waiting: Math.max(0, Math.round(w.raw - w.counted)),
-      target: Math.round(w.target),
-      onTarget: w.onTarget,
-      sessions: w.sessions,
-      reflected: w.reflected,
-      qMin: w.qMin,
-      focus: w.qMin ? Math.round((w.focus / w.qMin) * 10) / 10 : null,
-      prod: w.qMin ? Math.round((w.prod / w.qMin) * 10) / 10 : null,
-      met: w.qMin ? Math.round((w.met / w.qMin) * 100) : null,
-    }));
+    const list = [...weeks.values()]
+      .sort((a, b) => a.start.localeCompare(b.start))
+      .map((w) => ({
+        start: w.start,
+        current: w.current,
+        days: w.days,
+        counted: Math.round(w.counted),
+        waiting: Math.max(0, Math.round(w.raw - w.counted)),
+        target: Math.round(w.target),
+        onTarget: w.onTarget,
+        sessions: w.sessions,
+        reflected: w.reflected,
+        qMin: w.qMin,
+        focus: w.qMin ? Math.round((w.focus / w.qMin) * 10) / 10 : null,
+        prod: w.qMin ? Math.round((w.prod / w.qMin) * 10) / 10 : null,
+        met: w.qMin ? Math.round((w.met / w.qMin) * 100) : null,
+      }));
     const past = list.filter((w) => !w.current && w.days === 7);
     const usual = past.length >= 2 ? Math.round(this.median(past.map((w) => w.counted))) : null;
     const bins = Array.from({ length: 12 }, (_, i) => ({ from: i * 2, n: 0, minutes: 0 }));
@@ -405,15 +481,21 @@ export const solLifeStats = {
       peak: peak && peak.n ? peak : null,
       medianSession: this.median(sessions.map((x) => Number(x.minutes))),
       sessions: sessions.length,
-      reflectedShare: sessions.length ? Math.round((sessions.filter((x) => x.reflected).length / sessions.length) * 100) : null,
+      reflectedShare: sessions.length
+        ? Math.round((sessions.filter((x) => x.reflected).length / sessions.length) * 100)
+        : null,
       totalCounted,
       daysWorked: days.filter((d) => Number(d.minutes) > 0).length,
       daysTotal: days.length,
       metRule: oldRule ? "old" : "grade",
-      longest: longest ? { minutes: Number(longest.minutes), day: longest.local_date, intention: longest.intention || null } : null,
-      best: best && best.counted > 0 ? { start: best.start, counted: best.counted, current: best.current } : null,
+      longest: longest
+        ? { minutes: Number(longest.minutes), day: longest.local_date, intention: longest.intention || null }
+        : null,
+      best:
+        best && best.counted > 0 ? { start: best.start, counted: best.counted, current: best.current } : null,
     };
-    if (sessions.length < 3) out.thin = `Trends need 3 sessions of ${minLen} minutes or more in these weeks; ${sessions.length === 0 ? "there are none yet" : `there ${sessions.length === 1 ? "is 1" : `are ${sessions.length}`} so far`}.`;
+    if (sessions.length < 3)
+      out.thin = `Trends need 3 sessions of ${minLen} minutes or more in these weeks; ${sessions.length === 0 ? "there are none yet" : `there ${sessions.length === 1 ? "is 1" : `are ${sessions.length}`} so far`}.`;
     return out;
   },
 
@@ -426,8 +508,16 @@ export const solLifeStats = {
     const recent = all.slice(-4).filter((w) => w.focus != null);
     const before = all.slice(-8, -4).filter((w) => w.focus != null);
     if (!ws.length || !recent.length || !before.length) return null;
-    const avg = (xs, k) => Math.round((xs.reduce((s, w) => s + w[k] * w.qMin, 0) / xs.reduce((s, w) => s + w.qMin, 0)) * 10) / 10;
-    return { focus: avg(recent, "focus"), focusBefore: avg(before, "focus"), prod: avg(recent, "prod"), prodBefore: avg(before, "prod"), n: recent.reduce((s, w) => s + w.reflected, 0), nBefore: before.reduce((s, w) => s + w.reflected, 0) };
+    const avg = (xs, k) =>
+      Math.round((xs.reduce((s, w) => s + w[k] * w.qMin, 0) / xs.reduce((s, w) => s + w.qMin, 0)) * 10) / 10;
+    return {
+      focus: avg(recent, "focus"),
+      focusBefore: avg(before, "focus"),
+      prod: avg(recent, "prod"),
+      prodBefore: avg(before, "prod"),
+      n: recent.reduce((s, w) => s + w.reflected, 0),
+      nBefore: before.reduce((s, w) => s + w.reflected, 0),
+    };
   },
 
   // ---- Getting up (Progress → Week) ----
@@ -437,22 +527,70 @@ export const solLifeStats = {
   // say "logged later" or "not recorded". On time uses the grade's grace (10 min), labelled.
   wakeWeek(wake, today = null) {
     const days = Array.isArray(wake?.days) ? wake.days : [];
-    const grace = Number.isFinite(Number(wake?.on_time_grace_minutes)) ? Number(wake.on_time_grace_minutes) : 10;
+    const grace = Number.isFinite(Number(wake?.on_time_grace_minutes))
+      ? Number(wake.on_time_grace_minutes)
+      : 10;
     // An older backend has no `measured`: fall back to the same rule on the client.
     const live = new Set(["button", "home_assistant", "automation"]);
     const isMeasured = (x) =>
-      x.measured != null ? Boolean(x.measured) : x.got_up_at != null && x.minutes_after_planned != null && (live.has(x.got_up_source) || x.minutes_after_planned <= 120);
+      x.measured != null
+        ? Boolean(x.measured)
+        : x.got_up_at != null &&
+          x.minutes_after_planned != null &&
+          (live.has(x.got_up_source) || x.minutes_after_planned <= 120);
     const rows = days.map((x) => {
       const after = x.minutes_after_planned;
-      if (x.got_up_at == null || after == null) return { day: x.wake_date, planned: x.planned_time, kind: "none", label: !x.planned_time ? "no alarm" : x.wake_date === today ? "not yet" : "not recorded" };
-      if (!isMeasured(x)) return { day: x.wake_date, planned: x.planned_time, kind: "later", label: "logged later", at: x.got_up_at };
-      const label = after < -grace ? `${-after} min early` : after <= grace ? "on time" : after >= 60 ? `${Math.floor(after / 60)} h ${after % 60} min late` : `${after} min late`;
-      return { day: x.wake_date, planned: x.planned_time, kind: after <= grace ? "on" : "late", label, at: x.got_up_at, after };
+      if (x.got_up_at == null || after == null)
+        return {
+          day: x.wake_date,
+          planned: x.planned_time,
+          kind: "none",
+          label: !x.planned_time ? "no alarm" : x.wake_date === today ? "not yet" : "not recorded",
+        };
+      if (!isMeasured(x))
+        return {
+          day: x.wake_date,
+          planned: x.planned_time,
+          kind: "later",
+          label: "logged later",
+          at: x.got_up_at,
+        };
+      const label =
+        after < -grace
+          ? `${-after} min early`
+          : after <= grace
+            ? "on time"
+            : after >= 60
+              ? `${Math.floor(after / 60)} h ${after % 60} min late`
+              : `${after} min late`;
+      return {
+        day: x.wake_date,
+        planned: x.planned_time,
+        kind: after <= grace ? "on" : "late",
+        label,
+        at: x.got_up_at,
+        after,
+      };
     });
-    const measured = wake?.measured_mornings != null ? Number(wake.measured_mornings) : rows.filter((r) => r.kind === "on" || r.kind === "late").length;
-    const planned = wake?.planned_mornings != null ? Number(wake.planned_mornings) : days.filter((x) => x.planned_time).length;
+    const measured =
+      wake?.measured_mornings != null
+        ? Number(wake.measured_mornings)
+        : rows.filter((r) => r.kind === "on" || r.kind === "late").length;
+    const planned =
+      wake?.planned_mornings != null
+        ? Number(wake.planned_mornings)
+        : days.filter((x) => x.planned_time).length;
     // Never an average from an older backend that averaged every check-off.
     const average = measured > 0 && wake?.measured_mornings != null ? wake.average_got_up || null : null;
-    return { rows, measured, planned, average, grace, coverage: planned ? `${measured} of ${planned} morning${planned === 1 ? "" : "s"} measured` : "no alarm mornings yet" };
+    return {
+      rows,
+      measured,
+      planned,
+      average,
+      grace,
+      coverage: planned
+        ? `${measured} of ${planned} morning${planned === 1 ? "" : "s"} measured`
+        : "no alarm mornings yet",
+    };
   },
 };

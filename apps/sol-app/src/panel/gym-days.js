@@ -22,10 +22,26 @@ export class GymDaysMethods {
     if (!g) return;
     const draft = [...(g.day_types || [])]
       .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
-      .map((d) => ({ id: d.id, name: d.name, in_rotation: d.in_rotation !== false, focus: (d.focus || []).map((f) => ({ area: f.area, exercises: f.exercises })) }));
+      .map((d) => ({
+        id: d.id,
+        name: d.name,
+        in_rotation: d.in_rotation !== false,
+        focus: (d.focus || []).map((f) => ({ area: f.area, exercises: f.exercises })),
+      }));
     // A page: "‹ Gym · Edit days · Save". Save is the form's submit, off until
     // something changed; Back with changes asks first (_sheetDirty reads s.dirty).
-    this._openSheet({ kind: "gym-days", draft, ownDraft: true, ask: null, dirty: false, page: { back: "Gym", title: "Edit days", action: { label: "Save", submit: "gy-days-form", disabled: true } } });
+    this._openSheet({
+      kind: "gym-days",
+      draft,
+      ownDraft: true,
+      ask: null,
+      dirty: false,
+      page: {
+        back: "Gym",
+        title: "Edit days",
+        action: { label: "Save", submit: "gy-days-form", disabled: true },
+      },
+    });
   }
 
   _gymDaysSheet(s) {
@@ -37,15 +53,19 @@ export class GymDaysMethods {
       .map((d, i) => {
         const used = new Set(d.focus.map((f) => f.area));
         const focus = d.focus
-          .map((f, j) => `<div class="gy-frow"><span class="gy-fname">${esc(L.gymName(f.area))}</span><div class="gy-fstep" role="group" aria-label="${esc(`${L.gymName(f.area)} exercises`)}"><button type="button" class="gy-sb" data-act="gym" data-action="dd-f" data-i="${i}" data-j="${j}" data-d="-1" aria-label="${esc(`${L.gymName(f.area)}: one fewer${f.exercises === 1 ? ", removes it" : ""}`)}">${GY.icon(f.exercises === 1 ? "mdi:close" : "mdi:minus")}</button><b aria-live="polite">${f.exercises}</b><button type="button" class="gy-sb" data-act="gym" data-action="dd-f" data-i="${i}" data-j="${j}" data-d="1" aria-label="${esc(`${L.gymName(f.area)}: one more${f.exercises >= GYM_DAY_LIMITS.perArea ? ", at the most" : ""}`)}"${f.exercises >= GYM_DAY_LIMITS.perArea ? " disabled" : ""}>${GY.icon("mdi:plus")}</button></div></div>`)
+          .map(
+            (f, j) =>
+              `<div class="gy-frow"><span class="gy-fname">${esc(L.gymName(f.area))}</span><div class="gy-fstep" role="group" aria-label="${esc(`${L.gymName(f.area)} exercises`)}"><button type="button" class="gy-sb" data-act="gym" data-action="dd-f" data-i="${i}" data-j="${j}" data-d="-1" aria-label="${esc(`${L.gymName(f.area)}: one fewer${f.exercises === 1 ? ", removes it" : ""}`)}">${GY.icon(f.exercises === 1 ? "mdi:close" : "mdi:minus")}</button><b aria-live="polite">${f.exercises}</b><button type="button" class="gy-sb" data-act="gym" data-action="dd-f" data-i="${i}" data-j="${j}" data-d="1" aria-label="${esc(`${L.gymName(f.area)}: one more${f.exercises >= GYM_DAY_LIMITS.perArea ? ", at the most" : ""}`)}"${f.exercises >= GYM_DAY_LIMITS.perArea ? " disabled" : ""}>${GY.icon("mdi:plus")}</button></div></div>`,
+          )
           .join("");
         const free = all.filter((a) => !used.has(a));
         const add = free.length
           ? `<label class="gy-fadd"><span class="sr">Add an area to ${esc(d.name || "this day")}</span><select name="gymday-add-${i}" data-i="${i}"><option value="">+ Add an area</option>${free.map((a) => `<option value="${a}">${esc(L.gymName(a))}</option>`).join("")}</select></label>`
           : "";
-        const ask = s.ask === i
-          ? `<div class="gy-ask" role="group" aria-label="Remove ${esc(d.name)}?"><span>Remove ${esc(d.name || "this day")}? Past workouts keep it.</span><button type="button" class="btn small danger" data-act="gym" data-action="dd-rm-yes" data-i="${i}">Remove</button><button type="button" class="btn small" data-act="gym" data-action="dd-rm-no">Keep</button></div>`
-          : "";
+        const ask =
+          s.ask === i
+            ? `<div class="gy-ask" role="group" aria-label="Remove ${esc(d.name)}?"><span>Remove ${esc(d.name || "this day")}? Past workouts keep it.</span><button type="button" class="btn small danger" data-act="gym" data-action="dd-rm-yes" data-i="${i}">Remove</button><button type="button" class="btn small" data-act="gym" data-action="dd-rm-no">Keep</button></div>`
+            : "";
         return `<div class="card gy-dd${d.in_rotation ? "" : " out"}">
           <div class="gy-ddhead"><span class="gy-ddn" aria-hidden="true">${d.in_rotation ? s.draft.slice(0, i + 1).filter((x) => x.in_rotation).length : "–"}</span>
             <label class="gy-ddname"><span class="sr">Day ${i + 1} name</span><input name="gymday-name-${i}" data-i="${i}" type="text" maxlength="${GYM_DAY_LIMITS.name}" value="${esc(d.name)}" placeholder="Day name" autocomplete="off"></label>
@@ -61,12 +81,16 @@ export class GymDaysMethods {
       s.page.action.disabled = !s.dirty || busy;
       // Back lands on Plan → Gym (a plain close when that is the screen under the page).
       const onGym = this._tab === "plan" && this._planView === "gym";
-      s.page.onBack = onGym ? null : () => {
-        this._closeSheet({ dismissed: true });
-        this._planGo("gym");
-      };
+      s.page.onBack = onGym
+        ? null
+        : () => {
+            this._closeSheet({ dismissed: true });
+            this._planGo("gym");
+          };
     }
-    const foot = paged ? "" : `<div class="actions"><button class="btn primary" type="submit"${busy ? " disabled" : ""}>Save days</button><button class="btn" type="button" data-act="close">Cancel</button></div>`;
+    const foot = paged
+      ? ""
+      : `<div class="actions"><button class="btn primary" type="submit"${busy ? " disabled" : ""}>Save days</button><button class="btn" type="button" data-act="close">Cancel</button></div>`;
     return `<form id="gy-days-form" data-form="gym-days" autocomplete="off">${paged ? "" : `<h3 id="sheet-title">Edit days</h3>`}<p>The rotation runs top to bottom, then starts over. A day names the areas to hit and how many exercises for each; you pick the lifts each time.</p>
       <div class="gy-ddlist">${days}</div>
       ${n >= GYM_DAY_LIMITS.days ? `<p class="gy-key">${GYM_DAY_LIMITS.days} days is the most a rotation can have.</p>` : `<button type="button" class="gy-slot any gy-ddadd" data-act="gym" data-action="dd-add"><span class="gy-slotadd">${GY.icon("mdi:plus")}Add a day</span></button>`}
@@ -93,7 +117,11 @@ export class GymDaysMethods {
         this._haptic("selection");
         done();
         // Focus follows the moved day's button, so VoiceOver and a keyboard keep their place.
-        requestAnimationFrame(() => this.shadowRoot.querySelector(`#sheet [data-action="dd-move"][data-i="${j}"][data-d="${d.d}"]:not([disabled])`)?.focus({ preventScroll: true }));
+        requestAnimationFrame(() =>
+          this.shadowRoot
+            .querySelector(`#sheet [data-action="dd-move"][data-i="${j}"][data-d="${d.d}"]:not([disabled])`)
+            ?.focus({ preventScroll: true }),
+        );
         return true;
       }
       case "dd-f": {
@@ -162,27 +190,39 @@ export class GymDaysMethods {
   _gymSaveDays() {
     const s = this._sheet;
     if (s?.kind !== "gym-days") return;
-    const list = s.draft.map((d) => ({ ...(d.id ? { id: d.id } : {}), name: String(d.name || "").trim(), in_rotation: Boolean(d.in_rotation), focus: d.focus.filter((f) => f.exercises > 0) }));
+    const list = s.draft.map((d) => ({
+      ...(d.id ? { id: d.id } : {}),
+      name: String(d.name || "").trim(),
+      in_rotation: Boolean(d.in_rotation),
+      focus: d.focus.filter((f) => f.exercises > 0),
+    }));
     if (list.some((d) => !d.name)) return this._showToast("Every day needs a name.");
-    if (list.some((d) => d.name.length > GYM_DAY_LIMITS.name)) return this._showToast(`Day names go up to ${GYM_DAY_LIMITS.name} characters.`);
-    if (list.length > GYM_DAY_LIMITS.days) return this._showToast(`A rotation has at most ${GYM_DAY_LIMITS.days} days.`);
-    if (list.some((d) => new Set(d.focus.map((f) => f.area)).size !== d.focus.length)) return this._showToast("Each area can be in a day once.");
+    if (list.some((d) => d.name.length > GYM_DAY_LIMITS.name))
+      return this._showToast(`Day names go up to ${GYM_DAY_LIMITS.name} characters.`);
+    if (list.length > GYM_DAY_LIMITS.days)
+      return this._showToast(`A rotation has at most ${GYM_DAY_LIMITS.days} days.`);
+    if (list.some((d) => new Set(d.focus.map((f) => f.area)).size !== d.focus.length))
+      return this._showToast("Each area can be in a day once.");
     if (!list.some((d) => d.in_rotation)) return this._showToast("Keep at least one day in the rotation.");
-    return this._gymWrite("gym-days", { type: "sol_habits/gym_day_types_save", day_types: list }, {
-      failText: "Couldn't save the days.",
-      haptic: "success",
-      onResult: (days) => {
-        const g = this._gymS?.data;
-        if (g && Array.isArray(days)) g.day_types = days;
-        s.dirty = false;
-        // The user's own reorder: the start cards follow it now (gym.js _gymStartOrder).
-        this._gymDaysRev = (this._gymDaysRev || 0) + 1;
-        if (this._sheet === s) this._closeSheet();
-        this._showToast("Days saved");
-        // The next day in the rotation may have changed.
-        this._gymLoad();
+    return this._gymWrite(
+      "gym-days",
+      { type: "sol_habits/gym_day_types_save", day_types: list },
+      {
+        failText: "Couldn't save the days.",
+        haptic: "success",
+        onResult: (days) => {
+          const g = this._gymS?.data;
+          if (g && Array.isArray(days)) g.day_types = days;
+          s.dirty = false;
+          // The user's own reorder: the start cards follow it now (gym.js _gymStartOrder).
+          this._gymDaysRev = (this._gymDaysRev || 0) + 1;
+          if (this._sheet === s) this._closeSheet();
+          this._showToast("Days saved");
+          // The next day in the rotation may have changed.
+          this._gymLoad();
+        },
       },
-    });
+    );
   }
 
   // Closing Edit days with changes: "Discard changes?" (the confirm sheet; Keep editing goes back
@@ -191,7 +231,15 @@ export class GymDaysMethods {
     const s = this._sheet;
     if (s?.kind !== "gym-days") return false;
     this._haptic("warning");
-    this._openSheet({ kind: "confirm", prev: s, title: "Discard changes?", body: "Your changes to the days aren't saved.", confirm: "Discard changes", cancel: "Keep editing", onConfirm: () => {} });
+    this._openSheet({
+      kind: "confirm",
+      prev: s,
+      title: "Discard changes?",
+      body: "Your changes to the days aren't saved.",
+      confirm: "Discard changes",
+      cancel: "Keep editing",
+      onConfirm: () => {},
+    });
     return true;
   }
 }

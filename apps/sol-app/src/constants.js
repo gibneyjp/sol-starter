@@ -62,7 +62,9 @@ export const DEFAULT_CONFIG = {
   fiber_goal: 30,
   // Thermometers. `name` matches a room's name to show it in that room's header. One named "Bed…"
   // is the one on Today and in Last night; one named "Outside" is read out in the morning.
-  climate: [{ name: "Bedroom", temperature: "sensor.bedroom_temperature", humidity: "sensor.bedroom_humidity" }],
+  climate: [
+    { name: "Bedroom", temperature: "sensor.bedroom_temperature", humidity: "sensor.bedroom_humidity" },
+  ],
   // Home's row of scene chips: { name, entity, icon, when } with a script or scene. `when` ("morning"
   // or "evening") moves it to the front at that time of day. { mode: "<entity>" } shows an entry of
   // `modes` as a chip.
@@ -113,9 +115,17 @@ export const DEFAULT_CONFIG = {
     dismiss_step: "Get out of bed",
     // The sliders on the Wake page.
     settings: [
-      { entity: "input_number.sol_wake_sunrise_minutes", name: "Sunrise length", note: "How long the light takes to rise before the wake time." },
+      {
+        entity: "input_number.sol_wake_sunrise_minutes",
+        name: "Sunrise length",
+        note: "How long the light takes to rise before the wake time.",
+      },
       { entity: "input_number.sol_wake_sunrise_brightness", name: "Brightness at wake time" },
-      { entity: "input_number.sol_wake_color_temp_kelvin", name: "Light warmth", note: "Lower is warmer and more orange." },
+      {
+        entity: "input_number.sol_wake_color_temp_kelvin",
+        name: "Light warmth",
+        note: "Lower is warmer and more orange.",
+      },
       { entity: "input_number.sol_wake_snooze_minutes", name: "Snooze length" },
     ],
   },
@@ -129,11 +139,22 @@ export const DEFAULT_CONFIG = {
   // readonly }. `action` is a script to run instead of switching the entity. A binary_sensor with
   // "door" in its id also counts its openings in Last night.
   modes: [
-    { entity: "input_boolean.sol_focus", name: "Focus mode", icon: "mdi:target", action: "script.sol_focus_toggle", sheet: "focus" },
+    {
+      entity: "input_boolean.sol_focus",
+      name: "Focus mode",
+      icon: "mdi:target",
+      action: "script.sol_focus_toggle",
+      sheet: "focus",
+    },
   ],
   // Focus sessions (packages/sol_app.yaml): the timer that ends them and the script that starts one.
   // Without `start`, focus mode is a plain switch.
-  focus: { mode: "input_boolean.sol_focus", timer: "timer.sol_focus", start: "script.sol_focus_session", minutes: [25, 50, 90] },
+  focus: {
+    mode: "input_boolean.sol_focus",
+    timer: "timer.sol_focus",
+    start: "script.sol_focus_session",
+    minutes: [25, 50, 90],
+  },
   // Set by Done for tonight; the morning's Last night card starts from it.
   bedtime: "input_datetime.sol_bedtime",
   // Hours of sleep to aim for; Today's evening card shows the bedtime this gives before the alarm.
@@ -215,19 +236,46 @@ export const DOMAIN_ICONS = {
 };
 export const DOMAIN_ICON_DEFAULT = "mdi:help-circle-outline";
 
-export const TOGGLE_DOMAINS = new Set(["light", "switch", "fan", "input_boolean", "cover", "media_player", "climate"]);
+export const TOGGLE_DOMAINS = new Set([
+  "light",
+  "switch",
+  "fan",
+  "input_boolean",
+  "cover",
+  "media_player",
+  "climate",
+]);
 export const DONE_STATUSES = new Set(["completed", "minimum_completed"]);
 // "missed" stays open: Sol Habits still counts a missed habit if it is done later the same day.
 export const CLOSED_STATUSES = new Set(["completed", "minimum_completed", "skipped", "canceled"]);
 export const MEALS = ["breakfast", "lunch", "dinner", "snacks"];
 // Deep work: the reflection scales' anchors, kept word for word.
 // Index 0 is the rating 1.
-export const DW_FOCUS = ["Distracted most of the time", "Often pulled away", "Solid, normal focus", "Locked in, a few slips", "Best focus this month"];
-export const DW_PRODUCTIVITY = ["Got almost nothing done", "Less than planned", "A normal session's output", "More than usual", "One of my most productive sessions"];
-export const DW_MET = [["yes", "Yes"], ["partly", "Partly"], ["no", "No"]];
+export const DW_FOCUS = [
+  "Distracted most of the time",
+  "Often pulled away",
+  "Solid, normal focus",
+  "Locked in, a few slips",
+  "Best focus this month",
+];
+export const DW_PRODUCTIVITY = [
+  "Got almost nothing done",
+  "Less than planned",
+  "A normal session's output",
+  "More than usual",
+  "One of my most productive sessions",
+];
+export const DW_MET = [
+  ["yes", "Yes"],
+  ["partly", "Partly"],
+  ["no", "No"],
+];
 
 export const esc = (value) =>
-  String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  String(value ?? "").replace(
+    /[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+  );
 
 export const num = (value) => {
   const n = Number(value);

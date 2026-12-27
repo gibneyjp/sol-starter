@@ -23,7 +23,10 @@ globalThis.customElements = { get: () => undefined, define: () => {} };
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../..");
-const file = process.argv[2] && !process.argv[2].startsWith("-") ? process.argv[2] : resolve(root, "homeassistant/www/sol-app.js");
+const file =
+  process.argv[2] && !process.argv[2].startsWith("-")
+    ? process.argv[2]
+    : resolve(root, "homeassistant/www/sol-app.js");
 const { solAppLogic: L } = await import(pathToFileURL(file).href);
 const contract = JSON.parse(readFileSync(resolve(here, "habit-action-contract.json"), "utf8"));
 const now = new Date(contract.now);
@@ -36,7 +39,11 @@ for (const c of contract.accepted) {
   assert.equal(got.at.getTime(), Date.parse(c.occurred_at));
 }
 for (const c of contract.refused) {
-  assert.equal(L.backdateTime(c.day, c.clock, now).error, "That time hasn't come yet.", `${c.day} ${c.clock}`);
+  assert.equal(
+    L.backdateTime(c.day, c.clock, now).error,
+    "That time hasn't come yet.",
+    `${c.day} ${c.clock}`,
+  );
 }
 assert.ok(L.backdateTime("2026-12-10", "", now).error);
 assert.ok(L.backdateTime("2026-12-10", "25:00", now).error);
@@ -51,19 +58,31 @@ assert.deepEqual(Object.keys(plain).sort(), contract.app_sends);
 const late = L.habitActionMessage("h", "o", "complete", "key-12345678", contract.accepted[0].occurred_at);
 assert.deepEqual(Object.keys(late).sort(), [...contract.app_sends, contract.backdate_adds].sort());
 assert.equal(late.occurred_at, contract.accepted[0].occurred_at);
-for (const k of Object.keys(late)) assert.ok(contract.keys.includes(k), `app sends ${k}, not in the contract`);
+for (const k of Object.keys(late))
+  assert.ok(contract.keys.includes(k), `app sends ${k}, not in the contract`);
 // The option is offered only when the feature is announced.
 const bundle = readFileSync(file, "utf8");
-assert.ok(bundle.includes(`.includes("${contract.feature}")`), "the app checks habit_day.features for the feature");
+assert.ok(
+  bundle.includes(`.includes("${contract.feature}")`),
+  "the app checks habit_day.features for the feature",
+);
 
 // ---- 3. The integration ------------------------------------------------------------------------
 const ws = readFileSync(resolve(root, "homeassistant/custom_components/sol_habits/websocket.py"), "utf8");
-const schema = [...ws.matchAll(/websocket_command\(\s*\{([\s\S]*?)\}\s*\)\s*\n/g)].map((m) => m[1]).find((s) => s.includes('f"{DOMAIN}/action"'));
+const schema = [...ws.matchAll(/websocket_command\(\s*\{([\s\S]*?)\}\s*\)\s*\n/g)]
+  .map((m) => m[1])
+  .find((s) => s.includes('f"{DOMAIN}/action"'));
 assert.ok(schema, "websocket.py has the sol_habits/action schema");
 const wsKeys = [...schema.matchAll(/vol\.(?:Required|Optional)\("([a-z_]+)"/g)].map((x) => x[1]).sort();
 assert.deepEqual(wsKeys, contract.keys);
 assert.match(ws, new RegExp(`HABIT_FEATURES = \\(([^)]*"${contract.feature}"[^)]*)\\)`));
-const client = readFileSync(resolve(root, "homeassistant/custom_components/sol_habits/api_client.py"), "utf8");
-assert.ok(client.includes(`"source": "${contract.backdated_source}" if occurred_at else "home_assistant"`), "a backdated check-off is sent as dashboard");
+const client = readFileSync(
+  resolve(root, "homeassistant/custom_components/sol_habits/api_client.py"),
+  "utf8",
+);
+assert.ok(
+  client.includes(`"source": "${contract.backdated_source}" if occurred_at else "home_assistant"`),
+  "a backdated check-off is sent as dashboard",
+);
 
 console.log("habit action contract: ok");

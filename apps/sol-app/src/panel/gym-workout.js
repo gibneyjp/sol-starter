@@ -38,11 +38,26 @@ const GYM_PICKS_KEY = "sol-app:gym-picks";
 const GYM_DONE_KEY = "sol-app:gym-done";
 // Numbers to beat: a mark's icon, its name (the summary's spoken mark) and the words a set
 // chip's spoken label adds ("Set 2: 180 pounds for 6, beat last time's 175 pounds for 6. Edit").
-const GYM_BEAT_ICON = { trophy: "mdi:trophy", up: "mdi:arrow-up-bold", same: "mdi:equal", down: "mdi:arrow-down-bold" };
-const GYM_BEAT_NAME = { trophy: "New best", up: "Beat last time", same: "Same as last time", down: "Below last time" };
+const GYM_BEAT_ICON = {
+  trophy: "mdi:trophy",
+  up: "mdi:arrow-up-bold",
+  same: "mdi:equal",
+  down: "mdi:arrow-down-bold",
+};
+const GYM_BEAT_NAME = {
+  trophy: "New best",
+  up: "Beat last time",
+  same: "Same as last time",
+  down: "Below last time",
+};
 // The heaviest set the logger takes (the quick line and gymStep use the same 2000 lb).
 const GYM_MAX_LB = 2000;
-const GYM_BEAT_SAY = { trophy: "new best, beat last time's", up: "beat last time's", same: "same as last time's", down: "below last time's" };
+const GYM_BEAT_SAY = {
+  trophy: "new best, beat last time's",
+  up: "beat last time's",
+  same: "same as last time's",
+  down: "below last time's",
+};
 // The two fixed lines while the set log is not in this visit (mode "wait"): on its way, landed
 // after a finger touched the sheet (it is used from the next visit), or failed.
 const GYM_BEAT_WAIT = {
@@ -97,7 +112,9 @@ export class GymWorkoutMethods {
       // Anything but { workout, ids: [ids] } (an older or damaged value) is empty,
       // never an error that keeps the workout from opening.
       const ok = v && typeof v === "object" && v.workout != null && Array.isArray(v.ids);
-      this._gymDoneMem = ok ? { workout: v.workout, ids: v.ids.filter((x) => typeof x === "string" || typeof x === "number") } : null;
+      this._gymDoneMem = ok
+        ? { workout: v.workout, ids: v.ids.filter((x) => typeof x === "string" || typeof x === "number") }
+        : null;
       if (v != null && !ok) this._gymDoneSave(null);
     }
     const m = this._gymDoneMem;
@@ -137,23 +154,38 @@ export class GymWorkoutMethods {
     return [...body.querySelectorAll("input[name], textarea[name], select[name]")].some((f) => {
       // The note saves itself; the search and Add your own's draft are kept in the sheet (s.q,
       // s.pick), so going back loses nothing.
-      if (f.name === "gym-note" || f.name === "gym-q" || f.name === "gym-cname" || f.name === "gym-cequip") return false;
-      if (f.tagName === "SELECT") return f.value !== ([...f.options].find((o) => o.defaultSelected)?.value ?? f.options[0]?.value ?? "");
+      if (f.name === "gym-note" || f.name === "gym-q" || f.name === "gym-cname" || f.name === "gym-cequip")
+        return false;
+      if (f.tagName === "SELECT")
+        return (
+          f.value !== ([...f.options].find((o) => o.defaultSelected)?.value ?? f.options[0]?.value ?? "")
+        );
       return f.value !== f.defaultValue;
     });
   }
 
   // The lifts in the order their cards are drawn: the filled slots in order, then the extras.
   _gymDrawnOrder(w) {
-    const { slots, extra } = solAppLogic.gymSlots(this._gymDay(w.day_type_id)?.focus || [], this._gymEntries(w), this._gymAreas());
-    return [...slots.filter((s) => s.entry).map((s) => s.entry.exercise.id), ...extra.map((e) => e.exercise.id)];
+    const { slots, extra } = solAppLogic.gymSlots(
+      this._gymDay(w.day_type_id)?.focus || [],
+      this._gymEntries(w),
+      this._gymAreas(),
+    );
+    return [
+      ...slots.filter((s) => s.entry).map((s) => s.entry.exercise.id),
+      ...extra.map((e) => e.exercise.id),
+    ];
   }
 
   // The next lift after `fromId` in drawn order that is not done (then from the top), or null.
   _gymNextOpen(w, fromId, done = this._gymDoneIds(w.id)) {
     const order = this._gymDrawnOrder(w);
     const i = order.indexOf(fromId);
-    return [...order.slice(i + 1), ...order.slice(0, Math.max(0, i))].find((id) => id !== fromId && !done.has(id)) || null;
+    return (
+      [...order.slice(i + 1), ...order.slice(0, Math.max(0, i))].find(
+        (id) => id !== fromId && !done.has(id),
+      ) || null
+    );
   }
 
   // The dock's lift (`cur`) and the lift a set was last logged to (`logged`), kept with the
@@ -188,14 +220,29 @@ export class GymWorkoutMethods {
     if (last) return last.exercise.id;
     // The phone: with no set logged yet, the first lift in the drawn order (the overview marks
     // it Now: the lift the user starts with). Desktop starts on the last card.
-    if (!this._isDesktop()) return this._gymDrawnOrder(w).find((id) => open.some((e) => e.exercise.id === id)) || open[0]?.exercise.id || null;
+    if (!this._isDesktop())
+      return (
+        this._gymDrawnOrder(w).find((id) => open.some((e) => e.exercise.id === id)) ||
+        open[0]?.exercise.id ||
+        null
+      );
     return open[open.length - 1]?.exercise.id || null;
   }
 
   _gymAddPick(wid, ex, area = null, at = -1) {
     const items = [...this._gymPicks(wid)];
     if (items.some((p) => p.id === ex.id)) return;
-    const pick = { id: ex.id, area: area || null, ex: { id: ex.id, name: ex.name, primary: ex.primary || [], secondary: ex.secondary || [], equipment: ex.equipment } };
+    const pick = {
+      id: ex.id,
+      area: area || null,
+      ex: {
+        id: ex.id,
+        name: ex.name,
+        primary: ex.primary || [],
+        secondary: ex.secondary || [],
+        equipment: ex.equipment,
+      },
+    };
     if (at >= 0 && at <= items.length) items.splice(at, 0, pick);
     else items.push(pick);
     this._gymPicksSet(wid, items);
@@ -212,7 +259,17 @@ export class GymWorkoutMethods {
     const j = i + dir;
     if (j < 0 || j >= g.ids.length) return;
     const other = g.ids[j];
-    const picks = entries.map((e) => ({ id: e.exercise.id, area: g.area && g.ids.includes(e.exercise.id) ? g.area : e.area || null, ex: { id: e.exercise.id, name: e.exercise.name, primary: e.exercise.primary || [], secondary: e.exercise.secondary || [], equipment: e.exercise.equipment } }));
+    const picks = entries.map((e) => ({
+      id: e.exercise.id,
+      area: g.area && g.ids.includes(e.exercise.id) ? g.area : e.area || null,
+      ex: {
+        id: e.exercise.id,
+        name: e.exercise.name,
+        primary: e.exercise.primary || [],
+        secondary: e.exercise.secondary || [],
+        equipment: e.exercise.equipment,
+      },
+    }));
     const a = picks.findIndex((p) => p.id === exId);
     const b = picks.findIndex((p) => p.id === other);
     [picks[a], picks[b]] = [picks[b], picks[a]];
@@ -259,13 +316,16 @@ export class GymWorkoutMethods {
     if (!w) {
       // Today's tile knows of a workout (the dashboard's `gym`) the Gym read hasn't brought yet.
       if (this._data?.gym?.active && !this._gymS?.data?.active) {
-        return this._gymLoad()?.then?.(() => (this._gymActive() ? this._gymOpenWorkout() : this._showToast("No workout in progress.")));
+        return this._gymLoad()?.then?.(() =>
+          this._gymActive() ? this._gymOpenWorkout() : this._showToast("No workout in progress."),
+        );
       }
       return this._showToast("No workout in progress.");
     }
     // Another phone may have logged sets since: read again when this copy is over 10 s old (the
     // sheet draws what it has meanwhile; nothing waits).
-    if (!this._gymOps?.length && !this._gymFlushing && Date.now() - (this._gymS?.at || 0) > 10_000) this._gymLoad();
+    if (!this._gymOps?.length && !this._gymFlushing && Date.now() - (this._gymS?.at || 0) > 10_000)
+      this._gymLoad();
     this._gymCatalogEnsure();
     // Opening the workout is a new visit for the numbers to beat (their source is chosen
     // again on the first draw), and starts the set log read when it is due.
@@ -277,10 +337,39 @@ export class GymWorkoutMethods {
     // area once a set made it a pick, so every card is written into the picks now, as drawn (same
     // areas: unpicked ones stay null). Lifts that turn up later still come after them.
     const picked = new Set(this._gymPicks(w.id).map((p) => p.id));
-    if (entries.some((e) => !picked.has(e.exercise.id))) this._gymPicksSet(w.id, entries.map((e) => ({ id: e.exercise.id, area: e.area || null, ex: { id: e.exercise.id, name: e.exercise.name, primary: e.exercise.primary || [], secondary: e.exercise.secondary || [], equipment: e.exercise.equipment } })));
+    if (entries.some((e) => !picked.has(e.exercise.id)))
+      this._gymPicksSet(
+        w.id,
+        entries.map((e) => ({
+          id: e.exercise.id,
+          area: e.area || null,
+          ex: {
+            id: e.exercise.id,
+            name: e.exercise.name,
+            primary: e.exercise.primary || [],
+            secondary: e.exercise.secondary || [],
+            equipment: e.exercise.equipment,
+          },
+        })),
+      );
     const cur = this._gymOpenCur(w, entries);
     // `u`: one arm or one leg at a time, with `rl` and `rr` the left and right reps.
-    const sheet = { kind: "gym-workout", view: "log", cur: null, edit: null, w: 0, r: 8, u: false, rl: 8, rr: 8, q: "", area: null, askRm: null, quick: null, menu: null };
+    const sheet = {
+      kind: "gym-workout",
+      view: "log",
+      cur: null,
+      edit: null,
+      w: 0,
+      r: 8,
+      u: false,
+      rl: 8,
+      rr: 8,
+      q: "",
+      area: null,
+      askRm: null,
+      quick: null,
+      menu: null,
+    };
     if (cur) this._gymSetCur(sheet, cur, w);
     // The dock's card is brought into view once the sheet is drawn.
     this._gymScrollCur = true;
@@ -291,7 +380,13 @@ export class GymWorkoutMethods {
     }
     // A page (panel/index.js "Pages") that draws its own header
     // (Back to Gym, the name, the time, Finish), so only the page's behaviour comes from the shell.
-    sheet.page = { head: false, back: "Gym", view: "log", onBack: null, dirty: () => this._gymWoDirty(sheet) };
+    sheet.page = {
+      head: false,
+      back: "Gym",
+      view: "log",
+      onBack: null,
+      dirty: () => this._gymWoDirty(sheet),
+    };
     return this._openSheet(sheet);
   }
 
@@ -306,8 +401,10 @@ export class GymWorkoutMethods {
     if (!w || (s.view === "log" && (onGym || this._isDesktop()))) return null;
     return () => {
       if (this._sheet !== s) return;
-      if (s.view === "lift") return void this._gymLiftAct({ action: "l-back", ex: s.cur }, s, this._gymActive());
-      if (s.view === "hidden" || s.view === "custom") return void this._gymWorkoutAct({ action: "w-pickback" }, null);
+      if (s.view === "lift")
+        return void this._gymLiftAct({ action: "l-back", ex: s.cur }, s, this._gymActive());
+      if (s.view === "hidden" || s.view === "custom")
+        return void this._gymWorkoutAct({ action: "w-pickback" }, null);
       if (s.view !== "log") return void this._gymWorkoutAct({ action: "w-back" }, null);
       this._closeSheet({ dismissed: true });
       this._planGo("gym");
@@ -348,20 +445,35 @@ export class GymWorkoutMethods {
     if (dock && dock.getBoundingClientRect().left >= card.getBoundingClientRect().right - 1) dock = null;
     // Below the title row that stays at the top, above the dock.
     const head = root.querySelector("#sheet .gy-wotop");
-    const top = Math.max(box.top, head && getComputedStyle(head).position === "sticky" ? head.getBoundingClientRect().bottom : box.top) + 8;
+    const top =
+      Math.max(
+        box.top,
+        head && getComputedStyle(head).position === "sticky" ? head.getBoundingClientRect().bottom : box.top,
+      ) + 8;
     const bottom = (dock ? Math.min(box.bottom, dock.getBoundingClientRect().top) : box.bottom) - 8;
     const r = card.getBoundingClientRect();
     // What must clear the dock: the whole card when it fits between the title and the dock
     // (the page's goal, the lift and its logger both in full), else its set chips, else Last time,
     // else the card's header.
-    const end = dock && r.height <= bottom - top ? r.bottom : (card.querySelector(".gy-chips") || card.querySelector(".gy-prev") || card.querySelector(".gy-exhrow") || card).getBoundingClientRect().bottom;
+    const end =
+      dock && r.height <= bottom - top
+        ? r.bottom
+        : (
+            card.querySelector(".gy-chips") ||
+            card.querySelector(".gy-prev") ||
+            card.querySelector(".gy-exhrow") ||
+            card
+          ).getBoundingClientRect().bottom;
     // "nearest": down just enough to clear the dock, never so far that the card's top goes
     // under the title; up when its top is above it.
     let dy = 0;
     if (r.top < top) dy = r.top - top;
     else if (end > bottom) dy = Math.min(end - bottom, r.top - top);
     if (Math.abs(dy) < 2) return;
-    sc.scrollBy({ top: dy, behavior: globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "auto" : "smooth" });
+    sc.scrollBy({
+      top: dy,
+      behavior: globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "auto" : "smooth",
+    });
   }
 
   // A lift's card brought to the top of the page, just under the header (the logger moved
@@ -374,10 +486,17 @@ export class GymWorkoutMethods {
     while (sc && sc !== root && !/(auto|scroll)/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement;
     if (!sc || sc === root) return;
     const head = root.querySelector("#sheet .gy-wotop");
-    const top = Math.max(sc.getBoundingClientRect().top, head && getComputedStyle(head).position === "sticky" ? head.getBoundingClientRect().bottom : 0) + 8;
+    const top =
+      Math.max(
+        sc.getBoundingClientRect().top,
+        head && getComputedStyle(head).position === "sticky" ? head.getBoundingClientRect().bottom : 0,
+      ) + 8;
     const dy = card.getBoundingClientRect().top - top;
     if (Math.abs(dy) < 2) return;
-    sc.scrollBy({ top: dy, behavior: globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "auto" : "smooth" });
+    sc.scrollBy({
+      top: dy,
+      behavior: globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "auto" : "smooth",
+    });
   }
 
   // Makes an exercise the current one; the steppers start at its last MAIN set in this workout
@@ -417,22 +536,31 @@ export class GymWorkoutMethods {
     const day = dayId ? this._gymDay(dayId) : null;
     const key = this._key("gym-start", dayId || "custom");
     this._haptic("light");
-    const ok = await this._gymWrite("gym-start", { type: "sol_habits/gym_workout_start", day_type_id: dayId || null, ...(dayId ? {} : { name: "Custom workout" }), idempotency_key: key }, {
-      failText: `Couldn't start ${day ? day.name : "the workout"}.`,
-      onResult: (w) => {
-        this._gymTake(w);
-        this._gymPicksSet(w?.id, []);
+    const ok = await this._gymWrite(
+      "gym-start",
+      {
+        type: "sol_habits/gym_workout_start",
+        day_type_id: dayId || null,
+        ...(dayId ? {} : { name: "Custom workout" }),
+        idempotency_key: key,
       },
-      // 409: one is already in progress (on another phone, say): error code gym_workout_active,
-      // its id as the message. Read it and open that one.
-      onFail: (error) => {
-        if (!this._gymActiveError(error)) return false;
-        this._showToast("A workout is already in progress.");
-        this._gymLoad()?.then?.(() => this._gymActive() && this._gymOpenWorkout());
-        return true;
+      {
+        failText: `Couldn't start ${day ? day.name : "the workout"}.`,
+        onResult: (w) => {
+          this._gymTake(w);
+          this._gymPicksSet(w?.id, []);
+        },
+        // 409: one is already in progress (on another phone, say): error code gym_workout_active,
+        // its id as the message. Read it and open that one.
+        onFail: (error) => {
+          if (!this._gymActiveError(error)) return false;
+          this._showToast("A workout is already in progress.");
+          this._gymLoad()?.then?.(() => this._gymActive() && this._gymOpenWorkout());
+          return true;
+        },
+        retry: () => this._gymStart(dayId),
       },
-      retry: () => this._gymStart(dayId),
-    });
+    );
     if (ok) this._gymOpenWorkout();
   }
 
@@ -489,7 +617,8 @@ export class GymWorkoutMethods {
     }
     const a = this._gymS?.data?.active;
     // Another workout's timer (finished, discarded) is forgotten once the gym data says so.
-    if (this._gymRestMem && this._gymS?.data && (!a || a.id !== this._gymRestMem.workout)) this._gymRestSave(null);
+    if (this._gymRestMem && this._gymS?.data && (!a || a.id !== this._gymRestMem.workout))
+      this._gymRestSave(null);
     return this._gymRestMem;
   }
 
@@ -527,7 +656,11 @@ export class GymWorkoutMethods {
       const cur = this._gymRestMem;
       if (!cur || cur.start !== r.start || !this.isConnected) return;
       // Timers are held while the app is in the background: a buzz long after the target is skipped.
-      if (document.visibilityState !== "hidden" && solAppLogic.gymRestBuzz(cur.start, this._gymRestTargetFor(cur.ex), Date.now())) this._haptic("success");
+      if (
+        document.visibilityState !== "hidden" &&
+        solAppLogic.gymRestBuzz(cur.start, this._gymRestTargetFor(cur.ex), Date.now())
+      )
+        this._haptic("success");
       this._announce("Rest done");
     }, left);
   }
@@ -583,13 +716,17 @@ export class GymWorkoutMethods {
   _gymWorkoutView(s) {
     const w = this._gymActive();
     if (!w) {
-      const back = this._isDesktop() ? "" : `<button class="link-inline gy-back" type="button" data-act="close">${GY.icon("mdi:chevron-left")}Gym</button>`;
-      if (this._gymS?.loading) return `<div class="gy-flow gy-sub">${back}<h3 id="sheet-title">Workout</h3><p role="status">Loading…</p></div>`;
+      const back = this._isDesktop()
+        ? ""
+        : `<button class="link-inline gy-back" type="button" data-act="close">${GY.icon("mdi:chevron-left")}Gym</button>`;
+      if (this._gymS?.loading)
+        return `<div class="gy-flow gy-sub">${back}<h3 id="sheet-title">Workout</h3><p role="status">Loading…</p></div>`;
       return `<div class="gy-flow gy-sub">${back}<h3 id="sheet-title">No workout in progress</h3><p>It was finished or discarded.</p><div class="actions"><button class="btn" data-act="close">Close</button></div></div>`;
     }
     this._gymTickOn();
     // Desktop: the picker opens beside the workout, in the right pane, not instead of it.
-    if (s.view === "pick") return this._isDesktop() ? this._gymLogView(s, w, { pick: true }) : this._gymPickView(s, w);
+    if (s.view === "pick")
+      return this._isDesktop() ? this._gymLogView(s, w, { pick: true }) : this._gymPickView(s, w);
     if (s.view === "hidden") return this._gymHiddenView(s, w);
     if (s.view === "custom") return this._gymCustomView(s, w);
     if (s.view === "day") return this._gymDayView(s, w);
@@ -606,10 +743,30 @@ export class GymWorkoutMethods {
     const n = a.n || 0;
     const text =
       a.kind === "early"
-        ? { title: "Finish already?", body: `${w.name || "The workout"} started a moment ago. Finishing ends it now.`, yes: "Finish workout", no: "Keep the workout open", cls: "primary" }
+        ? {
+            title: "Finish already?",
+            body: `${w.name || "The workout"} started a moment ago. Finishing ends it now.`,
+            yes: "Finish workout",
+            no: "Keep the workout open",
+            cls: "primary",
+          }
         : a.kind === "finish"
-        ? { title: `Finish without the ${n} unsent set${n === 1 ? "" : "s"}?`, body: `${n === 1 ? "It hasn't" : "They haven't"} reached Sol and will be dropped. To keep ${n === 1 ? "it" : "them"}, leave the workout open: ${n === 1 ? "it sends" : "they send"} when the connection is back.`, yes: `Finish without ${n === 1 ? "it" : "them"}`, no: "Keep the workout open", cls: "primary" }
-        : { title: "Discard this workout?", body: w.set_count ? `Its ${w.set_count} set${w.set_count === 1 ? " is" : "s are"} deleted. This can't be undone.` : "Nothing was logged yet.", yes: "Discard workout", no: "Keep the workout", cls: "danger" };
+          ? {
+              title: `Finish without the ${n} unsent set${n === 1 ? "" : "s"}?`,
+              body: `${n === 1 ? "It hasn't" : "They haven't"} reached Sol and will be dropped. To keep ${n === 1 ? "it" : "them"}, leave the workout open: ${n === 1 ? "it sends" : "they send"} when the connection is back.`,
+              yes: `Finish without ${n === 1 ? "it" : "them"}`,
+              no: "Keep the workout open",
+              cls: "primary",
+            }
+          : {
+              title: "Discard this workout?",
+              body: w.set_count
+                ? `Its ${w.set_count} set${w.set_count === 1 ? " is" : "s are"} deleted. This can't be undone.`
+                : "Nothing was logged yet.",
+              yes: "Discard workout",
+              no: "Keep the workout",
+              cls: "danger",
+            };
     return `<div class="gy-flow gy-sub gy-ask-page"><button class="link-inline gy-back" type="button" data-act="gym" data-action="w-back">${GY.icon("mdi:chevron-left")}${esc(w.name || "Workout")}</button><h3 id="sheet-title">${esc(text.title)}</h3><p>${esc(text.body)}</p>
       <div class="actions"><button class="btn ${text.cls}" type="button" data-act="gym" data-action="ask-yes">${esc(text.yes)}</button><button class="btn" type="button" data-act="gym" data-action="w-back">${esc(text.no)}</button></div></div>`;
   }
@@ -655,7 +812,9 @@ export class GymWorkoutMethods {
     }
     // On the phone the time is in the page's header, so this row has the sets, the volume
     // and Change day.
-    const timeStat = phone ? "" : `<span class="gy-wostat">${GY.icon("mdi:timer-outline")}<span class="gy-wov t" data-gy-since="${esc(this._gymClockFrom(w))}">${GY.dur(min)}</span></span>`;
+    const timeStat = phone
+      ? ""
+      : `<span class="gy-wostat">${GY.icon("mdi:timer-outline")}<span class="gy-wov t" data-gy-since="${esc(this._gymClockFrom(w))}">${GY.dur(min)}</span></span>`;
     const head = `<div class="gy-wohead" aria-label="${esc(`${phone ? "" : `${GY.dur(min)}, `}${w.set_count || 0} set${w.set_count === 1 ? "" : "s"}, ${GY.fmt(w.volume)} pounds`)}" role="group">
       ${timeStat}<span class="gy-wostat"><span class="gy-wov n">${w.set_count || 0} set${w.set_count === 1 ? "" : "s"}</span></span><span class="gy-wostat"><span class="gy-wov v">${GY.fmt(w.volume)} lb</span></span>
       <button class="chip gy-daychip" data-act="gym" data-action="w-day" aria-label="Change day, now ${esc(dayName)}">${GY.icon("mdi:swap-horizontal")}${esc(dayName)}</button></div>${this._gymBeatTally(w, entries)}`;
@@ -667,16 +826,33 @@ export class GymWorkoutMethods {
     // The dock's Next lift opens the picker for the first empty slot.
     const nextArea = slots.find((x) => !x.entry)?.area || null;
     const cards = [];
-    const card = (e, label) => (done.has(e.exercise.id) ? this._gymDoneRow(w, e) : this._gymExCard(s, w, e, label, groups, dockOn));
+    const card = (e, label) =>
+      done.has(e.exercise.id) ? this._gymDoneRow(w, e) : this._gymExCard(s, w, e, label, groups, dockOn);
     for (const slot of slots) {
       const label = `${L.gymName(slot.area)} ${slot.index} of ${slot.of}`;
       if (slot.entry) cards.push(card(slot.entry, label));
-      else cards.push(`<button class="gy-slot" data-act="gym" data-action="pick" data-area="${esc(slot.area)}"><span class="gy-slotl">${esc(label)}</span><span class="gy-slotadd">${GY.icon("mdi:plus")}Add ${esc(L.gymName(slot.area).toLowerCase())} exercise</span></button>`);
+      else
+        cards.push(
+          `<button class="gy-slot" data-act="gym" data-action="pick" data-area="${esc(slot.area)}"><span class="gy-slotl">${esc(label)}</span><span class="gy-slotadd">${GY.icon("mdi:plus")}Add ${esc(L.gymName(slot.area).toLowerCase())} exercise</span></button>`,
+        );
     }
-    for (const e of extra) cards.push(card(e, focus.length ? "Extra" : L.gymName(L.gymExerciseArea(e.exercise, Object.keys(areas), areas) || e.exercise.primary?.[0] || "exercise")));
+    for (const e of extra)
+      cards.push(
+        card(
+          e,
+          focus.length
+            ? "Extra"
+            : L.gymName(
+                L.gymExerciseArea(e.exercise, Object.keys(areas), areas) ||
+                  e.exercise.primary?.[0] ||
+                  "exercise",
+              ),
+        ),
+      );
     // Every lift done: the logger offers the next lift (and Finish) instead.
     const allDone = !s.cur && entries.length > 0 && entries.every((e) => done.has(e.exercise.id));
-    const dock = () => this._gymDock(s, w, entries, nextArea) || (allDone && !pick ? this._gymDockIdle(w, nextArea) : "");
+    const dock = () =>
+      this._gymDock(s, w, entries, nextArea) || (allDone && !pick ? this._gymDockIdle(w, nextArea) : "");
     const any = `<button class="gy-slot any" data-act="gym" data-action="pick" data-area=""><span class="gy-slotadd">${GY.icon("mdi:plus")}${focus.length ? "Add another exercise" : "Add an exercise"}</span></button>`;
     const quick = `<form class="gy-quick" data-form="gym-quick" autocomplete="off"><label class="sr" for="gy-quick-in">Type a set</label><input id="gy-quick-in" name="gym-quick" type="text" enterkeyhint="done" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${s.cur ? "Type a set: 185x5" : "Type a set: bench 185 for 5"}"><button class="btn small primary" type="submit" aria-label="Log the typed set">Log</button></form>${this._gymQuickPreview(s)}`;
     const note = `<label class="field gy-notes"><span>Note</span><textarea name="gym-note" rows="2" maxlength="2000" placeholder="How it felt, form cues">${esc(w.note || "")}</textarea></label>`;
@@ -690,13 +866,19 @@ export class GymWorkoutMethods {
     const sync = saving
       ? `<p class="gy-sync" role="status">${GY.icon("mdi:cloud-upload-outline")}Saving ${plural(pend.sending)}…</p>`
       : offlineHold
-      ? `<p class="gy-sync wait" role="status">${GY.icon("mdi:cloud-off-outline")}Waiting for a connection: your ${plural(pend.unsent)} ${pend.unsent === 1 ? "is" : "are"} saved on this phone.</p>`
-      : pend.waiting
-      ? `<p class="gy-sync wait" role="status">${GY.icon("mdi:cloud-off-outline")}${plural(pend.waiting)} waiting to send. ${pend.waiting === 1 ? "It goes" : "They go"} as soon as Sol answers.</p>`
-      : pend.failed
-      ? `<p class="gy-sync wait" role="status">${GY.icon("mdi:alert-circle-outline")}${plural(pend.failed)} couldn't be sent. Tap ${pend.failed === 1 ? "it" : "one"} to retry or discard.</p>`
-      : "";
-    const finishLabel = saving ? `Saving ${plural(pend.sending)}…` : offlineHold ? "Waiting for a connection" : pend.unsent ? `Finish without the ${pend.unsent} unsent set${pend.unsent === 1 ? "" : "s"}` : "Finish workout";
+        ? `<p class="gy-sync wait" role="status">${GY.icon("mdi:cloud-off-outline")}Waiting for a connection: your ${plural(pend.unsent)} ${pend.unsent === 1 ? "is" : "are"} saved on this phone.</p>`
+        : pend.waiting
+          ? `<p class="gy-sync wait" role="status">${GY.icon("mdi:cloud-off-outline")}${plural(pend.waiting)} waiting to send. ${pend.waiting === 1 ? "It goes" : "They go"} as soon as Sol answers.</p>`
+          : pend.failed
+            ? `<p class="gy-sync wait" role="status">${GY.icon("mdi:alert-circle-outline")}${plural(pend.failed)} couldn't be sent. Tap ${pend.failed === 1 ? "it" : "one"} to retry or discard.</p>`
+            : "";
+    const finishLabel = saving
+      ? `Saving ${plural(pend.sending)}…`
+      : offlineHold
+        ? "Waiting for a connection"
+        : pend.unsent
+          ? `Finish without the ${pend.unsent} unsent set${pend.unsent === 1 ? "" : "s"}`
+          : "Finish workout";
     // A compact Finish beside the title, the same action (and the same question about unsent
     // sets) as the button at the bottom; on the phone the title row stays at the top of the sheet.
     const topFin = `<button class="btn small gy-topfin" data-act="gym" data-action="finish" aria-label="${esc(finishLabel)}"${busy || saving || offlineHold ? " disabled" : ""}>${GY.icon("mdi:flag-checkered")}Finish</button>`;
@@ -711,7 +893,9 @@ export class GymWorkoutMethods {
     // picture, exercise cards, note and Finish. Right (sticky, about 380 px): the quick line and
     // the dock, or the exercise picker while it is open. Same controls, same data-act hooks.
     if (this._isDesktop()) {
-      const side = pick ? `${quick}<section class="gy-pickside" aria-label="Add an exercise">${this._gymPickView(s, w, { side: true })}</section>` : `${quick}${dock() || `<div class="gy-nodock" role="note"><b>Pick an exercise to log sets</b><span>Tap an exercise card on the left and its logger opens here.</span></div>`}`;
+      const side = pick
+        ? `${quick}<section class="gy-pickside" aria-label="Add an exercise">${this._gymPickView(s, w, { side: true })}</section>`
+        : `${quick}${dock() || `<div class="gy-nodock" role="note"><b>Pick an exercise to log sets</b><span>Tap an exercise card on the left and its logger opens here.</span></div>`}`;
       return `<div class="gy-flow gy-wo2"><div class="gy-wo-main">${title}${head}${stale}${pic}
       <div class="gy-slots">${cards.join("")}${any}</div>${note}${acts}</div><aside class="gy-wo-side" aria-label="Log a set">${side}</aside></div>`;
     }
@@ -738,7 +922,9 @@ export class GymWorkoutMethods {
     const sets = `${n} set${n === 1 ? "" : "s"}`;
     const state = failed ? `${failed} not sent` : waiting ? `${waiting} waiting` : "";
     const said = `${ex.name}, done, ${sets}${best ? `, best ${GY.setSpokenOf(best)}` : ""}${mark ? `, ${GYM_BEAT_NAME[mark.kind].toLowerCase()}` : ""}${failed ? `, ${failed} couldn't be sent` : waiting ? `, ${waiting} waiting to send` : ""}. Open`;
-    const warn = state ? `<span class="gy-donew${failed ? " failed" : ""}">${GY.icon(failed ? "mdi:alert-circle-outline" : "mdi:cloud-off-outline")}${esc(state)}</span>` : "";
+    const warn = state
+      ? `<span class="gy-donew${failed ? " failed" : ""}">${GY.icon(failed ? "mdi:alert-circle-outline" : "mdi:cloud-off-outline")}${esc(state)}</span>`
+      : "";
     return `<div class="card gy-exc gy-done" data-flip="gyex:${esc(ex.id)}"><button class="gy-donerow" type="button" data-act="gym" data-action="undone" data-ex="${esc(ex.id)}" aria-label="${esc(said)}"><span class="gy-donechk" aria-hidden="true">${GY.icon("mdi:check-bold")}</span><span class="gy-donetx"><b>${esc(ex.name)}</b><small>${warn}<span class="gy-donel">${esc(sets)}${best ? ` · best ${esc(GY.setOf(best))}` : ""}</span>${mark ? this._gymBeatMark(mark.kind) : ""}</small></span><span class="gy-doneopen" aria-hidden="true">Open${GY.icon("mdi:chevron-down")}</span></button></div>`;
   }
 
@@ -748,7 +934,9 @@ export class GymWorkoutMethods {
     const busy = this._busy.has("gym-finish") || this._busy.has("gym-discard");
     const p = this._gymPending(w.id);
     const hold = p.sending > 0 || (p.unsent > 0 && this._offline());
-    const what = nextArea ? `Next lift: add a ${solAppLogic.gymName(nextArea).toLowerCase()} exercise` : "Next lift: add an exercise";
+    const what = nextArea
+      ? `Next lift: add a ${solAppLogic.gymName(nextArea).toLowerCase()} exercise`
+      : "Next lift: add an exercise";
     return `<div class="gy-dock gy-dockidle" role="group" aria-label="Every lift is done"><div class="gy-dockh"><b>Every lift is done</b></div><p class="gy-idlep">Add the next lift, or finish the workout.</p><div class="gy-dockacts"><button class="btn primary gy-log gy-idlenext" type="button" data-act="gym" data-action="pick" data-area="${esc(nextArea || "")}" aria-label="${esc(what)}">${GY.icon("mdi:plus")}Next lift</button><button class="btn gy-dockx" type="button" data-act="gym" data-action="finish"${busy || hold ? " disabled" : ""}>${GY.icon("mdi:flag-checkered")}<span>Finish</span></button></div></div>`;
   }
 
@@ -776,7 +964,13 @@ export class GymWorkoutMethods {
         const pend = x.pending || String(x.id).startsWith("tmp-");
         // A set still on its way can't be touched; one waiting or refused can (it isn't on Sol).
         const held = x.waiting || x.failed;
-        const state = x.failed ? ", couldn't be sent" : x.waiting ? ", waiting to send" : pend ? ", saving" : "";
+        const state = x.failed
+          ? ", couldn't be sent"
+          : x.waiting
+            ? ", waiting to send"
+            : pend
+              ? ", saving"
+              : "";
         const mark = beat?.info.marks.get(String(x.id)) || null;
         const said = mark ? `, ${GYM_BEAT_SAY[mark.kind]} ${GY.setSpokenOf(mark.target)}` : "";
         return `<button class="gy-sc${no.drop ? " drop" : ""}${on ? " on" : ""}${pend ? " pending" : ""}${x.waiting ? " waiting" : ""}${x.failed ? " failed" : ""}" data-act="gym" data-action="set-edit" data-ex="${esc(ex.id)}" data-set="${esc(x.id)}" aria-pressed="${on}" aria-label="${esc(`${where[0].toUpperCase()}${where.slice(1)}: ${GY.setSpokenOf(x)}${said}${state}. ${held ? "Change or don't send" : "Edit"}`)}"${pend && !held ? " disabled" : ""}><small>${no.drop ? "↘" : no.n}</small>${esc(GY.setOf(x))}${x.failed ? GY.icon("mdi:alert-circle-outline") : x.waiting ? GY.icon("mdi:cloud-off-outline") : ""}${mark ? this._gymBeatMark(mark.kind) : ""}</button>`;
@@ -784,11 +978,15 @@ export class GymWorkoutMethods {
       .join("");
     const g = groups.find((x) => x.ids.includes(ex.id));
     const at = g ? g.ids.indexOf(ex.id) : -1;
-    const order = g && g.ids.length > 1
-      ? `<span class="gy-ord" role="group" aria-label="${esc(`Move ${ex.name}`)}"><button class="gy-ob" data-act="gym" data-action="ex-move" data-ex="${esc(ex.id)}" data-d="-1" aria-label="${esc(`Move ${ex.name} up`)}"${at === 0 ? " disabled" : ""}>${GY.icon("mdi:chevron-up")}</button><button class="gy-ob" data-act="gym" data-action="ex-move" data-ex="${esc(ex.id)}" data-d="1" aria-label="${esc(`Move ${ex.name} down`)}"${at === g.ids.length - 1 ? " disabled" : ""}>${GY.icon("mdi:chevron-down")}</button></span>`
-      : "";
+    const order =
+      g && g.ids.length > 1
+        ? `<span class="gy-ord" role="group" aria-label="${esc(`Move ${ex.name}`)}"><button class="gy-ob" data-act="gym" data-action="ex-move" data-ex="${esc(ex.id)}" data-d="-1" aria-label="${esc(`Move ${ex.name} up`)}"${at === 0 ? " disabled" : ""}>${GY.icon("mdi:chevron-up")}</button><button class="gy-ob" data-act="gym" data-action="ex-move" data-ex="${esc(ex.id)}" data-d="1" aria-label="${esc(`Move ${ex.name} down`)}"${at === g.ids.length - 1 ? " disabled" : ""}>${GY.icon("mdi:chevron-down")}</button></span>`
+        : "";
     const lines = this._gymPrevLines(ex, beat);
-    const prev = this._gymPrevRow(ex, beat && { ...beat, targetNo: cur && s.view === "log" ? this._gymBeatTargetNo(s, e, beat) : 0 });
+    const prev = this._gymPrevRow(
+      ex,
+      beat && { ...beat, targetNo: cur && s.view === "log" ? this._gymBeatTargetNo(s, e, beat) : 0 },
+    );
     const rest = cur && !dockOn ? this._gymRestChip(w, ex.id) : "";
     // Done, on a lift with a set. In the card's header row, away from its set chips, Same
     // again and Remove; for the lift the logger is on it is in the logger's header instead
@@ -801,10 +999,16 @@ export class GymWorkoutMethods {
     } else {
       const rm = `<button class="btn small quiet gy-rm" data-act="gym" data-action="remove-ex" data-ex="${esc(ex.id)}" aria-label="${esc(`Remove ${ex.name}`)}"${confirmed.length < e.sets.length ? " disabled" : ""}>Remove</button>`;
       if (cur) body = `<div class="gy-exacts">${rm}</div>`;
-      else if (last) body = `<div class="gy-exacts"><button class="btn small gy-again" data-act="gym" data-action="again" data-ex="${esc(ex.id)}" aria-label="${esc(`Same again: ${ex.name}, ${GY.setSpokenOf(last)}`)}">${GY.icon("mdi:repeat")}Same again · ${esc(GY.setOf(last))}</button>${rm}</div>`;
-      else body = `<div class="gy-exacts"><button class="btn small" data-act="gym" data-action="cur" data-ex="${esc(ex.id)}">${GY.icon("mdi:plus")}Log a set</button>${rm}</div>`;
+      else if (last)
+        body = `<div class="gy-exacts"><button class="btn small gy-again" data-act="gym" data-action="again" data-ex="${esc(ex.id)}" aria-label="${esc(`Same again: ${ex.name}, ${GY.setSpokenOf(last)}`)}">${GY.icon("mdi:repeat")}Same again · ${esc(GY.setOf(last))}</button>${rm}</div>`;
+      else
+        body = `<div class="gy-exacts"><button class="btn small" data-act="gym" data-action="cur" data-ex="${esc(ex.id)}">${GY.icon("mdi:plus")}Log a set</button>${rm}</div>`;
     }
-    const wait = (failed ? `<p class="gy-wait">${GY.icon("mdi:alert-circle-outline")}${failed} couldn't be sent: tap it to retry or discard</p>` : "") + (waiting ? `<p class="gy-wait">${GY.icon("mdi:cloud-off-outline")}${waiting} waiting to send</p>` : "");
+    const wait =
+      (failed
+        ? `<p class="gy-wait">${GY.icon("mdi:alert-circle-outline")}${failed} couldn't be sent: tap it to retry or discard</p>`
+        : "") +
+      (waiting ? `<p class="gy-wait">${GY.icon("mdi:cloud-off-outline")}${waiting} waiting to send</p>` : "");
     return `<div class="card gy-exc${cur ? " cur" : ""}" data-flip="gyex:${esc(ex.id)}">${head}${prev}${chips ? `<div class="gy-chips" role="group" aria-label="${esc(`${ex.name} sets`)}">${chips}</div>` : ""}${wait}${body}</div>`;
   }
 
@@ -821,13 +1025,15 @@ export class GymWorkoutMethods {
     if (beat) {
       const out = [];
       if (!beat.info.has) out.push("First time");
-      if (beat.best && (Number(beat.best.weight) > 0 || Number(beat.best.reps) > 0)) out.push(`Best: ${solAppLogic.gymSetsLine([beat.best])}`);
+      if (beat.best && (Number(beat.best.weight) > 0 || Number(beat.best.reps) > 0))
+        out.push(`Best: ${solAppLogic.gymSetsLine([beat.best])}`);
       return out;
     }
     const c = this._gymExercise(ex.id) || ex;
     const out = [];
     if (!this._gymPrevSets(c).length) out.push("First time");
-    if (c.best && (Number(c.best.weight) > 0 || Number(c.best.reps) > 0)) out.push(`Best: ${solAppLogic.gymSetsLine([c.best])}`);
+    if (c.best && (Number(c.best.weight) > 0 || Number(c.best.reps) > 0))
+      out.push(`Best: ${solAppLogic.gymSetsLine([c.best])}`);
     return out;
   }
 
@@ -859,7 +1065,12 @@ export class GymWorkoutMethods {
     if (!sets.length) return "";
     const when = c.last?.date ? this._gymShort(c.last.date) : "";
     // A drop is marked ↘ (gymSetsLine) and fills the logger like any other set.
-    const chips = sets.map((x, i) => `<button class="gy-sc static gy-lastset${x.drop ? " drop" : ""}" type="button" data-act="gym" data-action="last-fill" data-ex="${esc(ex.id)}" data-i="${i}" aria-label="${esc(`Put ${x.drop ? "the drop, " : ""}${GY.setSpokenOf(x)}${x.drop ? "," : ""} in the logger`)}">${esc(solAppLogic.gymSetsLine([x]))}</button>`).join("");
+    const chips = sets
+      .map(
+        (x, i) =>
+          `<button class="gy-sc static gy-lastset${x.drop ? " drop" : ""}" type="button" data-act="gym" data-action="last-fill" data-ex="${esc(ex.id)}" data-i="${i}" aria-label="${esc(`Put ${x.drop ? "the drop, " : ""}${GY.setSpokenOf(x)}${x.drop ? "," : ""} in the logger`)}">${esc(solAppLogic.gymSetsLine([x]))}</button>`,
+      )
+      .join("");
     return `<div class="gy-prev" role="group" aria-label="${esc(`Last time${when ? `, ${when}` : ""}`)}"><span class="gy-prevl">Last time${when ? ` (${esc(when)})` : ""}</span>${chips}</div>`;
   }
 
@@ -871,7 +1082,9 @@ export class GymWorkoutMethods {
       .map((x, i) => {
         if (!x.drop) n += 1;
         const target = !x.drop && n === beat.targetNo;
-        const label = x.drop ? `Last time's drop, ${GY.setSpokenOf(x)}. Put it in the logger` : `${target ? `To beat now, last time's set ${n}` : `Last time's set ${n}`}: ${GY.setSpokenOf(x)}. Put it in the logger`;
+        const label = x.drop
+          ? `Last time's drop, ${GY.setSpokenOf(x)}. Put it in the logger`
+          : `${target ? `To beat now, last time's set ${n}` : `Last time's set ${n}`}: ${GY.setSpokenOf(x)}. Put it in the logger`;
         return `<button class="gy-sc static gy-lastset${x.drop ? " drop" : ""}${target ? " gy-target" : ""}" type="button" data-act="gym" data-action="last-fill" data-ex="${esc(ex.id)}" data-i="${i}" aria-label="${esc(label)}">${esc(solAppLogic.gymSetsLine([x]))}${target ? `<span class="gy-tgt" aria-hidden="true">${GY.icon("mdi:target")}</span>` : ""}</button>`;
       })
       .join("");
@@ -903,7 +1116,8 @@ export class GymWorkoutMethods {
     const isDrop = Boolean(no?.drop);
     const itsDrops = editing && !isDrop ? e.sets.filter((x) => x.drop_of === editing.id).length : 0;
     const last = solAppLogic.gymLastMain(e.sets);
-    const btn = (k, d, label, icon, cls = "") => `<button class="gy-sb${cls}" type="button" data-act="gym" data-action="${k}" data-d="${d}" aria-label="${label}">${icon}</button>`;
+    const btn = (k, d, label, icon, cls = "") =>
+      `<button class="gy-sb${cls}" type="button" data-act="gym" data-action="${k}" data-d="${d}" aria-label="${label}">${icon}</button>`;
     const equip = ex.equipment || this._gymExercise(ex.id)?.equipment;
     const barbell = equip === "barbell";
     const platesOpen = barbell && this._readPref("gym-plates", "") === "1";
@@ -913,7 +1127,8 @@ export class GymWorkoutMethods {
     // The small L·R switch beside "Reps": one arm or one leg at a time. On, the reps
     // stepper becomes a left and a right one in the same space; it is still one set.
     const sideBtn = `<button class="gy-side${s.u ? " on" : ""}" type="button" data-act="gym" data-action="sides" aria-pressed="${s.u}" aria-label="L R: one side at a time, reps for each arm or leg">L·R</button>`;
-    const sideRow = (k, name, v, word) => `<div class="gy-stepc gy-sidec"><span class="gy-sidek" aria-hidden="true">${k}</span><button class="gy-sb" type="button" data-act="gym" data-action="rs" data-side="${k}" data-d="-1" aria-label="${word} reps minus 1">${GY.icon("mdi:minus")}</button><input class="gy-sv" name="${name}" type="text" inputmode="numeric" data-carry="${esc(ex.id)}" enterkeyhint="done" autocomplete="off" value="${esc(String(v))}" aria-label="${word} reps"><button class="gy-sb" type="button" data-act="gym" data-action="rs" data-side="${k}" data-d="1" aria-label="${word} reps plus 1">${GY.icon("mdi:plus")}</button></div>`;
+    const sideRow = (k, name, v, word) =>
+      `<div class="gy-stepc gy-sidec"><span class="gy-sidek" aria-hidden="true">${k}</span><button class="gy-sb" type="button" data-act="gym" data-action="rs" data-side="${k}" data-d="-1" aria-label="${word} reps minus 1">${GY.icon("mdi:minus")}</button><input class="gy-sv" name="${name}" type="text" inputmode="numeric" data-carry="${esc(ex.id)}" enterkeyhint="done" autocomplete="off" value="${esc(String(v))}" aria-label="${word} reps"><button class="gy-sb" type="button" data-act="gym" data-action="rs" data-side="${k}" data-d="1" aria-label="${word} reps plus 1">${GY.icon("mdi:plus")}</button></div>`;
     const reps = s.u
       ? `<div class="gy-step gy-sides" role="group" aria-label="Reps for each side"><span class="gy-stepl">Reps${sideBtn}</span>
       ${sideRow("L", "gym-rl", s.rl, "Left")}${sideRow("R", "gym-rr", s.rr, "Right")}</div>`
@@ -930,30 +1145,63 @@ export class GymWorkoutMethods {
     const acts = queued
       ? `<div class="gy-dockacts"><button class="btn primary gy-log" data-act="gym" data-action="q-save" data-key="${esc(queued.qkey)}">${queued.failed ? "Retry" : "Save"} · <span class="gy-loglbl">${label}</span></button><button class="btn gy-dockx danger" data-act="gym" data-action="q-discard" data-key="${esc(queued.qkey)}" aria-label="${esc(`Don't send ${GY.setNo(no)}`)}"${qSending ? " disabled" : ""}>${GY.icon("mdi:cloud-remove-outline")}<span>Don't send</span></button><button class="btn gy-dockx" data-act="gym" data-action="set-cancel" aria-label="Cancel">${GY.icon("mdi:close")}</button></div>`
       : editing
-      ? `<div class="gy-dockacts"><button class="btn primary gy-log" data-act="gym" data-action="set-save" data-set="${esc(editing.id)}">Save ${isDrop ? "drop" : `set ${n}`} · <span class="gy-loglbl">${label}</span></button><button class="btn gy-dockx danger" data-act="gym" data-action="set-del" data-set="${esc(editing.id)}" aria-label="${esc(`Delete ${GY.setNo(no)}${itsDrops ? ` and ${GY.drops(itsDrops)}` : ""}`)}">${GY.icon("mdi:delete-outline")}</button><button class="btn gy-dockx" data-act="gym" data-action="set-cancel" aria-label="Cancel editing">${GY.icon("mdi:close")}</button></div>`
-      : `<div class="gy-dockacts"><button class="btn primary gy-log" data-act="gym" data-action="log" data-ex="${esc(ex.id)}"${busy ? " disabled" : ""}>${GY.icon("mdi:check-bold")}Log set ${n} · <span class="gy-loglbl">${label}</span></button><button class="btn gy-dockx gy-again" data-act="gym" data-action="again" data-ex="${esc(ex.id)}" aria-label="${esc(last ? `Same again: ${GY.setSpokenOf(last)}` : "Same again: no set yet")}"${last && !busy ? "" : " disabled"}>${GY.icon("mdi:repeat")}<span>Same</span></button></div>`;
+        ? `<div class="gy-dockacts"><button class="btn primary gy-log" data-act="gym" data-action="set-save" data-set="${esc(editing.id)}">Save ${isDrop ? "drop" : `set ${n}`} · <span class="gy-loglbl">${label}</span></button><button class="btn gy-dockx danger" data-act="gym" data-action="set-del" data-set="${esc(editing.id)}" aria-label="${esc(`Delete ${GY.setNo(no)}${itsDrops ? ` and ${GY.drops(itsDrops)}` : ""}`)}">${GY.icon("mdi:delete-outline")}</button><button class="btn gy-dockx" data-act="gym" data-action="set-cancel" aria-label="Cancel editing">${GY.icon("mdi:close")}</button></div>`
+        : `<div class="gy-dockacts"><button class="btn primary gy-log" data-act="gym" data-action="log" data-ex="${esc(ex.id)}"${busy ? " disabled" : ""}>${GY.icon("mdi:check-bold")}Log set ${n} · <span class="gy-loglbl">${label}</span></button><button class="btn gy-dockx gy-again" data-act="gym" data-action="again" data-ex="${esc(ex.id)}" aria-label="${esc(last ? `Same again: ${GY.setSpokenOf(last)}` : "Same again: no set yet")}"${last && !busy ? "" : " disabled"}>${GY.icon("mdi:repeat")}<span>Same</span></button></div>`;
     const rest = this._gymRestRow(w, ex.id);
     // Next lift, while a slot is empty, in the header's fixed 40 px row (it never moves
     // anything); plain "Set n" gives way to it, since Log set says the number too.
-    const next = nextArea ? `<button class="gy-rc gy-next" type="button" data-act="gym" data-action="pick" data-area="${esc(nextArea)}" aria-label="${esc(`Next lift: add a ${solAppLogic.gymName(nextArea).toLowerCase()} exercise`)}">${GY.icon("mdi:plus")}Next lift</button>` : "";
+    const next = nextArea
+      ? `<button class="gy-rc gy-next" type="button" data-act="gym" data-action="pick" data-area="${esc(nextArea)}" aria-label="${esc(`Next lift: add a ${solAppLogic.gymName(nextArea).toLowerCase()} exercise`)}">${GY.icon("mdi:plus")}Next lift</button>`
+      : "";
     // Fix it afterwards: ↘ Drop in the same fixed row, in Next lift's place, while a set
     // that is on Sol is edited. Pressed for a drop (tap: an ordinary set again); else it attaches
     // the set to the nearest main set before it. Not offered on a set with drops of its own, or
     // when no main set comes before it.
     const what = isDrop ? "Drop" : `Set ${n}`;
     const before = editing && !isDrop ? solAppLogic.gymMainSets(e.sets.slice(0, at)).length : 0;
-    const pill = editing && !queued && this._gymDrops() && !itsDrops && (isDrop || before)
-      ? `<button class="gy-rc gy-next gy-dropb${isDrop ? " on" : ""}" type="button" data-act="gym" data-action="set-drop" data-set="${esc(editing.id)}" aria-pressed="${isDrop}" aria-label="${esc(`Drop after set ${isDrop ? n : before}`)}">↘ Drop</button>`
-      : "";
+    const pill =
+      editing && !queued && this._gymDrops() && !itsDrops && (isDrop || before)
+        ? `<button class="gy-rc gy-next gy-dropb${isDrop ? " on" : ""}" type="button" data-act="gym" data-action="set-drop" data-set="${esc(editing.id)}" aria-pressed="${isDrop}" aria-label="${esc(`Drop after set ${isDrop ? n : before}`)}">↘ Drop</button>`
+        : "";
     // A refused set's reason. With the numbers to beat it takes the logger line's place (one
     // fixed height); without them it is an extra line.
-    const qerr = queued?.failed ? this._gymQueue().find((q) => q.key === queued.qkey)?.error || "Sol refused it." : null;
+    const qerr = queued?.failed
+      ? this._gymQueue().find((q) => q.key === queued.qkey)?.error || "Sol refused it."
+      : null;
     const beatLine = this._gymBeatDockLine(s, w, e, qerr);
-    const state = queued ? (queued.failed ? `${what} couldn't be sent` : qSending ? `${what} sending` : `${what} not sent yet`) : editing ? `Editing ${what.toLowerCase()}` : next ? "" : `Set ${n}`;
+    const state = queued
+      ? queued.failed
+        ? `${what} couldn't be sent`
+        : qSending
+          ? `${what} sending`
+          : `${what} not sent yet`
+      : editing
+        ? `Editing ${what.toLowerCase()}`
+        : next
+          ? ""
+          : `Set ${n}`;
     // Done for this lift once it has a set (not while a set is open for editing), in the
     // header's fixed 40 px row: the row keeps its height with or without it.
     const doneB = !editing && e.sets.length ? this._gymDoneBtn(ex, " gy-dockdone") : "";
-    return { ex, editing, queued, isDrop, n, what, state, doneB, pill, next, qerr, rest, beatLine, weight, reps, plates, acts };
+    return {
+      ex,
+      editing,
+      queued,
+      isDrop,
+      n,
+      what,
+      state,
+      doneB,
+      pill,
+      next,
+      qerr,
+      rest,
+      beatLine,
+      weight,
+      reps,
+      plates,
+      acts,
+    };
   }
 
   // The dock's rest row: the timer (or its target before the first set) and −30 s / +30 s.
@@ -966,7 +1214,8 @@ export class GymWorkoutMethods {
       const v = solAppLogic.gymRest(r.start, target, Date.now());
       this._gymTickOn();
       chip = `<span class="gy-rest${v.done ? " done" : ""}" data-gy-rest style="--p:${v.p.toFixed(3)}" role="timer" aria-label="${esc(`Rest timer, target ${v.targetText}`)}">${GY.icon("mdi:timer-sand")}<span>Rest <b class="gy-restt">${v.text}</b><small> / ${v.targetText}</small></span></span>`;
-    } else chip = `<span class="gy-rest idle" aria-label="${esc(`Rest timer, ${solAppLogic.gymClock(target)} after each set`)}">${GY.icon("mdi:timer-sand")}<span>Rest <b>${solAppLogic.gymClock(target)}</b></span></span>`;
+    } else
+      chip = `<span class="gy-rest idle" aria-label="${esc(`Rest timer, ${solAppLogic.gymClock(target)} after each set`)}">${GY.icon("mdi:timer-sand")}<span>Rest <b>${solAppLogic.gymClock(target)}</b></span></span>`;
     return `<div class="gy-restrow">${chip}<button class="gy-rc" type="button" data-act="gym" data-action="rest" data-ex="${esc(exId)}" data-d="-30" aria-label="Rest target 30 seconds shorter">−30s</button><button class="gy-rc" type="button" data-act="gym" data-action="rest" data-ex="${esc(exId)}" data-d="30" aria-label="Rest target 30 seconds longer">+30s</button></div>`;
   }
 
@@ -992,11 +1241,20 @@ export class GymWorkoutMethods {
     const n = q.list.length;
     const set = (x) => GY.set(x.w, x.r, q.lr ? [x.r, x.r] : null);
     // The lighter sets that will be logged as drops are shown as drops, numbered by main set.
-    const plan = solAppLogic.gymLineDrops(q.list, Boolean(this._gymDropFor(q.exId, q.list[0].w)), this._gymDrops());
+    const plan = solAppLogic.gymLineDrops(
+      q.list,
+      Boolean(this._gymDropFor(q.exId, q.list[0].w)),
+      this._gymDrops(),
+    );
     const nd = plan.filter((p) => p != null).length;
     const nm = n - nd;
-    const count = [nm ? `${nm} set${nm === 1 ? "" : "s"}` : "", nd ? `${nd} drop${nd === 1 ? "" : "s"}` : ""].filter(Boolean).join(" and ");
-    const head = n === 1 ? `${q.name}: ${count} · ${Number(q.list[0].w) > 0 ? `${solAppLogic.gymW(q.list[0].w)} lb × ${q.lr ? `L${q.list[0].r} R${q.list[0].r}` : q.list[0].r}` : set(q.list[0])}` : `${q.name}: ${count}`;
+    const count = [nm ? `${nm} set${nm === 1 ? "" : "s"}` : "", nd ? `${nd} drop${nd === 1 ? "" : "s"}` : ""]
+      .filter(Boolean)
+      .join(" and ");
+    const head =
+      n === 1
+        ? `${q.name}: ${count} · ${Number(q.list[0].w) > 0 ? `${solAppLogic.gymW(q.list[0].w)} lb × ${q.lr ? `L${q.list[0].r} R${q.list[0].r}` : q.list[0].r}` : set(q.list[0])}`
+        : `${q.name}: ${count}`;
     let k = 0;
     return `<div class="gy-qprev" role="group" aria-label="Check before logging"><p>${esc(head)}</p><div class="gy-chips">${q.list.map((x, i) => `<span class="gy-sc static${plan[i] != null ? " drop" : ""}"><small>${plan[i] != null ? "↘" : ++k}</small>${esc(set(x))}</span>`).join("")}</div><div class="gy-qbtns"><button class="btn small primary" type="button" data-act="gym" data-action="quick-yes">${nd ? (n === 1 ? "Log 1 drop" : "Log them") : n === 1 ? "Log 1 set" : `Log ${n} sets`}</button><button class="btn small" type="button" data-act="gym" data-action="quick-no">Cancel</button></div></div>`;
   }
@@ -1011,14 +1269,22 @@ export class GymWorkoutMethods {
     const chips = s.area
       ? `<div class="gy-picks" role="group" aria-label="Which exercises"><button class="chip gy-pick${s.allAreas ? "" : " on"}" data-act="gym" data-action="all-areas" data-v="0" aria-pressed="${!s.allAreas}">${esc(L.gymName(s.area))}</button><button class="chip gy-pick${s.allAreas ? " on" : ""}" data-act="gym" data-action="all-areas" data-v="1" aria-pressed="${Boolean(s.allAreas)}">All areas</button></div>`
       : "";
-    const list = c.items ? this._gymPickList(s, w) : c.error ? `<div class="gy-none">Exercises didn't load. <button class="link-inline" data-act="gym" data-action="cat-retry">Try again</button></div>` : `<div class="gy-none" role="status">Loading exercises…</div>`;
+    const list = c.items
+      ? this._gymPickList(s, w)
+      : c.error
+        ? `<div class="gy-none">Exercises didn't load. <button class="link-inline" data-act="gym" data-action="cat-retry">Try again</button></div>`
+        : `<div class="gy-none" role="status">Loading exercises…</div>`;
     // Beside the workout on desktop: no second sheet title (the workout's name is it), and Back
     // reads as closing the list.
     // Back leads to the lift the list was opened from, else to the workout (w-back).
-    const backTo = (s.pickFrom && this._gymEntries(w).find((e) => e.exercise.id === s.pickFrom)?.exercise.name) || w.name || "Workout";
+    const backTo =
+      (s.pickFrom && this._gymEntries(w).find((e) => e.exercise.id === s.pickFrom)?.exercise.name) ||
+      w.name ||
+      "Workout";
     const top = side
       ? `<button class="link-inline gy-back" data-act="gym" data-action="w-back">${GY.icon("mdi:close")}Close the list</button><h4 class="gy-sideh">${esc(title)}</h4>`
-      : this._gymSubHead(backTo, title) || `<button class="link-inline gy-back" data-act="gym" data-action="w-back">${GY.icon("mdi:chevron-left")}${esc(w.name || "Workout")}</button><h3 id="sheet-title">${esc(title)}</h3>`;
+      : this._gymSubHead(backTo, title) ||
+        `<button class="link-inline gy-back" data-act="gym" data-action="w-back">${GY.icon("mdi:chevron-left")}${esc(w.name || "Workout")}</button><h3 id="sheet-title">${esc(title)}</h3>`;
     const html = `${top}
       <label class="gy-search"><span class="sr">Search exercises</span>${GY.icon("mdi:magnify")}<input name="gym-q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search exercises" value="${esc(s.q || "")}"></label>
       ${chips}<div class="card list gy-results" aria-live="polite">${list}</div>
@@ -1030,23 +1296,42 @@ export class GymWorkoutMethods {
   _gymPickList(s, w) {
     const L = solAppLogic;
     const areas = this._gymAreas();
-    const q = String(s.q || "").toLowerCase().replace(/-/g, " ").trim();
+    const q = String(s.q || "")
+      .toLowerCase()
+      .replace(/-/g, " ")
+      .trim();
     const words = q.split(/\s+/).filter(Boolean);
     const want = s.area && !s.allAreas ? new Set(L.gymAreaMuscles(s.area, areas)) : null;
-    const inWo = new Set((w.exercises || []).map((e) => e.exercise?.id).concat(this._gymPicks(w.id).map((p) => p.id)));
+    const inWo = new Set(
+      (w.exercises || []).map((e) => e.exercise?.id).concat(this._gymPicks(w.id).map((p) => p.id)),
+    );
     const list = this._gymCatalog()
       .filter((e) => !e.archived)
       .filter((e) => !want || (e.primary || []).some((m) => want.has(m)))
       .filter((e) => words.every((x) => e.name.toLowerCase().replace(/-/g, " ").includes(x)))
       // Lifts already in this workout go last (they stay listed, marked Added).
-      .sort((a, b) => Number(inWo.has(a.id)) - Number(inWo.has(b.id)) || Number(Boolean(b.last)) - Number(Boolean(a.last)) || String(b.last?.date || "").localeCompare(String(a.last?.date || "")) || a.name.localeCompare(b.name))
+      .sort(
+        (a, b) =>
+          Number(inWo.has(a.id)) - Number(inWo.has(b.id)) ||
+          Number(Boolean(b.last)) - Number(Boolean(a.last)) ||
+          String(b.last?.date || "").localeCompare(String(a.last?.date || "")) ||
+          a.name.localeCompare(b.name),
+      )
       .slice(0, 80);
-    if (!list.length) return `<div class="gy-none">${q ? `Nothing matches “${esc(s.q)}”.` : "No exercises for this area yet."} Add your own below.</div>`;
+    if (!list.length)
+      return `<div class="gy-none">${q ? `Nothing matches “${esc(s.q)}”.` : "No exercises for this area yet."} Add your own below.</div>`;
     return list
       .map((e) => {
-        const muscles = [...(e.primary || []), ...(e.secondary || [])].slice(0, 3).map((m) => L.gymName(m)).join(", ");
-        const meta = [muscles, e.equipment ? L.gymName(e.equipment) : "", e.custom ? "yours" : ""].filter(Boolean).join(" · ");
-        const last = e.last ? `<span class="gy-last"><b>${esc(GY.setOf(e.last))}</b>${e.last.date ? `<small>${esc(this._gymWhen(e.last.date))}</small>` : ""}</span>` : "";
+        const muscles = [...(e.primary || []), ...(e.secondary || [])]
+          .slice(0, 3)
+          .map((m) => L.gymName(m))
+          .join(", ");
+        const meta = [muscles, e.equipment ? L.gymName(e.equipment) : "", e.custom ? "yours" : ""]
+          .filter(Boolean)
+          .join(" · ");
+        const last = e.last
+          ? `<span class="gy-last"><b>${esc(GY.setOf(e.last))}</b>${e.last.date ? `<small>${esc(this._gymWhen(e.last.date))}</small>` : ""}</span>`
+          : "";
         const added = inWo.has(e.id);
         const spoken = `${e.name}. ${meta}${e.last ? `. Last time ${GY.setSpokenOf(e.last)}` : ""}${added ? ". In this workout" : ""}`;
         const open = s.menu === e.id;
@@ -1065,13 +1350,19 @@ export class GymWorkoutMethods {
     let body;
     if (h.error) body = `<div class="gy-none">${esc(h.error)}</div>`;
     else if (!h.items) body = `<div class="gy-none" role="status">Loading…</div>`;
-    else if (!h.items.length) body = `<div class="gy-none">No hidden lifts. Hide one with ⋯ in the exercise list.</div>`;
+    else if (!h.items.length)
+      body = `<div class="gy-none">No hidden lifts. Hide one with ⋯ in the exercise list.</div>`;
     else {
       body = h.items
-        .map((e) => `<div class="row gy-hidrow"><div class="main"><div class="title">${esc(e.name)}</div><div class="sub">${esc([e.equipment ? solAppLogic.gymName(e.equipment) : "", e.custom ? "yours" : ""].filter(Boolean).join(" · "))}</div></div><button class="btn small" data-act="gym" data-action="ex-unhide" data-ex="${esc(e.id)}"${this._busy.has(`gym-arch:${e.id}`) ? " disabled" : ""}>Show again</button></div>`)
+        .map(
+          (e) =>
+            `<div class="row gy-hidrow"><div class="main"><div class="title">${esc(e.name)}</div><div class="sub">${esc([e.equipment ? solAppLogic.gymName(e.equipment) : "", e.custom ? "yours" : ""].filter(Boolean).join(" · "))}</div></div><button class="btn small" data-act="gym" data-action="ex-unhide" data-ex="${esc(e.id)}"${this._busy.has(`gym-arch:${e.id}`) ? " disabled" : ""}>Show again</button></div>`,
+        )
         .join("");
     }
-    const top = this._gymSubHead("Exercises", "Hidden lifts") || `<button class="link-inline gy-back" type="button" data-act="gym" data-action="w-pickback">${GY.icon("mdi:chevron-left")}Exercises</button><h3 id="sheet-title">Hidden lifts</h3>`;
+    const top =
+      this._gymSubHead("Exercises", "Hidden lifts") ||
+      `<button class="link-inline gy-back" type="button" data-act="gym" data-action="w-pickback">${GY.icon("mdi:chevron-left")}Exercises</button><h3 id="sheet-title">Hidden lifts</h3>`;
     return `<div class="gy-flow gy-sub gy-subv">${top}<p>Hidden lifts stay in past workouts and records; they just leave the list.</p><div class="card list gy-results">${body}</div></div>`;
   }
 
@@ -1082,35 +1373,53 @@ export class GymWorkoutMethods {
         h.items = (Array.isArray(list) ? list : []).filter((e) => e && e.archived);
       })
       .catch((error) => {
-        h.error = this._gymNewerError(error) ? "Hidden lifts need a newer Sol server." : `Hidden lifts didn't load. ${solAppLogic.sentence(this._errorMessage(error))}`;
+        h.error = this._gymNewerError(error)
+          ? "Hidden lifts need a newer Sol server."
+          : `Hidden lifts didn't load. ${solAppLogic.sentence(this._errorMessage(error))}`;
       })
       .finally(() => this._queueRender(true));
   }
 
   // An older integration: an unknown command, or a key its schema doesn't know.
   _gymNewerError(error) {
-    return error?.code === "unknown_command" || error?.code === "invalid_format" || /unknown command|extra keys not allowed/i.test(`${error?.message || ""}`);
+    return (
+      error?.code === "unknown_command" ||
+      error?.code === "invalid_format" ||
+      /unknown command|extra keys not allowed/i.test(`${error?.message || ""}`)
+    );
   }
 
   // Hides (archived true) or shows again (false) a lift. Hiding offers Undo.
   _gymArchive(id, archived) {
-    const ex = this._gymExercise(id) || this._gymHiddenS?.items?.find((e) => e.id === id) || { id, name: "The lift" };
-    return this._gymWrite(`gym-arch:${id}`, { type: "sol_habits/gym_exercise_archive", exercise_id: id, archived }, {
-      failText: archived ? `Couldn't hide ${ex.name}.` : `Couldn't show ${ex.name} again.`,
-      onFail: (error) => {
-        if (!this._gymNewerError(error)) return false;
-        this._showToast("Hiding lifts needs a newer Sol server.");
-        return true;
+    const ex = this._gymExercise(id) ||
+      this._gymHiddenS?.items?.find((e) => e.id === id) || { id, name: "The lift" };
+    return this._gymWrite(
+      `gym-arch:${id}`,
+      { type: "sol_habits/gym_exercise_archive", exercise_id: id, archived },
+      {
+        failText: archived ? `Couldn't hide ${ex.name}.` : `Couldn't show ${ex.name} again.`,
+        onFail: (error) => {
+          if (!this._gymNewerError(error)) return false;
+          this._showToast("Hiding lifts needs a newer Sol server.");
+          return true;
+        },
+        onResult: (res) => {
+          const c = (this._gymCat ||= {});
+          const next = { ...ex, ...(res && typeof res === "object" ? res : {}), archived };
+          c.items = [...(c.items || []).filter((x) => x.id !== id), next];
+          if (this._gymHiddenS?.items)
+            this._gymHiddenS.items = archived
+              ? [...this._gymHiddenS.items.filter((x) => x.id !== id), next]
+              : this._gymHiddenS.items.filter((x) => x.id !== id);
+          if (archived)
+            this._showToast(`${ex.name} ${ex.custom ? "deleted" : "hidden"}`, {
+              label: "Undo",
+              run: () => this._gymArchive(id, false),
+            });
+          else this._showToast(`${ex.name} is back in the list`);
+        },
       },
-      onResult: (res) => {
-        const c = (this._gymCat ||= {});
-        const next = { ...ex, ...(res && typeof res === "object" ? res : {}), archived };
-        c.items = [...(c.items || []).filter((x) => x.id !== id), next];
-        if (this._gymHiddenS?.items) this._gymHiddenS.items = archived ? [...this._gymHiddenS.items.filter((x) => x.id !== id), next] : this._gymHiddenS.items.filter((x) => x.id !== id);
-        if (archived) this._showToast(`${ex.name} ${ex.custom ? "deleted" : "hidden"}`, { label: "Undo", run: () => this._gymArchive(id, false) });
-        else this._showToast(`${ex.name} is back in the list`);
-      },
-    });
+    );
   }
 
   // Add your own: name, equipment, and its muscles on the body picture (tap once for primary,
@@ -1127,24 +1436,49 @@ export class GymWorkoutMethods {
     // On the phone Save is the header's one action (the form's submit), and Back is Cancel.
     const save = `<button class="btn small primary gy-subsave" type="submit" form="gy-custom-form"${busy ? " disabled" : ""}>Save</button>`;
     const head = this._gymSubHead("Exercises", "Add your own", save);
-    const top = head || `<button class="link-inline gy-back" type="button" data-act="page-back">${GY.icon("mdi:chevron-left")}Exercises</button><h3 id="sheet-title">Add your own exercise</h3>`;
-    const foot = head ? "" : `<div class="actions"><button class="btn primary" type="submit"${busy ? " disabled" : ""}>Save and add</button><button class="btn" type="button" data-act="gym" data-action="w-pickback">Cancel</button></div>`;
+    const top =
+      head ||
+      `<button class="link-inline gy-back" type="button" data-act="page-back">${GY.icon("mdi:chevron-left")}Exercises</button><h3 id="sheet-title">Add your own exercise</h3>`;
+    const foot = head
+      ? ""
+      : `<div class="actions"><button class="btn primary" type="submit"${busy ? " disabled" : ""}>Save and add</button><button class="btn" type="button" data-act="gym" data-action="w-pickback">Cancel</button></div>`;
     return `<div class="gy-flow gy-sub gy-subv">${top}
       <form id="gy-custom-form" data-form="gym-custom" autocomplete="off"><div class="card list"><label class="field"><span>Name</span><input name="gym-cname" type="text" maxlength="80" enterkeyhint="done" value="${esc(p.name)}" placeholder="e.g. Landmine press" required></label>
       <label class="field"><span>Equipment</span><select name="gym-cequip">${GYM_EQUIPMENT.map((x) => `<option value="${x}"${x === p.equipment ? " selected" : ""}>${esc(L.gymName(x))}</option>`).join("")}</select></label></div>
       <p class="gy-pickhelp">Tap a muscle once for <b>primary</b>, twice for <b>secondary</b>, a third time to clear.</p>
-      <div class="gy-pickbody" data-bm-host="pick">${bodyMap({ load: p.load, mode: "pick", size: "lg", tap: "pick-muscle" })}<p class="gy-cap on" role="status">${sel.length ? esc(`Primary: ${sel.filter((m) => p.load[m] === "p").map((m) => L.gymName(m)).join(", ") || "none"}. Secondary: ${sel.filter((m) => p.load[m] === "s").map((m) => L.gymName(m)).join(", ") || "none"}.`) : "No muscles picked yet."}</p></div>
+      <div class="gy-pickbody" data-bm-host="pick">${bodyMap({ load: p.load, mode: "pick", size: "lg", tap: "pick-muscle" })}<p class="gy-cap on" role="status">${
+        sel.length
+          ? esc(
+              `Primary: ${
+                sel
+                  .filter((m) => p.load[m] === "p")
+                  .map((m) => L.gymName(m))
+                  .join(", ") || "none"
+              }. Secondary: ${
+                sel
+                  .filter((m) => p.load[m] === "s")
+                  .map((m) => L.gymName(m))
+                  .join(", ") || "none"
+              }.`,
+            )
+          : "No muscles picked yet."
+      }</p></div>
       <div class="gy-mchips" role="group" aria-label="Muscles">${chips}</div>
       ${foot}</form></div>`;
   }
 
   _gymDayView(s, w) {
-    const days = solAppLogic.gymDayOrder(this._gymS?.data?.day_types || [], this._gymS?.data?.next_day_type_id);
+    const days = solAppLogic.gymDayOrder(
+      this._gymS?.data?.day_types || [],
+      this._gymS?.data?.next_day_type_id,
+    );
     const row = (id, name, sub) => {
       const on = (w.day_type_id || "") === id;
       return `<button class="row gy-dayrow${on ? " on" : ""}" data-act="gym" data-action="w-day-set" data-day="${esc(id)}" aria-pressed="${on}"><div class="main"><div class="title">${esc(name)}</div><div class="sub">${esc(sub)}</div></div>${on ? `<ha-icon class="trail" icon="mdi:check" aria-hidden="true"></ha-icon>` : ""}</button>`;
     };
-    const top = this._gymSubHead(w.name || "Workout", "Change day") || `<button class="link-inline gy-back" data-act="gym" data-action="w-back">${GY.icon("mdi:chevron-left")}${esc(w.name || "Workout")}</button><h3 id="sheet-title">Change day</h3>`;
+    const top =
+      this._gymSubHead(w.name || "Workout", "Change day") ||
+      `<button class="link-inline gy-back" data-act="gym" data-action="w-back">${GY.icon("mdi:chevron-left")}${esc(w.name || "Workout")}</button><h3 id="sheet-title">Change day</h3>`;
     return `<div class="gy-flow gy-sub gy-subv">${top}<p>Sets you logged stay. The slots follow the new day's focus.</p>
       <div class="card list">${days.map((d) => row(d.id, d.name, solAppLogic.gymFocusLine(d.focus) || "No focus set")).join("")}${row("", "Custom", "Any exercises, no slots")}</div></div>`;
   }
@@ -1157,7 +1491,13 @@ export class GymWorkoutMethods {
   // one arm or one leg at a time; `reps` is then ignored. `drop` makes it a drop of a main
   // set, named by that set's key ({ key }) or, when this phone doesn't know the key, its id
   // ({ id }); either goes out with the add itself (panel/gym.js _gymFlush).
-  _gymAddSet(exId, weight, reps, key = null, { rest = true, area = undefined, at = -1, sides = null, drop = null } = {}) {
+  _gymAddSet(
+    exId,
+    weight,
+    reps,
+    key = null,
+    { rest = true, area = undefined, at = -1, sides = null, drop = null } = {},
+  ) {
     const a = this._gymS?.data?.active;
     if (!a) return this._showToast("No workout in progress.");
     if (this._busy.has("gym-finish")) return this._showToast("Finishing the workout…");
@@ -1166,7 +1506,8 @@ export class GymWorkoutMethods {
     if (!solAppLogic.gymRepsOk(r, sides)) return this._showToast("Reps go from 1 to 200.");
     const fields = solAppLogic.gymRepsFields(r, sides);
     const entry = this._gymEntries(this._gymActive()).find((e) => e.exercise.id === exId);
-    const ex = entry?.exercise || this._gymExercise(exId) || { id: exId, name: "Exercise", primary: [], secondary: [] };
+    const ex = entry?.exercise ||
+      this._gymExercise(exId) || { id: exId, name: "Exercise", primary: [], secondary: [] };
     this._gymAddPick(a.id, ex, area !== undefined ? area : entry?.area || null, at);
     this._gymCurRemember(a.id, exId, "logged");
     const k = key || this._key("gym-set", exId);
@@ -1174,7 +1515,22 @@ export class GymWorkoutMethods {
     if (!this._gymDrops()) drop = null;
     this._announce(`${ex.name}: ${drop ? "drop" : "set"} logged, ${GY.setSpoken(w, fields.reps, sides)}`);
     if (rest) this._gymRestStart(a.id, exId);
-    const sent = this._gymEnqueue({ key: k, workout: a.id, exercise_id: exId, weight: w, ...fields, drop_of_key: drop?.key || null, drop_of: drop?.key ? null : drop?.id ?? null, exercise: { id: ex.id, name: ex.name, primary: ex.primary || [], secondary: ex.secondary || [], equipment: ex.equipment } });
+    const sent = this._gymEnqueue({
+      key: k,
+      workout: a.id,
+      exercise_id: exId,
+      weight: w,
+      ...fields,
+      drop_of_key: drop?.key || null,
+      drop_of: drop?.key ? null : (drop?.id ?? null),
+      exercise: {
+        id: ex.id,
+        name: ex.name,
+        primary: ex.primary || [],
+        secondary: ex.secondary || [],
+        equipment: ex.equipment,
+      },
+    });
     // The Live Activity and Home Assistant's rest timer (panel/gym-live.js), once the set is
     // in the queue so its count includes it.
     if (rest) this._gymLiveSet(exId, { weight: w, reps: fields.reps, sides, drop: Boolean(drop) });
@@ -1187,19 +1543,26 @@ export class GymWorkoutMethods {
     const a = this._gymS?.data?.active;
     if (!a) return;
     // A set not on Sol yet has no id there: the change goes through the queue.
-    if (String(setId).startsWith("tmp-")) return this._gymQueueEdit(String(setId).slice(4), weight, reps, sides);
+    if (String(setId).startsWith("tmp-"))
+      return this._gymQueueEdit(String(setId).slice(4), weight, reps, sides);
     const r = Math.round(Number(reps));
     if (!solAppLogic.gymRepsOk(r, sides)) return this._showToast("Reps go from 1 to 200.");
     const w = solAppLogic.gymStep(weight, 0);
     const fields = solAppLogic.gymRepsFields(r, sides);
     // Back to an ordinary set says so with null sides (an older app's reps alone keep them).
-    const sent = sides ? { reps_left: sides[0], reps_right: sides[1] } : { reps: r, reps_left: null, reps_right: null };
-    return this._gymWrite(`gym-setx:${setId}`, { type: "sol_habits/gym_set_update", set_id: setId, weight: w, ...sent }, {
-      op: { workout: a.id, op: "update", id: setId, weight: w, ...fields },
-      failText: "Couldn't change the set.",
-      onResult: (wk) => this._gymTake(wk),
-      retry: () => this._gymUpdateSet(setId, w, r, sides),
-    });
+    const sent = sides
+      ? { reps_left: sides[0], reps_right: sides[1] }
+      : { reps: r, reps_left: null, reps_right: null };
+    return this._gymWrite(
+      `gym-setx:${setId}`,
+      { type: "sol_habits/gym_set_update", set_id: setId, weight: w, ...sent },
+      {
+        op: { workout: a.id, op: "update", id: setId, weight: w, ...fields },
+        failText: "Couldn't change the set.",
+        onResult: (wk) => this._gymTake(wk),
+        retry: () => this._gymUpdateSet(setId, w, r, sides),
+      },
+    );
   }
 
   // ---- Drop sets. No button: a lighter set logged
@@ -1220,7 +1583,8 @@ export class GymWorkoutMethods {
   // back first: a redraw carries a typed value over while its field starts from the same value
   // (index.js _typedFields), and after a drop the fields start from the main set's again.
   _gymAfterDrop(s, exId) {
-    for (const f of this.shadowRoot?.querySelectorAll("#sheet .gy-dock input[name]") || []) f.value = f.defaultValue;
+    for (const f of this.shadowRoot?.querySelectorAll("#sheet .gy-dock input[name]") || [])
+      f.value = f.defaultValue;
     this._gymSetCur(s, exId, this._gymActive());
   }
 
@@ -1236,12 +1600,16 @@ export class GymWorkoutMethods {
   _gymSetDrop(setId, mainId) {
     const a = this._gymS?.data?.active;
     if (!a) return null;
-    return this._gymWrite(`gym-setd:${setId}`, { type: "sol_habits/gym_set_update", set_id: setId, drop_of: mainId }, {
-      op: { workout: a.id, op: "update", id: setId, drop_of: mainId },
-      failText: mainId ? "Couldn't make it a drop." : "Couldn't make it an ordinary set.",
-      onResult: (wk) => this._gymTake(wk),
-      retry: () => this._gymSetDrop(setId, mainId),
-    });
+    return this._gymWrite(
+      `gym-setd:${setId}`,
+      { type: "sol_habits/gym_set_update", set_id: setId, drop_of: mainId },
+      {
+        op: { workout: a.id, op: "update", id: setId, drop_of: mainId },
+        failText: mainId ? "Couldn't make it a drop." : "Couldn't make it an ordinary set.",
+        onResult: (wk) => this._gymTake(wk),
+        retry: () => this._gymSetDrop(setId, mainId),
+      },
+    );
   }
 
   // "Not a drop" on the toast: the set logged with `key` becomes an ordinary set. Still queued,
@@ -1249,7 +1617,8 @@ export class GymWorkoutMethods {
   async _gymNotDrop(key, exId) {
     const find = () => this._gymQueue().find((x) => x.key === key);
     const until = Date.now() + 20_000;
-    while (Date.now() < until && find() && this._gymSending === key) await new Promise((r) => setTimeout(r, 100));
+    while (Date.now() < until && find() && this._gymSending === key)
+      await new Promise((r) => setTimeout(r, 100));
     const e = find();
     if (e) {
       e.drop_of_key = null;
@@ -1264,7 +1633,8 @@ export class GymWorkoutMethods {
     this._announce("Now an ordinary set");
     // It is the lift's last main set now: the logger follows it.
     const s = this._sheet?.kind === "gym-workout" ? this._sheet : null;
-    if (s && (s.view === "log" || s.view === "lift") && s.cur === exId && !s.edit) this._gymSetCur(s, exId, this._gymActive());
+    if (s && (s.view === "log" || s.view === "lift") && s.cur === exId && !s.edit)
+      this._gymSetCur(s, exId, this._gymActive());
     this._queueRender(true);
   }
 
@@ -1272,12 +1642,29 @@ export class GymWorkoutMethods {
   // deleted drop names its original main set while that is still in the workout.
   _gymReAdd(exId, set, drops = [], opts = {}) {
     const key = this._key("gym-set", exId);
-    const main = set.drop_of != null ? (this._gymActive()?.exercises || []).flatMap((e) => e.sets).find((x) => x.id === set.drop_of && x.drop_of == null) : null;
-    this._gymAddSet(exId, set.weight, set.reps, key, { rest: false, sides: solAppLogic.gymSides(set), drop: this._gymDropRef(main), ...opts });
-    for (const d of drops) this._gymAddSet(exId, d.weight, d.reps, null, { rest: false, sides: solAppLogic.gymSides(d), drop: { key }, ...opts });
+    const main =
+      set.drop_of != null
+        ? (this._gymActive()?.exercises || [])
+            .flatMap((e) => e.sets)
+            .find((x) => x.id === set.drop_of && x.drop_of == null)
+        : null;
+    this._gymAddSet(exId, set.weight, set.reps, key, {
+      rest: false,
+      sides: solAppLogic.gymSides(set),
+      drop: this._gymDropRef(main),
+      ...opts,
+    });
+    for (const d of drops)
+      this._gymAddSet(exId, d.weight, d.reps, null, {
+        rest: false,
+        sides: solAppLogic.gymSides(d),
+        drop: { key },
+        ...opts,
+      });
     // The logger follows the lift's last main set, which may be the one just brought back.
     const s = this._sheet?.kind === "gym-workout" ? this._sheet : null;
-    if (s && (s.view === "log" || s.view === "lift") && s.cur === exId && !s.edit) this._gymSetCur(s, exId, this._gymActive());
+    if (s && (s.view === "log" || s.view === "lift") && s.cur === exId && !s.edit)
+      this._gymSetCur(s, exId, this._gymActive());
   }
 
   // Deletes a set; `undo` (default) offers Undo, which logs the same weight and reps again with a
@@ -1292,23 +1679,33 @@ export class GymWorkoutMethods {
     const set = owner?.sets.find((x) => x.id === setId);
     const drops = set && set.drop_of == null ? owner.sets.filter((x) => x.drop_of === setId) : [];
     this._haptic("light");
-    return this._gymWrite(`gym-setx:${setId}`, { type: "sol_habits/gym_set_delete", set_id: setId }, {
-      op: { workout: a.id, op: "delete", id: setId },
-      failText: "Couldn't delete the set.",
-      onFail,
-      onResult: (wk) => {
-        this._gymTake(wk);
-        if (undo && set && owner) this._showToast(`${owner.exercise?.name || "Set"}: ${GY.dropOf(set)}${drops.length ? ` and ${GY.drops(drops.length)}` : ""} deleted`, { label: "Undo", run: () => this._gymReAdd(owner.exercise.id, set, drops) });
+    return this._gymWrite(
+      `gym-setx:${setId}`,
+      { type: "sol_habits/gym_set_delete", set_id: setId },
+      {
+        op: { workout: a.id, op: "delete", id: setId },
+        failText: "Couldn't delete the set.",
+        onFail,
+        onResult: (wk) => {
+          this._gymTake(wk);
+          if (undo && set && owner)
+            this._showToast(
+              `${owner.exercise?.name || "Set"}: ${GY.dropOf(set)}${drops.length ? ` and ${GY.drops(drops.length)}` : ""} deleted`,
+              { label: "Undo", run: () => this._gymReAdd(owner.exercise.id, set, drops) },
+            );
+        },
+        retry: () => this._gymDeleteSet(setId, { undo }),
       },
-      retry: () => this._gymDeleteSet(setId, { undo }),
-    });
+    );
   }
 
   // The dock's lift after its card was removed: the lift whose set is newest (a set still
   // on its way, else the lift this phone last logged to, else Sol's highest set position), else
   // the first card. Null when no card is left.
   _gymCurAfterRemove(w, exId) {
-    const queued = (solAppLogic.gymQueueFor?.(this._gymQueue?.() || [], w.id) || []).map((q) => q.exercise_id);
+    const queued = (solAppLogic.gymQueueFor?.(this._gymQueue?.() || [], w.id) || []).map(
+      (q) => q.exercise_id,
+    );
     const m = this._gymPicksMem?.workout === w.id ? this._gymPicksMem : {};
     return solAppLogic.gymCurAfter(this._gymEntries(w), exId, queued, m.logged);
   }
@@ -1330,7 +1727,10 @@ export class GymWorkoutMethods {
     // done is worked out while the removed one is still in the order.
     const done = this._gymDoneIds(w.id);
     const nextOpen = this._gymNextOpen(w, exId, done);
-    this._gymPicksSet(w.id, this._gymPicks(w.id).filter((p) => p.id !== exId));
+    this._gymPicksSet(
+      w.id,
+      this._gymPicks(w.id).filter((p) => p.id !== exId),
+    );
     this._gymDoneMark(w.id, exId, false);
     const s = this._sheet?.kind === "gym-workout" ? this._sheet : null;
     if (s) {
@@ -1353,7 +1753,13 @@ export class GymWorkoutMethods {
       this._showToast(`${e.exercise.name} removed`, {
         label: "Undo",
         run: () => {
-          for (const x of sets) this._gymReAdd(exId, x, all.filter((d) => d.drop_of === x.id), { area: e.area, at: pickAt });
+          for (const x of sets)
+            this._gymReAdd(
+              exId,
+              x,
+              all.filter((d) => d.drop_of === x.id),
+              { area: e.area, at: pickAt },
+            );
         },
       });
     }
@@ -1369,10 +1775,19 @@ export class GymWorkoutMethods {
     const w = this._gymActive();
     if (!w) return;
     const s = this._sheet?.kind === "gym-workout" ? this._sheet : null;
-    const known = [...this._gymCatalog().filter((e) => !e.archived), ...(w.exercises || []).map((e) => e.exercise)];
+    const known = [
+      ...this._gymCatalog().filter((e) => !e.archived),
+      ...(w.exercises || []).map((e) => e.exercise),
+    ];
     // Ties go to the workout's own exercises, then to the ones that fit the day's areas.
     const focusLoad = solAppLogic.gymFocusLoad(this._gymDay(w.day_type_id)?.focus || [], this._gymAreas());
-    const prefer = [...(w.exercises || []).map((e) => e.exercise?.id), ...this._gymPicks(w.id).map((p) => p.id), ...this._gymCatalog().filter((e) => (e.primary || []).some((x) => focusLoad[x])).map((e) => e.id)];
+    const prefer = [
+      ...(w.exercises || []).map((e) => e.exercise?.id),
+      ...this._gymPicks(w.id).map((p) => p.id),
+      ...this._gymCatalog()
+        .filter((e) => (e.primary || []).some((x) => focusLoad[x]))
+        .map((e) => e.id),
+    ];
     // A line with no lift name ("185x5") goes to the lift open in the dock. The phone's
     // overview: to the lift marked Now (the row the user sees), with that lift's own last reps when the
     // line has none (never a stepper value from a lift not on screen); with no lift Now (every lift
@@ -1381,12 +1796,27 @@ export class GymWorkoutMethods {
     const openId = overview ? this._gymNowId(s, w, this._gymDoneIds(w.id)) : s?.cur || null;
     const open = openId ? known.find((e) => e?.id === openId) || null : null;
     const ownReps = (ex) => {
-      const last = solAppLogic.gymLastMain((w.exercises || []).find((e) => e.exercise?.id === ex?.id)?.sets || []) || this._gymExercise(ex?.id)?.last;
+      const last =
+        solAppLogic.gymLastMain((w.exercises || []).find((e) => e.exercise?.id === ex?.id)?.sets || []) ||
+        this._gymExercise(ex?.id)?.last;
       return last ? Number(last.reps) || null : null;
     };
-    if (overview && !open && /^\d|^(?:bw|body ?weight)\b/i.test(text.trim())) return this._showToast("Every lift is done. Name the lift: “bench 185 for 5”.");
-    const m = solAppLogic.gymMatch(text, known, prefer, overview ? { repsFor: ownReps, open } : { reps: s ? this._gymField("gym-r", s.r) : null, open });
-    if (!m) return this._showToast(this._gymCat?.loading ? "Still loading exercises. Try again in a moment." : open ? `Didn't catch that. Try “185x5” for ${open.name}, or “bench 185 for 5”.` : "Didn't catch that. Try “bench 185 for 5” or “bench 185x5 185x5”.");
+    if (overview && !open && /^\d|^(?:bw|body ?weight)\b/i.test(text.trim()))
+      return this._showToast("Every lift is done. Name the lift: “bench 185 for 5”.");
+    const m = solAppLogic.gymMatch(
+      text,
+      known,
+      prefer,
+      overview ? { repsFor: ownReps, open } : { reps: s ? this._gymField("gym-r", s.r) : null, open },
+    );
+    if (!m)
+      return this._showToast(
+        this._gymCat?.loading
+          ? "Still loading exercises. Try again in a moment."
+          : open
+            ? `Didn't catch that. Try “185x5” for ${open.name}, or “bench 185 for 5”.`
+            : "Didn't catch that. Try “bench 185 for 5” or “bench 185x5 185x5”.",
+      );
     // The open lift with L·R on takes the typed reps on both sides.
     const lr = Boolean(s?.u && (s.view === "log" || s.view === "lift") && s.cur === m.exercise.id);
     // Several sets, or one that may be sets × reps ("5x5", "12 12"), are shown first.
@@ -1426,14 +1856,32 @@ export class GymWorkoutMethods {
     const first = this._gymDropFor(exercise.id, list[0].w);
     const plan = solAppLogic.gymLineDrops(list, Boolean(first), this._gymDrops());
     const drops = plan.some((p) => p != null);
-    list.forEach((x, i) => this._gymAddSet(exercise.id, x.w, x.r, keys[i], { sides: sidesOf(x), drop: plan[i] == null ? null : plan[i] < 0 ? this._gymDropRef(first) : { key: keys[plan[i]] } }));
+    list.forEach((x, i) =>
+      this._gymAddSet(exercise.id, x.w, x.r, keys[i], {
+        sides: sidesOf(x),
+        drop: plan[i] == null ? null : plan[i] < 0 ? this._gymDropRef(first) : { key: keys[plan[i]] },
+      }),
+    );
     // After a drop the logger is back on the lift's last main set.
     if (s && drops) this._gymAfterDrop(s, exercise.id);
     const same = !drops && list.every((x) => x.w === list[0].w && x.r === list[0].r);
     const one = (x) => GY.set(x.w, x.r, sidesOf(x));
-    const text = list.length > 1 ? (same ? `${list.length} sets of ${one(list[0])}` : list.map((x, i) => `${plan[i] != null ? (i ? " ↘ " : "drop ") : i ? ", " : ""}${one(x)}`).join("")) : `${drops ? "drop " : ""}${one(list[0])}`;
-    const line = { keys, done: false, workout: this._gymActive()?.id ?? null, drops: plan.filter((p) => p != null).length };
-    this._showToast(`${exercise.name}: ${text}`, { label: "Undo", run: () => this._gymQuickUndo(exercise, line) });
+    const text =
+      list.length > 1
+        ? same
+          ? `${list.length} sets of ${one(list[0])}`
+          : list.map((x, i) => `${plan[i] != null ? (i ? " ↘ " : "drop ") : i ? ", " : ""}${one(x)}`).join("")
+        : `${drops ? "drop " : ""}${one(list[0])}`;
+    const line = {
+      keys,
+      done: false,
+      workout: this._gymActive()?.id ?? null,
+      drops: plan.filter((p) => p != null).length,
+    };
+    this._showToast(`${exercise.name}: ${text}`, {
+      label: "Undo",
+      run: () => this._gymQuickUndo(exercise, line),
+    });
   }
 
   // Undo for a typed line. It deletes exactly the sets this line created and
@@ -1450,10 +1898,13 @@ export class GymWorkoutMethods {
     const { keys } = line;
     const wid = line.workout ?? this._gymS?.data?.active?.id;
     const inQ = () => this._gymQueue().filter((e) => keys.includes(e.key));
-    const held = inQ().filter((e) => e.key !== this._gymSending).map((e) => e.key);
+    const held = inQ()
+      .filter((e) => e.key !== this._gymSending)
+      .map((e) => e.key);
     if (held.length) this._gymQueueDrop(held);
     const until = Date.now() + 20_000;
-    while (Date.now() < until && inQ().length && this._gymFlushing) await Promise.race([this._gymFlushing, new Promise((r) => setTimeout(r, 500))]);
+    while (Date.now() < until && inQ().length && this._gymFlushing)
+      await Promise.race([this._gymFlushing, new Promise((r) => setTimeout(r, 500))]);
     // Still not confirmed (the connection went): dropped, so it isn't sent again. If its answer
     // was lost after Sol had it, it stays on Sol (counted below as not undone).
     const late = inQ().map((e) => e.key);
@@ -1472,10 +1923,15 @@ export class GymWorkoutMethods {
         // The workout was finished (or another one is open): its sets stay where they are.
         this._queueRender(true);
         const kept = todo.length;
-        if (kept) return this._showToast(`${name}: ${kept === 1 ? "set" : `${kept} sets`} not removed. That workout is already finished.`);
+        if (kept)
+          return this._showToast(
+            `${name}: ${kept === 1 ? "set" : `${kept} sets`} not removed. That workout is already finished.`,
+          );
       } else {
         // A drop goes with its main set, so only the line's other sets are deleted.
-        const onSol = new Map((w.exercises || []).flatMap((e) => (e.sets || []).map((x) => [x.id, x.drop_of ?? null])));
+        const onSol = new Map(
+          (w.exercises || []).flatMap((e) => (e.sets || []).map((x) => [x.id, x.drop_of ?? null])),
+        );
         const live = todo.filter((id) => onSol.has(id) && !todo.includes(onSol.get(id)));
         let failed = [];
         let why = null;
@@ -1499,19 +1955,33 @@ export class GymWorkoutMethods {
         this._queueRender(true);
         if (failed.length) {
           const did = gone + todo.length - failed.length;
-          const what = failed.length === 1 && !did ? "the set" : `${failed.length === 1 ? "1 set" : `${failed.length} sets`}`;
-          return this._runFailed(`gym-undo:${keys[0]}`, `${name}: ${did ? `${did} undone; ` : ""}couldn't undo ${what}. ${why || "Nothing was changed."}`, {
-            raw: true,
-            retry: () => attempt(failed, did),
-          });
+          const what =
+            failed.length === 1 && !did
+              ? "the set"
+              : `${failed.length === 1 ? "1 set" : `${failed.length} sets`}`;
+          return this._runFailed(
+            `gym-undo:${keys[0]}`,
+            `${name}: ${did ? `${did} undone; ` : ""}couldn't undo ${what}. ${why || "Nothing was changed."}`,
+            {
+              raw: true,
+              retry: () => attempt(failed, did),
+            },
+          );
         }
       }
       const n = keys.length - unsure;
       // Counted as it was logged, "1 set and 2 drops undone".
       const nd = line.drops || 0;
-      const all = nd ? [keys.length > nd ? sets(keys.length - nd) : "", `${nd} drop${nd === 1 ? "" : "s"}`].filter(Boolean).join(" and ") : keys.length === 1 ? "set" : `${keys.length} sets`;
+      const all = nd
+        ? [keys.length > nd ? sets(keys.length - nd) : "", `${nd} drop${nd === 1 ? "" : "s"}`]
+            .filter(Boolean)
+            .join(" and ")
+        : keys.length === 1
+          ? "set"
+          : `${keys.length} sets`;
       if (!unsure) this._showToast(`${name}: ${all} undone`);
-      else this._showToast(`${name}: ${n ? `${n} undone; ` : ""}${sets(unsure)} may be logged. Check the list.`);
+      else
+        this._showToast(`${name}: ${n ? `${n} undone; ` : ""}${sets(unsure)} may be logged. Check the list.`);
     };
     return attempt(known, keys.length - unsure - known.length);
   }
@@ -1525,11 +1995,20 @@ export class GymWorkoutMethods {
     const w = this._gymActive();
     if (!w) return;
     const p = this._gymPending(w.id);
-    if (p.sending) return this._showToast(`Saving ${p.sending} set${p.sending === 1 ? "" : "s"}… Finish once ${p.sending === 1 ? "it's" : "they're"} saved.`);
-    if (p.unsent && this._offline()) return this._showToast("Waiting for a connection: your sets are saved on this phone.");
+    if (p.sending)
+      return this._showToast(
+        `Saving ${p.sending} set${p.sending === 1 ? "" : "s"}… Finish once ${p.sending === 1 ? "it's" : "they're"} saved.`,
+      );
+    if (p.unsent && this._offline())
+      return this._showToast("Waiting for a connection: your sets are saved on this phone.");
     // Sets Sol has: the server's copy, without anything the phone still holds.
     const saved = Number(this._gymS?.data?.active?.set_count) || 0;
-    if (!saved) return this._showToast(p.unsent ? "None of the sets has reached Sol yet. Wait for them to send, or Discard the workout." : "Log a set first, or Discard the workout.");
+    if (!saved)
+      return this._showToast(
+        p.unsent
+          ? "None of the sets has reached Sol yet. Wait for them to send, or Discard the workout."
+          : "Log a set first, or Discard the workout.",
+      );
     // Finish a moment after starting (a tap meant for something else): asked first. A reopened
     // workout and an ordinary finish with sets logged over time go straight through.
     if (!early && !dropUnsent && this._gymJustStarted(w)) return this._gymAskFinishEarly(w);
@@ -1537,40 +2016,54 @@ export class GymWorkoutMethods {
     const unsentKeys = dropUnsent ? solAppLogic.gymQueueFor(this._gymQueue(), w.id).map((e) => e.key) : [];
     this._gymFinishToken = {};
     const token = this._gymFinishToken;
-    return this._gymWrite("gym-finish", { type: "sol_habits/gym_workout_update", workout_id: w.id, finish: true }, {
-      failText: "Couldn't finish the workout.",
-      haptic: "success",
-      guard: () => {
-        if (this._gymFinishToken !== token) return "Finish cancelled: a set didn't save. Retry it, then finish.";
-        const q = this._gymPending(w.id);
-        // Without the unsent sets: only a set or change on its way stops it.
-        if (dropUnsent ? q.sending : q.total) return "Finish cancelled: a set is still being saved.";
-        // Sets logged after the user chose to go without them are not dropped silently.
-        if (dropUnsent && solAppLogic.gymQueueFor(this._gymQueue(), w.id).some((e) => !unsentKeys.includes(e.key))) return "Finish cancelled: a new set is waiting to send.";
-        return null;
+    return this._gymWrite(
+      "gym-finish",
+      { type: "sol_habits/gym_workout_update", workout_id: w.id, finish: true },
+      {
+        failText: "Couldn't finish the workout.",
+        haptic: "success",
+        guard: () => {
+          if (this._gymFinishToken !== token)
+            return "Finish cancelled: a set didn't save. Retry it, then finish.";
+          const q = this._gymPending(w.id);
+          // Without the unsent sets: only a set or change on its way stops it.
+          if (dropUnsent ? q.sending : q.total) return "Finish cancelled: a set is still being saved.";
+          // Sets logged after the user chose to go without them are not dropped silently.
+          if (
+            dropUnsent &&
+            solAppLogic.gymQueueFor(this._gymQueue(), w.id).some((e) => !unsentKeys.includes(e.key))
+          )
+            return "Finish cancelled: a new set is waiting to send.";
+          return null;
+        },
+        onResult: (done) => {
+          if (unsentKeys.length) this._gymQueueDrop(unsentKeys);
+          this._gymTake(done);
+          if (this._gymS?.data) this._gymS.data.active = null;
+          this._gymPicksSet(null, []);
+          this._gymRestSave(null);
+          this._gymDoneSave(null);
+          clearTimeout(this._gymRestTimer);
+          // The Live Activity ends and Home Assistant's rest timer stops (panel/gym-live.js).
+          this._gymLive("end", { workoutId: w.id });
+          this._gymCatalogEnsure(true);
+          this._gymReportsEnsure(true);
+          this._gymLoad();
+          // The server checks off the gym habit: Today and Plan follow.
+          this._load();
+          this._sheet = null;
+          // The summary is a page too, with the shell's standard header: "‹ Gym", "Workout done"
+          // over the workout's name (_gymSummarySheet fills `sub`), and Done.
+          this._openSheet({
+            kind: "gym-summary",
+            id: done?.id || w.id,
+            fresh: true,
+            page: { back: "Gym", title: "Workout done", action: { label: "Done", act: "page-back" } },
+          });
+        },
+        retry: () => this._gymFinish({ dropUnsent }),
       },
-      onResult: (done) => {
-        if (unsentKeys.length) this._gymQueueDrop(unsentKeys);
-        this._gymTake(done);
-        if (this._gymS?.data) this._gymS.data.active = null;
-        this._gymPicksSet(null, []);
-        this._gymRestSave(null);
-        this._gymDoneSave(null);
-        clearTimeout(this._gymRestTimer);
-        // The Live Activity ends and Home Assistant's rest timer stops (panel/gym-live.js).
-        this._gymLive("end", { workoutId: w.id });
-        this._gymCatalogEnsure(true);
-        this._gymReportsEnsure(true);
-        this._gymLoad();
-        // The server checks off the gym habit: Today and Plan follow.
-        this._load();
-        this._sheet = null;
-        // The summary is a page too, with the shell's standard header: "‹ Gym", "Workout done"
-        // over the workout's name (_gymSummarySheet fills `sub`), and Done.
-        this._openSheet({ kind: "gym-summary", id: done?.id || w.id, fresh: true, page: { back: "Gym", title: "Workout done", action: { label: "Done", act: "page-back" } } });
-      },
-      retry: () => this._gymFinish({ dropUnsent }),
-    });
+    );
   }
 
   // Started under two minutes ago on Sol, and not reopened by this phone.
@@ -1623,7 +2116,8 @@ export class GymWorkoutMethods {
   _gymDiscard() {
     const w = this._gymActive();
     if (!w) return;
-    if (this._gymPending(w.id).sending) return this._showToast("A set is still being saved. Try again in a moment.");
+    if (this._gymPending(w.id).sending)
+      return this._showToast("A set is still being saved. Try again in a moment.");
     // On the phone the question is a view of the workout page (_gymAskView).
     const page = this._sheet?.kind === "gym-workout" && !this._isDesktop() ? this._sheet : null;
     if (page) {
@@ -1634,7 +2128,9 @@ export class GymWorkoutMethods {
     this._openSheet({
       kind: "confirm",
       title: "Discard this workout?",
-      body: w.set_count ? `Its ${w.set_count} set${w.set_count === 1 ? " is" : "s are"} deleted. This can't be undone.` : "Nothing was logged yet.",
+      body: w.set_count
+        ? `Its ${w.set_count} set${w.set_count === 1 ? " is" : "s are"} deleted. This can't be undone.`
+        : "Nothing was logged yet.",
       confirm: "Discard workout",
       onConfirm: () => this._gymDiscardNow(w),
     });
@@ -1642,23 +2138,28 @@ export class GymWorkoutMethods {
 
   _gymDiscardNow(w) {
     // A set may have started sending while the question was on screen.
-    if (this._gymPending(w.id).sending) return this._showToast("A set is still being saved. Try again in a moment.");
-    return this._gymWrite("gym-discard", { type: "sol_habits/gym_workout_delete", workout_id: w.id }, {
-      failText: "Couldn't discard the workout.",
-      onResult: () => {
-        if (this._gymS?.data?.active?.id === w.id) this._gymS.data.active = null;
-        this._gymPicksSet(null, []);
-        this._gymQueueDrop(solAppLogic.gymQueueFor(this._gymQueue(), w.id).map((e) => e.key));
-        this._gymRestSave(null);
-        this._gymDoneSave(null);
-        this._gymLive("end", { workoutId: w.id });
-        // The page asked on itself (phone): it closes, back to the screen it was opened from.
-        if (this._sheet?.kind === "gym-workout") this._closeSheet();
-        this._showToast("Workout discarded");
-        this._gymLoad();
-        this._load();
+    if (this._gymPending(w.id).sending)
+      return this._showToast("A set is still being saved. Try again in a moment.");
+    return this._gymWrite(
+      "gym-discard",
+      { type: "sol_habits/gym_workout_delete", workout_id: w.id },
+      {
+        failText: "Couldn't discard the workout.",
+        onResult: () => {
+          if (this._gymS?.data?.active?.id === w.id) this._gymS.data.active = null;
+          this._gymPicksSet(null, []);
+          this._gymQueueDrop(solAppLogic.gymQueueFor(this._gymQueue(), w.id).map((e) => e.key));
+          this._gymRestSave(null);
+          this._gymDoneSave(null);
+          this._gymLive("end", { workoutId: w.id });
+          // The page asked on itself (phone): it closes, back to the screen it was opened from.
+          if (this._sheet?.kind === "gym-workout") this._closeSheet();
+          this._showToast("Workout discarded");
+          this._gymLoad();
+          this._load();
+        },
       },
-    });
+    );
   }
 
   // ---- Taps and fields for these views; true when handled ------------------------------------
@@ -1730,10 +2231,16 @@ export class GymWorkoutMethods {
         }
         this._haptic("light");
         const nextName = next ? this._gymEntries(w).find((x) => x.exercise.id === next)?.exercise.name : null;
-        this._announce(`${e.exercise.name} done${nextName ? `. Logging ${nextName}` : wo.cur ? "" : ". Every lift is done"}`);
+        this._announce(
+          `${e.exercise.name} done${nextName ? `. Logging ${nextName}` : wo.cur ? "" : ". Every lift is done"}`,
+        );
         redraw();
         // Focus stays on this lift (its row), not on the first button of the page.
-        requestAnimationFrame(() => this.shadowRoot.querySelector(`#sheet [data-action="undone"][data-ex="${CSS.escape(d.ex)}"]`)?.focus({ preventScroll: true }));
+        requestAnimationFrame(() =>
+          this.shadowRoot
+            .querySelector(`#sheet [data-action="undone"][data-ex="${CSS.escape(d.ex)}"]`)
+            ?.focus({ preventScroll: true }),
+        );
         return true;
       }
       case "undone": {
@@ -1750,7 +2257,11 @@ export class GymWorkoutMethods {
         }
         this._haptic("selection");
         redraw();
-        requestAnimationFrame(() => this.shadowRoot.querySelector(`#sheet .gy-exh[data-ex="${CSS.escape(d.ex)}"]`)?.focus({ preventScroll: true }));
+        requestAnimationFrame(() =>
+          this.shadowRoot
+            .querySelector(`#sheet .gy-exh[data-ex="${CSS.escape(d.ex)}"]`)
+            ?.focus({ preventScroll: true }),
+        );
         return true;
       }
       case "ask-yes": {
@@ -1768,7 +2279,13 @@ export class GymWorkoutMethods {
         redraw();
         return true;
       case "w-back":
-        wo.view = wo.view === "pick" && wo.pickFrom && w && this._gymEntries(w).some((e) => e.exercise.id === wo.pickFrom) ? "lift" : "log";
+        wo.view =
+          wo.view === "pick" &&
+          wo.pickFrom &&
+          w &&
+          this._gymEntries(w).some((e) => e.exercise.id === wo.pickFrom)
+            ? "lift"
+            : "log";
         if (wo.view === "lift") {
           if (wo.cur !== wo.pickFrom) this._gymSetCur(wo, wo.pickFrom, w);
           this._gymLiftAnim(wo, "back");
@@ -1788,7 +2305,11 @@ export class GymWorkoutMethods {
         wo.view = "log";
         const id = d.day || null;
         if (w && (w.day_type_id || null) !== id) {
-          this._gymWrite("gym-day", { type: "sol_habits/gym_workout_update", workout_id: w.id, day_type_id: id }, { failText: "Couldn't change the day.", onResult: (x) => this._gymTake(x) });
+          this._gymWrite(
+            "gym-day",
+            { type: "sol_habits/gym_workout_update", workout_id: w.id, day_type_id: id },
+            { failText: "Couldn't change the day.", onResult: (x) => this._gymTake(x) },
+          );
         }
         redraw();
         return true;
@@ -1847,7 +2368,8 @@ export class GymWorkoutMethods {
         wo.view = "custom";
         // A draft started earlier in this workout (a name typed, muscles picked) is kept when the user
         // went back to Exercises; a new one starts from the search words.
-        if (!(wo.pick && (String(wo.pick.name || "").trim() || Object.keys(wo.pick.load || {}).length))) wo.pick = { name: wo.q || "", equipment: "barbell", load: {} };
+        if (!(wo.pick && (String(wo.pick.name || "").trim() || Object.keys(wo.pick.load || {}).length)))
+          wo.pick = { name: wo.q || "", equipment: "barbell", load: {} };
         redraw();
         return true;
       case "pick-muscle": {
@@ -1872,7 +2394,14 @@ export class GymWorkoutMethods {
         // VoiceOver or a keyboard, must not switch "wait" to "log" before it is handled).
         const drawn = w ? this._gymBeatDrawn(w) : null;
         const beatLast = drawn ? this._gymBeatLast(drawn, d.ex).last : null;
-        const set = (beatLast ? beatLast.sets : this._gymPrevSets(this._gymExercise(d.ex) || (w?.exercises || []).find((e) => e.exercise?.id === d.ex)?.exercise))[Number(d.i) || 0];
+        const set = (
+          beatLast
+            ? beatLast.sets
+            : this._gymPrevSets(
+                this._gymExercise(d.ex) ||
+                  (w?.exercises || []).find((e) => e.exercise?.id === d.ex)?.exercise,
+              )
+        )[Number(d.i) || 0];
         if (!set) return true;
         if (wo.cur !== d.ex || wo.edit) this._gymSetCur(wo, d.ex, w);
         wo.w = L.gymStep(Number(set.weight) || 0, 0);
@@ -1887,7 +2416,13 @@ export class GymWorkoutMethods {
         this._haptic("selection");
         redraw();
         // Focus follows the moved card's button, so VoiceOver keeps its place.
-        requestAnimationFrame(() => this.shadowRoot.querySelector(`#sheet [data-action="ex-move"][data-ex="${CSS.escape(d.ex)}"][data-d="${d.d}"]:not([disabled])`)?.focus({ preventScroll: true }));
+        requestAnimationFrame(() =>
+          this.shadowRoot
+            .querySelector(
+              `#sheet [data-action="ex-move"][data-ex="${CSS.escape(d.ex)}"][data-d="${d.d}"]:not([disabled])`,
+            )
+            ?.focus({ preventScroll: true }),
+        );
         return true;
       case "remove-ex": {
         const e = w && this._gymEntries(w).find((x) => x.exercise.id === d.ex);
@@ -1897,7 +2432,11 @@ export class GymWorkoutMethods {
           redraw();
           return true;
         }
-        if (w) this._gymPicksSet(w.id, this._gymPicks(w.id).filter((p) => p.id !== d.ex));
+        if (w)
+          this._gymPicksSet(
+            w.id,
+            this._gymPicks(w.id).filter((p) => p.id !== d.ex),
+          );
         if (w) this._gymDoneMark(w.id, d.ex, false);
         if (wo.cur === d.ex) wo.cur = null;
         redraw();
@@ -1928,7 +2467,10 @@ export class GymWorkoutMethods {
         redraw();
         return true;
       case "r":
-        wo.r = Math.max(1, Math.min(200, Math.round(Number(this._gymField("gym-r", wo.r)) || 0) + (Number(d.d) || 0)));
+        wo.r = Math.max(
+          1,
+          Math.min(200, Math.round(Number(this._gymField("gym-r", wo.r)) || 0) + (Number(d.d) || 0)),
+        );
         this._haptic("selection");
         redraw();
         return true;
@@ -1986,7 +2528,10 @@ export class GymWorkoutMethods {
         if (this._gymAddSet(d.ex, wo.w, wo.r, key, { sides, drop: this._gymDropRef(main) }) && main) {
           // The logger goes back to the main set's weight and reps; the toast can take it back.
           this._gymAfterDrop(wo, d.ex);
-          this._showToast("Logged as a drop", { label: "Not a drop", run: () => this._gymNotDrop(key, d.ex) });
+          this._showToast("Logged as a drop", {
+            label: "Not a drop",
+            run: () => this._gymNotDrop(key, d.ex),
+          });
         }
         return true;
       }
@@ -2004,7 +2549,10 @@ export class GymWorkoutMethods {
       }
       case "quick-yes": {
         const q = wo.quick;
-        const ex = q && (this._gymExercise(q.exId) || (w?.exercises || []).find((e) => e.exercise?.id === q.exId)?.exercise);
+        const ex =
+          q &&
+          (this._gymExercise(q.exId) ||
+            (w?.exercises || []).find((e) => e.exercise?.id === q.exId)?.exercise);
         if (q && ex) this._gymQuickLog(ex, q.list, q.lr);
         else wo.quick = null;
         redraw();
@@ -2054,7 +2602,11 @@ export class GymWorkoutMethods {
         const nr = sides ? Math.min(...sides) : Math.round(Number(this._gymField("gym-r", wo.r)) || 0);
         const q = this._gymQueue().find((x) => x.key === d.key);
         const qs = L.gymSides(q);
-        const same = q && q.weight === nw && q.reps === nr && (qs ? !!sides && qs[0] === sides[0] && qs[1] === sides[1] : !sides);
+        const same =
+          q &&
+          q.weight === nw &&
+          q.reps === nr &&
+          (qs ? !!sides && qs[0] === sides[0] && qs[1] === sides[1] : !sides);
         if (q?.state === "failed" && same) this._gymQueueRetry(d.key);
         else if (!q) {
           // Sent and gone from the queue while the editor was open: the set itself is changed.
@@ -2096,7 +2648,11 @@ export class GymWorkoutMethods {
     };
     const reps = (v) => v >= 1 && v <= 200;
     return (
-      check("gym-w", (v) => v >= 0 && v <= GYM_MAX_LB, (t) => `${t} lb can't be right: a set is 0 to ${GYM_MAX_LB} lb. Nothing was logged.`) ||
+      check(
+        "gym-w",
+        (v) => v >= 0 && v <= GYM_MAX_LB,
+        (t) => `${t} lb can't be right: a set is 0 to ${GYM_MAX_LB} lb. Nothing was logged.`,
+      ) ||
       check("gym-r", reps, (t) => `${t} reps can't be right: a set is 1 to 200 reps. Nothing was logged.`) ||
       check("gym-rl", reps, (t) => `${t} reps can't be right: a set is 1 to 200 reps. Nothing was logged.`) ||
       check("gym-rr", reps, (t) => `${t} reps can't be right: a set is 1 to 200 reps. Nothing was logged.`)
@@ -2127,7 +2683,12 @@ export class GymWorkoutMethods {
     const name = t.name || "";
     if (name === "gym-note" && event.type === "change") {
       const w = this._gymActive();
-      if (w && (w.note || "") !== t.value) this._gymWrite("gym-note", { type: "sol_habits/gym_workout_update", workout_id: w.id, note: t.value }, { failText: "Couldn't save the note.", onResult: (x) => this._gymTake(x) });
+      if (w && (w.note || "") !== t.value)
+        this._gymWrite(
+          "gym-note",
+          { type: "sol_habits/gym_workout_update", workout_id: w.id, note: t.value },
+          { failText: "Couldn't save the note.", onResult: (x) => this._gymTake(x) },
+        );
       return true;
     }
     if (s?.kind !== "gym-workout") return name.startsWith("gym-") && !name.startsWith("gym-day");
@@ -2148,7 +2709,9 @@ export class GymWorkoutMethods {
       if (lbl) lbl.textContent = GY.set(s.w, s.r, s.u ? [s.rl, s.rr] : null);
       // The plates line follows the typed weight too.
       const pl = this.shadowRoot.querySelector("#sheet .gy-platet");
-      if (pl) pl.textContent = solAppLogic.gymPlatesText(s.w, Number(this._readPref("gym-bar", "45")) || 45) || "Set a weight";
+      if (pl)
+        pl.textContent =
+          solAppLogic.gymPlatesText(s.w, Number(this._readPref("gym-bar", "45")) || 45) || "Set a weight";
       return true;
     }
     if (name === "gym-q") {
@@ -2179,31 +2742,35 @@ export class GymWorkoutMethods {
     // The integration's limits (websocket.py gym_exercise_save): more is refused outright.
     if (primary.length > 6) return this._showToast("Pick at most 6 primary muscles.");
     if (secondary.length > 8) return this._showToast("Pick at most 8 secondary muscles.");
-    return this._gymWrite("gym-exercise", { type: "sol_habits/gym_exercise_save", name, primary, secondary, equipment: p.equipment || "other" }, {
-      failText: `Couldn't add ${name}.`,
-      haptic: "success",
-      onResult: (ex) => {
-        if (!ex?.id) return;
-        const c = (this._gymCat ||= {});
-        c.items = [...(c.items || []).filter((x) => x.id !== ex.id), ex];
-        const w = this._gymActive();
-        if (w) this._gymAddPick(w.id, ex, s.area || null);
-        if (this._sheet === s) {
-          // On the phone the new lift opens on its own page, as a lift picked from the list
-          // does (and is not done).
-          if (w) this._gymDoneMark(w.id, ex.id, false);
-          s.view = this._isDesktop() ? "log" : "lift";
-          if (s.view === "lift") {
-            this._gymLiftAnim(s, "fwd");
-            this._gymLiftFocus(s);
+    return this._gymWrite(
+      "gym-exercise",
+      { type: "sol_habits/gym_exercise_save", name, primary, secondary, equipment: p.equipment || "other" },
+      {
+        failText: `Couldn't add ${name}.`,
+        haptic: "success",
+        onResult: (ex) => {
+          if (!ex?.id) return;
+          const c = (this._gymCat ||= {});
+          c.items = [...(c.items || []).filter((x) => x.id !== ex.id), ex];
+          const w = this._gymActive();
+          if (w) this._gymAddPick(w.id, ex, s.area || null);
+          if (this._sheet === s) {
+            // On the phone the new lift opens on its own page, as a lift picked from the list
+            // does (and is not done).
+            if (w) this._gymDoneMark(w.id, ex.id, false);
+            s.view = this._isDesktop() ? "log" : "lift";
+            if (s.view === "lift") {
+              this._gymLiftAnim(s, "fwd");
+              this._gymLiftFocus(s);
+            }
+            s.pick = null;
+            s.q = "";
+            this._gymSetCur(s, ex.id, w);
           }
-          s.pick = null;
-          s.q = "";
-          this._gymSetCur(s, ex.id, w);
-        }
-        this._showToast(`${ex.name} added`);
+          this._showToast(`${ex.name} added`);
+        },
       },
-    });
+    );
   }
 
   // ---- Numbers to beat ---------------------
@@ -2245,7 +2812,16 @@ export class GymWorkoutMethods {
       const now = this._gymBeatLogNow();
       if (now.state === "error") this._gymLogEnsure({ force: true });
       const mode = now.state === "off" ? "off" : now.state === "ready" ? "log" : "wait";
-      v = this._gymBeatV = { sheet, wid: w.id, started: w.started_at || null, at: performance.now(), mode, note: "loading", log: now.log || null, lifts: new Map() };
+      v = this._gymBeatV = {
+        sheet,
+        wid: w.id,
+        started: w.started_at || null,
+        at: performance.now(),
+        mode,
+        note: "loading",
+        log: now.log || null,
+        lifts: new Map(),
+      };
     } else if (v.mode === "wait" && v.note === "loading") {
       const now = this._gymBeatLogNow();
       if (now.state === "ready") {
@@ -2260,7 +2836,12 @@ export class GymWorkoutMethods {
   // or moves "wait" on (for tap handlers, so a chip fills exactly what it showed). Else null.
   _gymBeatDrawn(w) {
     const v = this._gymBeatV;
-    return v && v.sheet === (this._sheet?.kind === "gym-workout" ? this._sheet : null) && v.wid === w.id && v.mode === "log" ? v : null;
+    return v &&
+      v.sheet === (this._sheet?.kind === "gym-workout" ? this._sheet : null) &&
+      v.wid === w.id &&
+      v.mode === "log"
+      ? v
+      : null;
   }
 
   // Last time and best for one lift, from the visit's log, worked out once and kept.
@@ -2275,8 +2856,14 @@ export class GymWorkoutMethods {
       // best (and heaviest) before it is then worked out from the workouts that started before it.
       if ((v.log?.workouts || []).some((o) => o.id === v.wid)) {
         const at = Date.parse(v.started || "");
-        const before = v.log.workouts.filter((o) => o.id !== v.wid && Date.parse(o.started_at) < at).sort((a, b) => Date.parse(a.started_at) - Date.parse(b.started_at));
-        const dated = before.flatMap((o) => (o.sets || []).filter((t) => t.exercise_id === exId && !solGymStats.isDrop(t)).map((t) => ({ ...t, date: o.habit_day })));
+        const before = v.log.workouts
+          .filter((o) => o.id !== v.wid && Date.parse(o.started_at) < at)
+          .sort((a, b) => Date.parse(a.started_at) - Date.parse(b.started_at));
+        const dated = before.flatMap((o) =>
+          (o.sets || [])
+            .filter((t) => t.exercise_id === exId && !solGymStats.isDrop(t))
+            .map((t) => ({ ...t, date: o.habit_day })),
+        );
         best = solGymStats.best(dated);
         heaviest = solGymStats.top(dated);
       }
@@ -2317,7 +2904,14 @@ export class GymWorkoutMethods {
   _gymBeatTally(w, entries) {
     const v = this._gymBeatVisit(w);
     if (v.mode === "off") return "";
-    const text = v.mode === "wait" ? esc(GYM_BEAT_WAIT[v.note].tally) : esc(solGymStats.tally(entries.map((e) => this._gymBeatLift(w, { ...e, sets: e.sets.filter((x) => !x.failed) }).info)).text).replace(/\d+/g, "<b>$&</b>");
+    const text =
+      v.mode === "wait"
+        ? esc(GYM_BEAT_WAIT[v.note].tally)
+        : esc(
+            solGymStats.tally(
+              entries.map((e) => this._gymBeatLift(w, { ...e, sets: e.sets.filter((x) => !x.failed) }).info),
+            ).text,
+          ).replace(/\d+/g, "<b>$&</b>");
     return `<div class="gy-beatln gy-tally">${GY.icon("mdi:target")}<span>${text}</span></div>`;
   }
 
@@ -2328,7 +2922,8 @@ export class GymWorkoutMethods {
     const v = this._gymBeatVisit(w);
     if (v.mode === "off") return "";
     // A refused set being looked at: Sol's reason, in the line's own place.
-    if (refused) return `<div class="gy-beatln gy-dockline gy-dockerr" role="status">${GY.icon("mdi:alert-circle-outline")}<span>${esc(refused)}</span></div>`;
+    if (refused)
+      return `<div class="gy-beatln gy-dockline gy-dockerr" role="status">${GY.icon("mdi:alert-circle-outline")}<span>${esc(refused)}</span></div>`;
     let text;
     let said = null;
     if (v.mode === "wait") text = esc(GYM_BEAT_WAIT[v.note].dock);
@@ -2345,7 +2940,9 @@ export class GymWorkoutMethods {
         said = `Set ${n}: to beat ${GY.setSpokenOf(t)}`;
       }
     }
-    const body = said ? `<span aria-hidden="true">${text}</span><span class="sr">${esc(said)}</span>` : `<span>${text}</span>`;
+    const body = said
+      ? `<span aria-hidden="true">${text}</span><span class="sr">${esc(said)}</span>`
+      : `<span>${text}</span>`;
     return `<div class="gy-beatln gy-dockline">${GY.icon("mdi:target")}${body}</div>`;
   }
 
@@ -2381,15 +2978,23 @@ export class GymWorkoutMethods {
       const today = solGymStats.best(mains);
       const name = esc(x.exercise?.name || "Exercise");
       if (!info.has) {
-        rows.push(`<div class="row"><span class="gy-mk none" aria-hidden="true"></span><div class="main"><div class="title">${name}</div><div class="sub">${now} <b>${esc(GY.setOf(today))}</b> · first time</div></div></div>`);
+        rows.push(
+          `<div class="row"><span class="gy-mk none" aria-hidden="true"></span><div class="main"><div class="title">${name}</div><div class="sub">${now} <b>${esc(GY.setOf(today))}</b> · first time</div></div></div>`,
+        );
         continue;
       }
-      const kind = [...info.marks.values()].some((m) => m.kind === "trophy") ? "trophy" : solGymStats.setCmp(today, last.best);
-      rows.push(`<div class="row">${this._gymBeatMark(kind, { spoken: true })}<div class="main"><div class="title">${name}</div><div class="sub">${now} <b>${esc(GY.setOf(today))}</b> · last time <b>${esc(GY.setOf(last.best))}</b>${last.date ? ` on ${esc(this._gymShort(last.date))}` : ""}</div></div></div>`);
+      const kind = [...info.marks.values()].some((m) => m.kind === "trophy")
+        ? "trophy"
+        : solGymStats.setCmp(today, last.best);
+      rows.push(
+        `<div class="row">${this._gymBeatMark(kind, { spoken: true })}<div class="main"><div class="title">${name}</div><div class="sub">${now} <b>${esc(GY.setOf(today))}</b> · last time <b>${esc(GY.setOf(last.best))}</b>${last.date ? ` on ${esc(this._gymShort(last.date))}` : ""}</div></div></div>`,
+      );
     }
     if (!rows.length) return "";
     const t = solGymStats.tally(infos);
-    const head = t.counted ? `<div class="gy-vshead">Best set of each lift. Beat last time on ${t.beaten} of ${t.counted} ${t.counted === 1 ? "lift" : "lifts"}.</div>` : "";
+    const head = t.counted
+      ? `<div class="gy-vshead">Best set of each lift. Beat last time on ${t.beaten} of ${t.counted} ${t.counted === 1 ? "lift" : "lifts"}.</div>`
+      : "";
     return `<div class="eyebrow gy-eb">Against last time</div>${head}<div class="card list gy-card gy-vs">${rows.join("")}</div>`;
   }
 
@@ -2409,7 +3014,12 @@ export class GymWorkoutMethods {
       h.past = { kind: "gym-summary", id, name, page: h.page };
       return this._queueRender(true);
     }
-    this._openSheet({ kind: "gym-summary", id, gymOwn: true, page: { back: "Gym", title: name || "Workout" } });
+    this._openSheet({
+      kind: "gym-summary",
+      id,
+      gymOwn: true,
+      page: { back: "Gym", title: name || "Workout" },
+    });
   }
 
   // The summary the open sheet shows: the gym-summary page itself, or All workouts' past view.
@@ -2438,9 +3048,13 @@ export class GymWorkoutMethods {
     let text;
     if (sl.minutes != null && sl.usual != null) {
       const d = sl.diff;
-      const vs = d === 0 ? `same as your usual ${sl.usual} min` : `${Math.abs(d)} min ${d < 0 ? "shorter" : "longer"} than your usual ${sl.usual}`;
+      const vs =
+        d === 0
+          ? `same as your usual ${sl.usual} min`
+          : `${Math.abs(d)} min ${d < 0 ? "shorter" : "longer"} than your usual ${sl.usual}`;
       text = `First set to last: ${sl.minutes} min · ${vs} (${workouts(sl.n)})`;
-    } else if (sl.minutes != null) text = `First set to last: ${sl.minutes} min · usual: ${sl.need.charAt(0).toLowerCase()}${sl.need.slice(1)}`;
+    } else if (sl.minutes != null)
+      text = `First set to last: ${sl.minutes} min · usual: ${sl.need.charAt(0).toLowerCase()}${sl.need.slice(1)}`;
     else if (sl.usual != null) text = `Your usual, first set to last: ${sl.usual} min (${workouts(sl.n)})`;
     else text = "First set to last: needs logged set times";
     return `<p class="gy-sumlen">${esc(text)}</p>`;
@@ -2459,17 +3073,20 @@ export class GymWorkoutMethods {
     const paged = this._pageHasHead(s);
     if (paged && (s.fresh || s.gymOwn)) {
       const onGym = this._tab === "plan" && this._planView === "gym";
-      s.page.onBack = onGym ? null : () => {
-        this._closeSheet({ dismissed: true });
-        this._planGo("gym");
-      };
+      s.page.onBack = onGym
+        ? null
+        : () => {
+            this._closeSheet({ dismissed: true });
+            this._planGo("gym");
+          };
     } else if (paged && s.kind === "gym-summary" && s.prev?.page && typeof s.page.onBack !== "function") {
       const prev = s.prev;
       s.page.onBack = () => this._openSheet(prev);
     }
     const h3 = paged ? "" : `<h3 id="sheet-title">Workout</h3>`;
     if (!w) {
-      if (e.error) return `${h3}<p>${esc(L.sentence(e.error))}</p><div class="actions"><button class="btn primary" data-act="gym" data-action="sum-retry">Try again</button>${paged ? "" : `<button class="btn" data-act="close">Close</button>`}</div>`;
+      if (e.error)
+        return `${h3}<p>${esc(L.sentence(e.error))}</p><div class="actions"><button class="btn primary" data-act="gym" data-action="sum-retry">Try again</button>${paged ? "" : `<button class="btn" data-act="close">Close</button>`}</div>`;
       return `${h3}<div class="gy-none" role="status">Loading…</div>`;
     }
     // "Against last time", decided on this first draw and kept (null: still waiting for the
@@ -2481,21 +3098,40 @@ export class GymWorkoutMethods {
     // Records this workout broke: the Workout's own `records` (backend), else the reports' list
     // filtered to its day (an older backend).
     const names = new Map((w.exercises || []).map((x) => [x.exercise?.id, x.exercise?.name]));
-    const records = Array.isArray(w.records) ? w.records.map((r) => ({ ...r, exercise: { id: r.exercise_id, name: names.get(r.exercise_id) || "Exercise" } })) : L.gymRecordsIn(this._gymRep?.data?.records || [], w);
+    const records = Array.isArray(w.records)
+      ? w.records.map((r) => ({
+          ...r,
+          exercise: { id: r.exercise_id, name: names.get(r.exercise_id) || "Exercise" },
+        }))
+      : L.gymRecordsIn(this._gymRep?.data?.records || [], w);
     const sel = this._gymTapped?.key === "sum" ? this._gymTapped.m : null;
     const started = Date.parse(w.started_at || "");
-    const at = Number.isFinite(started) ? new Date(started).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
-    const stat = (v, unit, label, c) => `<div class="gy-stat sticker c-${c}"><b>${v}<small>${unit}</small></b><span>${label}</span></div>`;
+    const at = Number.isFinite(started)
+      ? new Date(started).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
+      : "";
+    const stat = (v, unit, label, c) =>
+      `<div class="gy-stat sticker c-${c}"><b>${v}<small>${unit}</small></b><span>${label}</span></div>`;
     const recs = records.length
       ? `<div class="eyebrow gy-eb">New records</div><div class="card list gy-card gy-sumrec">${records.map((r) => `<div class="row gy-pr"><span class="gy-medal new" aria-hidden="true">${GY.icon("mdi:trophy")}</span><div class="main"><div class="title">${esc(r.exercise?.name || r.exercise || "Exercise")}</div><div class="sub">${esc(this._gymRecordKind(r.kind))}</div></div><span class="gy-prv"><b>${esc(GY.setOf(r))}</b></span></div>`).join("")}</div>`
-      : !Array.isArray(w.records) && this._gymRep?.loading && s.fresh ? `<p class="gy-none" role="status">Checking for records…</p>` : "";
+      : !Array.isArray(w.records) && this._gymRep?.loading && s.fresh
+        ? `<p class="gy-none" role="status">Checking for records…</p>`
+        : "";
     const blocks = (w.exercises || [])
       .map((x) => {
         // A bodyweight lift has no volume in pounds: its total reps instead.
-        const vol = L.gymVolume((x.sets || []).map((y) => ({ w: y.weight, r: y.reps, l: y.reps_left, rr: y.reps_right })));
-        const reps = (x.sets || []).reduce((n, y) => n + L.gymRepsDone({ r: y.reps, l: y.reps_left, rr: y.reps_right }), 0);
+        const vol = L.gymVolume(
+          (x.sets || []).map((y) => ({ w: y.weight, r: y.reps, l: y.reps_left, rr: y.reps_right })),
+        );
+        const reps = (x.sets || []).reduce(
+          (n, y) => n + L.gymRepsDone({ r: y.reps, l: y.reps_left, rr: y.reps_right }),
+          0,
+        );
         const total = vol > 0 ? `${GY.fmt(vol)} lb` : `${reps} rep${reps === 1 ? "" : "s"}`;
-        return `<div class="gy-wex"><div class="gy-wexh"><b>${esc(x.exercise?.name || "Exercise")}</b><span>${total}</span></div><div class="gy-chips">${L.gymSetGroups(x.sets || []).map((g) => `<span class="gy-sc static">${esc(g.map(GY.setOf).join(" ↘ "))}</span>`).join("")}</div></div>`;
+        return `<div class="gy-wex"><div class="gy-wexh"><b>${esc(x.exercise?.name || "Exercise")}</b><span>${total}</span></div><div class="gy-chips">${L.gymSetGroups(
+          x.sets || [],
+        )
+          .map((g) => `<span class="gy-sc static">${esc(g.map(GY.setOf).join(" ↘ "))}</span>`)
+          .join("")}</div></div>`;
       })
       .join("");
     const busy = this._busy.has("gym-reopen") || this._busy.has(`gym-del:${w.id}`);
@@ -2505,9 +3141,13 @@ export class GymWorkoutMethods {
     // As a page: Reopen is a quiet button under the numbers (a mistaken Finish is undone from the
     // fresh summary too), and Delete sits alone at the very end, after a gap, behind its confirm.
     const reopenBtn = `<div class="gy-sumre"><button class="btn small quiet" type="button" data-act="gym" data-action="sum-reopen"${busy || this._gymActive() ? " disabled" : ""}>${GY.icon("mdi:restore")}Reopen workout</button></div>`;
-    const deleteBtn = s.fresh ? "" : `<div class="actions gy-sumdel"><button class="btn danger" type="button" data-act="gym" data-action="sum-delete"${busy ? " disabled" : ""}>${GY.icon("mdi:delete-outline")}Delete workout</button></div>`;
+    const deleteBtn = s.fresh
+      ? ""
+      : `<div class="actions gy-sumdel"><button class="btn danger" type="button" data-act="gym" data-action="sum-delete"${busy ? " disabled" : ""}>${GY.icon("mdi:delete-outline")}Delete workout</button></div>`;
     // Ended by the server after 4 hours without a set: said, with Reopen to carry on.
-    const auto = w.auto_finished ? `<p class="gy-autonote">${GY.icon("mdi:timer-off-outline")}Finished automatically after 4 hours without a set. It ends at your last set; Reopen to carry on.</p>` : "";
+    const auto = w.auto_finished
+      ? `<p class="gy-autonote">${GY.icon("mdi:timer-off-outline")}Finished automatically after 4 hours without a set. It ends at your last set; Reopen to carry on.</p>`
+      : "";
     const when = `${this._gymWhen(w.habit_day)}${at ? ` · started ${at}` : ""}`;
     // The header's second line is the workout's name alone (it must fit beside Back and Done at
     // 320 px with large text); the day and the start time stay the body's first line.
@@ -2516,7 +3156,9 @@ export class GymWorkoutMethods {
       s.page.title = w.name || "Workout";
       s.page.sub = when;
     }
-    const topHtml = paged ? `${s.fresh ? `<p>${esc(when)}</p>` : ""}${auto}` : `${s.fresh ? `<div class="gy-sumtop"><span class="dchip c-mint">${GY.icon("mdi:check")}Workout done</span></div>` : ""}<h3 id="sheet-title">${esc(w.name || "Workout")}</h3><p>${esc(when)}</p>${auto}`;
+    const topHtml = paged
+      ? `${s.fresh ? `<p>${esc(when)}</p>` : ""}${auto}`
+      : `${s.fresh ? `<div class="gy-sumtop"><span class="dchip c-mint">${GY.icon("mdi:check")}Workout done</span></div>` : ""}<h3 id="sheet-title">${esc(w.name || "Workout")}</h3><p>${esc(when)}</p>${auto}`;
     const statsHtml = `<div class="gy-stats gy-wstats">${stat(GY.dur(w.minutes), "", "time", "sky")}${stat(w.set_count || 0, "", w.set_count === 1 ? "set" : "sets", "mint")}${stat(GY.kfmt(w.volume), " lb", "volume", "pink")}</div>${this._gymSumLength(w)}`;
     const workedHtml = `${vs}${recs}
       <div class="eyebrow gy-eb">What you worked</div><div class="card gy-card gy-sumbody" data-bm-host="sum">${L.gymRanked(load).length ? bodyMap({ load, mode: "heat", size: "lg", tap: "muscle", sel, scale: "abs" }) : ""}${this._gymMuscleCaption("sum", load, split)}${this._gymRankList(load, 6, { split, scale: "abs" })}</div>`;
@@ -2526,7 +3168,8 @@ export class GymWorkoutMethods {
     // body picture on the left, the exercises and note on the right; the buttons stay last.
     const actsHtml = paged ? deleteBtn : `<div class="actions">${acts}</div>`;
     const statsHtml2 = paged ? statsHtml + reopenBtn : statsHtml;
-    if (this._isDesktop()) return `${topHtml}<div class="gy-sum2"><div class="gy-sum-l">${statsHtml2}${workedHtml}</div><div class="gy-sum-r">${listHtml}</div></div>${actsHtml}`;
+    if (this._isDesktop())
+      return `${topHtml}<div class="gy-sum2"><div class="gy-sum-l">${statsHtml2}${workedHtml}</div><div class="gy-sum-r">${listHtml}</div></div>${actsHtml}`;
     return `${topHtml}
       ${statsHtml2}
       ${workedHtml}
@@ -2538,29 +3181,36 @@ export class GymWorkoutMethods {
     if (!id) return;
     const act = this._gymActive();
     if (act && act.id !== id) return this._showToast("Finish the workout in progress first.");
-    return this._gymWrite("gym-reopen", { type: "sol_habits/gym_workout_update", workout_id: id, reopen: true }, {
-      failText: "Couldn't reopen the workout.",
-      onFail: (error) => {
-        if (!this._gymActiveError(error)) return false;
-        this._showToast("Another workout is in progress. Finish it first.");
-        this._gymLoad();
-        return true;
+    return this._gymWrite(
+      "gym-reopen",
+      { type: "sol_habits/gym_workout_update", workout_id: id, reopen: true },
+      {
+        failText: "Couldn't reopen the workout.",
+        onFail: (error) => {
+          if (!this._gymActiveError(error)) return false;
+          this._showToast("Another workout is in progress. Finish it first.");
+          this._gymLoad();
+          return true;
+        },
+        onResult: (w) => {
+          this._gymTake(w);
+          if (w && !w.finished_at && this._gymS?.data) this._gymS.data.active = w;
+          // Each exercise back in its slot: the picks rebuilt from the workout's order.
+          this._gymPicksSet(
+            id,
+            solAppLogic.gymPicksFrom(w, this._gymDay(w?.day_type_id)?.focus || [], this._gymAreas()),
+          );
+          try {
+            localStorage.setItem(GYM_REOPEN_KEY, JSON.stringify({ workout: id, at: Date.now() }));
+          } catch (_) {
+            /* storage blocked: only the server's last set counts */
+          }
+          this._sheet = null;
+          this._gymOpenWorkout();
+          this._gymLoad();
+        },
       },
-      onResult: (w) => {
-        this._gymTake(w);
-        if (w && !w.finished_at && this._gymS?.data) this._gymS.data.active = w;
-        // Each exercise back in its slot: the picks rebuilt from the workout's order.
-        this._gymPicksSet(id, solAppLogic.gymPicksFrom(w, this._gymDay(w?.day_type_id)?.focus || [], this._gymAreas()));
-        try {
-          localStorage.setItem(GYM_REOPEN_KEY, JSON.stringify({ workout: id, at: Date.now() }));
-        } catch (_) {
-          /* storage blocked: only the server's last set counts */
-        }
-        this._sheet = null;
-        this._gymOpenWorkout();
-        this._gymLoad();
-      },
-    });
+    );
   }
 
   _gymDeletePast(id) {
@@ -2579,22 +3229,26 @@ export class GymWorkoutMethods {
           from.past = null;
           this._openSheet(from);
         }
-        return this._gymWrite(`gym-del:${id}`, { type: "sol_habits/gym_workout_delete", workout_id: id }, {
-          failText: "Couldn't delete the workout.",
-          onResult: () => {
-            if (this._gymHist?.items) this._gymHist.items = this._gymHist.items.filter((x) => x.id !== id);
-            this._gymPast?.delete(id);
-            const g = this._gymS?.data;
-            if (g?.recent) g.recent = g.recent.filter((x) => x.id !== id);
-            if (g?.active?.id === id) {
-              g.active = null;
-              this._gymLive("end", { workoutId: id });
-            }
-            this._showToast("Workout deleted");
-            this._gymLoad();
-            this._gymReportsEnsure(true);
+        return this._gymWrite(
+          `gym-del:${id}`,
+          { type: "sol_habits/gym_workout_delete", workout_id: id },
+          {
+            failText: "Couldn't delete the workout.",
+            onResult: () => {
+              if (this._gymHist?.items) this._gymHist.items = this._gymHist.items.filter((x) => x.id !== id);
+              this._gymPast?.delete(id);
+              const g = this._gymS?.data;
+              if (g?.recent) g.recent = g.recent.filter((x) => x.id !== id);
+              if (g?.active?.id === id) {
+                g.active = null;
+                this._gymLive("end", { workoutId: id });
+              }
+              this._showToast("Workout deleted");
+              this._gymLoad();
+              this._gymReportsEnsure(true);
+            },
           },
-        });
+        );
       },
     });
   }

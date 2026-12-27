@@ -30,7 +30,9 @@ var DEFAULT_CONFIG = {
   fiber_goal: 30,
   // Thermometers. `name` matches a room's name to show it in that room's header. One named "Bed…"
   // is the one on Today and in Last night; one named "Outside" is read out in the morning.
-  climate: [{ name: "Bedroom", temperature: "sensor.bedroom_temperature", humidity: "sensor.bedroom_humidity" }],
+  climate: [
+    { name: "Bedroom", temperature: "sensor.bedroom_temperature", humidity: "sensor.bedroom_humidity" }
+  ],
   // Home's row of scene chips: { name, entity, icon, when } with a script or scene. `when` ("morning"
   // or "evening") moves it to the front at that time of day. { mode: "<entity>" } shows an entry of
   // `modes` as a chip.
@@ -81,9 +83,17 @@ var DEFAULT_CONFIG = {
     dismiss_step: "Get out of bed",
     // The sliders on the Wake page.
     settings: [
-      { entity: "input_number.sol_wake_sunrise_minutes", name: "Sunrise length", note: "How long the light takes to rise before the wake time." },
+      {
+        entity: "input_number.sol_wake_sunrise_minutes",
+        name: "Sunrise length",
+        note: "How long the light takes to rise before the wake time."
+      },
       { entity: "input_number.sol_wake_sunrise_brightness", name: "Brightness at wake time" },
-      { entity: "input_number.sol_wake_color_temp_kelvin", name: "Light warmth", note: "Lower is warmer and more orange." },
+      {
+        entity: "input_number.sol_wake_color_temp_kelvin",
+        name: "Light warmth",
+        note: "Lower is warmer and more orange."
+      },
       { entity: "input_number.sol_wake_snooze_minutes", name: "Snooze length" }
     ]
   },
@@ -97,11 +107,22 @@ var DEFAULT_CONFIG = {
   // readonly }. `action` is a script to run instead of switching the entity. A binary_sensor with
   // "door" in its id also counts its openings in Last night.
   modes: [
-    { entity: "input_boolean.sol_focus", name: "Focus mode", icon: "mdi:target", action: "script.sol_focus_toggle", sheet: "focus" }
+    {
+      entity: "input_boolean.sol_focus",
+      name: "Focus mode",
+      icon: "mdi:target",
+      action: "script.sol_focus_toggle",
+      sheet: "focus"
+    }
   ],
   // Focus sessions (packages/sol_app.yaml): the timer that ends them and the script that starts one.
   // Without `start`, focus mode is a plain switch.
-  focus: { mode: "input_boolean.sol_focus", timer: "timer.sol_focus", start: "script.sol_focus_session", minutes: [25, 50, 90] },
+  focus: {
+    mode: "input_boolean.sol_focus",
+    timer: "timer.sol_focus",
+    start: "script.sol_focus_session",
+    minutes: [25, 50, 90]
+  },
   // Set by Done for tonight; the morning's Last night card starts from it.
   bedtime: "input_datetime.sol_bedtime",
   // Hours of sleep to aim for; Today's evening card shows the bedtime this gives before the alarm.
@@ -157,14 +178,41 @@ var DOMAIN_ICONS = {
   input_boolean: "mdi:toggle-switch-outline"
 };
 var DOMAIN_ICON_DEFAULT = "mdi:help-circle-outline";
-var TOGGLE_DOMAINS = /* @__PURE__ */ new Set(["light", "switch", "fan", "input_boolean", "cover", "media_player", "climate"]);
+var TOGGLE_DOMAINS = /* @__PURE__ */ new Set([
+  "light",
+  "switch",
+  "fan",
+  "input_boolean",
+  "cover",
+  "media_player",
+  "climate"
+]);
 var DONE_STATUSES = /* @__PURE__ */ new Set(["completed", "minimum_completed"]);
 var CLOSED_STATUSES = /* @__PURE__ */ new Set(["completed", "minimum_completed", "skipped", "canceled"]);
 var MEALS = ["breakfast", "lunch", "dinner", "snacks"];
-var DW_FOCUS = ["Distracted most of the time", "Often pulled away", "Solid, normal focus", "Locked in, a few slips", "Best focus this month"];
-var DW_PRODUCTIVITY = ["Got almost nothing done", "Less than planned", "A normal session's output", "More than usual", "One of my most productive sessions"];
-var DW_MET = [["yes", "Yes"], ["partly", "Partly"], ["no", "No"]];
-var esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var DW_FOCUS = [
+  "Distracted most of the time",
+  "Often pulled away",
+  "Solid, normal focus",
+  "Locked in, a few slips",
+  "Best focus this month"
+];
+var DW_PRODUCTIVITY = [
+  "Got almost nothing done",
+  "Less than planned",
+  "A normal session's output",
+  "More than usual",
+  "One of my most productive sessions"
+];
+var DW_MET = [
+  ["yes", "Yes"],
+  ["partly", "Partly"],
+  ["no", "No"]
+];
+var esc = (value) => String(value ?? "").replace(
+  /[&<>"']/g,
+  (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
+);
 var num = (value) => {
   const n = Number(value);
   return Number.isFinite(n) ? n : null;
@@ -181,7 +229,9 @@ var solAppLogic = {
   },
   openHabits(today = []) {
     today = today || [];
-    return today.filter((h) => h.occurrence && !CLOSED_STATUSES.has(h.occurrence.status)).sort((a, b) => String(a.habit.preferred_time || "99").localeCompare(String(b.habit.preferred_time || "99")));
+    return today.filter((h) => h.occurrence && !CLOSED_STATUSES.has(h.occurrence.status)).sort(
+      (a, b) => String(a.habit.preferred_time || "99").localeCompare(String(b.habit.preferred_time || "99"))
+    );
   },
   routineCounts(routines = []) {
     routines = routines || [];
@@ -194,7 +244,9 @@ var solAppLogic = {
   // scheduled habit done and every step of the day's routines ticked. `habits` is habitCounts,
   // `routine` routineCounts. A day with no habits is never "all done".
   dayAllDone(habits, routine) {
-    return Boolean(habits?.total > 0 && habits.done >= habits.total && (!routine?.total || routine.done >= routine.total));
+    return Boolean(
+      habits?.total > 0 && habits.done >= habits.total && (!routine?.total || routine.done >= routine.total)
+    );
   },
   activeRoutine(routines = []) {
     routines = routines || [];
@@ -239,7 +291,14 @@ var solAppLogic = {
   },
   // The mascot's speech bubble on Today: one short, friendly line from what the screen already
   // shows (the Do next entry from todayHero, a rest day, the day done, or nothing loaded yet).
-  mascotLine({ loaded = true, error = false, rest = false, hero = null, habitsTotal = 0, now = /* @__PURE__ */ new Date() } = {}) {
+  mascotLine({
+    loaded = true,
+    error = false,
+    rest = false,
+    hero = null,
+    habitsTotal = 0,
+    now = /* @__PURE__ */ new Date()
+  } = {}) {
     if (!loaded) return error ? "Hang on, I'll keep trying." : "Getting your day ready.";
     if (rest) return "Rest day. Take it easy!";
     if (!hero) return habitsTotal ? "All done. Nice work!" : "A clear day. Enjoy it!";
@@ -259,7 +318,8 @@ var solAppLogic = {
       const late = Boolean(item.due_date && item.due_date < solAppLogic.localIso(now));
       return late ? `${cut(item.title)} is overdue!` : `${cut(item.title)} is next!`;
     }
-    if (hero.type === "routine") return item.status === "in_progress" ? `Keep going: ${cut(item.name)}!` : `Time for ${cut(item.name)}!`;
+    if (hero.type === "routine")
+      return item.status === "in_progress" ? `Keep going: ${cut(item.name)}!` : `Time for ${cut(item.name)}!`;
     if (hero.type === "event") {
       const s = solAppLogic.eventStart(item);
       const name = cut(item.summary || "Your event");
@@ -333,7 +393,8 @@ var solAppLogic = {
     const from = solAppLogic.addDays(todayIso, -56);
     const seen = /* @__PURE__ */ new Set();
     const same = days.filter((d) => {
-      if (seen.has(d.day) || !(d.day < todayIso && d.day >= from) || d.score == null || d.final === false) return false;
+      if (seen.has(d.day) || !(d.day < todayIso && d.day >= from) || d.score == null || d.final === false)
+        return false;
       if (today.formula && d.formula && d.formula !== today.formula) return false;
       seen.add(d.day);
       return weekday(d.day) === weekday(todayIso);
@@ -341,11 +402,26 @@ var solAppLogic = {
     if (same.length < 2) return null;
     const usual = same.reduce((sum, d) => sum + Number(d.score), 0) / same.length;
     const name = (/* @__PURE__ */ new Date(`${todayIso}T12:00:00`)).toLocaleDateString("en-US", { weekday: "long" });
-    return { score: Math.round(today.score), usual: Math.round(usual), diff: Math.round(today.score - usual), weekday: name, samples: same.length };
+    return {
+      score: Math.round(today.score),
+      usual: Math.round(usual),
+      diff: Math.round(today.score - usual),
+      weekday: name,
+      samples: same.length
+    };
   },
   // One spoken sentence block for the morning (Google Home's "Good morning"), from plain facts.
-  morningBriefing({ now = /* @__PURE__ */ new Date(), outside = null, habits = 0, event = null, focus = [], firstStep = null } = {}) {
-    const parts = [`Good morning. It's ${now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}.`];
+  morningBriefing({
+    now = /* @__PURE__ */ new Date(),
+    outside = null,
+    habits = 0,
+    event = null,
+    focus = [],
+    firstStep = null
+  } = {}) {
+    const parts = [
+      `Good morning. It's ${now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}.`
+    ];
     if (outside) parts.push(`Outside it's ${outside}.`);
     if (habits) parts.push(`You have ${habits} habit${habits === 1 ? "" : "s"} today.`);
     if (event) parts.push(`First on your calendar: ${event}.`);
@@ -422,7 +498,8 @@ var solAppLogic = {
       const r1 = (v) => Math.round(v * 10) / 10;
       out.temp = { min: r1(Math.min(...tlist)), max: r1(Math.max(...tlist)) };
     }
-    if (door.length) out.doorOpenings = solAppLogic.openings([startOf(door) || { state: "off" }, ...after(door, b)]).count;
+    if (door.length)
+      out.doorOpenings = solAppLogic.openings([startOf(door) || { state: "off" }, ...after(door, b)]).count;
     const lb = lightsTo.getTime();
     let lastOff = null;
     let leftOn = false;
@@ -434,7 +511,8 @@ var solAppLogic = {
       if (!seq.length) continue;
       if (seq[seq.length - 1].state === "on") leftOn = true;
       for (let i = 1; i < seq.length; i += 1) {
-        if (seq[i].state === "off" && seq[i - 1].state === "on" && (!lastOff || seq[i].last_changed > lastOff)) lastOff = seq[i].last_changed;
+        if (seq[i].state === "off" && seq[i - 1].state === "on" && (!lastOff || seq[i].last_changed > lastOff))
+          lastOff = seq[i].last_changed;
       }
     }
     if (any && leftOn) out.lightLeftOn = true;
@@ -468,7 +546,9 @@ var solAppLogic = {
   streaks(occurrences = [], today) {
     const done = (s) => s === "completed" || s === "minimum_completed";
     const neutral = (s) => s === "skipped" || s === "canceled";
-    const rows = occurrences.filter((o) => o.local_date && o.local_date <= today).filter((o) => !(o.local_date === today && !done(o.status) && !neutral(o.status) && o.status !== "missed")).sort((a, b) => a.local_date < b.local_date ? -1 : a.local_date > b.local_date ? 1 : 0);
+    const rows = occurrences.filter((o) => o.local_date && o.local_date <= today).filter(
+      (o) => !(o.local_date === today && !done(o.status) && !neutral(o.status) && o.status !== "missed")
+    ).sort((a, b) => a.local_date < b.local_date ? -1 : a.local_date > b.local_date ? 1 : 0);
     let best = 0;
     let run = 0;
     for (const o of rows) {
@@ -522,11 +602,20 @@ var solAppLogic = {
     if (!title) return { error: "Give the event a title." };
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date || "")) return { error: "Pick a date." };
     const extra = { ...location2 ? { location: location2 } : {}, ...notes ? { description: notes } : {} };
-    if (allDay) return { data: { summary: title, start_date: date, end_date: solAppLogic.addDays(date, 1), ...extra } };
-    if (!/^\d{2}:\d{2}$/.test(start || "") || !/^\d{2}:\d{2}$/.test(end || "")) return { error: "Pick a start and end time." };
+    if (allDay)
+      return { data: { summary: title, start_date: date, end_date: solAppLogic.addDays(date, 1), ...extra } };
+    if (!/^\d{2}:\d{2}$/.test(start || "") || !/^\d{2}:\d{2}$/.test(end || ""))
+      return { error: "Pick a start and end time." };
     if (end === start) return { error: "Give the event an end time after it starts." };
     const endDate = end < start ? solAppLogic.addDays(date, 1) : date;
-    return { data: { summary: title, start_date_time: `${date} ${start}:00`, end_date_time: `${endDate} ${end}:00`, ...extra } };
+    return {
+      data: {
+        summary: title,
+        start_date_time: `${date} ${start}:00`,
+        end_date_time: `${endDate} ${end}:00`,
+        ...extra
+      }
+    };
   },
   // Morning / Afternoon / Evening / Anytime from a habit's preferred time (Habitify-style).
   dayPart(preferredTime) {
@@ -542,7 +631,9 @@ var solAppLogic = {
   // to log sits together at the top. `held` (a Set of occurrence ids) still counts as open, so a
   // row being checked off stays where it was tapped until its write is done. Returns a new array.
   planHabitOrder(items, { late = false, held = null } = {}) {
-    const byTime = [...items || []].sort((a, b) => String(a.habit?.preferred_time || "99").localeCompare(String(b.habit?.preferred_time || "99")));
+    const byTime = [...items || []].sort(
+      (a, b) => String(a.habit?.preferred_time || "99").localeCompare(String(b.habit?.preferred_time || "99"))
+    );
     if (!late) return byTime;
     const closed = (i) => CLOSED_STATUSES.has(i.occurrence?.status) && !held?.has(i.occurrence?.id);
     return [...byTime.filter((i) => !closed(i)), ...byTime.filter(closed)];
@@ -569,7 +660,10 @@ var solAppLogic = {
       [/\bnext\s+week$/i, () => solAppLogic.addDays(todayIso, (8 - base.getDay()) % 7 || 7)],
       // Short forms that are also words ("sun", "sat", "wed", "mon") count only after on/due/by,
       // so "fix the sun" stays a title while "call mom fri" still gets a date.
-      [/\b(?:on\s+|due\s+|by\s+)?(sunday|monday|tuesday|wednesday|thursday|friday|saturday|tues?|thu(?:rs?)?|fri)$/i, (m) => weekday(m[1])],
+      [
+        /\b(?:on\s+|due\s+|by\s+)?(sunday|monday|tuesday|wednesday|thursday|friday|saturday|tues?|thu(?:rs?)?|fri)$/i,
+        (m) => weekday(m[1])
+      ],
       [/\b(?:on|due|by)\s+(sun|mon|wed|sat)$/i, (m) => weekday(m[1])]
     ];
     const trimmed = raw.trim();
@@ -661,7 +755,9 @@ var solAppLogic = {
   },
   // What changes a conversation on screen: status, transcript and each proposal's state.
   chatSignature(entries) {
-    return (entries || []).map((e) => `${e.id}:${e.status}:${(e.transcript || "").length}:${(e.proposals || []).map((p) => p.state || "").join(",")}`).sort().join("|");
+    return (entries || []).map(
+      (e) => `${e.id}:${e.status}:${(e.transcript || "").length}:${(e.proposals || []).map((p) => p.state || "").join(",")}`
+    ).sort().join("|");
   },
   // Sol's one-line answer above its proposals.
   chatSummary(proposals) {
@@ -750,7 +846,9 @@ var solAppLogic = {
     const timeOn = (iso, hhmm) => {
       const [h, m] = String(hhmm || "").split(":").map(Number);
       if (!Number.isFinite(h) || !Number.isFinite(m)) return null;
-      const d = /* @__PURE__ */ new Date(`${h < 4 ? solAppLogic.addDays(iso, 1) : iso}T${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:00`);
+      const d = /* @__PURE__ */ new Date(
+        `${h < 4 ? solAppLogic.addDays(iso, 1) : iso}T${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:00`
+      );
       return d.getTime();
     };
     if (routine && routine.status !== "completed") {
@@ -758,7 +856,13 @@ var solAppLogic = {
       const timing = time ? solAppLogic.habitTiming({ preferred_time: time }, now) : null;
       const going = routine.status === "in_progress";
       const rank = going ? solAppLogic.routineLeads(now) ? -1 : 1.5 : timing === "overdue" ? 0 : timing === "later" ? 3 : 1;
-      out.push({ type: "routine", key: `routine:${routine.routine_id}`, rank, at: time && timing !== "now" ? timeOn(habitDay, time) : -1, item: routine });
+      out.push({
+        type: "routine",
+        key: `routine:${routine.routine_id}`,
+        rank,
+        at: time && timing !== "now" ? timeOn(habitDay, time) : -1,
+        item: routine
+      });
     }
     for (const h of solAppLogic.openHabits(today)) {
       const at = timeOn(habitDay, h.habit.preferred_time);
@@ -773,7 +877,19 @@ var solAppLogic = {
       for (const f of tasks.focus || []) {
         if (f.done || list.some((t) => t.id === f.task_id)) continue;
         const full = all.find((t) => t.id === f.task_id);
-        list.push({ ...full || { id: f.task_id, title: f.title, project_title: f.project_title, due_date: solAppLogic.focusDueDate(f), priority: 0, repeats: false, done: false, url: f.url }, focused: true });
+        list.push({
+          ...full || {
+            id: f.task_id,
+            title: f.title,
+            project_title: f.project_title,
+            due_date: solAppLogic.focusDueDate(f),
+            priority: 0,
+            repeats: false,
+            done: false,
+            url: f.url
+          },
+          focused: true
+        });
       }
       for (const t of list) {
         if (t.done) continue;
@@ -788,7 +904,13 @@ var solAppLogic = {
       const end = solAppLogic.eventEnd(e) || s;
       if (!s || end.getTime() <= nowMs) continue;
       const soon = s.getTime() - nowMs <= 30 * 6e4;
-      out.push({ type: "event", key: `event:${solAppLogic.eventKey(e)}`, rank: soon ? 1 : 3, at: s.getTime(), item: e });
+      out.push({
+        type: "event",
+        key: `event:${solAppLogic.eventKey(e)}`,
+        rank: soon ? 1 : 3,
+        at: s.getTime(),
+        item: e
+      });
     }
     if (school?.configured) {
       for (const a of school.upcoming || []) {
@@ -796,7 +918,13 @@ var solAppLogic = {
         if (a.done || Number.isNaN(due.getTime()) || solAppLogic.localIso(due) !== calDay) continue;
         if (a.task_id != null && taskIds.has(a.task_id)) continue;
         const left = due.getTime() - nowMs;
-        out.push({ type: "school", key: `school:${a.task_id ?? a.title}`, rank: left < 0 ? 0 : left <= 60 * 6e4 ? 1 : 3, at: due.getTime(), item: a });
+        out.push({
+          type: "school",
+          key: `school:${a.task_id ?? a.title}`,
+          rank: left < 0 ? 0 : left <= 60 * 6e4 ? 1 : 3,
+          at: due.getTime(),
+          item: a
+        });
       }
     }
     const pos = new Map(out.map((e, i) => [e, i]));
@@ -841,7 +969,11 @@ var solAppLogic = {
     const due = solAppLogic.dueTasks(tasks).filter((t) => !t.done);
     const late = new Set((tasks.groups.overdue || []).filter((t) => !t.done).map((t) => t.id));
     const focus = (tasks.focus || []).find((f) => !f.done);
-    return { due: due.length, overdue: due.filter((t) => late.has(t.id)).length, first: due[0]?.title || focus?.title || null };
+    return {
+      due: due.length,
+      overdue: due.filter((t) => late.has(t.id)).length,
+      first: due[0]?.title || focus?.title || null
+    };
   },
   // The Food tile: calories and protein against their goals, or null when food isn't reachable.
   foodGlance(nutrition) {
@@ -852,7 +984,15 @@ var solAppLogic = {
     const protein = nutrition.totals?.protein != null ? n(nutrition.totals.protein) : null;
     const proteinGoal = n(nutrition.goals?.protein);
     const part2 = (v, g) => g > 0 ? Math.max(0, Math.min(1, v / g)) : 0;
-    return { cal: Math.round(cal), goal: Math.round(goal), calPct: part2(cal, goal), over: goal > 0 && cal > goal, protein: protein == null ? null : Math.round(protein), proteinGoal: Math.round(proteinGoal), proteinPct: protein == null ? null : part2(protein, proteinGoal) };
+    return {
+      cal: Math.round(cal),
+      goal: Math.round(goal),
+      calPct: part2(cal, goal),
+      over: goal > 0 && cal > goal,
+      protein: protein == null ? null : Math.round(protein),
+      proteinGoal: Math.round(proteinGoal),
+      proteinPct: protein == null ? null : part2(protein, proteinGoal)
+    };
   },
   // The Home tile: lights on among the rooms' lights, and the bedroom temperature (the climate
   // entry named like "Bedroom", else the first that reports a number). Null when neither is known.
@@ -864,7 +1004,11 @@ var solAppLogic = {
     const reads = (c) => c && Number.isFinite(parseFloat(states[c.temperature]?.state));
     const room = [climate.find((c) => /bed/i.test(c.name || "")), ...climate].find(reads) || null;
     const s = room && states[room.temperature];
-    const temp = s ? { name: room.name || "", value: Math.round(parseFloat(s.state)), unit: s.attributes?.unit_of_measurement || "" } : null;
+    const temp = s ? {
+      name: room.name || "",
+      value: Math.round(parseFloat(s.state)),
+      unit: s.attributes?.unit_of_measurement || ""
+    } : null;
     if (!reporting.length && !temp) return null;
     return { lightsOn, lights: reporting.length, temp };
   },
@@ -874,11 +1018,15 @@ var solAppLogic = {
     const day = solAppLogic.localIso(now);
     const t = now.getTime();
     const list = (events || []).filter((e) => solAppLogic.eventStart(e));
-    const left = list.filter((e) => solAppLogic.eventOnDay(e, day) && (solAppLogic.isAllDay(e) || (solAppLogic.eventEnd(e) || solAppLogic.eventStart(e)).getTime() > t));
+    const left = list.filter(
+      (e) => solAppLogic.eventOnDay(e, day) && (solAppLogic.isAllDay(e) || (solAppLogic.eventEnd(e) || solAppLogic.eventStart(e)).getTime() > t)
+    );
     const timed = left.find((e) => !solAppLogic.isAllDay(e));
     if (timed) return { event: timed, today: true, now: solAppLogic.eventStart(timed).getTime() <= t };
     if (left.length) return { event: left[0], today: true, now: false };
-    const later = list.find((e) => solAppLogic.eventStart(e).getTime() > t && !solAppLogic.eventOnDay(e, day));
+    const later = list.find(
+      (e) => solAppLogic.eventStart(e).getTime() > t && !solAppLogic.eventOnDay(e, day)
+    );
     return later ? { event: later, today: false, now: false } : null;
   },
   // Canvas assignments not done and due within the next 7 days (late ones today included).
@@ -908,7 +1056,12 @@ var solAppLogic = {
     const parts = [];
     if (foods) parts.push(`${foods} food${foods === 1 ? "" : "s"}`);
     if (voice) parts.push(`${voice} voice note${voice === 1 ? "" : "s"}`);
-    return { total, title: `${total} to review`, detail: parts.join(" · "), only: foods && voice ? null : foods ? "food" : "voice" };
+    return {
+      total,
+      title: `${total} to review`,
+      detail: parts.join(" · "),
+      only: foods && voice ? null : foods ? "food" : "voice"
+    };
   },
   // YYYY-MM-DD in the phone's own time zone (toISOString would use UTC).
   localIso(date = /* @__PURE__ */ new Date()) {
@@ -929,7 +1082,9 @@ var solAppLogic = {
     const f = (tasks.focus || []).find((x) => x.task_id === id);
     if (f?.done) return "done";
     if (f) return "open";
-    const listed = Object.values(tasks.groups || {}).some((l) => (l || []).some((x) => x.id === id && !x.done));
+    const listed = Object.values(tasks.groups || {}).some(
+      (l) => (l || []).some((x) => x.id === id && !x.done)
+    );
     return listed ? "open" : "done";
   },
   tasksProblem(tasks) {
@@ -948,7 +1103,14 @@ var solAppLogic = {
   // Plan's task groups in order. A focused task is listed once, under Focus, not again under its date.
   planTaskGroups(tasks) {
     if (solAppLogic.tasksProblem(tasks)) return [];
-    const focus = (tasks.focus || []).map((f) => ({ id: f.task_id, title: f.title, project_title: f.project_title, due_date: solAppLogic.focusDueDate(f), done: f.done, focused: true }));
+    const focus = (tasks.focus || []).map((f) => ({
+      id: f.task_id,
+      title: f.title,
+      project_title: f.project_title,
+      due_date: solAppLogic.focusDueDate(f),
+      done: f.done,
+      focused: true
+    }));
     const focusIds = new Set(focus.map((f) => f.id));
     const rest = (list) => (list || []).filter((t) => !t.focused && !focusIds.has(t.id));
     const g = tasks.groups;
@@ -989,21 +1151,37 @@ var solAppLogic = {
   },
   // A task group sorted by due date, soonest first; tasks without a date go last, in their order.
   planByDue(list = []) {
-    return [...list || []].sort((a, b) => (a.due_date ? 0 : 1) - (b.due_date ? 0 : 1) || String(a.due_date || "").localeCompare(String(b.due_date || "")));
+    return [...list || []].sort(
+      (a, b) => (a.due_date ? 0 : 1) - (b.due_date ? 0 : 1) || String(a.due_date || "").localeCompare(String(b.due_date || ""))
+    );
   },
   // The counts on Plan's jump chips and section headers. On a rest day nothing is left to do.
   planCounts({ routines = [], today = [], tasks = null, rest = false } = {}) {
     const r = routines || [];
     return {
       routines: { done: r.filter((x) => x.status === "completed").length, total: r.length },
-      habits: { left: rest ? 0 : solAppLogic.openHabits(today).length, ...solAppLogic.habitCounts(today), rest: Boolean(rest) },
+      habits: {
+        left: rest ? 0 : solAppLogic.openHabits(today).length,
+        ...solAppLogic.habitCounts(today),
+        rest: Boolean(rest)
+      },
       tasks: solAppLogic.tasksProblem(tasks) ? null : solAppLogic.planTaskGroups(tasks).reduce((n, g) => n + g.list.filter((t) => !t.done).length, 0)
     };
   },
   // The Plan page a link, an older segment name or a preview flag points at: "dash" is
   // the dashboard, "today" is the Today page and "dw" lands there too (the deep work chip). Null for anything else.
   planView(view) {
-    return { dash: "dash", plan: "dash", today: "today", dw: "today", habits: "habits", routines: "routines", tasks: "tasks", gym: "gym", wake: "wake" }[view] || null;
+    return {
+      dash: "dash",
+      plan: "dash",
+      today: "today",
+      dw: "today",
+      habits: "habits",
+      routines: "routines",
+      tasks: "tasks",
+      gym: "gym",
+      wake: "wake"
+    }[view] || null;
   },
   // Which way a Plan page change slides: +1 (in from the right) going right along the sub-bar
   // (dashboard, Routines, Habits, Tasks, Gym) or into the Today or wake page, -1 going back; 0 for
@@ -1032,8 +1210,12 @@ var solAppLogic = {
   // ("done", "min", "skip" or "open"), and the next `n` still open (overdue first, then by time).
   planDashHabits(today = [], n = 3) {
     const items = (today || []).filter((h) => h.occurrence && h.occurrence.status !== "canceled");
-    const byTime = [...items].sort((a, b) => String(a.habit.preferred_time || "99").localeCompare(String(b.habit.preferred_time || "99")));
-    const dots = byTime.map((h) => ({ completed: "done", minimum_completed: "min", skipped: "skip" })[h.occurrence.status] || "open");
+    const byTime = [...items].sort(
+      (a, b) => String(a.habit.preferred_time || "99").localeCompare(String(b.habit.preferred_time || "99"))
+    );
+    const dots = byTime.map(
+      (h) => ({ completed: "done", minimum_completed: "min", skipped: "skip" })[h.occurrence.status] || "open"
+    );
     const open = solAppLogic.openHabits(items);
     return { dots, left: open.length, next: open.slice(0, n) };
   },
@@ -1057,7 +1239,12 @@ var solAppLogic = {
     for (const key of ["overdue", "focus", "today", "upcoming", "later", "no_date"]) {
       for (const t of open(key)) if (top.length < n) top.push(t);
     }
-    return { overdue: open("overdue").length, today: open("today").length, open: groups.reduce((k, g) => k + g.list.filter((t) => !t.done).length, 0), top };
+    return {
+      overdue: open("overdue").length,
+      today: open("today").length,
+      open: groups.reduce((k, g) => k + g.list.filter((t) => !t.done).length, 0),
+      top
+    };
   },
   // The longest running habit streak for Progress's glance row: the run before today (from the
   // phone's streak cache) plus today once it's done. Null when nothing has a streak of 2 or more.
@@ -1074,15 +1261,22 @@ var solAppLogic = {
   // One line for a collapsed "Foods to check" row: what it matched and what it still needs.
   foodReviewLine(item = {}, todayIso = null) {
     const parts = [];
-    if (item.habit_day && todayIso && item.habit_day !== todayIso) parts.push(solAppLogic.relativeDay(item.habit_day, todayIso));
-    if (item.state === "parsing" || item.state === "label_leased") return [...parts, "Reading the label on the PC"].join(" · ");
+    if (item.habit_day && todayIso && item.habit_day !== todayIso)
+      parts.push(solAppLogic.relativeDay(item.habit_day, todayIso));
+    if (item.state === "parsing" || item.state === "label_leased")
+      return [...parts, "Reading the label on the PC"].join(" · ");
     if (item.match?.name) parts.push(`Matched ${item.match.name}`);
-    else if ((item.candidates || []).length) parts.push(`${item.candidates.length} close match${item.candidates.length === 1 ? "" : "es"}`);
+    else if ((item.candidates || []).length)
+      parts.push(`${item.candidates.length} close match${item.candidates.length === 1 ? "" : "es"}`);
     else parts.push("No match yet");
     const unit = String(item.unit || "").toLowerCase();
     const q = Number(item.quantity);
-    if (item.match && item.quantity && unit && unit !== "g" && Number.isFinite(q)) parts.push(`${Math.round(q * 100) / 100} ${item.unit}`, "how many grams?");
-    else parts.push(item.match && item.quantity ? unit === "g" ? "needs grams" : "needs an amount" : "needs a label");
+    if (item.match && item.quantity && unit && unit !== "g" && Number.isFinite(q))
+      parts.push(`${Math.round(q * 100) / 100} ${item.unit}`, "how many grams?");
+    else
+      parts.push(
+        item.match && item.quantity ? unit === "g" ? "needs grams" : "needs an amount" : "needs a label"
+      );
     return parts.join(" · ");
   },
   // Light by day, dark at night, from Home Assistant's sun.sun entity: light while the sun is up
@@ -1212,7 +1406,10 @@ var solAppLogic = {
     const p2 = (n) => String(n).padStart(2, "0");
     const off = -at.getTimezoneOffset();
     const zone = `${off < 0 ? "-" : "+"}${p2(Math.floor(Math.abs(off) / 60))}:${p2(Math.abs(off) % 60)}`;
-    return { occurredAt: `${solAppLogic.localIso(at)}T${p2(at.getHours())}:${p2(at.getMinutes())}:00${zone}`, at };
+    return {
+      occurredAt: `${solAppLogic.localIso(at)}T${p2(at.getHours())}:${p2(at.getMinutes())}:00${zone}`,
+      at
+    };
   },
   // The dashboard read (tests/sol-app/dashboard-contract.json). `lean` asks for the smaller answer
   // (the chat's entries left out but the ones that need the user, today's deep work included) with a
@@ -1225,10 +1422,17 @@ var solAppLogic = {
   // A dashboard answer taken apart: the data to show (null when Sol says the copy held is still
   // right), its version, and today's deep work when the answer carries it.
   dashAnswer(answer) {
-    if (!answer || typeof answer !== "object") return { unchanged: false, version: null, hasDeepWork: false, deepWork: null, data: answer };
+    if (!answer || typeof answer !== "object")
+      return { unchanged: false, version: null, hasDeepWork: false, deepWork: null, data: answer };
     const { version = null, deep_work: deepWork = null, unchanged, ...data } = answer;
     const same = unchanged === true;
-    return { unchanged: same, version: typeof version === "string" ? version : null, hasDeepWork: "deep_work" in answer, deepWork, data: same ? null : data };
+    return {
+      unchanged: same,
+      version: typeof version === "string" ? version : null,
+      hasDeepWork: "deep_work" in answer,
+      deepWork,
+      data: same ? null : data
+    };
   },
   // True when Home Assistant refused a message for its shape (a key the installed integration
   // does not know, or one it requires that a newer message leaves out): the sign of an
@@ -1240,7 +1444,9 @@ var solAppLogic = {
   // True for a command that only reads (panel/index.js _wrote: a read never retires an Undo).
   // Every command the app sends must be named here or in tests/sol-app/command-classes.test.mjs's writes.
   isRead(type) {
-    return /^sol_habits\/(dashboard|month_grades|weekly_review|habit_history|routines|gym|gym_exercises|gym_workout|gym_history|gym_reports|gym_set_log|deep_work|deep_work_range|deep_work_suggestions|inbox_day|tasks_completed|finance|finance_analytics|food_week|travel)$/.test(String(type || ""));
+    return /^sol_habits\/(dashboard|month_grades|weekly_review|habit_history|routines|gym|gym_exercises|gym_workout|gym_history|gym_reports|gym_set_log|deep_work|deep_work_range|deep_work_suggestions|inbox_day|tasks_completed|finance|finance_analytics|food_week|travel)$/.test(
+      String(type || "")
+    );
   },
   // The `sol_habits/action` message (tests/sol-app/habit-action-contract.json): `occurred_at` only
   // for a backdated done, so an integration without the backdate feature never gets it.
@@ -1349,16 +1555,22 @@ var solAppLogic = {
   // the routine itself when nothing applies, else a copy (the data is never changed here).
   routinePendingView(r, pend, { day = null, sentAt = 0, now = Date.now() } = {}) {
     if (!r || !pend?.size) return r;
-    const live = [...pend].filter(([id, e]) => e.routineId === r.routine_id && e.day === day && this.routinePendingLive(e, sentAt, now) && (r.steps || []).some((s) => s.step_id === id));
+    const live = [...pend].filter(
+      ([id, e]) => e.routineId === r.routine_id && e.day === day && this.routinePendingLive(e, sentAt, now) && (r.steps || []).some((s) => s.step_id === id)
+    );
     if (!live.length) return r;
     const copy = { ...r, steps: (r.steps || []).map((s) => ({ ...s })) };
-    for (const [id, e] of live) this.patchRoutineStep({ routines: [copy] }, r.routine_id, id, e.done, e.completion);
+    for (const [id, e] of live)
+      this.patchRoutineStep({ routines: [copy] }, r.routine_id, id, e.done, e.completion);
     return copy;
   },
   // What a chat proposal's toast says once Sol accepted the tap: the effect, by kind.
   proposalToast(p, action) {
     if (action === "undo") return "Put back";
-    const what = this.shortName(p?.title || p?.task_title || p?.habit_name || p?.step_name || p?.match?.name || p?.spoken || p?.text || "", 40);
+    const what = this.shortName(
+      p?.title || p?.task_title || p?.habit_name || p?.step_name || p?.match?.name || p?.spoken || p?.text || "",
+      40
+    );
     if (action === "dismiss") return what ? `Dismissed: ${what}` : "Dismissed";
     switch (p?.kind) {
       case "task":
@@ -1379,7 +1591,8 @@ var solAppLogic = {
     if (domain === "script") return ["script", "turn_on"];
     if (domain === "scene") return ["scene", "turn_on"];
     if (domain === "button") return ["button", "press"];
-    if (domain === "cover") return ["cover", state === "open" || state === "opening" ? "close_cover" : "open_cover"];
+    if (domain === "cover")
+      return ["cover", state === "open" || state === "opening" ? "close_cover" : "open_cover"];
     if (TOGGLE_DOMAINS.has(domain)) return [domain, "toggle"];
     return null;
   },
@@ -1439,7 +1652,12 @@ var solAppLogic = {
   // An answer of sol_habits/travel* in the app's shape, or null when it is not one.
   travelState(answer) {
     if (!answer || typeof answer.active !== "boolean") return null;
-    return { active: answer.active, start_day: answer.start_day || null, habit_ids: (answer.habit_ids || []).map(String), periods: Array.isArray(answer.periods) ? answer.periods : [] };
+    return {
+      active: answer.active,
+      start_day: answer.start_day || null,
+      habit_ids: (answer.habit_ids || []).map(String),
+      periods: Array.isArray(answer.periods) ? answer.periods : []
+    };
   },
   // The dashboard's data as the screens draw it. While travel mode is on: only the kept habits, no
   // routines, no alarms, no school. A day before the trip is whole. What was taken out is kept in
@@ -1455,7 +1673,14 @@ var solAppLogic = {
     const keep = new Set(state.habit_ids);
     const taken = {};
     for (const k of ["today", "routines", "wake", "school"]) if (k in whole) taken[k] = whole[k];
-    return { ...whole, today: (whole.today || []).filter((x) => keep.has(String(x.habit?.id))), routines: [], wake: null, school: null, travel_full: taken };
+    return {
+      ...whole,
+      today: (whole.today || []).filter((x) => keep.has(String(x.habit?.id))),
+      routines: [],
+      wake: null,
+      school: null,
+      travel_full: taken
+    };
   },
   // The habits ticked when the travel page opens: the saved ones while it is on, the last trip's
   // when there was one, else every active one.
@@ -1473,7 +1698,10 @@ var solAppLogic = {
   },
   // "Dec 24", for "Travel mode is on since Dec 24"; "" without a start.
   travelSince(state) {
-    return state?.start_day ? (/* @__PURE__ */ new Date(`${state.start_day}T12:00:00`)).toLocaleDateString(void 0, { month: "short", day: "numeric" }) : "";
+    return state?.start_day ? (/* @__PURE__ */ new Date(`${state.start_day}T12:00:00`)).toLocaleDateString(void 0, {
+      month: "short",
+      day: "numeric"
+    }) : "";
   },
   // The Today card on Plan's dashboard: its grade line and the three short lines under Do
   // next, from data the app already has. `grade` is today's grade entry ({ letter, score, final })
@@ -1551,7 +1779,12 @@ var solAppLogic = {
     return Array.from({ length: 7 }, (_, i) => {
       const iso = solAppLogic.addDays(todayIso, i - 6);
       const on = (workouts || []).filter((w) => w.date === iso);
-      return { iso, volume: on.reduce((n, w) => n + (w.volume || 0), 0), sessions: on.length, today: iso === todayIso };
+      return {
+        iso,
+        volume: on.reduce((n, w) => n + (w.volume || 0), 0),
+        sessions: on.length,
+        today: iso === todayIso
+      };
     });
   },
   // A spoken set line ("bench 185 for 5, 3 sets", "squat 225 x 5 x 3", "deadlift 315 for 3")
@@ -1559,10 +1792,14 @@ var solAppLogic = {
   // an exercise name; an unknown word is kept as said.
   gymParse(line, names = {}) {
     const text = String(line || "").toLowerCase().replace(/,/g, " ").replace(/\s+/g, " ").trim();
-    const m = text.match(/^([a-z][a-z ]*?)\s+(\d+(?:\.\d+)?)\s*(?:lbs?|pounds?)?\s*(?:for|x|times|by)\s*(\d+)(?:\s*(?:reps?))?(?:\s*(?:x|for|by)?\s*(\d+)\s*sets?|\s*x\s*(\d+))?/);
+    const m = text.match(
+      /^([a-z][a-z ]*?)\s+(\d+(?:\.\d+)?)\s*(?:lbs?|pounds?)?\s*(?:for|x|times|by)\s*(\d+)(?:\s*(?:reps?))?(?:\s*(?:x|for|by)?\s*(\d+)\s*sets?|\s*x\s*(\d+))?/
+    );
     if (!m) return null;
     const word = m[1].trim();
-    const key = Object.keys(names).find((k) => word === k || word.startsWith(`${k} `) || word.endsWith(` ${k}`));
+    const key = Object.keys(names).find(
+      (k) => word === k || word.startsWith(`${k} `) || word.endsWith(` ${k}`)
+    );
     const name = key ? names[key] : word.replace(/\b\w/g, (c) => c.toUpperCase());
     return { name, w: Number(m[2]), r: Number(m[3]), sets: Number(m[4] || m[5] || 1) };
   },
@@ -1570,7 +1807,27 @@ var solAppLogic = {
   // server's `areas` map wins when it sends one (gymAreaMuscles). Workouts are the contract's
   // Workout: { exercises: [{ exercise: { id, name, primary, secondary }, sets: [{ id, weight,
   // reps }] }], muscle_load, volume, set_count }.
-  GYM_MUSCLES: ["chest", "front_delts", "side_delts", "rear_delts", "biceps", "triceps", "forearms", "abs", "obliques", "traps", "lats", "upper_back", "lower_back", "glutes", "quads", "hamstrings", "adductors", "abductors", "calves"],
+  GYM_MUSCLES: [
+    "chest",
+    "front_delts",
+    "side_delts",
+    "rear_delts",
+    "biceps",
+    "triceps",
+    "forearms",
+    "abs",
+    "obliques",
+    "traps",
+    "lats",
+    "upper_back",
+    "lower_back",
+    "glutes",
+    "quads",
+    "hamstrings",
+    "adductors",
+    "abductors",
+    "calves"
+  ],
   GYM_AREAS: {
     chest: ["chest"],
     shoulders: ["front_delts", "side_delts", "rear_delts"],
@@ -1603,7 +1860,8 @@ var solAppLogic = {
   // Every muscle a focus list targets, as a load map ({ muscle: 1 }) for the body picture.
   gymFocusLoad(focus = [], areas = null) {
     const out = {};
-    for (const f of focus || []) if (f?.exercises > 0) for (const m of solAppLogic.gymAreaMuscles(f.area, areas)) out[m] = 1;
+    for (const f of focus || [])
+      if (f?.exercises > 0) for (const m of solAppLogic.gymAreaMuscles(f.area, areas)) out[m] = 1;
     return out;
   },
   // ---- Drop sets. A drop is a set with `drop_of`, the
@@ -1625,7 +1883,10 @@ var solAppLogic = {
     const out = [];
     for (const s of list) {
       if (s.drop_of != null && main.has(s.drop_of)) continue;
-      out.push(s.drop_of != null ? { ...s, drop_of: null } : s, ...list.filter((d) => d.drop_of != null && d.drop_of === s.id && main.has(s.id)));
+      out.push(
+        s.drop_of != null ? { ...s, drop_of: null } : s,
+        ...list.filter((d) => d.drop_of != null && d.drop_of === s.id && main.has(s.id))
+      );
     }
     return out;
   },
@@ -1691,7 +1952,9 @@ var solAppLogic = {
     const pts = (points || []).filter((p) => p && p.weight != null);
     if (!pts.length) return null;
     const last = pts[pts.length - 1];
-    const prev = [...pts.slice(0, -1)].reverse().find((p) => Number(p.weight) === Number(last.weight) && Number(p.from_weight) === Number(last.from_weight)) || null;
+    const prev = [...pts.slice(0, -1)].reverse().find(
+      (p) => Number(p.weight) === Number(last.weight) && Number(p.from_weight) === Number(last.from_weight)
+    ) || null;
     return { last, prev, change: prev ? (Number(last.reps) || 0) - (Number(prev.reps) || 0) : null };
   },
   // Muscle load from sets: each set gives 1 to every primary muscle and 0.5 to every secondary
@@ -1722,9 +1985,13 @@ var solAppLogic = {
       }
       return out;
     }
-    const max = Math.max(0, ...Object.values(load || {}).map(Number).filter(Number.isFinite));
+    const max = Math.max(
+      0,
+      ...Object.values(load || {}).map(Number).filter(Number.isFinite)
+    );
     if (!max) return out;
-    for (const [m, v] of Object.entries(load)) if (v > 0) out[m] = Math.max(1, Math.min(5, Math.ceil(5 * v / max)));
+    for (const [m, v] of Object.entries(load))
+      if (v > 0) out[m] = Math.max(1, Math.min(5, Math.ceil(5 * v / max)));
     return out;
   },
   // Sets per muscle split by role: `main` counts sets where it is a primary muscle,
@@ -1763,7 +2030,9 @@ var solAppLogic = {
   // user tapped when it was added, kept on the phone); an entry that fits no open slot is extra.
   gymSlots(focus = [], entries = [], areas = null) {
     const slots = [];
-    for (const f of focus || []) for (let i = 0; i < (f?.exercises || 0); i++) slots.push({ area: f.area, index: i + 1, of: f.exercises, entry: null });
+    for (const f of focus || [])
+      for (let i = 0; i < (f?.exercises || 0); i++)
+        slots.push({ area: f.area, index: i + 1, of: f.exercises, entry: null });
     const ids = [...new Set(slots.map((s) => s.area))];
     const extra = [];
     for (const e of entries || []) {
@@ -1791,7 +2060,61 @@ var solAppLogic = {
   // shorter name, so "bench" is Bench press rather than Incline bench press. Short lines that a
   // newer catalog lift would win on length (dead, lat, lunge, sumo, calf, front raise, ...) are
   // pinned to the lift they meant before, so adding lifts never changes what a typed line logs.
-  GYM_ALIASES: { bench: "barbell bench press", "bench press": "barbell bench press", "incline bench": "incline barbell bench press", ohp: "barbell overhead press", "overhead press": "barbell overhead press", "military press": "barbell overhead press", rdl: "romanian deadlift", squat: "back squat", squats: "back squat", deadlift: "deadlift", deadlifts: "deadlift", row: "barbell row", rows: "barbell row", pullups: "pull-up", "pull ups": "pull-up", "pull up": "pull-up", chinups: "chin-up", "chin ups": "chin-up", "chin up": "chin-up", dips: "chest dip", dip: "chest dip", curl: "barbell curl", curls: "barbell curl", pushdown: "triceps pushdown", pushdowns: "triceps pushdown", "lat pulldown": "lat pulldown", pulldown: "lat pulldown", "leg press": "leg press", "calf raise": "standing calf raise", "calf raises": "standing calf raise", "lateral raise": "dumbbell lateral raise", "lateral raises": "dumbbell lateral raise", laterals: "dumbbell lateral raise", "hip thrust": "barbell hip thrust", "hip thrusts": "barbell hip thrust", shrugs: "barbell shrug", shrug: "barbell shrug", dead: "deadlift", lat: "lat pulldown", lunge: "reverse lunge", sumo: "sumo deadlift", calf: "seated calf raise", "front raise": "dumbbell front raise", adduction: "hip adduction machine", "hip adduction": "hip adduction machine", "triceps extension": "overhead cable triceps extension", "tricep extension": "overhead cable triceps extension", "tri ext": "overhead cable triceps extension", "dumbbell triceps extension": "overhead dumbbell triceps extension", rope: "rope pushdown", "trap bar": "trap bar deadlift", "hex bar": "trap bar deadlift", spider: "spider curl" },
+  GYM_ALIASES: {
+    bench: "barbell bench press",
+    "bench press": "barbell bench press",
+    "incline bench": "incline barbell bench press",
+    ohp: "barbell overhead press",
+    "overhead press": "barbell overhead press",
+    "military press": "barbell overhead press",
+    rdl: "romanian deadlift",
+    squat: "back squat",
+    squats: "back squat",
+    deadlift: "deadlift",
+    deadlifts: "deadlift",
+    row: "barbell row",
+    rows: "barbell row",
+    pullups: "pull-up",
+    "pull ups": "pull-up",
+    "pull up": "pull-up",
+    chinups: "chin-up",
+    "chin ups": "chin-up",
+    "chin up": "chin-up",
+    dips: "chest dip",
+    dip: "chest dip",
+    curl: "barbell curl",
+    curls: "barbell curl",
+    pushdown: "triceps pushdown",
+    pushdowns: "triceps pushdown",
+    "lat pulldown": "lat pulldown",
+    pulldown: "lat pulldown",
+    "leg press": "leg press",
+    "calf raise": "standing calf raise",
+    "calf raises": "standing calf raise",
+    "lateral raise": "dumbbell lateral raise",
+    "lateral raises": "dumbbell lateral raise",
+    laterals: "dumbbell lateral raise",
+    "hip thrust": "barbell hip thrust",
+    "hip thrusts": "barbell hip thrust",
+    shrugs: "barbell shrug",
+    shrug: "barbell shrug",
+    dead: "deadlift",
+    lat: "lat pulldown",
+    lunge: "reverse lunge",
+    sumo: "sumo deadlift",
+    calf: "seated calf raise",
+    "front raise": "dumbbell front raise",
+    adduction: "hip adduction machine",
+    "hip adduction": "hip adduction machine",
+    "triceps extension": "overhead cable triceps extension",
+    "tricep extension": "overhead cable triceps extension",
+    "tri ext": "overhead cable triceps extension",
+    "dumbbell triceps extension": "overhead dumbbell triceps extension",
+    rope: "rope pushdown",
+    "trap bar": "trap bar deadlift",
+    "hex bar": "trap bar deadlift",
+    spider: "spider curl"
+  },
   // `prefer`: exercise ids that win a tie (the workout's own, then the day's areas).
   // More forms, besides the ones above: "ohp 95 5" (weight then reps), "bench 185" (the reps come
   // from `opts.reps`, the steppers; null without them), "bench 185x5 185x5 175x8" (several sets,
@@ -1811,18 +2134,31 @@ var solAppLogic = {
       const many = `${one}(?:\\s+${one})*`;
       const whole = text.match(new RegExp(`^(${many})(?:\\s*x\\s*(\\d+)|\\s+(\\d+)\\s*sets?)?$`));
       if (!whole) return null;
-      const sets = [...whole[1].matchAll(new RegExp(one, "g"))].map((x) => ({ w: Number(x[1]), r: Number(x[2]) }));
+      const sets = [...whole[1].matchAll(new RegExp(one, "g"))].map((x) => ({
+        w: Number(x[1]),
+        r: Number(x[2])
+      }));
       const times = Number(whole[whole.length - 2] || whole[whole.length - 1] || 1);
       if (!sets.length || times > 1 && sets.length > 1 || times > 20) return null;
       const list2 = times > 1 ? Array.from({ length: times }, () => ({ ...sets[0] })) : sets;
       if (list2.length > 20 || list2.some((x) => !(x.r > 0) || x.r > 100 || x.w > 2e3)) return null;
-      return { exercise: opts.open, w: list2[0].w, r: list2[0].r, sets: list2.length, list: list2, ...ask(list2) ? { ask: true } : {} };
+      return {
+        exercise: opts.open,
+        w: list2[0].w,
+        r: list2[0].r,
+        sets: list2.length,
+        list: list2,
+        ...ask(list2) ? { ask: true } : {}
+      };
     }
     let p = null;
     const wr = `\\d+(?:\\.\\d+)?\\s*(?:lbs?)?\\s*x\\s*\\d+`;
     const multi = text.match(new RegExp(`^([a-z][a-z -]*?)\\s+(${wr}(?:\\s+${wr})+)$`));
     if (multi) {
-      const list2 = [...multi[2].matchAll(/(\d+(?:\.\d+)?)\s*(?:lbs?)?\s*x\s*(\d+)/g)].map((x) => ({ w: Number(x[1]), r: Number(x[2]) }));
+      const list2 = [...multi[2].matchAll(/(\d+(?:\.\d+)?)\s*(?:lbs?)?\s*x\s*(\d+)/g)].map((x) => ({
+        w: Number(x[1]),
+        r: Number(x[2])
+      }));
       p = { name: multi[1], w: list2[0].w, r: list2[0].r, sets: list2.length, list: list2 };
     }
     if (!p) {
@@ -1831,18 +2167,23 @@ var solAppLogic = {
       if (q && tail.test(text)) p = q;
     }
     if (!p) {
-      const m = text.match(/^([a-z][a-z -]*?)\s*(?:for|x|times)\s*(\d+)(?:\s*reps?)?(?:\s*(?:x|for|by)?\s*(\d+)\s*sets?|\s*x\s*(\d+))?$/);
+      const m = text.match(
+        /^([a-z][a-z -]*?)\s*(?:for|x|times)\s*(\d+)(?:\s*reps?)?(?:\s*(?:x|for|by)?\s*(\d+)\s*sets?|\s*x\s*(\d+))?$/
+      );
       if (m) p = { name: m[1], w: 0, r: Number(m[2]), sets: Number(m[3] || m[4] || 1), noWeight: true };
     }
     if (!p) {
-      const m = text.match(new RegExp(`^([a-z][a-z -]*?)\\s+${num2}\\s*(?:lbs?|pounds?)?\\s+(\\d+)(?:\\s*reps?)?$`));
+      const m = text.match(
+        new RegExp(`^([a-z][a-z -]*?)\\s+${num2}\\s*(?:lbs?|pounds?)?\\s+(\\d+)(?:\\s*reps?)?$`)
+      );
       if (m) p = { name: m[1], w: Number(m[2]), r: Number(m[3]), sets: 1 };
     }
     if (!p) {
       const m = text.match(new RegExp(`^([a-z][a-z -]*?)\\s+${num2}\\s*(?:lbs?|pounds?)?$`));
       const r = Math.round(Number(opts?.reps));
       if (m && r > 0) p = { name: m[1], w: Number(m[2]), r, sets: 1 };
-      else if (m && typeof opts?.repsFor === "function") p = { name: m[1], w: Number(m[2]), r: null, sets: 1, repsFor: true };
+      else if (m && typeof opts?.repsFor === "function")
+        p = { name: m[1], w: Number(m[2]), r: null, sets: 1, repsFor: true };
     }
     if (!p) return null;
     p.list ||= Array.from({ length: Math.min(20, Math.max(1, p.sets || 1)) }, () => ({ w: p.w, r: p.r }));
@@ -1850,7 +2191,15 @@ var solAppLogic = {
     const norm = (s) => String(s || "").toLowerCase().replace(/-/g, " ");
     const list = (catalog || []).filter((e) => e && e.name);
     const alias = solAppLogic.GYM_ALIASES[said] || solAppLogic.GYM_ALIASES[said.replace(/s$/, "")];
-    const short = { db: "dumbbell", dbs: "dumbbell", bb: "barbell", kb: "kettlebell", ext: "extension", tri: "tricep", bi: "bicep" };
+    const short = {
+      db: "dumbbell",
+      dbs: "dumbbell",
+      bb: "barbell",
+      kb: "kettlebell",
+      ext: "extension",
+      tri: "tricep",
+      bi: "bicep"
+    };
     const rank = (e) => {
       const i = (prefer || []).indexOf(e.id);
       return i < 0 ? Infinity : i;
@@ -1858,7 +2207,9 @@ var solAppLogic = {
     const fuzzy = (phrase) => {
       const words = phrase.split(" ").filter(Boolean).map((w) => (short[w] || w).replace(/s$/, ""));
       const fits = list.filter((e) => words.every((w) => norm(e.name).includes(w)));
-      fits.sort((a, b) => (rank(a) === rank(b) ? 0 : rank(a) < rank(b) ? -1 : 1) || a.name.length - b.name.length);
+      fits.sort(
+        (a, b) => (rank(a) === rank(b) ? 0 : rank(a) < rank(b) ? -1 : 1) || a.name.length - b.name.length
+      );
       return fits[0] || null;
     };
     const best = alias && list.find((e) => norm(e.name) === norm(alias)) || list.find((e) => norm(e.name) === said) || alias && fuzzy(norm(alias)) || fuzzy(said);
@@ -1876,7 +2227,10 @@ var solAppLogic = {
   gymDayOrder(dayTypes = [], nextId = null) {
     const days = [...dayTypes || []].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
     const rot = days.filter((d) => d.in_rotation !== false);
-    const at = Math.max(0, rot.findIndex((d) => d.id === nextId));
+    const at = Math.max(
+      0,
+      rot.findIndex((d) => d.id === nextId)
+    );
     return [...rot.slice(at), ...rot.slice(0, at), ...days.filter((d) => d.in_rotation === false)];
   },
   // The id of the set a gym_set_add created, from the workout as Sol last answered before
@@ -1887,7 +2241,9 @@ var solAppLogic = {
   // meanwhile) is null: the caller then never deletes by guesswork.
   gymSetFor(before, after, entry) {
     if (!before?.id || !after?.id || before.id !== after.id || !entry) return null;
-    const flat = (w) => (w.exercises || []).flatMap((e) => (e.sets || []).map((s2) => ({ ...s2, exercise_id: s2.exercise_id ?? e.exercise?.id })));
+    const flat = (w) => (w.exercises || []).flatMap(
+      (e) => (e.sets || []).map((s2) => ({ ...s2, exercise_id: s2.exercise_id ?? e.exercise?.id }))
+    );
     const had = new Set(flat(before).map((s2) => s2.id));
     const fresh = flat(after).filter((s2) => s2.id != null && !had.has(s2.id));
     if (fresh.length !== 1) return null;
@@ -1908,7 +2264,10 @@ var solAppLogic = {
     if (q.length) return q[q.length - 1];
     if (has(logged)) return logged;
     let best = null;
-    for (const e of left) for (const x of e.sets || []) if (!String(x.id).startsWith("tmp-") && (best == null || (Number(x.position) || 0) > best.pos)) best = { id: e.exercise.id, pos: Number(x.position) || 0 };
+    for (const e of left)
+      for (const x of e.sets || [])
+        if (!String(x.id).startsWith("tmp-") && (best == null || (Number(x.position) || 0) > best.pos))
+          best = { id: e.exercise.id, pos: Number(x.position) || 0 };
     return best?.id ?? left[0]?.exercise.id ?? null;
   },
   // A workout with the phone's not-yet-confirmed changes on top (the workout screen draws this):
@@ -1922,12 +2281,18 @@ var solAppLogic = {
   gymApply(workout, ops = []) {
     if (!workout) return workout;
     if (!ops?.length) return workout;
-    const w = { ...workout, exercises: (workout.exercises || []).map((e) => ({ ...e, sets: [...e.sets || []] })) };
+    const w = {
+      ...workout,
+      exercises: (workout.exercises || []).map((e) => ({ ...e, sets: [...e.sets || []] }))
+    };
     for (const o of ops) {
       if (o.op === "add") {
         let e = w.exercises.find((x) => x.exercise?.id === o.set.exercise_id);
         if (!e) {
-          e = { exercise: o.exercise || { id: o.set.exercise_id, name: "Exercise", primary: [], secondary: [] }, sets: [] };
+          e = {
+            exercise: o.exercise || { id: o.set.exercise_id, name: "Exercise", primary: [], secondary: [] },
+            sets: []
+          };
           w.exercises.push(e);
         }
         e.sets.push({ ...o.set, position: e.sets.length + 1, pending: true });
@@ -1939,7 +2304,14 @@ var solAppLogic = {
           else {
             const sides = "reps_left" in o ? { reps_left: o.reps_left ?? null, reps_right: o.reps_right ?? null } : {};
             const drop = "drop_of" in o ? { drop_of: o.drop_of ?? null } : {};
-            e.sets[i] = { ...e.sets[i], weight: o.weight ?? e.sets[i].weight, reps: o.reps ?? e.sets[i].reps, ...sides, ...drop, pending: true };
+            e.sets[i] = {
+              ...e.sets[i],
+              weight: o.weight ?? e.sets[i].weight,
+              reps: o.reps ?? e.sets[i].reps,
+              ...sides,
+              ...drop,
+              pending: true
+            };
           }
         }
       }
@@ -1949,7 +2321,9 @@ var solAppLogic = {
     const sets = w.exercises.flatMap((e) => e.sets);
     w.set_count = solAppLogic.gymMainSets(sets).length;
     w.drop_count = sets.length - w.set_count;
-    w.volume = solAppLogic.gymVolume(sets.map((s) => ({ w: s.weight, r: s.reps, l: s.reps_left, rr: s.reps_right })));
+    w.volume = solAppLogic.gymVolume(
+      sets.map((s) => ({ w: s.weight, r: s.reps, l: s.reps_left, rr: s.reps_right }))
+    );
     w.muscle_load = solAppLogic.gymLoad(w.exercises);
     return w;
   },
@@ -1969,14 +2343,19 @@ var solAppLogic = {
       volume: week.reduce((n, w) => n + (Number(w.volume) || 0), 0),
       minutes: week.reduce((n, w) => n + (Number(w.minutes) || 0), 0),
       sets: week.reduce((n, w) => n + (Number(w.set_count) || 0), 0),
-      days: solAppLogic.gymDays(done.map((w) => ({ date: w.habit_day, volume: Number(w.volume) || 0 })), today)
+      days: solAppLogic.gymDays(
+        done.map((w) => ({ date: w.habit_day, volume: Number(w.volume) || 0 })),
+        today
+      )
     };
   },
   // Records set on a workout's day for exercises in it (gym_reports records carry a date).
   gymRecordsIn(records = [], workout) {
     if (!workout) return [];
     const ids = new Set((workout.exercises || []).flatMap((e) => [e.exercise?.id, e.exercise?.name]));
-    return (records || []).filter((r) => r && r.date === workout.habit_day && (ids.has(r.exercise?.id ?? r.exercise_id) || ids.has(typeof r.exercise === "string" ? r.exercise : null)));
+    return (records || []).filter(
+      (r) => r && r.date === workout.habit_day && (ids.has(r.exercise?.id ?? r.exercise_id) || ids.has(typeof r.exercise === "string" ? r.exercise : null))
+    );
   },
   // ---- Gym: rest timer, plates, the offline set queue, stale workouts. -------------------
   // "1:24", "12:05" for a number of seconds.
@@ -1990,7 +2369,15 @@ var solAppLogic = {
   gymRest(startMs, targetSec, nowMs) {
     const target = Math.max(1, Math.round(Number(targetSec) || 120));
     const sec = Math.max(0, Math.floor((Number(nowMs) - Number(startMs)) / 1e3));
-    return { sec, text: solAppLogic.gymClock(sec), target, targetText: solAppLogic.gymClock(target), left: target - sec, done: sec >= target, p: Math.min(1, sec / target) };
+    return {
+      sec,
+      text: solAppLogic.gymClock(sec),
+      target,
+      targetText: solAppLogic.gymClock(target),
+      left: target - sec,
+      done: sec >= target,
+      p: Math.min(1, sec / target)
+    };
   },
   // Whether the "Rest done" haptic may still play at `now`: not when the timer fired more than
   // 5 s after its target (the app was in the background; a late buzz means nothing).
@@ -2037,7 +2424,18 @@ var solAppLogic = {
   // A visit gets one jump, only before the user does anything: a touch, a gesture, typing, a sheet or
   // page on screen, or 10 seconds passing all end the chance (nothing moves under a
   // finger). A workout left behind (gymStale) is the Gym page's "Still going?", not a jump.
-  gymAutoOpen({ known = false, active = false, stale = false, sheet = null, typing = false, gesture = false, touched = false, ageMs = 0, desktop = false, link = false } = {}) {
+  gymAutoOpen({
+    known = false,
+    active = false,
+    stale = false,
+    sheet = null,
+    typing = false,
+    gesture = false,
+    touched = false,
+    ageMs = 0,
+    desktop = false,
+    link = false
+  } = {}) {
     if (desktop || link || sheet || typing || gesture || touched || ageMs > 1e4) return "skip";
     if (!known) return "wait";
     if (!active || stale) return "skip";
@@ -2089,7 +2487,10 @@ var solAppLogic = {
     if (code === "invalid_format" || code === "gym_workout_active") return "refused";
     const text = `${error.message || error.error || (typeof error === "string" ? error : "")}`;
     if (code === "sol_habits_api_error" && !/temporarily unavailable|request failed|timed? ?out|unavailable/i.test(text)) {
-      if (/\bnot found\b|no longer exists|already exists|already in progress|can't be|cannot be|only your own|must (?:be|not)|^[a-z_.]+(?:\.[a-z_0-9]+)*: |input should|field required|give the reps/i.test(text)) return "refused";
+      if (/\bnot found\b|no longer exists|already exists|already in progress|can't be|cannot be|only your own|must (?:be|not)|^[a-z_.]+(?:\.[a-z_0-9]+)*: |input should|field required|give the reps/i.test(
+        text
+      ))
+        return "refused";
     }
     return "retry";
   },
@@ -2142,22 +2543,45 @@ var solAppLogic = {
   // rest comes back "waiting" (what was sending is unconfirmed). One-side sets keep both sides,
   // so a set that waits through a reload is still sent as L and R, never as a plain set.
   gymQueueStore(queue = []) {
-    return (queue || []).filter((e) => e && e.key && e.workout).map(({ key, workout, exercise_id, weight, reps, reps_left, reps_right, drop_of_key, drop_of, exercise, at, state, folded }) => ({
-      key,
-      workout,
-      exercise_id,
-      weight,
-      reps,
-      ...reps_left != null && reps_right != null ? { reps_left, reps_right } : {},
-      ...drop_of_key ? { drop_of_key } : drop_of != null ? { drop_of } : {},
-      exercise,
-      at,
-      ...state === "failed" ? { state } : {},
-      ...folded ? { folded: true } : {}
-    }));
+    return (queue || []).filter((e) => e && e.key && e.workout).map(
+      ({
+        key,
+        workout,
+        exercise_id,
+        weight,
+        reps,
+        reps_left,
+        reps_right,
+        drop_of_key,
+        drop_of,
+        exercise,
+        at,
+        state,
+        folded
+      }) => ({
+        key,
+        workout,
+        exercise_id,
+        weight,
+        reps,
+        ...reps_left != null && reps_right != null ? { reps_left, reps_right } : {},
+        ...drop_of_key ? { drop_of_key } : drop_of != null ? { drop_of } : {},
+        exercise,
+        at,
+        ...state === "failed" ? { state } : {},
+        ...folded ? { folded: true } : {}
+      })
+    );
   },
   gymQueueRestore(saved) {
-    return (Array.isArray(saved) ? saved : []).filter((e) => e && e.key && e.workout).map((e) => ({ ...e, reps_left: e.reps_left ?? null, reps_right: e.reps_right ?? null, drop_of_key: e.drop_of_key || null, drop_of: e.drop_of ?? null, state: e.state === "failed" ? "failed" : "waiting" }));
+    return (Array.isArray(saved) ? saved : []).filter((e) => e && e.key && e.workout).map((e) => ({
+      ...e,
+      reps_left: e.reps_left ?? null,
+      reps_right: e.reps_right ?? null,
+      drop_of_key: e.drop_of_key || null,
+      drop_of: e.drop_of ?? null,
+      state: e.state === "failed" ? "failed" : "waiting"
+    }));
   },
   // A workout in progress that looks left behind: nothing done for 3 hours, or started on
   // an earlier Sol day. "Done" is the newest of the server's `last_set_at`, the phone's own last
@@ -2167,7 +2591,8 @@ var solAppLogic = {
   gymStale(workout, { now = Date.now(), today = null, lastSetAt = null, reopenedAt = null } = {}) {
     if (!workout || workout.finished_at) return { stale: false, reason: null };
     const times = [workout.last_set_at, lastSetAt, reopenedAt, workout.started_at].map((x) => typeof x === "number" ? x : Date.parse(x || "")).filter(Number.isFinite);
-    if (!reopenedAt && today && workout.habit_day && workout.habit_day < today) return { stale: true, reason: "day" };
+    if (!reopenedAt && today && workout.habit_day && workout.habit_day < today)
+      return { stale: true, reason: "day" };
     const last = times.length ? Math.max(...times) : NaN;
     if (Number.isFinite(last) && now - last >= 3 * 36e5) return { stale: true, reason: "idle" };
     return { stale: false, reason: null };
@@ -2178,7 +2603,17 @@ var solAppLogic = {
     const entries = (workout?.exercises || []).filter((e) => e?.exercise?.id).map((e) => ({ exercise: e.exercise, sets: e.sets || [], area: null }));
     const { slots } = solAppLogic.gymSlots(focus, entries, areas);
     const areaOf = new Map(slots.filter((s) => s.entry).map((s) => [s.entry.exercise.id, s.area]));
-    return entries.map((e) => ({ id: e.exercise.id, area: areaOf.get(e.exercise.id) || null, ex: { id: e.exercise.id, name: e.exercise.name, primary: e.exercise.primary || [], secondary: e.exercise.secondary || [], equipment: e.exercise.equipment } }));
+    return entries.map((e) => ({
+      id: e.exercise.id,
+      area: areaOf.get(e.exercise.id) || null,
+      ex: {
+        id: e.exercise.id,
+        name: e.exercise.name,
+        primary: e.exercise.primary || [],
+        secondary: e.exercise.secondary || [],
+        equipment: e.exercise.equipment
+      }
+    }));
   },
   // Workouts (WorkoutSummary, newest first) grouped by month: [{ key: "2026-11", label, items }].
   gymByMonth(list = []) {
@@ -2188,7 +2623,14 @@ var solAppLogic = {
       const key = w.habit_day.slice(0, 7);
       let g = out[out.length - 1];
       if (!g || g.key !== key) {
-        g = { key, label: (/* @__PURE__ */ new Date(`${key}-15T12:00:00`)).toLocaleDateString("en-US", { month: "long", year: "numeric" }), items: [] };
+        g = {
+          key,
+          label: (/* @__PURE__ */ new Date(`${key}-15T12:00:00`)).toLocaleDateString("en-US", {
+            month: "long",
+            year: "numeric"
+          }),
+          items: []
+        };
         out.push(g);
       }
       g.items.push(w);
@@ -2199,7 +2641,9 @@ var solAppLogic = {
   // side at a time). A drop (`drop` in last_sets, `drop_of` on a workout's set) follows its
   // main set with ↘: "25×6 ↘ 20×7, 25×6"; on its own it is "↘ 20×7".
   gymSetsLine(sets = []) {
-    return (sets || []).map((s, i) => `${s.drop || s.drop_of != null ? `${i ? " " : ""}↘ ` : i ? ", " : ""}${Number(s.weight) > 0 ? solAppLogic.gymW(s.weight) : "BW"}×${solAppLogic.gymRepsText(s)}`).join("");
+    return (sets || []).map(
+      (s, i) => `${s.drop || s.drop_of != null ? `${i ? " " : ""}↘ ` : i ? ", " : ""}${Number(s.weight) > 0 ? solAppLogic.gymW(s.weight) : "BW"}×${solAppLogic.gymRepsText(s)}`
+    ).join("");
   },
   // ---- Deep work. Pure helpers for panel/deep-work.js.
   // Whole minutes as the Habit API counts a session (`minutes` is floored): 89.6 is 89,
@@ -2304,7 +2748,11 @@ var solAppLogic = {
     if (s.getTime() > limit) return { error: "That start is still to come." };
     if (e.getTime() > limit) return { error: "That end is still to come." };
     if (e - s > 12 * 36e5) return { error: "A session can be at most 12 hours." };
-    return { started_at: solAppLogic.dwIso(s), ended_at: solAppLogic.dwIso(e), minutes: Math.round((e - s) / 6e4) };
+    return {
+      started_at: solAppLogic.dwIso(s),
+      ended_at: solAppLogic.dwIso(e),
+      minutes: Math.round((e - s) / 6e4)
+    };
   },
   // "9:10 – 10:50 AM" (one AM/PM when both share it), or "9:10 AM – now" while running.
   dwRange(session) {
@@ -2393,7 +2841,9 @@ var solAppLogic = {
   dwFreshSuggestions(suggestions = [], items = []) {
     const tasks = new Set((items || []).map((x) => x?.source_task_id).filter((x) => x != null));
     const words = new Set((items || []).map((x) => solAppLogic.dwItemClean(x?.text).toLowerCase()));
-    return (Array.isArray(suggestions) ? suggestions : []).filter((x) => x && solAppLogic.dwItemClean(x.text) && !tasks.has(x.task_id) && !words.has(solAppLogic.dwItemClean(x.text).toLowerCase()));
+    return (Array.isArray(suggestions) ? suggestions : []).filter(
+      (x) => x && solAppLogic.dwItemClean(x.text) && !tasks.has(x.task_id) && !words.has(solAppLogic.dwItemClean(x.text).toLowerCase())
+    );
   },
   // Whether the panel was opened by the reminder's link (?reflect=deep-work), and the query
   // without it, so a reload doesn't open the sheet again.
@@ -2454,7 +2904,8 @@ var solAppLogic = {
     const min = Number(day.minimum_session_minutes) || 15;
     const mine = session.local_date === day.day;
     let sessions = (day.sessions || []).filter((x) => x.id !== session.id);
-    if (mine) sessions = [...sessions, session].sort((a, b) => Date.parse(a.started_at) - Date.parse(b.started_at));
+    if (mine)
+      sessions = [...sessions, session].sort((a, b) => Date.parse(a.started_at) - Date.parse(b.started_at));
     const owes = !session.running && !session.reflected && !session.needs_end_time && (Number(session.minutes) || 0) >= min;
     let needs = (day.needs_reflection || []).filter((x) => x.id !== session.id);
     if (owes) needs = [session, ...needs].sort((a, b) => Date.parse(b.started_at) - Date.parse(a.started_at));
@@ -2549,8 +3000,13 @@ var solAppLogic = {
     const word = t - cap > 2 * 6e4 ? "earlier" : "ago";
     const floorMin = (ms) => Math.floor(ms / 6e4) * 6e4;
     const wanted = [];
-    if (Number(target) > 0) wanted.push(["target", "At target", Math.ceil((s.getTime() + Number(target) * 6e4) / 6e4) * 6e4]);
-    if (cutoff == null) wanted.push(["60", `1 h ${word}`, floorMin(cap - 60 * 6e4)], ["30", `30 min ${word}`, floorMin(cap - 30 * 6e4)]);
+    if (Number(target) > 0)
+      wanted.push(["target", "At target", Math.ceil((s.getTime() + Number(target) * 6e4) / 6e4) * 6e4]);
+    if (cutoff == null)
+      wanted.push(
+        ["60", `1 h ${word}`, floorMin(cap - 60 * 6e4)],
+        ["30", `30 min ${word}`, floorMin(cap - 30 * 6e4)]
+      );
     const out = [];
     for (const [key, label, at] of wanted) {
       if (!(at > s.getTime()) || at > cap || at - s.getTime() > 12 * 36e5) continue;
@@ -2600,10 +3056,26 @@ var solAppLogic = {
   // An account's kind for its row: "Checking", "Savings", "Credit card", or Sure's type in words.
   fnKind(account) {
     const sub = String(account?.subtype || "").toLowerCase();
-    const known = { checking: "Checking", savings: "Savings", hsa: "HSA", cd: "CD", money_market: "Money market" };
+    const known = {
+      checking: "Checking",
+      savings: "Savings",
+      hsa: "HSA",
+      cd: "CD",
+      money_market: "Money market"
+    };
     if (known[sub]) return known[sub];
     const type = String(account?.account_type || "").toLowerCase();
-    const kinds = { credit_card: "Credit card", depository: "Bank account", loan: "Loan", investment: "Investments", crypto: "Crypto", property: "Property", vehicle: "Vehicle", other_asset: "Other", other_liability: "Other" };
+    const kinds = {
+      credit_card: "Credit card",
+      depository: "Bank account",
+      loan: "Loan",
+      investment: "Investments",
+      crypto: "Crypto",
+      property: "Property",
+      vehicle: "Vehicle",
+      other_asset: "Other",
+      other_liability: "Other"
+    };
     return kinds[type] || "";
   },
   // How long ago, for "Updated …": "just now", "12 min ago", "3 h ago", "yesterday", "Dec 8".
@@ -2666,7 +3138,11 @@ var solAppLogic = {
   // with no income. Invested money is spending's neighbour, not part of it, so it is said apart.
   faKept(months = []) {
     const full = months.filter((m) => m.full);
-    const list = full.map((m) => ({ month: m.month, pct: m.income_cents > 0 ? Math.round((m.income_cents - m.spending_cents) / m.income_cents * 100) : null, invested: m.invested_cents || 0 }));
+    const list = full.map((m) => ({
+      month: m.month,
+      pct: m.income_cents > 0 ? Math.round((m.income_cents - m.spending_cents) / m.income_cents * 100) : null,
+      invested: m.invested_cents || 0
+    }));
     const pcts = list.map((x) => x.pct).filter((x) => x != null).sort((a, b) => a - b);
     const mid = pcts.length >> 1;
     const median = !pcts.length ? null : pcts.length % 2 ? pcts[mid] : Math.round((pcts[mid - 1] + pcts[mid]) / 2);
@@ -2681,7 +3157,10 @@ var solAppLogic = {
   },
   // "Oct 5" for a week starting 2026-10-05.
   faWeek(iso) {
-    return (/* @__PURE__ */ new Date(`${String(iso).slice(0, 10)}T12:00:00`)).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    return (/* @__PURE__ */ new Date(`${String(iso).slice(0, 10)}T12:00:00`)).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric"
+    });
   },
   // The columns of the spending chart: one per month or week, each with its segments in the
   // categories' order (Other last, merged), or only the chosen category's.
@@ -2702,7 +3181,14 @@ var solAppLogic = {
       if (other > 0) segs.push({ key: "other", slot: 0, cents: other });
       const total = segs.reduce((s, x) => s + x.cents, 0);
       const key = gran === "week" ? r.week : r.month;
-      return { key, label: gran === "week" ? solAppLogic.faWeek(r.week) : solAppLogic.faMonth(r.month), full: Boolean(r.full), current: Boolean(r.current), total, segs };
+      return {
+        key,
+        label: gran === "week" ? solAppLogic.faWeek(r.week) : solAppLogic.faMonth(r.month),
+        full: Boolean(r.full),
+        current: Boolean(r.current),
+        total,
+        segs
+      };
     });
   },
   // The suggested limit drawn over the chart: the chosen category's, else the overall one.
@@ -2722,8 +3208,19 @@ var solAppLogic = {
     const t = data?.totals;
     if (!t) return null;
     const cats = (data.categories || []).filter((c) => c.this_month_cents > 0);
-    const top = (cats.length ? cats.sort((a, b) => b.this_month_cents - a.this_month_cents) : [...data.categories || []]).slice(0, 3).map((c) => ({ key: c.key, name: c.name, cents: cats.length ? c.this_month_cents : c.avg_month_cents || 0, typical: c.median_month_cents }));
-    return { month: t.this_month_cents, typical: t.median_month_cents, limit: t.suggested_month_cents || null, basis: t.limit_basis, top };
+    const top = (cats.length ? cats.sort((a, b) => b.this_month_cents - a.this_month_cents) : [...data.categories || []]).slice(0, 3).map((c) => ({
+      key: c.key,
+      name: c.name,
+      cents: cats.length ? c.this_month_cents : c.avg_month_cents || 0,
+      typical: c.median_month_cents
+    }));
+    return {
+      month: t.this_month_cents,
+      typical: t.median_month_cents,
+      limit: t.suggested_month_cents || null,
+      basis: t.limit_basis,
+      top
+    };
   },
   // Money's "vs usual by today": this month so far against the median full month at
   // the same day. `drift` when 25% and $50 over or more. Null without a full month to compare.
@@ -7266,7 +7763,8 @@ function solHaptic(type = "light") {
   } catch (_) {
   }
   try {
-    if (globalThis.navigator?.userActivation?.hasBeenActive !== false) globalThis.navigator?.vibrate?.(solVibratePattern(t));
+    if (globalThis.navigator?.userActivation?.hasBeenActive !== false)
+      globalThis.navigator?.vibrate?.(solVibratePattern(t));
   } catch (_) {
   }
   return t;
@@ -7296,7 +7794,8 @@ function solFlipPlay(prev, root, sel, { duration = 260, easing = SOL_EASE.out, e
     for (const a of el.getAnimations?.() || []) if (a.id === "sol-flip") a.cancel();
     items.push({ el, key });
   }
-  for (const it of items) if (prev.has(it.key)) it.delta = prev.get(it.key) - it.el.getBoundingClientRect().top;
+  for (const it of items)
+    if (prev.has(it.key)) it.delta = prev.get(it.key) - it.el.getBoundingClientRect().top;
   const moved = /* @__PURE__ */ new Map();
   let n = 0;
   for (const it of items) {
@@ -7311,11 +7810,21 @@ function solFlipPlay(prev, root, sel, { duration = 260, easing = SOL_EASE.out, e
       }
       if (Math.abs(d) < 1) continue;
       moved.set(el, it.delta);
-      const a = solSlowAnim(el.animate([{ transform: `translateY(${d}px)` }, { transform: "none" }], { duration, easing }));
+      const a = solSlowAnim(
+        el.animate([{ transform: `translateY(${d}px)` }, { transform: "none" }], { duration, easing })
+      );
       a.id = "sol-flip";
       n += 1;
     } else if (enter && el.dataset.flip) {
-      const a = solSlowAnim(el.animate([{ opacity: 0, transform: "scale(0.98)" }, { opacity: 1, transform: "none" }], { duration: 200, easing }));
+      const a = solSlowAnim(
+        el.animate(
+          [
+            { opacity: 0, transform: "scale(0.98)" },
+            { opacity: 1, transform: "none" }
+          ],
+          { duration: 200, easing }
+        )
+      );
       a.id = "sol-flip";
       n += 1;
     }
@@ -7337,7 +7846,15 @@ function solGrowBars(prev, root, sel = SOL_BAR_SEL, { duration = 420, easing = S
     const from = prev[i];
     const to = solBarWidth(el);
     if (from == null || !to || from === to || typeof el.animate !== "function") return;
-    solSlowAnim(el.animate([{ transform: `scaleX(${from / to})`, transformOrigin: "left center" }, { transform: "none", transformOrigin: "left center" }], { duration, easing }));
+    solSlowAnim(
+      el.animate(
+        [
+          { transform: `scaleX(${from / to})`, transformOrigin: "left center" },
+          { transform: "none", transformOrigin: "left center" }
+        ],
+        { duration, easing }
+      )
+    );
     n += 1;
   });
   return n;
@@ -7369,14 +7886,23 @@ function solBurst(root, x, y, opts = {}) {
     el.style.top = `${y}px`;
     el.style.width = el.style.height = `${p.size}px`;
     layer.appendChild(el);
-    solSlowAnim(el.animate?.(
-      [
-        { transform: "translate(-50%, -50%) scale(1)", opacity: 1 },
-        { transform: `translate(calc(-50% + ${p.dx}px), calc(-50% + ${p.dy}px)) rotate(${p.rot * 0.7}deg) scale(0.8)`, opacity: 1, offset: 0.7 },
-        { transform: `translate(calc(-50% + ${p.dx}px), calc(-50% + ${p.dy + 30}px)) rotate(${p.rot}deg) scale(0.6)`, opacity: 0 }
-      ],
-      { duration: p.ms, easing: SOL_EASE.out, fill: "forwards" }
-    ));
+    solSlowAnim(
+      el.animate?.(
+        [
+          { transform: "translate(-50%, -50%) scale(1)", opacity: 1 },
+          {
+            transform: `translate(calc(-50% + ${p.dx}px), calc(-50% + ${p.dy}px)) rotate(${p.rot * 0.7}deg) scale(0.8)`,
+            opacity: 1,
+            offset: 0.7
+          },
+          {
+            transform: `translate(calc(-50% + ${p.dx}px), calc(-50% + ${p.dy + 30}px)) rotate(${p.rot}deg) scale(0.6)`,
+            opacity: 0
+          }
+        ],
+        { duration: p.ms, easing: SOL_EASE.out, fill: "forwards" }
+      )
+    );
   }
   root.appendChild(layer);
   setTimeout(() => layer.remove(), solMs(1e3));
@@ -7407,9 +7933,20 @@ var EventsMethods = class {
     const swipe = event.target.closest?.(".swipe");
     this._settleRow(swipe);
     const free = swipe && !this._backEdge(event) && !this._busyRow(swipe) && !swipe.classList.contains("swiped") && !swipe.classList.contains("back");
-    const sw = free ? { el: swipe, pid: event.pointerId, drag: new SolDrag(event.clientX, event.clientY, { slop: 10, ratio: 1.5 }), active: false, x: 0, shown: 0, dir: "", allowed: null, armed: false } : null;
+    const sw = free ? {
+      el: swipe,
+      pid: event.pointerId,
+      drag: new SolDrag(event.clientX, event.clientY, { slop: 10, ratio: 1.5 }),
+      active: false,
+      x: 0,
+      shown: 0,
+      dir: "",
+      allowed: null,
+      armed: false
+    } : null;
     this._swipe = sw;
-    if (sw) this._gestureStart("row", { reset: () => this._resetRow(sw), el: swipe, pid: sw.pid, held: true });
+    if (sw)
+      this._gestureStart("row", { reset: () => this._resetRow(sw), el: swipe, pid: sw.pid, held: true });
     const el = event.target.closest?.("[data-entity][data-press], .swipe[data-hold]");
     if (!el || el.classList.contains("swipe") && !free) return;
     const row = el.classList.contains("swipe");
@@ -7434,12 +7971,16 @@ var EventsMethods = class {
         setTimeout(() => el.classList.remove("lift"), solMs(320));
       }
       this._haptic(row ? "medium" : "light");
-      if (el.dataset.hold) this._perform(el.dataset.hold, el.dataset, el, null).catch((e) => console.error("Sol app: action failed", e));
+      if (el.dataset.hold)
+        this._perform(el.dataset.hold, el.dataset, el, null).catch(
+          (e) => console.error("Sol app: action failed", e)
+        );
       else this._moreInfo(el.dataset.info || el.dataset.entity);
     }, solMs(LONG_PRESS_MS));
   }
   _onPointerMove(event) {
-    if (this._pressTimer && this._pressStart && Math.hypot(event.clientX - this._pressStart.x, event.clientY - this._pressStart.y) > 10) this._cancelPress();
+    if (this._pressTimer && this._pressStart && Math.hypot(event.clientX - this._pressStart.x, event.clientY - this._pressStart.y) > 10)
+      this._cancelPress();
     const sw = this._swipe;
     if (!sw || sw.pid != null && event.pointerId != null && event.pointerId !== sw.pid) return;
     const axis = sw.drag.move(event.clientX, event.clientY);
@@ -7452,7 +7993,8 @@ var EventsMethods = class {
       sw.active = true;
       this._cancelPress();
       sw.el.classList.add("dragging");
-      if (this._gesture?.kind !== "row") this._gestureStart("row", { reset: () => this._resetRow(sw), el: sw.el, pid: sw.pid });
+      if (this._gesture?.kind !== "row")
+        this._gestureStart("row", { reset: () => this._resetRow(sw), el: sw.el, pid: sw.pid });
       else this._gestureLive("row");
     }
     this._gestureAlive();
@@ -7481,19 +8023,30 @@ var EventsMethods = class {
     if (sw?.active) {
       sw.el.classList.remove("dragging", "armed");
       const v = sw.drag.vx();
-      const act = !cancel && solRowCommit(sw.x, v, Boolean(sw.allowed), { flickMin: 48, dx: sw.drag.dx, dy: sw.drag.dy, flickRatio: 2 }) ? sw.allowed : null;
+      const act = !cancel && solRowCommit(sw.x, v, Boolean(sw.allowed), {
+        flickMin: 48,
+        dx: sw.drag.dx,
+        dy: sw.drag.dy,
+        flickRatio: 2
+      }) ? sw.allowed : null;
       this._swallowClick = true;
       setTimeout(() => this._swallowClick = false, 400);
       const done = act && sw.dir === "right" && (act === "habit-done" || act === "task-done");
       if (done && !solReduced()) {
         const key = act === "habit-done" ? `habit:${sw.el.dataset.occ}` : `task:${sw.el.dataset.task}`;
         const width = sw.el.getBoundingClientRect().width || 360;
-        (this._swipedOut ||= /* @__PURE__ */ new Map()).set(key, { from: Math.round(sw.shown), at: Date.now(), ms: Math.round(solSettleMs(width - sw.shown, v, 160, 260)) });
+        (this._swipedOut ||= /* @__PURE__ */ new Map()).set(key, {
+          from: Math.round(sw.shown),
+          at: Date.now(),
+          ms: Math.round(solSettleMs(width - sw.shown, v, 160, 260))
+        });
       } else this._springRow(sw.el);
       if (act) {
         this._haptic("light");
         this._writePref("swipe-hint-seen", "1");
-        this._perform(act, sw.el.dataset, sw.el, null).catch((e) => console.error("Sol app: action failed", e));
+        this._perform(act, sw.el.dataset, sw.el, null).catch(
+          (e) => console.error("Sol app: action failed", e)
+        );
       }
     }
     this._cancelPress();
@@ -7559,7 +8112,10 @@ var EventsMethods = class {
       this._taskDate = t.value;
       this._saveTaskDraft();
     }
-    if (t.name === "task-move-date" && event.type === "change" && t.value) this._perform("task-move-date", t.dataset, t, event).catch((e) => console.error("Sol app: action failed", e));
+    if (t.name === "task-move-date" && event.type === "change" && t.value)
+      this._perform("task-move-date", t.dataset, t, event).catch(
+        (e) => console.error("Sol app: action failed", e)
+      );
     if (t.name === "chat-text") this._chatInput(t);
     if (t.name === "find-q" && event.type === "input") this._findInput(t);
     if (t.name?.startsWith("draft:")) (this._drafts ||= {})[t.name] = t.value;
@@ -7569,9 +8125,12 @@ var EventsMethods = class {
       if (label) label.textContent = `${t.value} ${t.dataset.unit || ""}`;
       if (event.type === "change") this._saveSetting(id, t.value);
     }
-    if (t.name === "e-allday") for (const f of t.form?.querySelectorAll("[data-timed]") || []) f.hidden = t.checked;
-    if (t.name === "h-sched") for (const f of t.form?.querySelectorAll("[data-days]") || []) f.hidden = t.value !== "weekly";
-    if (t.name === "h-type") for (const f of t.form?.querySelectorAll("[data-amounts]") || []) f.hidden = t.value === "boolean";
+    if (t.name === "e-allday")
+      for (const f of t.form?.querySelectorAll("[data-timed]") || []) f.hidden = t.checked;
+    if (t.name === "h-sched")
+      for (const f of t.form?.querySelectorAll("[data-days]") || []) f.hidden = t.value !== "weekly";
+    if (t.name === "h-type")
+      for (const f of t.form?.querySelectorAll("[data-amounts]") || []) f.hidden = t.value === "boolean";
     if (/^off-\d$/.test(t.name || "")) {
       const time = t.form?.querySelector(`[name="time-${t.name.slice(4)}"]`);
       if (time) time.disabled = t.checked;
@@ -7597,7 +8156,17 @@ var EventsMethods = class {
       const field = form.querySelector("textarea");
       const text = field?.value.trim() || "";
       if (text.length < 3) return this._showToast("Paste the label or macros first.");
-      return this._run(`voice:${form.dataset.entry}`, { type: "sol_habits/food_label", entry_id: form.dataset.entry, index: Number(form.dataset.index), text }, "Sent to the PC to read", { grades: false, failText: "Couldn't send the label." }).then((ok) => {
+      return this._run(
+        `voice:${form.dataset.entry}`,
+        {
+          type: "sol_habits/food_label",
+          entry_id: form.dataset.entry,
+          index: Number(form.dataset.index),
+          text
+        },
+        "Sent to the PC to read",
+        { grades: false, failText: "Couldn't send the label." }
+      ).then((ok) => {
         if (ok && this._drafts) delete this._drafts[field.name];
         if (ok) this._closeReview(form.dataset.entry);
       });
@@ -7619,7 +8188,9 @@ var EventsMethods = class {
       this._swallowClick = false;
       return;
     }
-    this._perform(el.dataset.act, el.dataset, el, event).catch((e) => console.error("Sol app: action failed", e));
+    this._perform(el.dataset.act, el.dataset, el, event).catch(
+      (e) => console.error("Sol app: action failed", e)
+    );
   }
   // Runs one named action. Taps call it with the tapped element; swipes call it with the row.
   async _perform(act, d, el, event) {
@@ -7652,7 +8223,8 @@ var EventsMethods = class {
         return this._openHabitEarlier(d.habit, d.occ);
       case "habit-action":
         if (d.stay !== "1") this._closeSheet();
-        if ((d.action === "complete" || d.action === "minimum") && !this._busy.has(`habit:${d.occ}`)) this._markCompleting(`habit:${d.occ}`);
+        if ((d.action === "complete" || d.action === "minimum") && !this._busy.has(`habit:${d.occ}`))
+          this._markCompleting(`habit:${d.occ}`);
         return this._habitAction(d.habit, d.occ, d.action);
       case "routine-step":
         return this._routineStepTap(d.routine, d.step, d.done === "1" ? "undo" : "done");
@@ -7693,10 +8265,20 @@ var EventsMethods = class {
       case "task-move": {
         if (!await this._ensureFresh(`task-move:${d.task}`)) return;
         const today = this._data?.tasks?.today || solAppLogic.localIso();
-        const to = { today, tomorrow: solAppLogic.addDays(today, 1), week: solAppLogic.addDays(today, 7), none: null }[d.to];
+        const to = {
+          today,
+          tomorrow: solAppLogic.addDays(today, 1),
+          week: solAppLogic.addDays(today, 7),
+          none: null
+        }[d.to];
         if (to === void 0) return;
         if (this._sheet?.kind === "task" && d.stay !== "1") this._closeSheet();
-        const label = { today: "Moved to today", tomorrow: "Moved to tomorrow", week: "Moved to next week", none: "Date removed" }[d.to];
+        const label = {
+          today: "Moved to today",
+          tomorrow: "Moved to tomorrow",
+          week: "Moved to next week",
+          none: "Date removed"
+        }[d.to];
         return this._moveTasks([{ id: Number(d.task), to, from: d.from || null }], label);
       }
       case "task-move-date": {
@@ -7714,9 +8296,15 @@ var EventsMethods = class {
         const tasks = this._data?.tasks;
         const today = tasks?.today || solAppLogic.localIso();
         const focusIds = new Set((tasks?.focus || []).map((f) => f.task_id));
-        const list = (tasks?.groups?.overdue || []).filter((t) => !t.repeats && !t.focused && !focusIds.has(t.id));
+        const list = (tasks?.groups?.overdue || []).filter(
+          (t) => !t.repeats && !t.focused && !focusIds.has(t.id)
+        );
         if (!list.length) return this._showToast("Repeating tasks keep their own dates.");
-        return this._moveTasks(list.map((t) => ({ id: t.id, to: today, from: t.due_date || null })), (n) => `${n} task${n === 1 ? "" : "s"} moved to today`, "to today");
+        return this._moveTasks(
+          list.map((t) => ({ id: t.id, to: today, from: t.due_date || null })),
+          (n) => `${n} task${n === 1 ? "" : "s"} moved to today`,
+          "to today"
+        );
       }
       // The same move, one day on, for a late-night catch-up when today is nearly over.
       case "overdue-tomorrow": {
@@ -7724,9 +8312,15 @@ var EventsMethods = class {
         const tasks = this._data?.tasks;
         const to = solAppLogic.addDays(tasks?.today || solAppLogic.localIso(), 1);
         const focusIds = new Set((tasks?.focus || []).map((f) => f.task_id));
-        const list = (tasks?.groups?.overdue || []).filter((t) => !t.repeats && !t.focused && !focusIds.has(t.id));
+        const list = (tasks?.groups?.overdue || []).filter(
+          (t) => !t.repeats && !t.focused && !focusIds.has(t.id)
+        );
         if (!list.length) return this._showToast("Repeating tasks keep their own dates.");
-        return this._moveTasks(list.map((t) => ({ id: t.id, to, from: t.due_date || null })), (n) => `${n} task${n === 1 ? "" : "s"} moved to tomorrow`, "to tomorrow");
+        return this._moveTasks(
+          list.map((t) => ({ id: t.id, to, from: t.due_date || null })),
+          (n) => `${n} task${n === 1 ? "" : "s"} moved to tomorrow`,
+          "to tomorrow"
+        );
       }
       case "task-focus": {
         const tasks = this._data?.tasks;
@@ -7765,7 +8359,9 @@ var EventsMethods = class {
         this._closeSheet();
         const on = this._hass.states[this._config.focus?.mode]?.state === "on";
         if (act === "focus-stop" !== on) return;
-        return this._callEntity((this._config.modes || []).find((m) => m.sheet === "focus")?.action || "script.sol_focus_toggle");
+        return this._callEntity(
+          (this._config.modes || []).find((m) => m.sheet === "focus")?.action || "script.sol_focus_toggle"
+        );
       }
       case "month-report":
         return this._openSheet({ kind: "month-report" });
@@ -7778,23 +8374,39 @@ var EventsMethods = class {
         if (el?.closest?.("#sheet")) this._finishSheet();
         return this._queueRender(true);
       case "activity":
-        if (this._sheet?.kind !== "activity") this._openSheet({ kind: "activity", page: { back: "Home", title: "Today's activity", action: { label: "", icon: "mdi:refresh", aria: "Refresh today's activity", act: "activity" } } });
+        if (this._sheet?.kind !== "activity")
+          this._openSheet({
+            kind: "activity",
+            page: {
+              back: "Home",
+              title: "Today's activity",
+              action: { label: "", icon: "mdi:refresh", aria: "Refresh today's activity", act: "activity" }
+            }
+          });
         return this._loadActivity();
       case "shutdown":
         return this._openShutdown();
       case "shutdown-wake":
         return this._sdWake(d.date);
       case "shutdown-done":
-        this._writePref("shutdown", this._sheet?.kind === "shutdown" && this._sheet.frozen?.day || this._data?.habit_day?.current_day || "");
+        this._writePref(
+          "shutdown",
+          this._sheet?.kind === "shutdown" && this._sheet.frozen?.day || this._data?.habit_day?.current_day || ""
+        );
         if (this._hass.states[this._config.bedtime]) {
-          this._service("input_datetime", "set_datetime", { entity_id: this._config.bedtime, timestamp: Math.floor(Date.now() / 1e3) }).catch(() => {
+          this._service("input_datetime", "set_datetime", {
+            entity_id: this._config.bedtime,
+            timestamp: Math.floor(Date.now() / 1e3)
+          }).catch(() => {
           });
         }
         this._sheetFocusReturn = null;
         this._closeSheet();
         this._showToast("Good night");
         return requestAnimationFrame(() => {
-          const next = this.shadowRoot.querySelector('[data-sec="t-slot"] button, [data-sec="hero"] button, [data-sec="side"] button, #content button');
+          const next = this.shadowRoot.querySelector(
+            '[data-sec="t-slot"] button, [data-sec="hero"] button, [data-sec="side"] button, #content button'
+          );
           if (!next) return;
           next.setAttribute("tabindex", "-1");
           next.focus({ preventScroll: true });
@@ -7807,7 +8419,12 @@ var EventsMethods = class {
         return this._openWakeSheet(d.date);
       case "wake-clear":
         this._finishSheet();
-        return this._run(`wake:${d.date}`, { type: "sol_habits/wake_override", wake_date: d.date, clear: true }, "Back to your usual time", { needsFresh: false, grades: false, failText: "Couldn't change the alarm." });
+        return this._run(
+          `wake:${d.date}`,
+          { type: "sol_habits/wake_override", wake_date: d.date, clear: true },
+          "Back to your usual time",
+          { needsFresh: false, grades: false, failText: "Couldn't change the alarm." }
+        );
       case "capture":
         return this._openCaptureSheet();
       case "confirm-no": {
@@ -7837,7 +8454,9 @@ var EventsMethods = class {
       case "upnext-more":
         this._upNextOpen = !this._upNextOpen;
         this._queueRender(true);
-        return requestAnimationFrame(() => this.shadowRoot.querySelector('[data-act="upnext-more"]')?.focus({ preventScroll: true }));
+        return requestAnimationFrame(
+          () => this.shadowRoot.querySelector('[data-act="upnext-more"]')?.focus({ preventScroll: true })
+        );
       case "remote":
         return this._openSheet({ kind: "remote" });
       case "room-expand":
@@ -7876,7 +8495,9 @@ var EventsMethods = class {
       case "task-history":
         return this._taskHistToggle();
       case "task-history-more":
-        return this._taskHistLoad(this._taskHist?.error ? Math.max(1, this._taskHist.page || 1) : (this._taskHist?.page || 0) + 1);
+        return this._taskHistLoad(
+          this._taskHist?.error ? Math.max(1, this._taskHist.page || 1) : (this._taskHist?.page || 0) + 1
+        );
       case "task-hist-reopen":
         return this._taskHistReopen(Number(d.task));
       case "task-compose":
@@ -7884,7 +8505,9 @@ var EventsMethods = class {
       case "part-toggle":
         return this._planPartToggle(d.part);
       case "cover-stop":
-        return this._service("cover", "stop_cover", { entity_id: d.entity }).catch((error) => this._showToast(this._errorMessage(error)));
+        return this._service("cover", "stop_cover", { entity_id: d.entity }).catch(
+          (error) => this._showToast(this._errorMessage(error))
+        );
       case "cover-preset":
         return this._coverPreset(d.entity, d.preset);
       case "wake-stop":
@@ -7902,7 +8525,11 @@ var EventsMethods = class {
       case "calendar-week":
         return this._openCalendar();
       case "event-open":
-        return this._openSheet({ kind: "event", key: d.key, ...this._sheet?.calPage ? { prev: this._sheet } : {} });
+        return this._openSheet({
+          kind: "event",
+          key: d.key,
+          ...this._sheet?.calPage ? { prev: this._sheet } : {}
+        });
       case "event-new":
         return this._openEventNew();
       case "habit-undo":
@@ -7917,7 +8544,12 @@ var EventsMethods = class {
       case "routine-pause": {
         const x = (this._routineList?.items || []).find((r) => r.id === d.routine);
         if (!x) return;
-        return this._run(`routine-edit:${x.id}`, { type: "sol_habits/routine_update", routine_id: x.id, changes: { active: !x.active } }, x.active ? `${x.name} paused` : `${x.name} resumed`, { grades: false, failText: `Couldn't ${x.active ? "pause" : "resume"} ${x.name}.` }).then((ok) => ok && this._loadRoutines());
+        return this._run(
+          `routine-edit:${x.id}`,
+          { type: "sol_habits/routine_update", routine_id: x.id, changes: { active: !x.active } },
+          x.active ? `${x.name} paused` : `${x.name} resumed`,
+          { grades: false, failText: `Couldn't ${x.active ? "pause" : "resume"} ${x.name}.` }
+        ).then((ok) => ok && this._loadRoutines());
       }
       case "step-edit":
         return this._editRoutineSteps(d.op, Number(d.index));
@@ -7925,7 +8557,12 @@ var EventsMethods = class {
         return this._shiftDay(Number(d.dir));
       case "wake-off":
         this._finishSheet();
-        return this._run(`wake:${d.date}`, { type: "sol_habits/wake_override", wake_date: d.date, wake_time: null }, "No alarm that morning", { needsFresh: false, grades: false, failText: "Couldn't turn the alarm off." });
+        return this._run(
+          `wake:${d.date}`,
+          { type: "sol_habits/wake_override", wake_date: d.date, wake_time: null },
+          "No alarm that morning",
+          { needsFresh: false, grades: false, failText: "Couldn't turn the alarm off." }
+        );
       case "wake-week":
         return this._openWakeWeek();
       case "voice-start":
@@ -7957,12 +8594,17 @@ var EventsMethods = class {
       case "chat-task":
         return this._chatEntryAsTask(d.entry);
       case "voice-retry":
-        return this._run(`voice:${d.entry}`, { type: "sol_habits/voice_retry", entry_id: d.entry }, "Sent back to the PC", {
-          grades: false,
-          failText: "Couldn't send it back to the PC.",
-          onResult: (entry) => this._chatPut(entry),
-          after: this._isChatSheet() ? () => this._chatRefresh() : null
-        });
+        return this._run(
+          `voice:${d.entry}`,
+          { type: "sol_habits/voice_retry", entry_id: d.entry },
+          "Sent back to the PC",
+          {
+            grades: false,
+            failText: "Couldn't send it back to the PC.",
+            onResult: (entry) => this._chatPut(entry),
+            after: this._isChatSheet() ? () => this._chatRefresh() : null
+          }
+        );
       case "habit-library":
         return this._openHabitPage("list");
       case "habit-edit":
@@ -7970,7 +8612,12 @@ var EventsMethods = class {
       case "habit-pause": {
         const h = this._habitLibrary().find((x) => x.id === d.habit);
         if (!h) return;
-        return this._run(`habit-edit:${h.id}`, { type: "sol_habits/update", habit_id: h.id, changes: { active: !h.active } }, h.active ? `${h.name} paused` : `${h.name} resumed`, { failText: `Couldn't ${h.active ? "pause" : "resume"} ${h.name}.` });
+        return this._run(
+          `habit-edit:${h.id}`,
+          { type: "sol_habits/update", habit_id: h.id, changes: { active: !h.active } },
+          h.active ? `${h.name} paused` : `${h.name} resumed`,
+          { failText: `Couldn't ${h.active ? "pause" : "resume"} ${h.name}.` }
+        );
       }
       case "habit-delete": {
         const h = this._habitLibrary().find((x) => x.id === d.habit);
@@ -7983,7 +8630,12 @@ var EventsMethods = class {
           confirm: "Delete",
           onConfirm: async () => {
             this._habitDeletePage(page);
-            await this._run(`habit-edit:${h.id}`, { type: "sol_habits/delete", habit_id: h.id }, `${h.name} deleted`, { wait: true, failText: `Couldn't delete ${h.name}.` });
+            await this._run(
+              `habit-edit:${h.id}`,
+              { type: "sol_habits/delete", habit_id: h.id },
+              `${h.name} deleted`,
+              { wait: true, failText: `Couldn't delete ${h.name}.` }
+            );
           }
         });
       }
@@ -8106,8 +8758,18 @@ var ActionsMethods = class {
     const item = (this._habitSource()?.today || []).find((x) => x.occurrence?.id === occurrenceId);
     const before = item?.occurrence?.status;
     const name = solAppLogic.shortName(item?.habit?.name || "the habit");
-    const labels = { complete: earlier ? `${name} done at ${solAppLogic.formatClock(earlier.clock)}` : `${name} done`, minimum: `${name}: minimum`, skip: `Skipped ${name}`, snooze: `${name} snoozed 30 minutes` };
-    const fails = { complete: `Couldn't check off ${name}.`, minimum: `Couldn't check off ${name}.`, skip: `Couldn't skip ${name}.`, snooze: `Couldn't snooze ${name}.` };
+    const labels = {
+      complete: earlier ? `${name} done at ${solAppLogic.formatClock(earlier.clock)}` : `${name} done`,
+      minimum: `${name}: minimum`,
+      skip: `Skipped ${name}`,
+      snooze: `${name} snoozed 30 minutes`
+    };
+    const fails = {
+      complete: `Couldn't check off ${name}.`,
+      minimum: `Couldn't check off ${name}.`,
+      skip: `Couldn't skip ${name}.`,
+      snooze: `Couldn't snooze ${name}.`
+    };
     const status = { complete: "completed", minimum: "minimum_completed", skip: "skipped" }[action];
     const key = `habit:${occurrenceId}`;
     const ok = await this._run(
@@ -8121,12 +8783,19 @@ var ActionsMethods = class {
         pastDay,
         failText: fails[action],
         retry: () => {
-          if ((action === "complete" || action === "minimum") && !this._busy.has(key)) this._markCompleting(key);
+          if ((action === "complete" || action === "minimum") && !this._busy.has(key))
+            this._markCompleting(key);
           return this._habitAction(habitId, occurrenceId, action, earlier, idemKey);
         }
       }
     );
-    if (ok && action !== "snooze") this._showToast(labels[action], this._undoAction(() => this._undoHabit(occurrenceId, item?.habit?.name || null, pastDay, before, tapDay)));
+    if (ok && action !== "snooze")
+      this._showToast(
+        labels[action],
+        this._undoAction(
+          () => this._undoHabit(occurrenceId, item?.habit?.name || null, pastDay, before, tapDay)
+        )
+      );
     if (ok && (action === "complete" || action === "minimum")) this._mascotHop();
     return ok;
   }
@@ -8145,26 +8814,35 @@ var ActionsMethods = class {
     const r = (src?.routines || []).find((x) => x.routine_id === routineId);
     const step = extra.step_id ? r?.steps?.find((x) => x.step_id === extra.step_id) : null;
     const what = solAppLogic.shortName(step?.name || r?.name || "the routine");
-    const stepPatch = step && (action === "done" || action === "undo") ? (s) => solAppLogic.patchRoutineStep(s, routineId, extra.step_id, action === "done", extra.completion || null) : null;
+    const stepPatch = step && (action === "done" || action === "undo") ? (s) => solAppLogic.patchRoutineStep(
+      s,
+      routineId,
+      extra.step_id,
+      action === "done",
+      extra.completion || null
+    ) : null;
     this._routineQueue ||= solAppLogic.serialQueue();
-    return this._routineQueue(routineId, () => this._run(
-      busyKey || `routine:${routineId}`,
-      {
-        type: "sol_habits/routine_action",
-        routine_id: routineId,
-        action,
-        idempotency_key: this._key(`routine-${action}`, extra.step_id || routineId),
-        ...sendDay ? { day: sendDay } : {},
-        ...extra
-      },
-      action === "complete" ? "Routine finished" : null,
-      {
-        patch: stepPatch,
-        failText: action === "start" ? `Couldn't start ${what}.` : action === "undo" ? `Couldn't reopen ${what}.` : action === "done" ? `Couldn't check off ${what}.` : `Couldn't save ${what}.`,
-        retry: () => this._routine(routineId, action, extra, { busyKey, day: sendDay, ...opts }),
-        ...opts
-      }
-    ));
+    return this._routineQueue(
+      routineId,
+      () => this._run(
+        busyKey || `routine:${routineId}`,
+        {
+          type: "sol_habits/routine_action",
+          routine_id: routineId,
+          action,
+          idempotency_key: this._key(`routine-${action}`, extra.step_id || routineId),
+          ...sendDay ? { day: sendDay } : {},
+          ...extra
+        },
+        action === "complete" ? "Routine finished" : null,
+        {
+          patch: stepPatch,
+          failText: action === "start" ? `Couldn't start ${what}.` : action === "undo" ? `Couldn't reopen ${what}.` : action === "done" ? `Couldn't check off ${what}.` : `Couldn't save ${what}.`,
+          retry: () => this._routine(routineId, action, extra, { busyKey, day: sendDay, ...opts }),
+          ...opts
+        }
+      )
+    );
   }
   // `snap` (Undo of a Done): where the task stood before it was finished, so reopening shows at
   // once (logic.js patchTaskReopen), as habit Undo does.
@@ -8173,20 +8851,38 @@ var ActionsMethods = class {
   async _task(taskId, action, snap = null, title = null) {
     const before = action === "complete" ? solAppLogic.taskSnapshot(this._data, taskId) : null;
     const name = solAppLogic.shortName(this._findTask(taskId)?.title || title || "the task");
-    const labels = { complete: `${name} done`, reopen: `${name} reopened`, focus: `${name} added to focus`, unfocus: `${name} removed from focus` };
-    const fails = { complete: `Couldn't finish ${name}.`, reopen: `Couldn't reopen ${name}.`, focus: `Couldn't focus ${name}.`, unfocus: `Couldn't unfocus ${name}.` };
+    const labels = {
+      complete: `${name} done`,
+      reopen: `${name} reopened`,
+      focus: `${name} added to focus`,
+      unfocus: `${name} removed from focus`
+    };
+    const fails = {
+      complete: `Couldn't finish ${name}.`,
+      reopen: `Couldn't reopen ${name}.`,
+      focus: `Couldn't focus ${name}.`,
+      unfocus: `Couldn't unfocus ${name}.`
+    };
     const key = `task:${taskId}`;
-    const ok = await this._run(key, { type: "sol_habits/task_action", task_id: taskId, action }, action === "complete" ? null : labels[action], {
-      // Tasks are always today's list (_data), even while a past day's habits are shown.
-      patch: action === "complete" ? () => solAppLogic.patchTaskDone(this._data, taskId) : action === "reopen" ? () => solAppLogic.patchTaskReopen(this._data, taskId, snap) : null,
-      failText: fails[action],
-      retry: () => {
-        if (action === "complete" && !this._busy.has(key)) this._markCompleting(key);
-        return this._task(taskId, action, snap, name);
+    const ok = await this._run(
+      key,
+      { type: "sol_habits/task_action", task_id: taskId, action },
+      action === "complete" ? null : labels[action],
+      {
+        // Tasks are always today's list (_data), even while a past day's habits are shown.
+        patch: action === "complete" ? () => solAppLogic.patchTaskDone(this._data, taskId) : action === "reopen" ? () => solAppLogic.patchTaskReopen(this._data, taskId, snap) : null,
+        failText: fails[action],
+        retry: () => {
+          if (action === "complete" && !this._busy.has(key)) this._markCompleting(key);
+          return this._task(taskId, action, snap, name);
+        }
       }
-    });
+    );
     if (ok && action === "complete") {
-      this._showToast(labels.complete, this._undoAction(() => this._task(taskId, "reopen", before, name)));
+      this._showToast(
+        labels.complete,
+        this._undoAction(() => this._task(taskId, "reopen", before, name))
+      );
       this._mascotHop();
     }
     return ok;
@@ -8218,7 +8914,10 @@ var ActionsMethods = class {
     } finally {
       this._busy.delete(key);
     }
-    const back = () => this._moveTasks(moved.map((m) => ({ id: m.id, to: m.from, from: m.to })), "Moved back");
+    const back = () => this._moveTasks(
+      moved.map((m) => ({ id: m.id, to: m.from, from: m.to })),
+      "Moved back"
+    );
     const undo = seq !== null && seq !== this._writeSeq ? null : { label: "Undo", run: back };
     if (msg && /not loaded|unknown command/i.test(msg)) {
       this._haptic("failure");
@@ -8226,10 +8925,16 @@ var ActionsMethods = class {
     } else if (msg && !moved.length) {
       this._haptic("failure");
       const what = moves.length > 1 ? `${moves.length} tasks` : "the task";
-      this._showToast(`Couldn't move ${what}. ${solAppLogic.sentence(msg)}`, { label: "Retry", run: () => this._moveTasks(moves, label, dest) });
+      this._showToast(`Couldn't move ${what}. ${solAppLogic.sentence(msg)}`, {
+        label: "Retry",
+        run: () => this._moveTasks(moves, label, dest)
+      });
     } else if (msg) {
       this._haptic("warning");
-      this._showToast(`Moved ${moved.length} of ${moves.length}${dest ? ` ${dest}` : ""}. ${solAppLogic.sentence(msg)}`, undo);
+      this._showToast(
+        `Moved ${moved.length} of ${moves.length}${dest ? ` ${dest}` : ""}. ${solAppLogic.sentence(msg)}`,
+        undo
+      );
     } else {
       this._haptic("success");
       this._showToast(words(moved.length), undo);
@@ -8248,13 +8953,16 @@ var ActionsMethods = class {
   // If the alarm was changed again by hand after resting, undo leaves it alone.
   async _setRest(day, rest) {
     const tomorrow = solAppLogic.addDays(this._data?.habit_day?.current_day || solAppLogic.localIso(), 1);
-    const entry = [this._data?.wake?.next, ...this._data?.wake?.upcoming || []].find((w) => w && w.wake_date === day);
+    const entry = [this._data?.wake?.next, ...this._data?.wake?.upcoming || []].find(
+      (w) => w && w.wake_date === day
+    );
     const ok = await this._run(`rest:${day}`, { type: "sol_habits/rest_day", day, rest }, null, {
       failText: rest ? "Couldn't make it a rest day." : "Couldn't end the rest day.",
       retry: () => this._setRest(day, rest)
     });
     if (!ok) {
-      if (/not loaded|unknown command/i.test(this._lastRunError || "")) this._showToast("Rest days need Home Assistant restarted once to finish setting up.");
+      if (/not loaded|unknown command/i.test(this._lastRunError || ""))
+        this._showToast("Rest days need Home Assistant restarted once to finish setting up.");
       return false;
     }
     let alarmNote = "";
@@ -8267,11 +8975,20 @@ var ActionsMethods = class {
         msg = { type: "sol_habits/wake_override", wake_date: day, wake_time: null };
       } else if (entry?.source === "override" && !entry.wake_time) {
         const before = this._readPref(key, "usual");
-        msg = before === "usual" ? { type: "sol_habits/wake_override", wake_date: day, clear: true } : { type: "sol_habits/wake_override", wake_date: day, wake_time: before === "off" ? null : before };
+        msg = before === "usual" ? { type: "sol_habits/wake_override", wake_date: day, clear: true } : {
+          type: "sol_habits/wake_override",
+          wake_date: day,
+          wake_time: before === "off" ? null : before
+        };
       }
       if (msg) {
-        const alarmOk = await this._run(`wake:${day}`, msg, null, { needsFresh: false, grades: false, haptic: null });
-        if (!alarmOk) alarmNote = rest ? " The alarm is still on; change it in Wake." : " The alarm stayed off; change it in Wake.";
+        const alarmOk = await this._run(`wake:${day}`, msg, null, {
+          needsFresh: false,
+          grades: false,
+          haptic: null
+        });
+        if (!alarmOk)
+          alarmNote = rest ? " The alarm is still on; change it in Wake." : " The alarm stayed off; change it in Wake.";
       }
     }
     this._showToast(
@@ -8290,18 +9007,26 @@ var ActionsMethods = class {
     this._routineQueue ||= solAppLogic.serialQueue();
     const ok = await this._routineQueue(routineId, () => {
       const now = this._habitSource();
-      if (now?.habit_day?.day === day) closing = openSteps(this._routineShown((now?.routines || []).find((x) => x.routine_id === routineId)));
-      return this._run(`routine:${routineId}`, {
-        type: "sol_habits/routine_action",
-        routine_id: routineId,
-        action: "complete",
-        idempotency_key: this._key("routine-complete", routineId),
-        ...day ? { day } : {}
-      }, null, {
-        patch: (src2) => closing.map((stepId) => solAppLogic.patchRoutineStep(src2, routineId, stepId, true)).some(Boolean),
-        failText: `Couldn't finish ${solAppLogic.shortName(r?.name || "the routine")}.`,
-        retry: () => this._finishRoutine(routineId, day)
-      });
+      if (now?.habit_day?.day === day)
+        closing = openSteps(
+          this._routineShown((now?.routines || []).find((x) => x.routine_id === routineId))
+        );
+      return this._run(
+        `routine:${routineId}`,
+        {
+          type: "sol_habits/routine_action",
+          routine_id: routineId,
+          action: "complete",
+          idempotency_key: this._key("routine-complete", routineId),
+          ...day ? { day } : {}
+        },
+        null,
+        {
+          patch: (src2) => closing.map((stepId) => solAppLogic.patchRoutineStep(src2, routineId, stepId, true)).some(Boolean),
+          failText: `Couldn't finish ${solAppLogic.shortName(r?.name || "the routine")}.`,
+          retry: () => this._finishRoutine(routineId, day)
+        }
+      );
     });
     if (ok && closing.length) {
       this._showToast(`${closing.length} step${closing.length === 1 ? "" : "s"} marked done`, {
@@ -8364,7 +9089,13 @@ var ActionsMethods = class {
         this._taskKeyFor = draftId;
         this._taskKey = this._key("task", Date.now());
       }
-      await this._send({ type: "sol_habits/task_create", title, ...due ? { due_date: due } : {}, ...project ? { project_id: project } : {}, idempotency_key: this._taskKey });
+      await this._send({
+        type: "sol_habits/task_create",
+        title,
+        ...due ? { due_date: due } : {},
+        ...project ? { project_id: project } : {},
+        idempotency_key: this._taskKey
+      });
       this._taskKeyFor = null;
       this._taskDraft = "";
       this._saveTaskDraft();
@@ -8378,7 +9109,9 @@ var ActionsMethods = class {
     } catch (error) {
       const msg = this._errorMessage(error);
       this._haptic("failure");
-      this._showToast(/didn't answer/i.test(msg) ? "Sol is slow to answer. Tap Add again; it won't make a copy." : `Couldn't add the task. ${solAppLogic.sentence(msg)}`);
+      this._showToast(
+        /didn't answer/i.test(msg) ? "Sol is slow to answer. Tap Add again; it won't make a copy." : `Couldn't add the task. ${solAppLogic.sentence(msg)}`
+      );
     } finally {
       this._busy.delete("task-add");
       this._syncComposer();
@@ -8388,7 +9121,11 @@ var ActionsMethods = class {
   // chat's draft: sessionStorage, so it lasts for the app session only.
   _saveTaskDraft() {
     try {
-      if (this._taskDraft || this._taskDue !== "today" || this._taskDate) sessionStorage.setItem("sol-app:task-draft", JSON.stringify({ text: this._taskDraft, due: this._taskDue, date: this._taskDate || "" }));
+      if (this._taskDraft || this._taskDue !== "today" || this._taskDate)
+        sessionStorage.setItem(
+          "sol-app:task-draft",
+          JSON.stringify({ text: this._taskDraft, due: this._taskDue, date: this._taskDate || "" })
+        );
       else sessionStorage.removeItem("sol-app:task-draft");
     } catch (_) {
     }
@@ -8431,14 +9168,16 @@ var ActionsMethods = class {
     for (const hint of root.querySelectorAll("[data-quick-date]")) {
       const show = Boolean(parsed.due) && this._taskDue !== "date" && this._taskDue !== "none";
       hint.hidden = !show;
-      if (show) hint.textContent = `Due ${solAppLogic.relativeDay(parsed.due, today)}, from “${parsed.matched.trim()}”`;
+      if (show)
+        hint.textContent = `Due ${solAppLogic.relativeDay(parsed.due, today)}, from “${parsed.matched.trim()}”`;
     }
     for (const input of root.querySelectorAll('[name="task-date"]')) {
       if (!input.value && this._taskDate) input.value = this._taskDate;
       if (!input.min) input.min = this._data?.tasks?.today || solAppLogic.localIso();
     }
     for (const select of root.querySelectorAll('[name="task-project"]')) {
-      if (this._taskProject && select.value !== String(this._taskProject)) select.value = String(this._taskProject);
+      if (this._taskProject && select.value !== String(this._taskProject))
+        select.value = String(this._taskProject);
     }
   }
   async _setWake(date, time) {
@@ -8449,7 +9188,12 @@ var ActionsMethods = class {
       `Alarm set for ${solAppLogic.formatClock(time)}`,
       // Wake changes name their own date, so they never wait for today's data to load, and they
       // don't change grades. The sheet stays open on failure, with Retry.
-      { needsFresh: false, grades: false, failText: "Couldn't set the alarm.", retry: () => this._setWake(date, time) }
+      {
+        needsFresh: false,
+        grades: false,
+        failText: "Couldn't set the alarm.",
+        retry: () => this._setWake(date, time)
+      }
     );
     if (ok && this._sheet === sheet) this._finishSheet();
     return ok;
@@ -8467,7 +9211,14 @@ var ActionsMethods = class {
     if (!day) return;
     const now = /* @__PURE__ */ new Date();
     const clock = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-    this._openSheet({ kind: "habit-earlier", habitId, occurrenceId, day, pastDay: src.habit_day.is_current === false, clock });
+    this._openSheet({
+      kind: "habit-earlier",
+      habitId,
+      occurrenceId,
+      day,
+      pastDay: src.habit_day.is_current === false,
+      clock
+    });
   }
   _submitHabitEarlier(form) {
     const s = this._sheet;
@@ -8475,7 +9226,8 @@ var ActionsMethods = class {
     const clock = form.querySelector('[name="earlier-time"]')?.value || "";
     const when = solAppLogic.backdateTime(s.day, clock);
     if (when.error) return this._showToast(when.error);
-    if (this._habitSource()?.habit_day?.day !== s.day) return this._showToast("The day changed. Close and try again.");
+    if (this._habitSource()?.habit_day?.day !== s.day)
+      return this._showToast("The day changed. Close and try again.");
     this._closeSheet();
     const key = `habit:${s.occurrenceId}`;
     if (!this._busy.has(key)) this._markCompleting(key);
@@ -8491,10 +9243,14 @@ var ActionsMethods = class {
     this._openChat(kind);
   }
   _proposal(entryId, index, action, extra = {}) {
-    const entry = (this._isChatSheet() ? this._chatEntriesAll() : this._inboxEntries()).find((e) => String(e.id) === String(entryId)) || this._inboxEntries().find((e) => String(e.id) === String(entryId));
+    const entry = (this._isChatSheet() ? this._chatEntriesAll() : this._inboxEntries()).find(
+      (e) => String(e.id) === String(entryId)
+    ) || this._inboxEntries().find((e) => String(e.id) === String(entryId));
     const p = entry?.proposals?.[index];
     let label = solAppLogic.proposalToast(p, action);
-    const review = (this._data?.food_review || []).find((it) => String(it.entry_id) === String(entryId) && Number(it.index) === Number(index));
+    const review = (this._data?.food_review || []).find(
+      (it) => String(it.entry_id) === String(entryId) && Number(it.index) === Number(index)
+    );
     const reviewName = review && solAppLogic.shortName(review.match?.name || review.spoken || "", 40);
     if (reviewName && action === "dismiss") label = `Dismissed: ${reviewName}`;
     if (reviewName && action === "apply") {
@@ -8502,15 +9258,24 @@ var ActionsMethods = class {
       const unit = extra.unit ?? review.unit ?? "";
       label = `Logged ${reviewName}${Number.isFinite(q) && q > 0 ? ` · ${q}${unit ? ` ${unit}` : ""}` : ""}`;
     }
-    const fail = { apply: "Couldn't apply that.", undo: "Couldn't put that back.", dismiss: "Couldn't dismiss that." }[action];
+    const fail = {
+      apply: "Couldn't apply that.",
+      undo: "Couldn't put that back.",
+      dismiss: "Couldn't dismiss that."
+    }[action];
     const chat = this._isChatSheet();
-    return this._run(`voice:${entryId}`, { type: "sol_habits/voice_proposal", entry_id: entryId, index, action, ...extra }, label, {
-      onResult: (entry2) => this._chatPut(entry2),
-      after: chat ? () => this._chatRefresh() : null,
-      early: true,
-      failText: fail,
-      retry: () => this._proposal(entryId, index, action, extra)
-    }).then((ok) => {
+    return this._run(
+      `voice:${entryId}`,
+      { type: "sol_habits/voice_proposal", entry_id: entryId, index, action, ...extra },
+      label,
+      {
+        onResult: (entry2) => this._chatPut(entry2),
+        after: chat ? () => this._chatRefresh() : null,
+        early: true,
+        failText: fail,
+        retry: () => this._proposal(entryId, index, action, extra)
+      }
+    ).then((ok) => {
       if (ok && action !== "undo") this._closeReview(entryId);
       return ok;
     });
@@ -8535,7 +9300,13 @@ var ActionsMethods = class {
     const idemKey = idem || this._key("undo", occurrenceId);
     return this._run(
       `habit:${occurrenceId}`,
-      { type: "sol_habits/correct", occurrence_id: occurrenceId, status, reason: "Undone in the Sol app", idempotency_key: idemKey },
+      {
+        type: "sol_habits/correct",
+        occurrence_id: occurrenceId,
+        status,
+        reason: "Undone in the Sol app",
+        idempotency_key: idemKey
+      },
       ["pending", "missed"].includes(status) ? short ? `${short} reopened` : "Reopened" : short ? `${short} put back` : "Put back",
       {
         patch: (src) => solAppLogic.patchHabitStatus(src, occurrenceId, status),
@@ -8563,13 +9334,40 @@ function bodyRounded(pts, r = 1.3) {
   return d + "Z";
 }
 var BODY_ABS_L = [
-  [[49.4, 60.2], [49.4, 69.6], [43.2, 68.8], [42.8, 65.8], [43.4, 62.6]],
-  [[49.4, 71], [49.4, 79], [42.9, 78.2], [42.4, 74.4], [42.9, 70.2]],
-  [[49.4, 80.4], [49.4, 88], [43.2, 87.4], [42.6, 83.6], [42.9, 79.6]],
-  [[49.4, 89.4], [49.4, 104.6], [46, 100.6], [43.7, 95], [43.3, 88.8]]
+  [
+    [49.4, 60.2],
+    [49.4, 69.6],
+    [43.2, 68.8],
+    [42.8, 65.8],
+    [43.4, 62.6]
+  ],
+  [
+    [49.4, 71],
+    [49.4, 79],
+    [42.9, 78.2],
+    [42.4, 74.4],
+    [42.9, 70.2]
+  ],
+  [
+    [49.4, 80.4],
+    [49.4, 88],
+    [43.2, 87.4],
+    [42.6, 83.6],
+    [42.9, 79.6]
+  ],
+  [
+    [49.4, 89.4],
+    [49.4, 104.6],
+    [46, 100.6],
+    [43.7, 95],
+    [43.3, 88.8]
+  ]
 ];
 var BODY_ABS_DY = [0.9, 0.9, 0.7, 0];
-var BODY_ABS = BODY_ABS_L.flatMap((t, i) => [bodyRounded(t), bodyRounded(t.map(([x, y]) => [100 - x, y + BODY_ABS_DY[i]]))]).map((d) => ({ full: d }));
+var BODY_ABS = BODY_ABS_L.flatMap((t, i) => [
+  bodyRounded(t),
+  bodyRounded(t.map(([x, y]) => [100 - x, y + BODY_ABS_DY[i]]))
+]).map((d) => ({ full: d }));
 var BODY_HEAD = "M50 3C55.6 3 58.5 7 58.5 12.8C58.5 16.6 58 19.4 57 21.6Q55 26.2 52.4 27.6Q51.2 28.2 50 28.2Q48.8 28.2 47.6 27.6Q45 26.2 43 21.6C42 19.4 41.5 16.6 41.5 12.8C41.5 7 44.4 3 50 3Z";
 var BODY_EAR = "M42 12.4Q39.6 12 39.6 15Q39.8 18.8 42.3 19.8Z";
 var BODY_PALM = "M9.6 114.6L14.8 115.2Q15.8 119 15.4 122.6Q15 127 13.2 129.8Q11.2 131.6 9.4 130.4Q7.8 128.8 7.8 124.4Q7.8 118.4 9.6 114.6Z";
@@ -8581,26 +9379,47 @@ var BODY_FINGERS = "M11 123Q10.6 126.4 10.8 129.4M13 122.8Q13 126 12.8 128.8";
 var BODY_FRONT = {
   skin: [
     { d: BODY_EAR },
-    { full: true, d: "M44.2 20L55.8 20Q56.2 26.5 56.4 30Q56.6 34 54.6 37.8Q52.2 37.8 50 39.4Q47.8 37.8 45.4 37.8Q43.39 34 43.6 30Q43.8 26.5 44.2 20Z" },
+    {
+      full: true,
+      d: "M44.2 20L55.8 20Q56.2 26.5 56.4 30Q56.6 34 54.6 37.8Q52.2 37.8 50 39.4Q47.8 37.8 45.4 37.8Q43.39 34 43.6 30Q43.8 26.5 44.2 20Z"
+    },
     { full: true, d: BODY_HEAD },
     { d: BODY_PALM },
     { d: BODY_THUMB },
     { d: "M38.6 151C39 146.8 44.4 146.8 44.8 151C44.4 155.4 39 155.4 38.6 151Z" },
-    { d: "M40 198L44.8 198Q46.4 202 46 206Q45.6 210.8 42.6 211.6L35.6 211.6Q33 211.2 33.6 208.8Q36.8 205 40 198Z" }
+    {
+      d: "M40 198L44.8 198Q46.4 202 46 206Q45.6 210.8 42.6 211.6L35.6 211.6Q33 211.2 33.6 208.8Q36.8 205 40 198Z"
+    }
   ],
   muscles: {
-    traps: ["M43.7 26.6Q40.03 31.8 32.18 33.8Q27.7 35 25.2 36.8Q27.25 37.4 29.27 38.8C33.3 37.2 40.25 36.8 45.4 37.8Q43.39 34 43.6 30Z"],
-    chest: ["M50 40.2Q47.6 38.6 45.4 37.8C40.25 36.8 33.3 37.2 29.27 38.8Q26.4 44 26.2 52Q26.6 56 28.91 58.6C32.1 62.4 38.01 63.4 42.52 62.2Q47 61 50 58.4Z"],
-    front_delts: ["M29.27 38.8Q27.25 37.4 25.2 36.8Q22.4 41.6 21.6 49Q21.2 55 22.6 61.4Q24.8 57.4 26.2 52Q26.4 44 29.27 38.8Z"],
+    traps: [
+      "M43.7 26.6Q40.03 31.8 32.18 33.8Q27.7 35 25.2 36.8Q27.25 37.4 29.27 38.8C33.3 37.2 40.25 36.8 45.4 37.8Q43.39 34 43.6 30Z"
+    ],
+    chest: [
+      "M50 40.2Q47.6 38.6 45.4 37.8C40.25 36.8 33.3 37.2 29.27 38.8Q26.4 44 26.2 52Q26.6 56 28.91 58.6C32.1 62.4 38.01 63.4 42.52 62.2Q47 61 50 58.4Z"
+    ],
+    front_delts: [
+      "M29.27 38.8Q27.25 37.4 25.2 36.8Q22.4 41.6 21.6 49Q21.2 55 22.6 61.4Q24.8 57.4 26.2 52Q26.4 44 29.27 38.8Z"
+    ],
     side_delts: [BODY_SIDE_DELT],
     triceps: [BODY_ARM_OUT + "Q16.8 68.4 15.6 76Q14.8 82 13.2 88.6Q11.4 82 12 73Q12.8 61.4 16.4 55.6Z"],
-    biceps: ["M20.8 64.6L22.6 61.4Q24.8 57.4 26.2 52Q26.4 62 24.8 71Q23.6 80 21.8 88.4Q19.8 91.4 18.4 92.2Q15.8 90.2 13.2 88.6Q14.8 82 15.6 76Q16.8 68.4 20.8 64.6Z"],
+    biceps: [
+      "M20.8 64.6L22.6 61.4Q24.8 57.4 26.2 52Q26.4 62 24.8 71Q23.6 80 21.8 88.4Q19.8 91.4 18.4 92.2Q15.8 90.2 13.2 88.6Q14.8 82 15.6 76Q16.8 68.4 20.8 64.6Z"
+    ],
     forearms: [BODY_FOREARM],
     abs: BODY_ABS,
-    obliques: ["M28.91 58.6C32.1 62.4 38.01 63.4 42.52 62.2L41.88 70Q41.4 78 41.8 86Q42.2 94 45 101.8Q40 97.6 34.6 95.4Q35.2 92 35.2 88Q34.6 81 32.4 73.6Q29.95 66 28.91 58.6Z"],
-    adductors: ["M45 101.8Q47.6 104.6 50 107.2L50 109C49.6 115 48.9 121 48.4 127.2Q44.2 118.6 42.8 110.4Q43.6 105.6 45 101.8Z"],
-    quads: ["M34.6 95.4Q40 97.6 45 101.8Q43.6 105.6 42.8 110.4Q44.2 118.6 48.4 127.2C47.8 134 50.4 141 47.6 151L44.8 151C44.4 146.8 39 146.8 38.6 151L35.6 151C33.6 142 29.2 130 28.9 120C28.5 111 30.6 101 34.6 95.4Z"],
-    calves: ["M35.6 151L38.6 151C39 155.4 44.4 155.4 44.8 151L47.6 151C50 159 50 170 48.2 178C46.8 186 45.2 192 44.8 198L40 198C39 192 35.4 186 33.8 176C32 167 32.6 158 35.6 151Z"]
+    obliques: [
+      "M28.91 58.6C32.1 62.4 38.01 63.4 42.52 62.2L41.88 70Q41.4 78 41.8 86Q42.2 94 45 101.8Q40 97.6 34.6 95.4Q35.2 92 35.2 88Q34.6 81 32.4 73.6Q29.95 66 28.91 58.6Z"
+    ],
+    adductors: [
+      "M45 101.8Q47.6 104.6 50 107.2L50 109C49.6 115 48.9 121 48.4 127.2Q44.2 118.6 42.8 110.4Q43.6 105.6 45 101.8Z"
+    ],
+    quads: [
+      "M34.6 95.4Q40 97.6 45 101.8Q43.6 105.6 42.8 110.4Q44.2 118.6 48.4 127.2C47.8 134 50.4 141 47.6 151L44.8 151C44.4 146.8 39 146.8 38.6 151L35.6 151C33.6 142 29.2 130 28.9 120C28.5 111 30.6 101 34.6 95.4Z"
+    ],
+    calves: [
+      "M35.6 151L38.6 151C39 155.4 44.4 155.4 44.8 151L47.6 151C50 159 50 170 48.2 178C46.8 186 45.2 192 44.8 198L40 198C39 192 35.4 186 33.8 176C32 167 32.6 158 35.6 151Z"
+    ]
   },
   // Faint lines (md and lg only): neck tendon, pec fold, serratus, quad heads, shin, fingers.
   detail: "M45.6 29.4Q47.4 34 49.2 38M30.83 64.6L34.17 63.8M32.35 69L35.16 68.2M37.4 100Q32.8 122 37.6 146M44.6 132Q43 141 44.2 148M42 158Q41.4 176 42.4 194" + BODY_FINGERS
@@ -8613,23 +9432,41 @@ var BODY_BACK = {
     { d: BODY_PALM },
     { d: BODY_THUMB },
     { d: "M39.8 151L41.6 148.4L43.4 151L41.6 153.6Z" },
-    { d: "M40.4 198L44.8 198Q47 202 46.6 207.2Q46 211.6 42.6 211.8Q39.2 211.8 38.6 207.4Q38.4 202 40.4 198Z" }
+    {
+      d: "M40.4 198L44.8 198Q47 202 46.6 207.2Q46 211.6 42.6 211.8Q39.2 211.8 38.6 207.4Q38.4 202 40.4 198Z"
+    }
   ],
   muscles: {
-    traps: ["M50 20.6Q47.4 21 45.6 22.6Q45 28 43.39 30.6Q39.58 33.4 32.18 34.2Q27.7 35 25.2 36.8Q29.49 41.4 35.09 43.6Q40.7 46.6 42.94 52Q44.4 57 45.6 62Q47 70 50 79Z"],
-    rear_delts: ["M25.2 36.8Q22.4 41.6 21.6 49Q21.2 55 22.6 61.4Q24.8 58 27.02 55.4Q28.37 53.8 29.04 52.8Q32.85 48.6 35.09 43.6Q29.49 41.4 25.2 36.8Z"],
+    traps: [
+      "M50 20.6Q47.4 21 45.6 22.6Q45 28 43.39 30.6Q39.58 33.4 32.18 34.2Q27.7 35 25.2 36.8Q29.49 41.4 35.09 43.6Q40.7 46.6 42.94 52Q44.4 57 45.6 62Q47 70 50 79Z"
+    ],
+    rear_delts: [
+      "M25.2 36.8Q22.4 41.6 21.6 49Q21.2 55 22.6 61.4Q24.8 58 27.02 55.4Q28.37 53.8 29.04 52.8Q32.85 48.6 35.09 43.6Q29.49 41.4 25.2 36.8Z"
+    ],
     side_delts: [BODY_SIDE_DELT],
-    upper_back: ["M35.09 43.6Q40.7 46.6 42.94 52Q44.4 57 45.6 62Q37.37 58.4 29.04 52.8Q32.85 48.6 35.09 43.6Z"],
-    lats: ["M29.04 52.8Q37.37 58.4 45.6 62Q47 70 50 79L50 81.6Q42.6 84.6 35.4 90.4Q35 84 33 75Q29.87 67 28.32 59.6Q28.14 55.6 29.04 52.8Z"],
+    upper_back: [
+      "M35.09 43.6Q40.7 46.6 42.94 52Q44.4 57 45.6 62Q37.37 58.4 29.04 52.8Q32.85 48.6 35.09 43.6Z"
+    ],
+    lats: [
+      "M29.04 52.8Q37.37 58.4 45.6 62Q47 70 50 79L50 81.6Q42.6 84.6 35.4 90.4Q35 84 33 75Q29.87 67 28.32 59.6Q28.14 55.6 29.04 52.8Z"
+    ],
     lower_back: ["M50 81.6Q42.6 84.6 35.4 90.4Q35.2 93 34.8 96.6Q42.6 98.6 50 104.6Z"],
-    triceps: [BODY_ARM_OUT + "L22.6 61.4Q24.8 58 27.02 55.4Q26.4 62 24.8 71Q23.6 80 21.8 88.4Q19.8 91.4 18.4 92.2Q15.8 90.2 13.2 88.6Q11.4 82 12 73Q12.8 61.4 16.4 55.6Z"],
+    triceps: [
+      BODY_ARM_OUT + "L22.6 61.4Q24.8 58 27.02 55.4Q26.4 62 24.8 71Q23.6 80 21.8 88.4Q19.8 91.4 18.4 92.2Q15.8 90.2 13.2 88.6Q11.4 82 12 73Q12.8 61.4 16.4 55.6Z"
+    ],
     forearms: [BODY_FOREARM],
-    glutes: ["M42.5 99.6Q46.3 101.6 50 104.6L50 119C47 125 37 125.4 31 116.4C30.7 112.7 30.95 109 31.63 105.6Q39.4 105.4 42.5 99.6Z"],
+    glutes: [
+      "M42.5 99.6Q46.3 101.6 50 104.6L50 119C47 125 37 125.4 31 116.4C30.7 112.7 30.95 109 31.63 105.6Q39.4 105.4 42.5 99.6Z"
+    ],
     // Hip abductors (gluteus medius, with TFL beside it): the upper outer corner of the hip,
     // cut from the glutes along the same top and outer edges.
     abductors: ["M34.8 96.6Q38.7 97.6 42.5 99.6Q39.4 105.4 31.63 105.6C32.3 102.2 33.4 99.1 34.8 96.6Z"],
-    hamstrings: ["M31 116.4C37 125.4 47 125 50 119L49.4 124C48.8 132 48 142 47.6 151L43.4 151L41.6 148.4L39.8 151L35.6 151C33.8 143 29.4 132 28.9 124C28.7 120.4 29.6 118 31 116.4Z"],
-    calves: ["M35.6 151L39.8 151L41.6 153.6L43.4 151L47.6 151C50.2 159 50 170 48 179C46.6 186 45.2 192 44.8 198L40.4 198C39.4 192 35.8 184 34.2 175C32.4 167 32.6 158 35.6 151Z"]
+    hamstrings: [
+      "M31 116.4C37 125.4 47 125 50 119L49.4 124C48.8 132 48 142 47.6 151L43.4 151L41.6 148.4L39.8 151L35.6 151C33.8 143 29.4 132 28.9 124C28.7 120.4 29.6 118 31 116.4Z"
+    ],
+    calves: [
+      "M35.6 151L39.8 151L41.6 153.6L43.4 151L47.6 151C50.2 159 50 170 48 179C46.6 186 45.2 192 44.8 198L40.4 198C39.4 192 35.8 184 34.2 175C32.4 167 32.6 158 35.6 151Z"
+    ]
   },
   // Faint lines: shoulder blade, triceps horseshoe, erectors, hamstring split, calf heads, Achilles.
   detail: "M33.3 48.6Q38.01 53.2 43.6 55.6M14.8 81Q16.6 72.4 20 71.8Q23.2 72.4 23.6 81M45.6 84Q44.8 91 46.2 99M40.6 125.6Q41.4 138 41.6 148.4M41.6 153.6Q41.8 164 41.6 173M34.6 170Q37 178 41.2 181M48.4 172Q46.8 181 42.2 185M41.8 186Q42.2 192 42.6 197" + BODY_FINGERS
@@ -8663,7 +9500,18 @@ function bodyLabel({ load = {}, mode = "heat", target = null } = {}) {
   if (rest.length) parts.push(`still to work: ${names(rest)}`);
   return `Body picture. ${parts.join("; ")}`;
 }
-function bodyMap({ load = {}, size = "md", mode = "heat", target = null, label = null, tap = null, tapName = null, legend = true, sel = null, scale = null } = {}) {
+function bodyMap({
+  load = {},
+  size = "md",
+  mode = "heat",
+  target = null,
+  label = null,
+  tap = null,
+  tapName = null,
+  legend = true,
+  sel = null,
+  scale = null
+} = {}) {
   const L = solAppLogic;
   const sc = scale || (mode === "progress" ? "abs" : "rel");
   const levels = mode === "heat" || mode === "progress" ? L.gymHeat(load, sc) : {};
@@ -8675,7 +9523,10 @@ function bodyMap({ load = {}, size = "md", mode = "heat", target = null, label =
       const named = tap && tapName ? ` role="button" aria-label="${esc(tapName(m))}"` : "";
       const hit = tap ? ` data-act="gym" data-action="${esc(tap)}" data-m="${m}"${named}` : "";
       const rank = (sel === m ? 2 : 0) + (cls ? 1 : 0);
-      return { rank, html: `<g class="m${cls ? ` ${cls}` : ""}${sel === m ? " sel" : ""}" data-m="${m}"${hit}>${ds.map(bodyOne).join("")}</g>` };
+      return {
+        rank,
+        html: `<g class="m${cls ? ` ${cls}` : ""}${sel === m ? " sel" : ""}" data-m="${m}"${hit}>${ds.map(bodyOne).join("")}</g>`
+      };
     }).sort((a, b) => a.rank - b.rank).map((x) => x.html).join("");
     const sil = v.skin.map(part).join("") + Object.values(v.muscles).flat().map(bodyOne).join("");
     const ring = big ? `<ellipse class="bm-ring" cx="50" cy="211.8" rx="21" ry="2.6"/>` : "";
@@ -8723,13 +9574,21 @@ function bodyIconBox(d, mirror) {
   }
   return [x0, y0, x1, y1];
 }
-var bodyIconPaths = (p) => typeof p === "string" ? [[p, false], [p, true]] : p.full === true ? [[p.d, false]] : p.full ? [[p.full, false]] : [[p.d, false], [p.d, true]];
+var bodyIconPaths = (p) => typeof p === "string" ? [
+  [p, false],
+  [p, true]
+] : p.full === true ? [[p.d, false]] : p.full ? [[p.full, false]] : [
+  [p.d, false],
+  [p.d, true]
+];
 function bodyIconDraw(list, box) {
   const [bx0, by0, bx1, by1] = box;
   return list.filter(([d, m]) => {
     const [x0, y0, x1, y1] = bodyIconBox(d, m);
     return x1 >= bx0 && x0 <= bx1 && y1 >= by0 && y0 <= by1;
-  }).map(([d, m]) => `<path d="${d}"${m ? ` transform="${BODY_MIRROR}"` : ""} vector-effect="non-scaling-stroke"/>`).join("");
+  }).map(
+    ([d, m]) => `<path d="${d}"${m ? ` transform="${BODY_MIRROR}"` : ""} vector-effect="non-scaling-stroke"/>`
+  ).join("");
 }
 function bodyIconSymbol(id) {
   if (bodyIconMemo.has(id)) return bodyIconMemo.get(id);
@@ -8773,7 +9632,11 @@ var TodayMethods = class {
       this._attentionSeen = count;
       this._writePref("attention-seen", String(count));
     }
-    return { count, critical, level: solAppLogic.attentionLevel(count, this._attentionSeen, critical.length > 0) };
+    return {
+      count,
+      critical,
+      level: solAppLogic.attentionLevel(count, this._attentionSeen, critical.length > 0)
+    };
   }
   // The count lives on the bell in the top bar. Only a critical problem gets a banner, and a slim
   // one: a single line that opens the same sheet as the bell.
@@ -8791,7 +9654,8 @@ var TodayMethods = class {
   }
   _attentionItems(source) {
     let list = this._hass?.states[source.entity]?.attributes?.entities;
-    if (typeof list === "string") list = list.replace(/[[\]'"]/g, "").split(",").map((x) => x.trim()).filter(Boolean);
+    if (typeof list === "string")
+      list = list.replace(/[[\]'"]/g, "").split(",").map((x) => x.trim()).filter(Boolean);
     return Array.isArray(list) ? list : [];
   }
   _todayGrade() {
@@ -8831,7 +9695,8 @@ var TodayMethods = class {
     const t = Date.now();
     for (const [key, c] of map) {
       if (t - c.at > 8e3 || c.goneAt && t - c.goneAt >= this._leaveMs(c)) map.delete(key);
-      else if (!c.goneAt && !this._busy.has(key) && t - c.at >= 300 && (!present || present.has(key))) map.delete(key);
+      else if (!c.goneAt && !this._busy.has(key) && t - c.at >= 300 && (!present || present.has(key)))
+        map.delete(key);
     }
   }
   // How long a leaving Up next row stays as a ghost (its leave animation plus a frame).
@@ -8931,7 +9796,9 @@ var TodayMethods = class {
   // sheet), so only those may later show as closed when Sol no longer lists them.
   _shutdownNoteTick(event) {
     const f = this._sheet?.kind === "shutdown" ? this._sheet.frozen : null;
-    const b = f && event.target?.closest?.('#sheet [data-act="task-done"][data-done="0"], #sheet [data-act="task-move"][data-to="tomorrow"]');
+    const b = f && event.target?.closest?.(
+      '#sheet [data-act="task-done"][data-done="0"], #sheet [data-act="task-move"][data-to="tomorrow"]'
+    );
     if (!b || b.disabled) return;
     (f.ticked ||= {})[b.dataset.task] = b.dataset.act === "task-done" ? "Done" : "Tomorrow";
   }
@@ -8985,9 +9852,12 @@ var TodayMethods = class {
     const swiped = e.leaving && Boolean(this._swipedOut?.has(e.key));
     const cls = `up${e.leaving ? " leaving" : ""}${swiped ? " swiped" : ""}`;
     const hidden = `${e.leaving ? ' aria-hidden="true" inert' : ""} data-flip="${esc(e.key)}"`;
-    if (e.type === "habit") return `<div class="${cls}" data-type="habit"${hidden}>${this._habitRow(e.item, { timing: true, leaving: e.leaving })}</div>`;
-    if (e.type === "task") return `<div class="${cls}" data-type="task"${hidden}>${this._taskRow(e.item, d.tasks?.today || todayIso, { leaving: e.leaving })}</div>`;
-    if (e.type === "event") return `<div class="${cls} c-${this._calSticker(e.item.calendar)}" data-type="event"${hidden}>${this._eventRow(e.item, 0, todayIso, { lead: true })}</div>`;
+    if (e.type === "habit")
+      return `<div class="${cls}" data-type="habit"${hidden}>${this._habitRow(e.item, { timing: true, leaving: e.leaving })}</div>`;
+    if (e.type === "task")
+      return `<div class="${cls}" data-type="task"${hidden}>${this._taskRow(e.item, d.tasks?.today || todayIso, { leaving: e.leaving })}</div>`;
+    if (e.type === "event")
+      return `<div class="${cls} c-${this._calSticker(e.item.calendar)}" data-type="event"${hidden}>${this._eventRow(e.item, 0, todayIso, { lead: true })}</div>`;
     if (e.type === "routine") {
       const r = e.item;
       const started = r.status === "in_progress";
@@ -9024,8 +9894,14 @@ var TodayMethods = class {
     const foods = (this._data?.food_review || []).length;
     const voice = this._inboxNeedsYou();
     const rows = [];
-    if (foods) rows.push(`<button class="row" data-act="review-go" data-to="food"><span class="lead"><ha-icon icon="mdi:food-apple" style="color:var(--sol-ring-food)"></ha-icon></span><div class="main"><div class="title">${foods} food${foods === 1 ? "" : "s"} to check</div><div class="sub">Amounts Sol wasn't sure about, in Progress</div></div><ha-icon class="trail" icon="mdi:chevron-right"></ha-icon></button>`);
-    if (voice) rows.push(`<button class="row" data-act="review-go" data-to="voice"><span class="lead"><ha-icon icon="mdi:microphone-message" style="color:var(--sol-accent-ink)"></ha-icon></span><div class="main"><div class="title">${voice} voice note${voice === 1 ? "" : "s"} to review</div><div class="sub">Open the Sol chat</div></div><ha-icon class="trail" icon="mdi:chevron-right"></ha-icon></button>`);
+    if (foods)
+      rows.push(
+        `<button class="row" data-act="review-go" data-to="food"><span class="lead"><ha-icon icon="mdi:food-apple" style="color:var(--sol-ring-food)"></ha-icon></span><div class="main"><div class="title">${foods} food${foods === 1 ? "" : "s"} to check</div><div class="sub">Amounts Sol wasn't sure about, in Progress</div></div><ha-icon class="trail" icon="mdi:chevron-right"></ha-icon></button>`
+      );
+    if (voice)
+      rows.push(
+        `<button class="row" data-act="review-go" data-to="voice"><span class="lead"><ha-icon icon="mdi:microphone-message" style="color:var(--sol-accent-ink)"></ha-icon></span><div class="main"><div class="title">${voice} voice note${voice === 1 ? "" : "s"} to review</div><div class="sub">Open the Sol chat</div></div><ha-icon class="trail" icon="mdi:chevron-right"></ha-icon></button>`
+      );
     return `<h3 id="sheet-title">To review</h3>${rows.length ? `<div class="card list">${rows.join("")}</div>` : `<p>Nothing left to review.</p>`}<div class="actions"><button class="btn" data-act="close">Close</button></div>`;
   }
   // Today is a dashboard that fits one screen: a compact header, the hero card (the one thing
@@ -9037,7 +9913,8 @@ var TodayMethods = class {
     const habitDay = this._data?.habit_day?.current_day;
     const shown = habitDay ? /* @__PURE__ */ new Date(`${habitDay}T12:00:00`) : now;
     let dateLabel = shown.toLocaleDateString(void 0, { weekday: "long", month: "short", day: "numeric" });
-    if (habitDay && habitDay !== solAppLogic.localIso(now)) dateLabel = `Still ${shown.toLocaleDateString(void 0, { weekday: "long" })} · day ends 4 AM`;
+    if (habitDay && habitDay !== solAppLogic.localIso(now))
+      dateLabel = `Still ${shown.toLocaleDateString(void 0, { weekday: "long" })} · day ends 4 AM`;
     const d = this._data;
     const today = solAppLogic.localIso(now);
     const open = d ? solAppLogic.openHabits(d.today) : [];
@@ -9047,7 +9924,10 @@ var TodayMethods = class {
     const wake = d ? this._wakeFor(solAppLogic.tomorrowTarget(now)) : null;
     const chip = d ? evening && wake ? this._alarmChip(wake, today, true) : this._alarmChip(d.wake?.next, today) : this._error ? "" : `<span class="topchip skel-chip" aria-hidden="true"><span class="skel"></span></span>`;
     const head = () => {
-      const bar = this._topbar(dateLabel, "Today").replace('<div class="eyebrow">', '<div class="th-line"><div class="eyebrow">').replace("</div><h1>", `</div>${chip}</div><h1 class="greet" aria-label="${esc(`Today. ${solAppLogic.greeting(now)}`)}">`);
+      const bar = this._topbar(dateLabel, "Today").replace('<div class="eyebrow">', '<div class="th-line"><div class="eyebrow">').replace(
+        "</div><h1>",
+        `</div>${chip}</div><h1 class="greet" aria-label="${esc(`Today. ${solAppLogic.greeting(now)}`)}">`
+      );
       return `<div class="today-head">${solMascot(this.hasAttribute("dark"), "small")}${bar}</div>`;
     };
     let html = this._sec("live") + this._renderLive();
@@ -9069,18 +9949,40 @@ var TodayMethods = class {
     const pick = solAppLogic.todayHero(entries, this._heroKey);
     this._heroKey = rest ? null : pick.hero?.key || null;
     const heroId = rest ? "rest" : pick.hero?.key || "done";
-    if (this._heroSeen?.key !== heroId) this._heroSeen = { key: heroId, at: this._heroSeen && sameVisit ? Date.now() : 0 };
+    if (this._heroSeen?.key !== heroId)
+      this._heroSeen = { key: heroId, at: this._heroSeen && sameVisit ? Date.now() : 0 };
     const swap = Date.now() - this._heroSeen.at < 600 ? " swap" : "";
     if (!sameVisit) this._lateFrozen = null;
     const late = this._todayLate(now);
     const catchUp = this._lateFrozen.catchUp;
     const shutPending = late && this._readPref("shutdown", "") !== d.habit_day?.current_day;
-    let tiles = this._dashTiles({ now, today, habits, grade, food, rest, evening, wake, shutPending, sameVisit, heroKey: rest ? null : pick.hero?.key });
+    let tiles = this._dashTiles({
+      now,
+      today,
+      habits,
+      grade,
+      food,
+      rest,
+      evening,
+      wake,
+      shutPending,
+      sameVisit,
+      heroKey: rest ? null : pick.hero?.key
+    });
     const shutFirst = shutPending && Boolean(evening && wake);
     if (shutFirst) tiles = [...tiles.filter(([k]) => k === "slot"), ...tiles.filter(([k]) => k !== "slot")];
     const oneCol = (Number(this.style.getPropertyValue("--u")) || 1) >= 1.3;
     const bigHero = oneCol || this.hasAttribute("bigtext");
-    const heroHtml = this._sec("hero") + this._renderHero(pick, { rest, swap: `${swap}${bigHero ? " big" : ""}`, celebrate, allDone, habits, grade, food, now });
+    const heroHtml = this._sec("hero") + this._renderHero(pick, {
+      rest,
+      swap: `${swap}${bigHero ? " big" : ""}`,
+      celebrate,
+      allDone,
+      habits,
+      grade,
+      food,
+      now
+    });
     let dw = "";
     try {
       dw = this._renderDeepWorkCard();
@@ -9136,7 +10038,8 @@ var TodayMethods = class {
       const cleared = !todo && !rest && habits.done > 0;
       up += `<h2><span class="ht">Up next${todo ? `<span class="count count-pill">${todo}<span class="sr"> left</span></span>` : cleared ? "" : `<span class="count">Nothing left to do</span>`}</span><button class="link" data-act="tab" data-tab="plan" data-view="habits">Plan</button></h2>
         ${cleared ? this._doneSticker("All done. Nice.") : ""}<div class="card list upnext">${shownRows.map((e) => this._upNextRow(e, today)).join("")}${toggle}</div>`;
-      if (this._readPref("swipe-hint-seen", "") !== "1" && live.some((e) => e.type === "habit" || e.type === "task")) up += `<p class="sub hint">Swipe right to complete, left for options.</p>`;
+      if (this._readPref("swipe-hint-seen", "") !== "1" && live.some((e) => e.type === "habit" || e.type === "task"))
+        up += `<p class="sub hint">Swipe right to complete, left for options.</p>`;
     }
     this._upNextRetargetOn();
     html += late && !desk ? lead + needsHtml + up + tileHtml : lead + tileHtml + needsHtml + up;
@@ -9180,7 +10083,10 @@ var TodayMethods = class {
     if (!d || this._fromCache) return false;
     const day = d.habit_day?.current_day || "";
     if (this._isRest(d.habit_day?.current_day)) return false;
-    const done = solAppLogic.dayAllDone(solAppLogic.habitCounts(d.today), solAppLogic.routineCounts(this._todayRoutines()));
+    const done = solAppLogic.dayAllDone(
+      solAppLogic.habitCounts(d.today),
+      solAppLogic.routineCounts(this._todayRoutines())
+    );
     if (!done || this._readPref("celebrated", "") === day) return false;
     this._writePref("celebrated", day);
     queueMicrotask(() => {
@@ -9188,11 +10094,14 @@ var TodayMethods = class {
       this._haptic("success");
       const card = where === "card";
       const shown = card ? this._tab === "plan" && (this._planView || "dash") === "dash" : this._onTodayPage();
-      const from = shown && this.shadowRoot.querySelector(card ? "#content .todaycard .tc-next" : '#content [data-sec="hero"] .hero');
+      const from = shown && this.shadowRoot.querySelector(
+        card ? "#content .todaycard .tc-next" : '#content [data-sec="hero"] .hero'
+      );
       const r = from?.getBoundingClientRect();
       if (r?.width) solBurst(this.shadowRoot, r.left + r.width / 2, r.top + r.height / 2, { count: 12 });
       if (!card) this._mascotHop();
-      else if (shown && !this._sheet) this._mascotHop(this.shadowRoot.querySelector("#content .plan-head > .mascot"));
+      else if (shown && !this._sheet)
+        this._mascotHop(this.shadowRoot.querySelector("#content .plan-head > .mascot"));
     });
     return true;
   }
@@ -9261,7 +10170,17 @@ var TodayMethods = class {
       const timing = o.status === "missed" ? "overdue" : solAppLogic.habitTiming(h, now);
       const clock = h.preferred_time ? solAppLogic.formatClock(h.preferred_time) : "";
       const sub = timing === "overdue" ? `Overdue${clock ? ` · ${clock}` : ""}` : timing === "now" ? `Now${clock ? ` · ${clock}` : ""}` : clock || "Anytime";
-      if (cur) return strip(h.name, sub, doneBtn(`data-act="habit-done" data-habit="${esc(h.id)}" data-occ="${esc(o.id)}"`, `Complete ${h.name}`, key), "Habit");
+      if (cur)
+        return strip(
+          h.name,
+          sub,
+          doneBtn(
+            `data-act="habit-done" data-habit="${esc(h.id)}" data-occ="${esc(o.id)}"`,
+            `Complete ${h.name}`,
+            key
+          ),
+          "Habit"
+        );
       const now2 = (d.today || []).find((x) => x.occurrence?.id === o.id)?.occurrence?.status;
       if (DONE_STATUSES.has(now2)) return strip(h.name, sub, tick("Done"), "Habit");
       if (now2 === "skipped") return strip(h.name, sub, tick("Skipped"), "Habit");
@@ -9271,11 +10190,25 @@ var TodayMethods = class {
       const t = (cur || e).item;
       const key = `task:${t.id}`;
       const overdue = Boolean(t.due_date && t.due_date < todayIso);
-      const sub = [overdue ? `Overdue · ${solAppLogic.relativeDay(t.due_date, todayIso)}` : t.focused ? "Focus" : t.due_date ? solAppLogic.relativeDay(t.due_date, todayIso) : "", t.project_title && t.project_title !== "Inbox" ? t.project_title : ""].filter(Boolean).join(" · ") || "Task";
-      if (cur) return strip(t.title, sub, doneBtn(`data-act="task-done" data-task="${t.id}" data-done="0"`, `Complete ${t.title}`, key), "Task");
+      const sub = [
+        overdue ? `Overdue · ${solAppLogic.relativeDay(t.due_date, todayIso)}` : t.focused ? "Focus" : t.due_date ? solAppLogic.relativeDay(t.due_date, todayIso) : "",
+        t.project_title && t.project_title !== "Inbox" ? t.project_title : ""
+      ].filter(Boolean).join(" · ") || "Task";
+      if (cur)
+        return strip(
+          t.title,
+          sub,
+          doneBtn(`data-act="task-done" data-task="${t.id}" data-done="0"`, `Complete ${t.title}`, key),
+          "Task"
+        );
       const state = solAppLogic.cardTaskState(d.tasks, t.id);
       if (state === "done") return strip(t.title, sub, tick("Done"), "Task");
-      return strip(t.title, sub, slot(state === "unknown" ? "mdi:cloud-off-outline" : "mdi:calendar-arrow-right"), "Task");
+      return strip(
+        t.title,
+        sub,
+        slot(state === "unknown" ? "mdi:cloud-off-outline" : "mdi:calendar-arrow-right"),
+        "Task"
+      );
     }
     return strip("Nothing left to do", "Open Today for the rest of the day", slot("mdi:check-all"));
   }
@@ -9308,16 +10241,18 @@ var TodayMethods = class {
     const node = el || (this._onTodayPage() && !this._sheet ? this.shadowRoot?.querySelector("#content .today-head > .mascot") : null);
     const svg = node?.querySelector("svg");
     if (!svg || solReduced()) return;
-    solSlowAnim(svg.animate?.(
-      [
-        { transform: "translateY(0) rotate(-6deg)" },
-        { transform: "translateY(-10px) rotate(-3deg)", offset: 0.3 },
-        { transform: "translateY(0) rotate(0)", offset: 0.6 },
-        { transform: "translateY(-4px)", offset: 0.8 },
-        { transform: "none" }
-      ],
-      { duration: ms, easing: SOL_EASE.out }
-    ));
+    solSlowAnim(
+      svg.animate?.(
+        [
+          { transform: "translateY(0) rotate(-6deg)" },
+          { transform: "translateY(-10px) rotate(-3deg)", offset: 0.3 },
+          { transform: "translateY(0) rotate(0)", offset: 0.6 },
+          { transform: "translateY(-4px)", offset: 0.8 },
+          { transform: "none" }
+        ],
+        { duration: ms, easing: SOL_EASE.out }
+      )
+    );
   }
   _bump(key, v, sameVisit, onChange = null) {
     const seen = this._sumSeen ||= {};
@@ -9346,7 +10281,9 @@ var TodayMethods = class {
       const facts = [];
       if (habits.total) facts.push(`All ${habits.total} habit${habits.total === 1 ? "" : "s"} handled`);
       if (food && food.goal) facts.push(`${food.cal.toLocaleString()} of ${food.goal.toLocaleString()} kcal`);
-      const wind = (this._config.wind_down || []).filter((w) => this._hass.states[w.entity]).map((w) => `<button class="chip" data-act="press" data-entity="${esc(w.entity)}"><ha-icon icon="${esc(w.icon || "mdi:play")}"></ha-icon>${esc(w.name)}</button>`).join("");
+      const wind = (this._config.wind_down || []).filter((w) => this._hass.states[w.entity]).map(
+        (w) => `<button class="chip" data-act="press" data-entity="${esc(w.entity)}"><ha-icon icon="${esc(w.icon || "mdi:play")}"></ha-icon>${esc(w.name)}</button>`
+      ).join("");
       const side = grade ? `<button class="hero-grade stamp" data-act="dash" data-to="grades" aria-label="${esc(`Today's grade ${grade.letter}. Show grades`)}"><span>${esc(grade.letter)}</span></button>` : `<span class="hero-ic" aria-hidden="true"><ha-icon icon="mdi:check-all"></ha-icon></span>`;
       return `<div class="card hero sticker c-mint${swap}${allDone ? " all-done" : ""}${celebrate ? " celebrate" : ""}" data-kind="done">
         <div class="hero-main"><span class="hero-k"><span class="hero-lbl">${habits.total && !todo ? "Day done" : "Today"}</span></span><span class="hero-tr"><span class="hero-t sm">${!habits.total ? "No habits yet" : todo ? "Habits and tasks done" : "Nothing left to do"}</span></span>${facts.length ? `<span class="hero-m">${esc(facts.join(" · "))}</span>` : ""}</div>
@@ -9367,15 +10304,30 @@ var TodayMethods = class {
       const timing = o.status === "missed" ? "overdue" : solAppLogic.habitTiming(h, now);
       const clock = h.preferred_time ? solAppLogic.formatClock(h.preferred_time) : "";
       const when = timing === "overdue" ? `Overdue${clock ? ` · ${clock}` : ""}` : timing === "now" ? `Now${clock ? ` · ${clock}` : ""}` : clock || "Anytime";
-      const meta = [esc(timing === "overdue" ? clock : timing === "now" ? `Now${clock ? ` · ${clock}` : ""}` : clock || "Anytime")];
-      if (h.target_value && h.habit_type !== "boolean") meta.push(esc(`${num(h.target_value)} ${h.target_unit || ""}`.trim()));
+      const meta = [
+        esc(
+          timing === "overdue" ? clock : timing === "now" ? `Now${clock ? ` · ${clock}` : ""}` : clock || "Anytime"
+        )
+      ];
+      if (h.target_value && h.habit_type !== "boolean")
+        meta.push(esc(`${num(h.target_value)} ${h.target_unit || ""}`.trim()));
       if (o.status === "missed") meta.push("missed, still counts");
-      else if (e.item.recovery_suggested && h.allow_minimum_consistency && h.minimum_value != null) meta.push("start small today");
+      else if (e.item.recovery_suggested && h.allow_minimum_consistency && h.minimum_value != null)
+        meta.push("start small today");
       const streak = this._streakFor(e.item);
       const shown = streak != null && streak >= 2;
       const streakHtml = shown ? `<span class="hero-streak well tilt">${streak} day streak</span>` : `<span class="hero-streak well tilt ghost" aria-hidden="true">0 day streak</span>`;
       const body = `<button class="hero-main" data-act="habit-menu" data-habit="${esc(h.id)}" aria-label="${esc(`${h.name}, habit, ${when}${shown ? `, ${streak} day streak` : ""}. Options`)}">${label("Habit", "mint", timing === "overdue" ? "Overdue" : "")}<span class="hero-tr has-sl"><span class="hero-t">${esc(h.name)}</span>${streakHtml}</span>${detail(meta)}</button>`;
-      return card(body, done("", `data-act="habit-done" data-habit="${esc(h.id)}" data-occ="${esc(o.id)}"`, `Complete ${h.name}`, this._busy.has(key), this._isCompleting(key)));
+      return card(
+        body,
+        done(
+          "",
+          `data-act="habit-done" data-habit="${esc(h.id)}" data-occ="${esc(o.id)}"`,
+          `Complete ${h.name}`,
+          this._busy.has(key),
+          this._isCompleting(key)
+        )
+      );
     }
     if (e.type === "task") {
       const t = e.item;
@@ -9383,9 +10335,23 @@ var TodayMethods = class {
       const todayIso = d.tasks?.today || solAppLogic.localIso(now);
       const overdue = Boolean(t.due_date && t.due_date < todayIso);
       const when = overdue ? `Overdue · ${solAppLogic.relativeDay(t.due_date, todayIso)}` : t.focused ? "Focus" : t.due_date ? solAppLogic.relativeDay(t.due_date, todayIso) : "";
-      const meta = [overdue ? solAppLogic.relativeDay(t.due_date, todayIso) : when, t.priority >= 3 ? "high priority" : "", t.project_title && t.project_title !== "Inbox" ? t.project_title : "", t.repeats ? "repeats" : ""].map(esc);
+      const meta = [
+        overdue ? solAppLogic.relativeDay(t.due_date, todayIso) : when,
+        t.priority >= 3 ? "high priority" : "",
+        t.project_title && t.project_title !== "Inbox" ? t.project_title : "",
+        t.repeats ? "repeats" : ""
+      ].map(esc);
       const body = `<button class="hero-main" data-act="task-open" data-task="${t.id}" aria-label="${esc(`${t.title}, task${when ? `, ${when}` : ""}. Details`)}">${label("Task", "pink", overdue ? "Overdue" : "")}<span class="hero-tr"><span class="hero-t">${esc(t.title)}</span></span>${detail(meta)}</button>`;
-      return card(body, done(" square", `data-act="task-done" data-task="${t.id}" data-done="0"`, `Complete ${t.title}`, this._busy.has(key), this._isCompleting(key)));
+      return card(
+        body,
+        done(
+          " square",
+          `data-act="task-done" data-task="${t.id}" data-done="0"`,
+          `Complete ${t.title}`,
+          this._busy.has(key),
+          this._isCompleting(key)
+        )
+      );
     }
     return "";
   }
@@ -9416,135 +10382,218 @@ var TodayMethods = class {
     const prev = day ? (this._grades?.days || []).find((g) => g.day === solAppLogic.addDays(day, -1)) : null;
     const yday = prev?.letter && solAppLogic.routineLeads(now) && !this._isDesktop() ? prev : null;
     const spokenGrade = `${rest ? "Grade: today isn't graded" : grade ? `Today's grade ${grade.letter}${grade.score != null ? `, ${solAppLogic.gradePoints(grade.score)} points` : ""}` : "No grade yet today"}${prev?.letter && !yday ? `, yesterday ${prev.letter}` : ""}. Show grades`;
-    out.push(["grade", grade && !rest ? {
-      kind: "grade",
-      k: "Today's grade",
-      c: "mint",
-      value: grade.letter,
-      sub: grade.score != null ? `${solAppLogic.gradePoints(grade.score)} points${grade.final ? "" : " so far"}` : "Today",
-      pill: prev?.letter && !yday ? `Yesterday ${prev.letter}` : "",
-      act: { act: "dash", to: "grades" },
-      spoken: spokenGrade,
-      yday
-    } : {
-      k: "Today's grade",
-      icon: "mdi:trophy-outline",
-      c: "mint",
-      value: "–",
-      line: rest ? "Not graded today" : yday ? "" : prev?.letter ? `Yesterday ${prev.letter}` : "No grade yet",
-      act: { act: "dash", to: "grades" },
-      spoken: spokenGrade,
-      yday: rest ? null : yday
-    }]);
+    out.push([
+      "grade",
+      grade && !rest ? {
+        kind: "grade",
+        k: "Today's grade",
+        c: "mint",
+        value: grade.letter,
+        sub: grade.score != null ? `${solAppLogic.gradePoints(grade.score)} points${grade.final ? "" : " so far"}` : "Today",
+        pill: prev?.letter && !yday ? `Yesterday ${prev.letter}` : "",
+        act: { act: "dash", to: "grades" },
+        spoken: spokenGrade,
+        yday
+      } : {
+        k: "Today's grade",
+        icon: "mdi:trophy-outline",
+        c: "mint",
+        value: "–",
+        line: rest ? "Not graded today" : yday ? "" : prev?.letter ? `Yesterday ${prev.letter}` : "No grade yet",
+        act: { act: "dash", to: "grades" },
+        spoken: spokenGrade,
+        yday: rest ? null : yday
+      }
+    ]);
     const open = rest ? [] : solAppLogic.openHabits(d.today);
-    const overdue = open.filter((h) => h.occurrence.status === "missed" || solAppLogic.habitTiming(h.habit, now) === "overdue").length;
+    const overdue = open.filter(
+      (h) => h.occurrence.status === "missed" || solAppLogic.habitTiming(h.habit, now) === "overdue"
+    ).length;
     const plan = { act: "tab", tab: "plan", view: "habits" };
-    out.push(["habits", rest ? { k: "Habits", icon: "mdi:sleep", c: "mint", value: "Rest", line: "Streaks hold", act: plan, spoken: "Habits, rest day, streaks hold. Open Habits" } : habits.total ? {
-      // "5 left", as Plan counts them; the dots show what is done.
-      k: "Habits",
-      icon: "mdi:check-circle-outline",
-      c: "mint",
-      value: open.length ? open.length : "Done",
-      unit: open.length ? "left" : "",
-      valueTone: open.length ? "" : "good",
-      // A dot per habit while they fit on one line; past that a bar.
-      dots: habits.total <= 8 ? habits : null,
-      bars: habits.total > 8 ? [{ p: habits.done / habits.total, c: "mint" }] : null,
-      line: overdue ? `${overdue} overdue` : open.length ? `Next: ${open[0].habit.name}` : `${habits.done} of ${habits.total}`,
-      lineTone: overdue ? "bad" : open.length ? "" : "good",
-      act: plan,
-      spoken: `Habits, ${habits.done} of ${habits.total} done${overdue ? `, ${overdue} overdue` : ""}. Open Habits`
-    } : { k: "Habits", icon: "mdi:check-circle-outline", c: "mint", value: "–", line: "None yet", act: plan, spoken: "Habits, none yet. Open Habits" }]);
+    out.push([
+      "habits",
+      rest ? {
+        k: "Habits",
+        icon: "mdi:sleep",
+        c: "mint",
+        value: "Rest",
+        line: "Streaks hold",
+        act: plan,
+        spoken: "Habits, rest day, streaks hold. Open Habits"
+      } : habits.total ? {
+        // "5 left", as Plan counts them; the dots show what is done.
+        k: "Habits",
+        icon: "mdi:check-circle-outline",
+        c: "mint",
+        value: open.length ? open.length : "Done",
+        unit: open.length ? "left" : "",
+        valueTone: open.length ? "" : "good",
+        // A dot per habit while they fit on one line; past that a bar.
+        dots: habits.total <= 8 ? habits : null,
+        bars: habits.total > 8 ? [{ p: habits.done / habits.total, c: "mint" }] : null,
+        line: overdue ? `${overdue} overdue` : open.length ? `Next: ${open[0].habit.name}` : `${habits.done} of ${habits.total}`,
+        lineTone: overdue ? "bad" : open.length ? "" : "good",
+        act: plan,
+        spoken: `Habits, ${habits.done} of ${habits.total} done${overdue ? `, ${overdue} overdue` : ""}. Open Habits`
+      } : {
+        k: "Habits",
+        icon: "mdi:check-circle-outline",
+        c: "mint",
+        value: "–",
+        line: "None yet",
+        act: plan,
+        spoken: "Habits, none yet. Open Habits"
+      }
+    ]);
     const tg = solAppLogic.taskGlance(d.tasks);
-    out.push(["tasks", tg ? {
-      k: "Tasks",
-      icon: "mdi:checkbox-marked-outline",
-      c: "sun",
-      value: tg.due,
-      unit: "due",
-      tag: tg.overdue ? `${tg.overdue} overdue` : "",
-      line: tg.first || "Nothing due",
-      act: { act: "tab", tab: "plan", view: "tasks" },
-      spoken: `Tasks, ${tg.due} due today${tg.overdue ? `, ${tg.overdue} overdue` : ""}${tg.first ? `. First: ${tg.first}` : ""}. Open Tasks`
-    } : { k: "Tasks", icon: "mdi:checkbox-marked-outline", c: "sun", value: "–", line: "Tasks unavailable", act: { act: "tab", tab: "plan", view: "tasks" }, spoken: `Tasks unavailable. ${solAppLogic.tasksProblem(d.tasks)} Open Tasks` }]);
+    out.push([
+      "tasks",
+      tg ? {
+        k: "Tasks",
+        icon: "mdi:checkbox-marked-outline",
+        c: "sun",
+        value: tg.due,
+        unit: "due",
+        tag: tg.overdue ? `${tg.overdue} overdue` : "",
+        line: tg.first || "Nothing due",
+        act: { act: "tab", tab: "plan", view: "tasks" },
+        spoken: `Tasks, ${tg.due} due today${tg.overdue ? `, ${tg.overdue} overdue` : ""}${tg.first ? `. First: ${tg.first}` : ""}. Open Tasks`
+      } : {
+        k: "Tasks",
+        icon: "mdi:checkbox-marked-outline",
+        c: "sun",
+        value: "–",
+        line: "Tasks unavailable",
+        act: { act: "tab", tab: "plan", view: "tasks" },
+        spoken: `Tasks unavailable. ${solAppLogic.tasksProblem(d.tasks)} Open Tasks`
+      }
+    ]);
     const routines = this._todayRoutines();
     const r = solAppLogic.activeRoutine(routines) || routines[routines.length - 1] || null;
     if (r && heroKey !== `routine:${r.routine_id}`) {
       const done = r.status === "completed" || r.total_steps && r.completed_steps >= r.total_steps;
       const leads = solAppLogic.routineLeads(now);
       const verb = r.status === "in_progress" ? "Continue" : "Start";
-      out.push(["routine", {
-        k: r.name,
-        icon: "mdi:playlist-play",
-        c: "sky",
-        value: done ? "Done" : `${r.completed_steps || 0}`,
-        unit: done ? "" : `of ${r.total_steps || 0}`,
-        valueTone: done ? "good" : "",
-        bars: [{ p: pct(r.completed_steps, r.total_steps), c: "sky" }],
-        go: done ? "" : leads ? verb : "Tick steps",
-        act: done || !leads ? { act: "tab", tab: "plan", view: "routines" } : { act: "player", routine: r.routine_id },
-        spoken: done ? `Routine ${r.name}, done. Show routines` : `Routine ${r.name}, ${r.completed_steps || 0} of ${r.total_steps || 0} steps. ${leads ? verb : "Tick steps"}`
-      }]);
+      out.push([
+        "routine",
+        {
+          k: r.name,
+          icon: "mdi:playlist-play",
+          c: "sky",
+          value: done ? "Done" : `${r.completed_steps || 0}`,
+          unit: done ? "" : `of ${r.total_steps || 0}`,
+          valueTone: done ? "good" : "",
+          bars: [{ p: pct(r.completed_steps, r.total_steps), c: "sky" }],
+          go: done ? "" : leads ? verb : "Tick steps",
+          act: done || !leads ? { act: "tab", tab: "plan", view: "routines" } : { act: "player", routine: r.routine_id },
+          spoken: done ? `Routine ${r.name}, done. Show routines` : `Routine ${r.name}, ${r.completed_steps || 0} of ${r.total_steps || 0} steps. ${leads ? verb : "Tick steps"}`
+        }
+      ]);
     } else out.push(["routine", null]);
     out.push(["gym", this._gymTile(day)]);
     if (this._calendars().length) {
       const cal = { kind: "cal", k: "Calendar", c: "sky", act: { act: "calendar-week" } };
-      if (this._calendarFailed) Object.assign(cal, { title: "Didn't load", line: "Tap for the week", spoken: "Calendar didn't load. Show the week" });
-      else if (!this._events) Object.assign(cal, { title: "Loading", spoken: "Calendar loading. Show the week" });
+      if (this._calendarFailed)
+        Object.assign(cal, {
+          title: "Didn't load",
+          line: "Tap for the week",
+          spoken: "Calendar didn't load. Show the week"
+        });
+      else if (!this._events)
+        Object.assign(cal, { title: "Loading", spoken: "Calendar loading. Show the week" });
       else {
         const nx = solAppLogic.nextEvent(this._events, now);
         const ev = nx?.event;
         const s = ev && solAppLogic.eventStart(ev);
         const clockFull = s && !solAppLogic.isAllDay(ev) ? s.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
         const [clock, ampm] = clockFull ? clockFull.split(" ") : ["", ""];
-        if (!ev) Object.assign(cal, { title: "Free", line: "Nothing this week", spoken: "Calendar, nothing this week. Show the week" });
+        if (!ev)
+          Object.assign(cal, {
+            title: "Free",
+            line: "Nothing this week",
+            spoken: "Calendar, nothing this week. Show the week"
+          });
         else if (nx.today) {
-          Object.assign(cal, nx.now ? { time: "Now", title: ev.summary || "(No title)", line: "Happening now" } : clockFull ? { time: clockFull, title: ev.summary || "(No title)", line: this._inLabel(s, now) } : { time: "All day", title: ev.summary || "(No title)", line: "Today" });
+          Object.assign(
+            cal,
+            nx.now ? { time: "Now", title: ev.summary || "(No title)", line: "Happening now" } : clockFull ? { time: clockFull, title: ev.summary || "(No title)", line: this._inLabel(s, now) } : { time: "All day", title: ev.summary || "(No title)", line: "Today" }
+          );
           cal.spoken = `Calendar, ${nx.now ? "now" : clock ? `next at ${clock} ${ampm || ""}` : "all day today"}: ${ev.summary || "an event"}. Show the week`;
         } else {
           const rel = solAppLogic.relativeDay(solAppLogic.localIso(s), today);
           const short = rel === "Tomorrow" ? "Tomorrow" : s.toLocaleDateString(void 0, { weekday: "short" });
-          Object.assign(cal, { time: `${short}${clockFull ? ` ${clockFull}` : ""}`, title: ev.summary || "(No title)", line: "Nothing more today", spoken: `Calendar, nothing more today. Next: ${ev.summary || "an event"}, ${rel}${clock ? ` at ${clock} ${ampm || ""}` : ""}. Show the week` });
+          Object.assign(cal, {
+            time: `${short}${clockFull ? ` ${clockFull}` : ""}`,
+            title: ev.summary || "(No title)",
+            line: "Nothing more today",
+            spoken: `Calendar, nothing more today. Next: ${ev.summary || "an event"}, ${rel}${clock ? ` at ${clock} ${ampm || ""}` : ""}. Show the week`
+          });
         }
       }
       out.push(["cal", cal]);
     } else out.push(["cal", null]);
     const fiber = food ? this._fiberGlance() : null;
     const of = (v, g, unit = "") => g ? `${v.toLocaleString()} of ${g.toLocaleString()}${unit}` : `${v.toLocaleString()}${unit || " kcal"}`;
-    out.push(["food", food ? {
-      kind: "food",
-      k: "Food",
-      icon: "mdi:food-apple",
-      c: "pink",
-      rows: [
-        { label: "Calories", p: food.calPct, c: food.over ? "tomato" : "sun", text: of(food.cal, food.goal) },
-        ...food.protein != null ? [{ label: "Protein", p: food.proteinPct || 0, c: "sky", text: of(food.protein, food.proteinGoal, " g") }] : [],
-        ...fiber ? [{ label: "Fiber", p: fiber.p, c: "mint", text: of(fiber.value, fiber.goal, " g") }] : []
-      ],
-      act: { act: "dash", to: "food" },
-      spoken: `Food, ${food.cal}${food.goal ? ` of ${food.goal}` : ""} kilocalories${food.protein != null ? `, ${food.protein}${food.proteinGoal ? ` of ${food.proteinGoal}` : ""} grams protein` : ""}${fiber ? `, ${fiber.value}${fiber.goal ? ` of ${fiber.goal}` : ""} grams fiber` : ""}. Show food`
-    } : null]);
+    out.push([
+      "food",
+      food ? {
+        kind: "food",
+        k: "Food",
+        icon: "mdi:food-apple",
+        c: "pink",
+        rows: [
+          {
+            label: "Calories",
+            p: food.calPct,
+            c: food.over ? "tomato" : "sun",
+            text: of(food.cal, food.goal)
+          },
+          ...food.protein != null ? [
+            {
+              label: "Protein",
+              p: food.proteinPct || 0,
+              c: "sky",
+              text: of(food.protein, food.proteinGoal, " g")
+            }
+          ] : [],
+          ...fiber ? [{ label: "Fiber", p: fiber.p, c: "mint", text: of(fiber.value, fiber.goal, " g") }] : []
+        ],
+        act: { act: "dash", to: "food" },
+        spoken: `Food, ${food.cal}${food.goal ? ` of ${food.goal}` : ""} kilocalories${food.protein != null ? `, ${food.protein}${food.proteinGoal ? ` of ${food.proteinGoal}` : ""} grams protein` : ""}${fiber ? `, ${fiber.value}${fiber.goal ? ` of ${fiber.goal}` : ""} grams fiber` : ""}. Show food`
+      } : null
+    ]);
     const target = solAppLogic.tomorrowTarget(now);
     if (evening && wake) {
       const bed = wake.wake_time ? solAppLogic.bedtimeStatus(wake.wake_time, Number(this._config.sleep_hours) || 0, now) : null;
       const bedText = bed && bed.left >= -60 ? `${bed.left <= 0 ? "Bedtime was" : "Bed by"} ${bed.clock.replace(":00 ", " ")}` : wake.source === "override" ? "Changed for that morning" : wake.wake_time ? "Usual time" : "Tap to set one";
       const [clock, ampm] = wake.wake_time ? solAppLogic.formatClock(wake.wake_time).split(" ") : ["", ""];
-      const { habits: openH, tasks: openT, routine: openR } = shutPending ? this._shutdownItems() : { habits: [], tasks: [], routine: null };
-      const loose = [openH.length ? `${openH.length} habit${openH.length === 1 ? "" : "s"}` : "", openT.length ? `${openT.length} task${openT.length === 1 ? "" : "s"}` : "", openR ? "a routine" : ""].filter(Boolean).join(", ");
+      const {
+        habits: openH,
+        tasks: openT,
+        routine: openR
+      } = shutPending ? this._shutdownItems() : { habits: [], tasks: [], routine: null };
+      const loose = [
+        openH.length ? `${openH.length} habit${openH.length === 1 ? "" : "s"}` : "",
+        openT.length ? `${openT.length} task${openT.length === 1 ? "" : "s"}` : "",
+        openR ? "a routine" : ""
+      ].filter(Boolean).join(", ");
       const left = openH.length + openT.length + (openR ? 1 : 0);
       const morning = target === today ? "Alarm" : "Tomorrow";
       const alarmText = wake.wake_time ? `Alarm ${clock} ${ampm || ""}`.trim() : "No alarm";
-      out.push(["slot", {
-        k: shutPending ? "Shut down the day" : morning,
-        icon: shutPending ? "mdi:weather-night" : wake.wake_time ? "mdi:alarm" : "mdi:alarm-off",
-        c: shutPending ? "grape" : "sun",
-        value: shutPending ? left : wake.wake_time ? clock : "No alarm",
-        unit: shutPending ? "left" : ampm || "",
-        valueTone: shutPending && !left ? "good" : "",
-        line: shutPending ? [alarmText, bed && bed.left >= -60 ? bedText : ""].filter(Boolean) : bedText,
-        act: shutPending ? { act: "shutdown" } : { act: "wake-sheet", date: target },
-        spoken: `${shutPending ? "Shut down the day. " : ""}${morning === "Alarm" ? "This morning's" : "Tomorrow's"} alarm ${wake.wake_time ? `${clock} ${ampm}` : "is off"}${bed && bed.left >= -60 ? `, ${bedText.toLowerCase()}` : ""}${shutPending && loose ? `, ${loose} left` : ""}. ${shutPending ? "Open shut down" : "Change it"}`
-      }]);
+      out.push([
+        "slot",
+        {
+          k: shutPending ? "Shut down the day" : morning,
+          icon: shutPending ? "mdi:weather-night" : wake.wake_time ? "mdi:alarm" : "mdi:alarm-off",
+          c: shutPending ? "grape" : "sun",
+          value: shutPending ? left : wake.wake_time ? clock : "No alarm",
+          unit: shutPending ? "left" : ampm || "",
+          valueTone: shutPending && !left ? "good" : "",
+          line: shutPending ? [alarmText, bed && bed.left >= -60 ? bedText : ""].filter(Boolean) : bedText,
+          act: shutPending ? { act: "shutdown" } : { act: "wake-sheet", date: target },
+          spoken: `${shutPending ? "Shut down the day. " : ""}${morning === "Alarm" ? "This morning's" : "Tomorrow's"} alarm ${wake.wake_time ? `${clock} ${ampm}` : "is off"}${bed && bed.left >= -60 ? `, ${bedText.toLowerCase()}` : ""}${shutPending && loose ? `, ${loose} left` : ""}. ${shutPending ? "Open shut down" : "Change it"}`
+        }
+      ]);
     } else {
       const school = evening ? [] : solAppLogic.schoolWeek(d.school, now);
       if (school.length) {
@@ -9553,32 +10602,38 @@ var TodayMethods = class {
         const rel = solAppLogic.relativeDay(solAppLogic.localIso(due), today);
         const dayName = rel === "Today" || rel === "Tomorrow" ? rel : due.toLocaleDateString(void 0, { weekday: "short" });
         const when = `${dayName} ${due.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
-        out.push(["slot", {
-          k: "School, this week",
-          icon: "mdi:school-outline",
-          c: "grape",
-          value: school.length,
-          unit: "due",
-          line: `${a.title} · ${dayName}`,
-          act: { act: "tab", tab: "plan", view: "tasks" },
-          spoken: `School, ${school.length} due this week. Next: ${a.title}, ${when}. Open tasks`
-        }]);
+        out.push([
+          "slot",
+          {
+            k: "School, this week",
+            icon: "mdi:school-outline",
+            c: "grape",
+            value: school.length,
+            unit: "due",
+            line: `${a.title} · ${dayName}`,
+            act: { act: "tab", tab: "plan", view: "tasks" },
+            spoken: `School, ${school.length} due this week. Next: ${a.title}, ${when}. Open tasks`
+          }
+        ]);
       } else out.push(["slot", null]);
     }
     const hg = solAppLogic.homeGlance(this._config, this._hass.states);
     const crit = this._attention().critical.length;
-    out.push(["home", hg ? {
-      k: hg.temp ? hg.temp.name || "Home" : "Home",
-      icon: "mdi:home-outline",
-      c: "sun",
-      value: hg.temp ? `${hg.temp.value}${String(hg.temp.unit || "").startsWith("°") ? hg.temp.unit : "°"}` : `${hg.lightsOn}`,
-      unit: hg.temp ? "" : hg.lightsOn === 1 ? "light on" : "lights on",
-      line: hg.temp && hg.lights ? hg.lightsOn ? `${hg.lightsOn} light${hg.lightsOn === 1 ? "" : "s"} on` : "Lights off" : null,
-      lineTone: hg.lightsOn ? "on" : "",
-      badge: crit,
-      act: { act: "tab", tab: "home" },
-      spoken: `Home${hg.temp ? `, ${hg.temp.name} ${hg.temp.value} degrees` : ""}${hg.lights ? `, ${hg.lightsOn} light${hg.lightsOn === 1 ? "" : "s"} on` : ""}${crit ? `, ${crit} problem${crit === 1 ? "" : "s"}` : ""}. Open Home`
-    } : null]);
+    out.push([
+      "home",
+      hg ? {
+        k: hg.temp ? hg.temp.name || "Home" : "Home",
+        icon: "mdi:home-outline",
+        c: "sun",
+        value: hg.temp ? `${hg.temp.value}${String(hg.temp.unit || "").startsWith("°") ? hg.temp.unit : "°"}` : `${hg.lightsOn}`,
+        unit: hg.temp ? "" : hg.lightsOn === 1 ? "light on" : "lights on",
+        line: hg.temp && hg.lights ? hg.lightsOn ? `${hg.lightsOn} light${hg.lightsOn === 1 ? "" : "s"} on` : "Lights off" : null,
+        lineTone: hg.lightsOn ? "on" : "",
+        badge: crit,
+        act: { act: "tab", tab: "home" },
+        spoken: `Home${hg.temp ? `, ${hg.temp.name} ${hg.temp.value} degrees` : ""}${hg.lights ? `, ${hg.lightsOn} light${hg.lightsOn === 1 ? "" : "s"} on` : ""}${crit ? `, ${crit} problem${crit === 1 ? "" : "s"}` : ""}. Open Home`
+      } : null
+    ]);
     return out;
   }
   // Gym, from the dashboard's `gym` (hidden when the backend doesn't send it): the workout
@@ -9665,7 +10720,13 @@ var TodayMethods = class {
       reopened = this._gymReopenedAt?.(active.id) || null;
     } catch (_) {
     }
-    const times = [active.last_set_at, same(this._data?.gym?.active)?.last_set_at, same(this._gymS?.data?.active)?.last_set_at, rest?.workout === active.id ? rest.lastSetAt : null, reopened].map((x) => typeof x === "number" ? x : Date.parse(x || "")).filter(Number.isFinite);
+    const times = [
+      active.last_set_at,
+      same(this._data?.gym?.active)?.last_set_at,
+      same(this._gymS?.data?.active)?.last_set_at,
+      rest?.workout === active.id ? rest.lastSetAt : null,
+      reopened
+    ].map((x) => typeof x === "number" ? x : Date.parse(x || "")).filter(Number.isFinite);
     if (!times.length) return null;
     return Math.max(0, Math.floor((Date.now() - Math.max(...times)) / 6e4));
   }
@@ -9743,9 +10804,26 @@ var TodayMethods = class {
     const voice = this._inboxNeedsYou();
     const pill = (attrs, c, text, spoken) => `<button class="npill" ${attrs} aria-label="${esc(spoken)}"><span class="np-in c-${c}">${esc(text)}</span></button>`;
     if (shutdown) pills.push(pill(`data-act="shutdown"`, "sun", "Shut down the day", "Shut down the day"));
-    if (foods) pills.push(pill(`data-act="review-go" data-to="food"`, "pink", `${foods} food${foods === 1 ? "" : "s"} to check`, `${foods} food${foods === 1 ? "" : "s"} to check`));
-    if (voice) pills.push(pill(`data-act="review-go" data-to="voice"`, "grape", `${voice} voice note${voice === 1 ? "" : "s"}`, `${voice} voice note${voice === 1 ? "" : "s"} to review`));
-    if (this._weekResetWeek(now)) pills.push(pill(`data-act="dash" data-to="week-reset"`, "sky", "Plan the week", "Plan the week"));
+    if (foods)
+      pills.push(
+        pill(
+          `data-act="review-go" data-to="food"`,
+          "pink",
+          `${foods} food${foods === 1 ? "" : "s"} to check`,
+          `${foods} food${foods === 1 ? "" : "s"} to check`
+        )
+      );
+    if (voice)
+      pills.push(
+        pill(
+          `data-act="review-go" data-to="voice"`,
+          "grape",
+          `${voice} voice note${voice === 1 ? "" : "s"}`,
+          `${voice} voice note${voice === 1 ? "" : "s"} to review`
+        )
+      );
+    if (this._weekResetWeek(now))
+      pills.push(pill(`data-act="dash" data-to="week-reset"`, "sky", "Plan the week", "Plan the week"));
     if (this._weekResetWeek(now)) pills.push(this._wrPill());
     if (!pills.length) return "";
     return `<div class="needs" role="group" aria-label="Waiting on you">${pills.join("")}</div>`;
@@ -9807,7 +10885,8 @@ var TodayMethods = class {
       if (w.on_stop) await this._service("script", "turn_on", { entity_id: w.on_stop });
       const routine = (this._data?.routines || []).find((r) => r.name === w.dismiss_routine);
       this._showToast("Good morning");
-      if (routine && routine.status !== "completed") this._openPlayer(routine.routine_id, { skipName: w.dismiss_step });
+      if (routine && routine.status !== "completed")
+        this._openPlayer(routine.routine_id, { skipName: w.dismiss_step });
       this._speakBriefing(routine);
       this._service("sol_habits", "mark_routine_step", { routine: w.dismiss_routine, step: w.dismiss_step }).then(() => this._load({ grades: true })).catch(() => {
       });
@@ -9824,12 +10903,16 @@ var TodayMethods = class {
     const outsideConf = (this._config.climate || []).find((c) => /outside/i.test(c.name || ""));
     const t = outsideConf && this._hass.states[outsideConf.temperature];
     const todayIso = solAppLogic.localIso();
-    const ev = (this._events || []).find((e) => solAppLogic.eventOnDay(e, todayIso) && !solAppLogic.isAllDay(e) && solAppLogic.eventStart(e) > /* @__PURE__ */ new Date());
+    const ev = (this._events || []).find(
+      (e) => solAppLogic.eventOnDay(e, todayIso) && !solAppLogic.isAllDay(e) && solAppLogic.eventStart(e) > /* @__PURE__ */ new Date()
+    );
     const evText = ev ? `${ev.summary || "an event"} at ${solAppLogic.eventStart(ev).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : null;
     const open = routine && routine.status !== "completed" && this._player?.routineId === routine.routine_id ? this._playerStep(routine) : null;
     const text = solAppLogic.morningBriefing({
       outside: t ? this._fmtState(t).replace("°F", " degrees").replace("°C", " degrees") : null,
-      habits: (d.today || []).filter((x) => x.occurrence && !["completed", "minimum_completed", "skipped"].includes(x.occurrence.status)).length,
+      habits: (d.today || []).filter(
+        (x) => x.occurrence && !["completed", "minimum_completed", "skipped"].includes(x.occurrence.status)
+      ).length,
       event: evText,
       focus: (d.tasks?.focus || []).filter((f) => !f.done).map((f) => f.title),
       firstStep: open?.name || null
@@ -9895,7 +10978,9 @@ var TodayMethods = class {
     const weak = solAppLogic.weakestHabit(wk?.habits || []);
     const seen = /* @__PURE__ */ new Set();
     const wake = [this._data?.wake?.next, ...this._data?.wake?.upcoming || []].filter((w) => w && !seen.has(w.wake_date) && seen.add(w.wake_date)).slice(0, 7);
-    const wakeLine = wake.length ? wake.map((w) => `${(/* @__PURE__ */ new Date(`${w.wake_date}T12:00:00`)).toLocaleDateString(void 0, { weekday: "short" })} ${w.wake_time ? solAppLogic.formatClock(w.wake_time).replace(":00", "") : "off"}`).join(" · ") : "No wake schedule yet";
+    const wakeLine = wake.length ? wake.map(
+      (w) => `${(/* @__PURE__ */ new Date(`${w.wake_date}T12:00:00`)).toLocaleDateString(void 0, { weekday: "short" })} ${w.wake_time ? solAppLogic.formatClock(w.wake_time).replace(":00", "") : "off"}`
+    ).join(" · ") : "No wake schedule yet";
     const focus = (this._data?.tasks?.focus || []).filter((f) => !f.done).length;
     const weekReady = day === 0 && wk && wk.is_current_week !== false;
     const rows = [
@@ -9911,7 +10996,9 @@ var TodayMethods = class {
   // (_shutdownFrozen); each row then shows its live state, done in place once closed.
   _shutdownItems() {
     const d = this._data;
-    const habits = (d?.today || []).filter((x) => x.occurrence && !["completed", "minimum_completed", "skipped", "canceled"].includes(x.occurrence.status));
+    const habits = (d?.today || []).filter(
+      (x) => x.occurrence && !["completed", "minimum_completed", "skipped", "canceled"].includes(x.occurrence.status)
+    );
     const tasks = solAppLogic.tasksProblem(d?.tasks) ? [] : solAppLogic.dueTasks(d.tasks).filter((t) => !t.done);
     const r = solAppLogic.activeRoutine(this._todayRoutines());
     const routine = r && r.status !== "completed" ? r : null;
@@ -9933,7 +11020,8 @@ var TodayMethods = class {
     const tasksIn = () => Boolean(this._data) && !solAppLogic.tasksProblem(this._data.tasks);
     if (s?.kind === "shutdown" && s.frozen) {
       const f2 = s.frozen;
-      if (!f2.tasks && tasksIn() && (!f2.day || f2.day === (this._data.habit_day?.current_day || ""))) f2.tasks = taskList(this._shutdownItems().tasks);
+      if (!f2.tasks && tasksIn() && (!f2.day || f2.day === (this._data.habit_day?.current_day || "")))
+        f2.tasks = taskList(this._shutdownItems().tasks);
       return f2;
     }
     const day = this._data?.habit_day?.current_day || "";
@@ -9944,7 +11032,12 @@ var TodayMethods = class {
       habits: habits.map((x) => x.occurrence.id),
       names: Object.fromEntries(habits.map((x) => [x.occurrence.id, x.habit?.name || ""])),
       tasks: tasksIn() ? taskList(tasks) : null,
-      routine: routine ? { id: routine.routine_id, name: routine.name, steps: open.map((x) => x.step_id), stepNames: Object.fromEntries(open.map((x) => [x.step_id, x.name])) } : null
+      routine: routine ? {
+        id: routine.routine_id,
+        name: routine.name,
+        steps: open.map((x) => x.step_id),
+        stepNames: Object.fromEntries(open.map((x) => [x.step_id, x.name]))
+      } : null
     };
     if (s?.kind === "shutdown" && this._data) s.frozen = f;
     return f;
@@ -9961,7 +11054,8 @@ var TodayMethods = class {
     const liveDay = d?.habit_day?.current_day || "";
     const past = Boolean(f.day && liveDay && f.day !== liveDay);
     const seen = f.seen ||= {};
-    if (past) html += `<p class="sub sd-past">Sol started a new day at 4 AM. This is ${esc(solAppLogic.relativeDay(f.day, liveDay).toLowerCase())}'s list; its habits can still be changed on Plan → Habits.</p>`;
+    if (past)
+      html += `<p class="sub sd-past">Sol started a new day at 4 AM. This is ${esc(solAppLogic.relativeDay(f.day, liveDay).toLowerCase())}'s list; its habits can still be changed on Plan → Habits.</p>`;
     let routineRows = "";
     const routine = f.routine && !past ? this._todayRoutines().find((x) => x.routine_id === f.routine.id) : null;
     if (f.routine && past) {
@@ -9984,7 +11078,8 @@ var TodayMethods = class {
     const habitRows = f.habits.map((occ) => {
       if (past) {
         const name = f.names?.[occ] || "";
-        if (seen[`habit:${occ}`]) return `<div class="row stack done"><div class="main"><div class="title">${esc(name)}</div></div>${closed(seen[`habit:${occ}`], name)}</div>`;
+        if (seen[`habit:${occ}`])
+          return `<div class="row stack done"><div class="main"><div class="title">${esc(name)}</div></div>${closed(seen[`habit:${occ}`], name)}</div>`;
         return `<div class="row stack sd-gone"><div class="main"><div class="title">${esc(name)}</div><div class="sub">Still open when the day ended</div></div></div>`;
       }
       const x = (d?.today || []).find((y) => y.occurrence?.id === occ);
@@ -10006,16 +11101,19 @@ var TodayMethods = class {
     const taskRows = (f.tasks || []).map(({ id, title, due }) => {
       const t = taskProblem ? null : this._findTask(id);
       if (!t) {
-        if (ticked[id]) return `<div class="row stack done"><div class="main"><div class="title">${esc(title)}</div></div>${closed(ticked[id], title)}</div>`;
+        if (ticked[id])
+          return `<div class="row stack done"><div class="main"><div class="title">${esc(title)}</div></div>${closed(ticked[id], title)}</div>`;
         return taskProblem ? "" : `<div class="row stack sd-gone"><div class="main"><div class="title">${esc(title)}</div><div class="sub">No longer listed</div></div></div>`;
       }
       const moved = !t.done && t.due_date && (t.due_date > (d?.tasks?.today || solAppLogic.localIso(now)) || Boolean(due && t.due_date > due));
-      if (t.done || moved) return `<div class="row stack done"><div class="main"><div class="title">${esc(t.title)}</div></div>${closed(t.done ? "Done" : "Tomorrow", t.title)}</div>`;
+      if (t.done || moved)
+        return `<div class="row stack done"><div class="main"><div class="title">${esc(t.title)}</div></div>${closed(t.done ? "Done" : "Tomorrow", t.title)}</div>`;
       return `<div class="row stack"><div class="main"><div class="title">${esc(t.title)}</div></div><div class="rowbtns"><button class="btn small" data-act="task-done" data-stay="1" data-task="${t.id}" data-done="0" aria-label="${esc(`Done: ${t.title}`)}">Done</button>${t.repeats ? "" : `<button class="btn small" data-act="task-move" data-stay="1" data-task="${t.id}" data-to="tomorrow" data-from="${esc(t.due_date || "")}" aria-label="${esc(`Move ${t.title} to tomorrow`)}">Tomorrow</button>`}</div></div>`;
     }).join("");
     html += `<div class="eyebrow" style="margin:14px 0 6px">2 · Tasks due</div>`;
     if (taskRows) html += `<div class="card list sd-tasks">${taskRows}</div>`;
-    if (taskProblem || !taskRows) html += `<p class="sub sd-tasknote">${esc(taskProblem || (f.tasks ? "Nothing left for today." : "Tasks are offline"))}</p>`;
+    if (taskProblem || !taskRows)
+      html += `<p class="sub sd-tasknote">${esc(taskProblem || (f.tasks ? "Nothing left for today." : "Tasks are offline"))}</p>`;
     const habits = openHabits;
     const tasks = openTasks;
     const away = this._tvOn();
@@ -10024,7 +11122,9 @@ var TodayMethods = class {
     html += away ? "" : !wake ? `<p class="sub">Tomorrow's alarm isn't available right now.</p>` : `<div class="card list">${wake.wake_time ? `<button class="row" data-act="shutdown-wake" data-date="${esc(tomorrow)}"><ha-icon icon="mdi:alarm" style="color:var(--sol-accent-ink)"></ha-icon><div class="main"><div class="title">Alarm ${esc(solAppLogic.formatClock(wake.wake_time))}</div><div class="sub">${esc(this._bedtimeLine(wake.wake_time, now))}Tap to change</div></div></button>` : `<button class="row" data-act="shutdown-wake" data-date="${esc(tomorrow)}"><ha-icon icon="mdi:alarm-off"></ha-icon><div class="main"><div class="title">No alarm set</div><div class="sub">Tap to set one</div></div></button>`}</div>`;
     const wind = (away ? [] : this._config.wind_down || []).filter((w) => this._hass.states[w.entity]);
     if (wind.length) {
-      html += `<div class="eyebrow" style="margin:14px 0 6px">4 · Wind down</div><div class="chips" style="margin:0;padding:0">${wind.map((w) => `<button class="chip ${this._busy.has(`entity:${w.entity}`) ? "pending" : ""}" data-act="press" data-entity="${esc(w.entity)}"><ha-icon icon="${esc(w.icon || "mdi:play")}"></ha-icon>${esc(w.name)}</button>`).join("")}</div>`;
+      html += `<div class="eyebrow" style="margin:14px 0 6px">4 · Wind down</div><div class="chips" style="margin:0;padding:0">${wind.map(
+        (w) => `<button class="chip ${this._busy.has(`entity:${w.entity}`) ? "pending" : ""}" data-act="press" data-entity="${esc(w.entity)}"><ha-icon icon="${esc(w.icon || "mdi:play")}"></ha-icon>${esc(w.name)}</button>`
+      ).join("")}</div>`;
     }
     html += `<div class="actions" style="margin-top:16px"><button class="btn primary" data-act="shutdown-done">${habits.length || tasks.length ? "Done for tonight" : "Day is shut down"}</button></div>`;
     return html;
@@ -10039,7 +11139,10 @@ var TodayMethods = class {
   }
   // Shut down the day: a full page with the four parts and "Done for tonight" at the bottom.
   _openShutdown() {
-    return this._openSheet({ kind: "shutdown", page: { back: this._backLabel(), title: "Shut down the day" } });
+    return this._openSheet({
+      kind: "shutdown",
+      page: { back: this._backLabel(), title: "Shut down the day" }
+    });
   }
   // Tomorrow's alarm from the shutdown page: the alarm sheet over the page (its X, Cancel or a
   // drag down come back to the page where it was).
@@ -10051,7 +11154,11 @@ var TodayMethods = class {
   }
   // "Wed, Dec 9": a grade page's title and the word on Back from its deep work day.
   _gradeShortDay(day) {
-    return day ? (/* @__PURE__ */ new Date(`${day}T12:00:00`)).toLocaleDateString(void 0, { weekday: "short", month: "short", day: "numeric" }) : "Grade";
+    return day ? (/* @__PURE__ */ new Date(`${day}T12:00:00`)).toLocaleDateString(void 0, {
+      weekday: "short",
+      month: "short",
+      day: "numeric"
+    }) : "Grade";
   }
   // A day's grade (Today's "Yesterday B+", Progress → Grades): a sheet for a plain day; a page
   // "‹ <where from> · Wed, Dec 9" when the day has deep work sessions (its breakdown scrolls and
@@ -10136,21 +11243,38 @@ var RowsMethods = class {
       const clock = esc(solAppLogic.formatClock(h.preferred_time));
       const timing = !closed && opts.timing ? solAppLogic.habitTiming(h) : null;
       const word = timing === "overdue" || timing === "now" ? timing : null;
-      if (word) sub.push(`<span class="when ${word}${opts.min ? " cue-whole" : ""}">${clock} · ${word}</span>`);
+      if (word)
+        sub.push(`<span class="when ${word}${opts.min ? " cue-whole" : ""}">${clock} · ${word}</span>`);
       else sub.push(clock);
-      if (word && opts.min) sub.push(`<span class="cue-clock">${clock}</span>`, `<span class="when ${word} cue-split">${word}</span>`);
+      if (word && opts.min)
+        sub.push(
+          `<span class="cue-clock">${clock}</span>`,
+          `<span class="when ${word} cue-split">${word}</span>`
+        );
     }
-    if (h.target_value && h.habit_type !== "boolean") sub.push(esc(`${num(h.target_value)} ${h.target_unit || ""}`.trim()));
+    if (h.target_value && h.habit_type !== "boolean")
+      sub.push(esc(`${num(h.target_value)} ${h.target_unit || ""}`.trim()));
     if (status === "minimum_completed") sub.push("minimum");
     if (status === "skipped") sub.push("skipped");
     if (status === "missed") sub.push("missed, still counts");
     const streak = this._streakFor(item);
-    if (!closed && !streak && o?.status !== "missed" && this._missedOnce(item)) sub.push(`<span class="when">missed last time · today gets it going again</span>`);
-    else if (streak != null && !closed && streak >= 3 && ((/* @__PURE__ */ new Date()).getHours() >= 18 || (/* @__PURE__ */ new Date()).getHours() < 4)) sub.push(`<span class="when now">keep your ${streak}-day streak</span>`);
-    else if (streak != null && streak >= 2) sub.push(`<span class="streak"><ha-icon icon="mdi:fire" aria-hidden="true"></ha-icon>${streak}<span class="sr"> day streak</span></span>`);
-    if (!closed && item.recovery_suggested && h.allow_minimum_consistency && h.minimum_value != null) sub.push(`<span class="when now">start small today</span>`);
+    if (!closed && !streak && o?.status !== "missed" && this._missedOnce(item))
+      sub.push(`<span class="when">missed last time · today gets it going again</span>`);
+    else if (streak != null && !closed && streak >= 3 && ((/* @__PURE__ */ new Date()).getHours() >= 18 || (/* @__PURE__ */ new Date()).getHours() < 4))
+      sub.push(`<span class="when now">keep your ${streak}-day streak</span>`);
+    else if (streak != null && streak >= 2)
+      sub.push(
+        `<span class="streak"><ha-icon icon="mdi:fire" aria-hidden="true"></ha-icon>${streak}<span class="sr"> day streak</span></span>`
+      );
+    if (!closed && item.recovery_suggested && h.allow_minimum_consistency && h.minimum_value != null)
+      sub.push(`<span class="when now">start small today</span>`);
     if (opts.showCategory && h.category) sub.push(esc(h.category));
-    const stateText = { completed: "completed", minimum_completed: "minimum done", skipped: "skipped", canceled: "canceled" }[status];
+    const stateText = {
+      completed: "completed",
+      minimum_completed: "minimum done",
+      skipped: "skipped",
+      canceled: "canceled"
+    }[status];
     const checkBtn = closed ? `<span class="check ${checkClass}" aria-hidden="true">${icon}</span>` : `<button class="hit" data-act="habit-done" data-habit="${esc(h.id)}" data-occ="${esc(o.id)}" aria-label="Complete ${esc(h.name)}">${completing ? CHECK_DRAWN : `<span class="check">${icon}</span>`}</button>`;
     const keep = closed && opts.minH ? ` style="min-height:${opts.minH}px"` : "";
     const row = `<div class="row ${closed ? "done" : ""} ${busy ? "busy" : ""} ${completing ? "completing" : ""}"${keep} ${busy ? 'aria-busy="true"' : ""}>
@@ -10164,7 +11288,8 @@ var RowsMethods = class {
     const sws = this._swipeState(key, completing, opts.leaving);
     const attrs = `data-swr="habit-done" data-swl="habit-menu" data-hold="habit-menu" data-habit="${esc(h.id)}" data-occ="${esc(o.id)}"`;
     const bg = swipeBg("Options", "mdi:dots-horizontal");
-    if (sws) return `<div class="swipe ${sws.cls}" data-dir="right" style="--p:1;${sws.style}" data-flip="${esc(key)}" ${closed ? "" : attrs}>${bg}${row}</div>`;
+    if (sws)
+      return `<div class="swipe ${sws.cls}" data-dir="right" style="--p:1;${sws.style}" data-flip="${esc(key)}" ${closed ? "" : attrs}>${bg}${row}</div>`;
     if (closed) return row.replace('<div class="row ', `<div data-flip="${esc(key)}" class="row `);
     return `<div class="swipe" ${attrs} data-flip="${esc(key)}">${bg}${row}</div>`;
   }
@@ -10192,33 +11317,53 @@ var RowsMethods = class {
     const held = pend.get(stepId);
     if (!sameDay) {
       if (this._busy.has(key)) return false;
-      return this._routine(routineId, action, { step_id: stepId, ...completion ? { completion } : {} }, { busyKey: key, day, patch: null, early: true, retry: () => this._routineStepTap(routineId, stepId, action, completion, day) });
+      return this._routine(
+        routineId,
+        action,
+        { step_id: stepId, ...completion ? { completion } : {} },
+        {
+          busyKey: key,
+          day,
+          patch: null,
+          early: true,
+          retry: () => this._routineStepTap(routineId, stepId, action, completion, day)
+        }
+      );
     }
     if (!step || held && !held.acceptedAt || this._busy.has(key)) return false;
     const done = action === "done";
-    const before = { done: Boolean(step.done), completion: step.completion || null, skipped: Boolean(step.skipped) };
+    const before = {
+      done: Boolean(step.done),
+      completion: step.completion || null,
+      skipped: Boolean(step.skipped)
+    };
     const entry = { routineId, day, done, completion: done ? completion || "full" : null, acceptedAt: 0 };
     pend.set(stepId, entry);
     this._applyPatch((s) => solAppLogic.patchRoutineStep(s, routineId, stepId, done, completion));
-    return this._routine(routineId, action, { step_id: stepId, ...completion ? { completion } : {} }, {
-      busyKey: key,
-      day,
-      patch: null,
-      early: true,
-      onResult: () => {
-        entry.acceptedAt = Date.now();
-      },
-      onFail: () => {
-        if (pend.get(stepId) === entry) pend.delete(stepId);
-        const data = this._habitSource();
-        if (data?.habit_day?.day !== day) return;
-        solAppLogic.patchRoutineStep(data, routineId, stepId, before.done, before.completion);
-        const back = data.routines?.find((x) => x.routine_id === routineId)?.steps?.find((x) => x.step_id === stepId);
-        if (back && before.skipped && !before.done) back.skipped = true;
-        this._markPatched();
-      },
-      retry: () => this._routineStepTap(routineId, stepId, action, completion, day)
-    });
+    return this._routine(
+      routineId,
+      action,
+      { step_id: stepId, ...completion ? { completion } : {} },
+      {
+        busyKey: key,
+        day,
+        patch: null,
+        early: true,
+        onResult: () => {
+          entry.acceptedAt = Date.now();
+        },
+        onFail: () => {
+          if (pend.get(stepId) === entry) pend.delete(stepId);
+          const data = this._habitSource();
+          if (data?.habit_day?.day !== day) return;
+          solAppLogic.patchRoutineStep(data, routineId, stepId, before.done, before.completion);
+          const back = data.routines?.find((x) => x.routine_id === routineId)?.steps?.find((x) => x.step_id === stepId);
+          if (back && before.skipped && !before.done) back.skipped = true;
+          this._markPatched();
+        },
+        retry: () => this._routineStepTap(routineId, stepId, action, completion, day)
+      }
+    );
   }
   // The routine as Plan draws it: Sol's copy plus the step taps still on their way.
   // An accepted tap is dropped once a read of its own day that left after the acceptance has
@@ -10232,7 +11377,9 @@ var RowsMethods = class {
     const past = this._viewDay && this._pastData ? this._pastData.habit_day?.day || null : null;
     const sentFor = (day2) => day2 && day2 === today ? this._dashSentAt : day2 && day2 === past ? this._pastSentAt : 0;
     const liveDays = [today, past].filter(Boolean);
-    for (const [id, e] of pend) if (e.acceptedAt && !solAppLogic.routinePendingLive(e, sentFor(e.day), now, liveDays.length ? liveDays : null)) pend.delete(id);
+    for (const [id, e] of pend)
+      if (e.acceptedAt && !solAppLogic.routinePendingLive(e, sentFor(e.day), now, liveDays.length ? liveDays : null))
+        pend.delete(id);
     const day = this._habitSource()?.habit_day?.day || null;
     return solAppLogic.routinePendingView(r, pend, { day, sentAt: sentFor(day), now });
   }
@@ -10259,14 +11406,21 @@ var RowsMethods = class {
         </button>${s.minimum_name && s.done && keep(s.step_id) ? `<span class="short" aria-hidden="true" style="visibility:hidden">Short</span>` : ""}${s.minimum_name && !s.done ? `<button class="short" data-act="routine-short" data-routine="${esc(r.routine_id)}" data-step="${esc(s.step_id)}" aria-label="Did the short version of ${esc(s.name)}: ${esc(s.minimum_name)}">Short</button>` : ""}</div>`
     ).join("");
     let footer;
-    if (r.status === "pending") footer = `<div class="pad rfoot"><button class="btn rstart" data-act="player" ${busy ? "disabled" : ""} data-routine="${esc(r.routine_id)}"><ha-icon icon="mdi:play" aria-hidden="true"></ha-icon>Start ${esc(r.name)}</button></div>`;
+    if (r.status === "pending")
+      footer = `<div class="pad rfoot"><button class="btn rstart" data-act="player" ${busy ? "disabled" : ""} data-routine="${esc(r.routine_id)}"><ha-icon icon="mdi:play" aria-hidden="true"></ha-icon>Start ${esc(r.name)}</button></div>`;
     else if (r.status === "in_progress" && (r.completed_steps || 0) + (r.skipped_steps || 0) < r.total_steps)
       footer = `<div class="pad rfoot"><button class="btn primary" data-act="player" data-routine="${esc(r.routine_id)}" aria-label="Continue ${esc(r.name)} step by step">Continue<ha-icon icon="mdi:arrow-right" aria-hidden="true"></ha-icon></button><button class="btn" data-act="routine-finish" data-routine="${esc(r.routine_id)}" ${busy ? "disabled" : ""}>Mark the rest done</button></div>`;
     else footer = `<div class="pad rfoot" aria-hidden="true"></div>`;
     const footKeep = keep(`foot:${r.routine_id}`);
     if (footKeep) footer = footer.replace('<div class="pad rfoot"', `<div class="pad rfoot"${footKeep}`);
     else if (footer.endsWith('aria-hidden="true"></div>')) footer = "";
-    const [statusText, colour] = { pending: ["Not started", "sun"], in_progress: ["In progress", "sky"], completed: ["Done", "mint"], partial: ["Partly done", "sun"], missed: ["Missed", "tomato"] }[r.status] || ["", ""];
+    const [statusText, colour] = {
+      pending: ["Not started", "sun"],
+      in_progress: ["In progress", "sky"],
+      completed: ["Done", "mint"],
+      partial: ["Partly done", "sun"],
+      missed: ["Missed", "tomato"]
+    }[r.status] || ["", ""];
     return `<div class="card routine" ${busy ? 'aria-busy="true"' : ""}>
       <div class="rhead"${keep(`head:${r.routine_id}`)}><span class="rname">${name}</span>${statusText ? `<span class="rchip c-${colour}">${statusText}</span>` : ""}<span class="rcount">${r.completed_steps || 0} of ${r.total_steps || 0} steps</span></div>
       <div class="progress candy c-sky" aria-hidden="true"><i style="width:${p * 100}%"></i></div>
@@ -10278,9 +11432,12 @@ var RowsMethods = class {
     const sub = [];
     if (t.due_date) {
       const label = solAppLogic.relativeDay(t.due_date, today);
-      sub.push(t.due_date < today && !t.done ? `<span class="late" style="color:var(--sol-bad)">${esc(label)} · overdue</span>` : esc(label));
+      sub.push(
+        t.due_date < today && !t.done ? `<span class="late" style="color:var(--sol-bad)">${esc(label)} · overdue</span>` : esc(label)
+      );
     }
-    if (t.priority >= 3 && !t.done) sub.push(`<span class="prio" style="color:var(--sol-bad)">high priority</span>`);
+    if (t.priority >= 3 && !t.done)
+      sub.push(`<span class="prio" style="color:var(--sol-bad)">high priority</span>`);
     if (t.project_title && t.project_title !== "Inbox") sub.push(esc(t.project_title));
     if (t.repeats) sub.push("repeats");
     const keep = t.done && opts.minH ? ` style="min-height:${opts.minH}px"` : "";
@@ -10292,8 +11449,12 @@ var RowsMethods = class {
     const key = `task:${t.id}`;
     const sws = this._swipeState(key, completing, opts.leaving);
     const attrs = `data-swr="task-done" data-swl="task-focus" data-hold="task-open" data-task="${t.id}" data-done="0" data-focused="${t.focused ? 1 : 0}"`;
-    const bg = swipeBg(t.focused ? "Unfocus" : "Focus", t.focused ? "mdi:star-off-outline" : "mdi:star-outline");
-    if (sws) return `<div class="swipe ${sws.cls}" data-dir="right" style="--p:1;${sws.style}" data-flip="${key}" ${t.done ? "" : attrs}>${bg}${row}</div>`;
+    const bg = swipeBg(
+      t.focused ? "Unfocus" : "Focus",
+      t.focused ? "mdi:star-off-outline" : "mdi:star-outline"
+    );
+    if (sws)
+      return `<div class="swipe ${sws.cls}" data-dir="right" style="--p:1;${sws.style}" data-flip="${key}" ${t.done ? "" : attrs}>${bg}${row}</div>`;
     if (t.done) return row.replace('<div class="row ', `<div data-flip="${key}" class="row `);
     return `<div class="swipe" ${attrs} data-flip="${key}">${bg}${row}</div>`;
   }
@@ -10334,7 +11495,8 @@ var HabitsMethods = class {
     const base = this._viewDay || current;
     const target = solAppLogic.addDays(base, dir);
     if (target > current) return;
-    if (solAppLogic.addDays(current, -14) > target) return this._showToast("You can fix up to two weeks back.");
+    if (solAppLogic.addDays(current, -14) > target)
+      return this._showToast("You can fix up to two weeks back.");
     this._viewDay = target === current ? null : target;
     this._pastData = null;
     this._pastError = null;
@@ -10378,7 +11540,12 @@ var HabitsMethods = class {
       let many = null;
       if (!this._noHistoryMany && missing.length > 1) {
         try {
-          many = (await this._send({ type: "sol_habits/habit_history", habit_ids: missing, limit: 120, until: day }))?.histories || null;
+          many = (await this._send({
+            type: "sol_habits/habit_history",
+            habit_ids: missing,
+            limit: 120,
+            until: day
+          }))?.histories || null;
           if (!many) this._noHistoryMany = true;
         } catch (error) {
           if (solAppLogic.refusedKeys(error)) this._noHistoryMany = true;
@@ -10391,7 +11558,10 @@ var HabitsMethods = class {
           failed = true;
           continue;
         }
-        const st = solAppLogic.streaks((hist.occurrences || []).filter((o) => o.local_date < day), day);
+        const st = solAppLogic.streaks(
+          (hist.occurrences || []).filter((o) => o.local_date < day),
+          day
+        );
         map[id] = st.current;
         missed[id] = st.missedOnce;
       }
@@ -10416,7 +11586,12 @@ var HabitsMethods = class {
   async _history(habitId, day) {
     if (!this._noHistoryUntil) {
       try {
-        return await this._send({ type: "sol_habits/habit_history", habit_id: habitId, limit: 120, until: day });
+        return await this._send({
+          type: "sol_habits/habit_history",
+          habit_id: habitId,
+          limit: 120,
+          until: day
+        });
       } catch (error) {
         if (!/extra keys|until/i.test(this._errorMessage(error))) throw error;
         this._noHistoryUntil = true;
@@ -10428,7 +11603,9 @@ var HabitsMethods = class {
   // True when this habit was missed last time after being done the time before (never miss twice).
   _missedOnce(item) {
     const s = this._streaks;
-    return Boolean(s && !this._viewDay && s.day === this._data?.habit_day?.current_day && s.missed?.[item.habit.id]);
+    return Boolean(
+      s && !this._viewDay && s.day === this._data?.habit_day?.current_day && s.missed?.[item.habit.id]
+    );
   }
   _streakFor(item) {
     const s = this._streaks;
@@ -10443,7 +11620,11 @@ var HabitsMethods = class {
       return { weekday, wake_time: off || !value ? null : value };
     });
     const sheet = this._sheet;
-    return this._run("wake-week", { type: "sol_habits/wake_schedule", days }, "Usual wake times saved", { needsFresh: false, grades: false, failText: "Couldn't save the wake times." }).then((ok) => {
+    return this._run("wake-week", { type: "sol_habits/wake_schedule", days }, "Usual wake times saved", {
+      needsFresh: false,
+      grades: false,
+      failText: "Couldn't save the wake times."
+    }).then((ok) => {
       if (ok && this._sheet === sheet) this._closeSheet();
       return ok;
     });
@@ -10451,12 +11632,24 @@ var HabitsMethods = class {
   // Usual wake times: a page "‹ Wake · Usual wake times · Save", Save in the
   // header (disabled until a time or an Off changes, _planFormSync).
   _openWakeWeek() {
-    this._openSheet({ kind: "wake-week", page: { back: this._planBackLabel(), title: "Usual wake times", action: { label: "Save", submit: "wake-week-form", disabled: true } } });
+    this._openSheet({
+      kind: "wake-week",
+      page: {
+        back: this._planBackLabel(),
+        title: "Usual wake times",
+        action: { label: "Save", submit: "wake-week-form", disabled: true }
+      }
+    });
   }
   _renderWakeWeekSheet() {
     const s = this._sheet;
     const paged = this._pageHasHead(s);
-    if (paged) s.page.action = { label: "Save", submit: "wake-week-form", disabled: this._busy.has("wake-week") || !this._planFormDirty() };
+    if (paged)
+      s.page.action = {
+        label: "Save",
+        submit: "wake-week-form",
+        disabled: this._busy.has("wake-week") || !this._planFormDirty()
+      };
     const names = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
     const days = this._data?.wake_schedule?.days || [];
     const rows = names.map((name, i) => {
@@ -10481,7 +11674,9 @@ var HabitsMethods = class {
     const s = this._sheet;
     const a = s?.page?.action;
     if (!a || !["routine-edit", "habit-edit", "wake-week"].includes(s.kind)) return;
-    const busy = s.kind === "wake-week" ? this._busy.has("wake-week") : this._busy.has(s.kind === "habit-edit" ? `habit-edit:${s.habitId || "new"}` : `routine-edit:${this._routineDraft?.id || "new"}`);
+    const busy = s.kind === "wake-week" ? this._busy.has("wake-week") : this._busy.has(
+      s.kind === "habit-edit" ? `habit-edit:${s.habitId || "new"}` : `routine-edit:${this._routineDraft?.id || "new"}`
+    );
     a.disabled = busy || !this._planFormDirty({ capture: true });
     const btn = this.shadowRoot?.querySelector("#sheet .pg-act");
     if (btn && btn.disabled !== a.disabled) btn.disabled = a.disabled;
@@ -10504,14 +11699,28 @@ var HabitsMethods = class {
     }
     const under = this._pageUnder();
     const from = under ? under.page.title || this._planBackLabel() : this._planBackLabel();
-    const sheet = { kind, view, habitId, stack: "habits", trail: [], seq: 0, from, page: { back: from, title: "" }, ...under ? { prev: under } : {} };
+    const sheet = {
+      kind,
+      view,
+      habitId,
+      stack: "habits",
+      trail: [],
+      seq: 0,
+      from,
+      page: { back: from, title: "" },
+      ...under ? { prev: under } : {}
+    };
     this._openSheet(sheet);
     return sheet;
   }
   _habitPageBack(s) {
     const p = s.trail.pop();
     if (!p) return;
-    Object.assign(s, { view: p.view, habitId: p.habitId, kind: { list: "library", edit: "habit-edit", history: "history" }[p.view] });
+    Object.assign(s, {
+      view: p.view,
+      habitId: p.habitId,
+      kind: { list: "library", edit: "habit-edit", history: "history" }[p.view]
+    });
     s.seq += 1;
   }
   // The header of a view of the habits page; false when the shell draws no header (a plain sheet).
@@ -10519,7 +11728,14 @@ var HabitsMethods = class {
     if (!s?.page || !this._pageHasHead(s)) return false;
     const prev = s.trail?.[s.trail.length - 1];
     const label = (p) => p.view === "list" ? "Your habits" : p.view === "edit" ? p.habitId ? "Edit habit" : "New habit" : this._habitLibrary().find((x) => x.id === p.habitId)?.name || "History";
-    Object.assign(s.page, { title, sub, action, view: `${s.view || s.kind}:${s.habitId || ""}`, back: prev ? label(prev) : s.from || s.page.back, onBack: prev ? () => this._habitPageBack(s) : s.prev?.page ? () => this._openSheet(s.prev) : null });
+    Object.assign(s.page, {
+      title,
+      sub,
+      action,
+      view: `${s.view || s.kind}:${s.habitId || ""}`,
+      back: prev ? label(prev) : s.from || s.page.back,
+      onBack: prev ? () => this._habitPageBack(s) : s.prev?.page ? () => this._openSheet(s.prev) : null
+    });
     return true;
   }
   // "Delete X?" said yes: the page under the question goes back to its list (the confirm's Yes
@@ -10555,7 +11771,10 @@ var HabitsMethods = class {
     };
     const active = all.filter((h) => h.active);
     const paused = all.filter((h) => !h.active);
-    const paged = this._habitPageHead(this._sheet, { title: "Your habits", action: { label: "New", icon: "mdi:plus", act: "habit-edit", aria: "New habit" } });
+    const paged = this._habitPageHead(this._sheet, {
+      title: "Your habits",
+      action: { label: "New", icon: "mdi:plus", act: "habit-edit", aria: "New habit" }
+    });
     return `${paged ? "" : `<h3 id="sheet-title">Your habits</h3>`}<p>${active.length} active${paused.length ? `, ${paused.length} paused` : ""}.</p>
       ${paged ? "" : `<div class="actions" style="margin:0 0 12px"><button class="btn primary" data-act="habit-edit">New habit</button></div>`}
       ${active.length ? `<div class="card list">${active.map(row).join("")}</div>` : ""}
@@ -10569,12 +11788,27 @@ var HabitsMethods = class {
   _renderHabitForm(habitId) {
     const h = habitId ? this._habitLibrary().find((x) => x.id === habitId) : null;
     const s = this._sheet;
-    if (habitId && !h) return this._habitPageHead(s, { title: "Habit not found" }) ? `<p>It may have been deleted.</p>` : `<h3 id="sheet-title">Habit not found</h3><div class="actions"><button class="btn" data-act="close">Close</button></div>`;
+    if (habitId && !h)
+      return this._habitPageHead(s, { title: "Habit not found" }) ? `<p>It may have been deleted.</p>` : `<h3 id="sheet-title">Habit not found</h3><div class="actions"><button class="btn" data-act="close">Close</button></div>`;
     const busy = this._busy.has(`habit-edit:${h?.id || "new"}`);
-    const paged = this._habitPageHead(s, { title: h ? "Edit habit" : "New habit", sub: h ? h.name : "", action: { label: h ? "Save" : "Add", submit: "habit-form", disabled: busy || !this._planFormDirty() } });
+    const paged = this._habitPageHead(s, {
+      title: h ? "Edit habit" : "New habit",
+      sub: h ? h.name : "",
+      action: { label: h ? "Save" : "Add", submit: "habit-form", disabled: busy || !this._planFormDirty() }
+    });
     const sched = this._currentSchedule(h);
-    const cats = [...new Set(this._habitLibrary().map((x) => x.category).filter(Boolean))];
-    const types = [["boolean", "Yes or no"], ["duration", "Time spent"], ["quantity", "Amount"], ["numeric", "Number"], ["reduction", "Cut down"]];
+    const cats = [
+      ...new Set(
+        this._habitLibrary().map((x) => x.category).filter(Boolean)
+      )
+    ];
+    const types = [
+      ["boolean", "Yes or no"],
+      ["duration", "Time spent"],
+      ["quantity", "Amount"],
+      ["numeric", "Number"],
+      ["reduction", "Cut down"]
+    ];
     const v = (x) => x == null ? "" : esc(num(x) ?? x);
     const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
     return `${paged ? "" : `<h3 id="sheet-title">${h ? "Edit habit" : "New habit"}</h3>`}
@@ -10605,10 +11839,13 @@ var HabitsMethods = class {
     const targetUnit = val("h-target-unit") || null;
     const min = numOrNull("h-min");
     const minUnit = val("h-min-unit") || null;
-    if (target == null !== (targetUnit == null)) return { error: "Fill in both the goal amount and its unit, or neither." };
-    if (min == null !== (minUnit == null)) return { error: "Fill in both the minimum amount and its unit, or neither." };
+    if (target == null !== (targetUnit == null))
+      return { error: "Fill in both the goal amount and its unit, or neither." };
+    if (min == null !== (minUnit == null))
+      return { error: "Fill in both the minimum amount and its unit, or neither." };
     if (min != null && target == null) return { error: "A minimum needs a goal too." };
-    if ([target, min].some((x) => x != null && (!Number.isFinite(x) || x < 0))) return { error: "Amounts must be zero or more." };
+    if ([target, min].some((x) => x != null && (!Number.isFinite(x) || x < 0)))
+      return { error: "Amounts must be zero or more." };
     const type = val("h-sched");
     const days = [0, 1, 2, 3, 4, 5, 6].filter((i) => form.querySelector(`[name="h-day-${i}"]`)?.checked);
     if (type === "weekly" && !days.length) return { error: "Pick at least one day." };
@@ -10625,7 +11862,10 @@ var HabitsMethods = class {
         minimum_unit: minUnit,
         allow_minimum_consistency: Boolean(form.querySelector('[name="h-allowmin"]')?.checked),
         preferred_time: time ? `${time}:00` : null,
-        schedule: { schedule_type: type === "weekly" ? "weekly" : "daily", days_of_week: type === "weekly" ? days : [] }
+        schedule: {
+          schedule_type: type === "weekly" ? "weekly" : "daily",
+          days_of_week: type === "weekly" ? days : []
+        }
       }
     };
   }
@@ -10643,11 +11883,24 @@ var HabitsMethods = class {
     const tz = this._timeZone();
     let ok;
     if (!id) {
-      ok = await this._run("habit-edit:new", { type: "sol_habits/create", habit: { ...next, timezone: tz, active: true } }, "Habit added", { wait: true, failText: "Couldn't add the habit." });
+      ok = await this._run(
+        "habit-edit:new",
+        { type: "sol_habits/create", habit: { ...next, timezone: tz, active: true } },
+        "Habit added",
+        { wait: true, failText: "Couldn't add the habit." }
+      );
     } else {
       const h = this._habitLibrary().find((x) => x.id === id) || {};
       const changes = {};
-      for (const k of ["name", "description", "category", "habit_type", "target_unit", "minimum_unit", "allow_minimum_consistency"]) {
+      for (const k of [
+        "name",
+        "description",
+        "category",
+        "habit_type",
+        "target_unit",
+        "minimum_unit",
+        "allow_minimum_consistency"
+      ]) {
         if ((h[k] ?? null) !== (next[k] ?? null)) changes[k] = next[k];
       }
       for (const k of ["target_value", "minimum_value"]) {
@@ -10655,9 +11908,19 @@ var HabitsMethods = class {
       }
       const sched = this._currentSchedule(h);
       const schedChanged = sched.type !== next.schedule.schedule_type || JSON.stringify([...sched.days].sort()) !== JSON.stringify(next.schedule.days_of_week) || (h.preferred_time || null) !== next.preferred_time;
-      if (schedChanged) Object.assign(changes, { preferred_time: next.preferred_time, timezone: h.timezone || tz, schedule: next.schedule });
+      if (schedChanged)
+        Object.assign(changes, {
+          preferred_time: next.preferred_time,
+          timezone: h.timezone || tz,
+          schedule: next.schedule
+        });
       if (!Object.keys(changes).length) return this._habitFormBack(sheet, seq);
-      ok = await this._run(`habit-edit:${id}`, { type: "sol_habits/update", habit_id: id, changes }, "Habit saved", { wait: true, failText: "Couldn't save the habit." });
+      ok = await this._run(
+        `habit-edit:${id}`,
+        { type: "sol_habits/update", habit_id: id, changes },
+        "Habit saved",
+        { wait: true, failText: "Couldn't save the habit." }
+      );
     }
     if (ok) this._habitFormBack(sheet, seq);
   }
@@ -10666,9 +11929,11 @@ var HabitsMethods = class {
     this._openHabitPage("history", { habitId });
     try {
       const result = await this._send({ type: "sol_habits/habit_history", habit_id: habitId, limit: 120 });
-      if (this._historySheet?.habitId === habitId) this._historySheet = { habitId, occurrences: result?.occurrences || [] };
+      if (this._historySheet?.habitId === habitId)
+        this._historySheet = { habitId, occurrences: result?.occurrences || [] };
     } catch (error) {
-      if (this._historySheet?.habitId === habitId) this._historySheet = { habitId, error: this._errorMessage(error) };
+      if (this._historySheet?.habitId === habitId)
+        this._historySheet = { habitId, error: this._errorMessage(error) };
     }
     this._queueRender(true);
   }
@@ -10678,8 +11943,10 @@ var HabitsMethods = class {
     const hist = this._historySheet?.habitId === habitId ? this._historySheet : null;
     const paged = this._habitPageHead(this._sheet, { title });
     let body = paged ? "" : `<h3 id="sheet-title">${esc(title)}</h3>`;
-    if (!hist || hist.loading) return body + `<div class="card empty hist-wait" role="status">Loading history…</div>`;
-    if (hist.error) return body + `<div class="card empty">${esc(hist.error)} <button class="link-inline" data-act="history" data-habit="${esc(habitId)}">Try again</button></div>${paged ? "" : `<div class="actions"><button class="btn" data-act="close">Close</button></div>`}`;
+    if (!hist || hist.loading)
+      return body + `<div class="card empty hist-wait" role="status">Loading history…</div>`;
+    if (hist.error)
+      return body + `<div class="card empty">${esc(hist.error)} <button class="link-inline" data-act="history" data-habit="${esc(habitId)}">Try again</button></div>${paged ? "" : `<div class="actions"><button class="btn" data-act="close">Close</button></div>`}`;
     const today = this._data?.habit_day?.current_day || solAppLogic.localIso();
     const { current, best } = solAppLogic.streaks(hist.occurrences, today);
     const byDay = /* @__PURE__ */ new Map();
@@ -10693,8 +11960,17 @@ var HabitsMethods = class {
       d.setDate(start.getDate() + i);
       const iso = solAppLogic.localIso(d);
       const s = iso > today ? "future" : byDay.get(iso) || "none";
-      const tone = { completed: "good", minimum_completed: "min", skipped: "skip", missed: "bad", pending: "open", in_progress: "open" }[s] || s;
-      cells.push(`<i class="hd ${tone} ${iso === today ? "today" : ""}" title="${esc(iso)}: ${esc(s.replace("_", " "))}"></i>`);
+      const tone = {
+        completed: "good",
+        minimum_completed: "min",
+        skipped: "skip",
+        missed: "bad",
+        pending: "open",
+        in_progress: "open"
+      }[s] || s;
+      cells.push(
+        `<i class="hd ${tone} ${iso === today ? "today" : ""}" title="${esc(iso)}: ${esc(s.replace("_", " "))}"></i>`
+      );
     }
     const counts = { done: 0, minimum: 0, missed: 0, skipped: 0 };
     for (const s of byDay.values()) {
@@ -10730,7 +12006,16 @@ var HabitsMethods = class {
       this._queueRender(true);
       return s;
     }
-    const sheet = { kind, view, stack: "routines", trail: [], seq: 0, ownDraft: true, from: this._planBackLabel(), page: { back: this._planBackLabel(), title: "" } };
+    const sheet = {
+      kind,
+      view,
+      stack: "routines",
+      trail: [],
+      seq: 0,
+      ownDraft: true,
+      from: this._planBackLabel(),
+      page: { back: this._planBackLabel(), title: "" }
+    };
     this._openSheet(sheet);
     return sheet;
   }
@@ -10743,7 +12028,15 @@ var HabitsMethods = class {
   _routinePageHead(s, { title, sub = "", action = null, dirty = null }) {
     if (!s?.page || !this._pageHasHead(s)) return false;
     const prev = s.trail?.[s.trail.length - 1];
-    Object.assign(s.page, { title, sub, action, dirty, view: s.view, back: prev ? "Your routines" : s.from || s.page.back, onBack: prev ? () => this._routinePageBack(s) : null });
+    Object.assign(s.page, {
+      title,
+      sub,
+      action,
+      dirty,
+      view: s.view,
+      back: prev ? "Your routines" : s.from || s.page.back,
+      onBack: prev ? () => this._routinePageBack(s) : null
+    });
     return true;
   }
   // The editor's draft differs from the routine it started from (a new one: anything typed).
@@ -10755,8 +12048,13 @@ var HabitsMethods = class {
     if (capture) this._captureRoutineDraft();
     const o = d.original;
     const t = (x) => String(x || "").trim();
-    const steps = (list) => JSON.stringify((list || []).map((x) => [x.id || null, t(x.name), t(x.minimum_name)]).filter((x) => x[0] || x[1] || x[2]));
-    if (!o) return Boolean(t(d.name) || t(d.description) || d.days.length || d.steps.some((x) => t(x.name) || t(x.minimum_name)));
+    const steps = (list) => JSON.stringify(
+      (list || []).map((x) => [x.id || null, t(x.name), t(x.minimum_name)]).filter((x) => x[0] || x[1] || x[2])
+    );
+    if (!o)
+      return Boolean(
+        t(d.name) || t(d.description) || d.days.length || d.steps.some((x) => t(x.name) || t(x.minimum_name))
+      );
     return d.name !== (o.name || "") || t(d.description) !== t(o.description) || JSON.stringify(d.days) !== JSON.stringify(o.days_of_week || []) || steps(d.steps) !== steps(o.steps);
   }
   async _loadRoutines() {
@@ -10770,10 +12068,14 @@ var HabitsMethods = class {
   }
   _renderRoutinesSheet() {
     const r = this._routineList || {};
-    const paged = this._routinePageHead(this._sheet, { title: "Your routines", action: { label: "New", icon: "mdi:plus", act: "routine-edit", aria: "New routine" } });
+    const paged = this._routinePageHead(this._sheet, {
+      title: "Your routines",
+      action: { label: "New", icon: "mdi:plus", act: "routine-edit", aria: "New routine" }
+    });
     const body = paged ? "" : `<h3 id="sheet-title">Your routines</h3>`;
     if (r.loading) return body + `<div class="card empty" role="status">Loading routines…</div>`;
-    if (r.error) return body + `<div class="card empty">${esc(r.error)} <button class="link-inline" data-act="routines">Try again</button></div>${paged ? "" : `<div class="actions"><button class="btn" data-act="close">Close</button></div>`}`;
+    if (r.error)
+      return body + `<div class="card empty">${esc(r.error)} <button class="link-inline" data-act="routines">Try again</button></div>${paged ? "" : `<div class="actions"><button class="btn" data-act="close">Close</button></div>`}`;
     const days = (list) => list?.length ? list.length === 7 ? "Every day" : list.map((d) => ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][d]).join(", ") : "Every day";
     const row = (x) => `<div class="row ${this._busy.has(`routine-edit:${x.id}`) ? "busy" : ""}"><div class="main"><div class="title">${esc(x.name)}</div><div class="sub">${x.steps.length} step${x.steps.length === 1 ? "" : "s"} · ${esc(days(x.days_of_week))}</div></div>
       <button class="minibtn" data-act="routine-pause" data-routine="${esc(x.id)}">${x.active ? "Pause" : "Resume"}</button><button class="minibtn" data-act="routine-edit" data-routine="${esc(x.id)}">Edit</button></div>`;
@@ -10903,7 +12205,22 @@ var HabitsMethods = class {
       const from = rows.indexOf(row);
       const down = rects[from + 1] ? rects[from + 1].top - rects[from].top : r0.height;
       const up = rects[from - 1] ? rects[from].bottom - rects[from - 1].bottom : r0.height;
-      st = { list, rows, sheet, lo: box.top - r0.top, hi: box.bottom - r0.bottom, from, to: from, y0: event.clientY, y: event.clientY, scroll0: sheet.scrollTop, down, up, rects: rects.map((r) => ({ top: r.top, bottom: r.bottom })), frame: 0 };
+      st = {
+        list,
+        rows,
+        sheet,
+        lo: box.top - r0.top,
+        hi: box.bottom - r0.bottom,
+        from,
+        to: from,
+        y0: event.clientY,
+        y: event.clientY,
+        scroll0: sheet.scrollTop,
+        down,
+        up,
+        rects: rects.map((r) => ({ top: r.top, bottom: r.bottom })),
+        frame: 0
+      };
       try {
         grip.setPointerCapture?.(event.pointerId);
       } catch (_) {
@@ -10929,15 +12246,26 @@ var HabitsMethods = class {
     if (op === "add") steps.push({ name: "", minimum_name: "" });
     if (op === "remove" && steps.length > 1) steps.splice(index, 1);
     if (op === "up" && index > 0) [steps[index - 1], steps[index]] = [steps[index], steps[index - 1]];
-    if (op === "down" && index < steps.length - 1) [steps[index + 1], steps[index]] = [steps[index], steps[index + 1]];
+    if (op === "down" && index < steps.length - 1)
+      [steps[index + 1], steps[index]] = [steps[index], steps[index + 1]];
     this._queueRender(true);
   }
   _renderRoutineForm() {
     const d = this._routineDraft;
     const s = this._sheet;
-    if (!d) return this._routinePageHead(s, { title: "Routine" }) ? `<p>Nothing to edit.</p>` : `<h3 id="sheet-title">Routine</h3><div class="actions"><button class="btn" data-act="close">Close</button></div>`;
+    if (!d)
+      return this._routinePageHead(s, { title: "Routine" }) ? `<p>Nothing to edit.</p>` : `<h3 id="sheet-title">Routine</h3><div class="actions"><button class="btn" data-act="close">Close</button></div>`;
     const busy = this._busy.has(`routine-edit:${d.id || "new"}`);
-    const paged = this._routinePageHead(s, { title: d.id ? "Edit routine" : "New routine", sub: d.original?.name || "", action: { label: d.id ? "Save" : "Add", submit: "routine-form", disabled: busy || !this._routineDirty() }, dirty: () => this._routineDirty({ capture: true }) });
+    const paged = this._routinePageHead(s, {
+      title: d.id ? "Edit routine" : "New routine",
+      sub: d.original?.name || "",
+      action: {
+        label: d.id ? "Save" : "Add",
+        submit: "routine-form",
+        disabled: busy || !this._routineDirty()
+      },
+      dirty: () => this._routineDirty({ capture: true })
+    });
     const names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
     for (const s2 of d.steps) s2.key ||= `k${this._stepKeys = (this._stepKeys || 0) + 1}`;
     const grip = d.steps.length > 1 ? `<button type="button" class="iconbtn drag" data-nodrag aria-hidden="true" tabindex="-1"><ha-icon icon="mdi:drag-horizontal-variant"></ha-icon></button>` : "";
@@ -10965,23 +12293,56 @@ var HabitsMethods = class {
     const seq = sheet?.seq;
     const name = d.name.trim();
     if (!name) return this._showToast("Give the routine a name.");
-    const steps = d.steps.map((s) => ({ ...s.id ? { id: s.id } : {}, name: s.name.trim(), minimum_name: s.minimum_name.trim() || null })).filter((s) => s.name);
+    const steps = d.steps.map((s) => ({
+      ...s.id ? { id: s.id } : {},
+      name: s.name.trim(),
+      minimum_name: s.minimum_name.trim() || null
+    })).filter((s) => s.name);
     if (!steps.length) return this._showToast("Add at least one step.");
     const key = `routine-edit:${d.id || "new"}`;
     let ok;
     if (!d.id) {
-      ok = await this._run(key, { type: "sol_habits/routine_create", routine: { name, description: d.description.trim() || null, days_of_week: d.days, timezone: this._timeZone(), steps } }, "Routine added", { grades: false, failText: "Couldn't add the routine." });
+      ok = await this._run(
+        key,
+        {
+          type: "sol_habits/routine_create",
+          routine: {
+            name,
+            description: d.description.trim() || null,
+            days_of_week: d.days,
+            timezone: this._timeZone(),
+            steps
+          }
+        },
+        "Routine added",
+        { grades: false, failText: "Couldn't add the routine." }
+      );
     } else {
       const o = d.original || {};
       const changes = {};
       if (name !== o.name) changes.name = name;
-      if ((d.description.trim() || null) !== (o.description || null)) changes.description = d.description.trim() || null;
+      if ((d.description.trim() || null) !== (o.description || null))
+        changes.description = d.description.trim() || null;
       if (JSON.stringify(d.days) !== JSON.stringify(o.days_of_week || [])) changes.days_of_week = d.days;
-      const before = JSON.stringify((o.steps || []).map((s) => ({ id: s.id, name: s.name, minimum_name: s.minimum_name || null })));
+      const before = JSON.stringify(
+        (o.steps || []).map((s) => ({ id: s.id, name: s.name, minimum_name: s.minimum_name || null }))
+      );
       const stepsChanged = before !== JSON.stringify(steps.map((s) => ({ id: s.id, name: s.name, minimum_name: s.minimum_name })));
       ok = true;
-      if (Object.keys(changes).length) ok = await this._run(key, { type: "sol_habits/routine_update", routine_id: d.id, changes }, stepsChanged ? null : "Routine saved", { grades: false, failText: "Couldn't save the routine." });
-      if (ok && stepsChanged) ok = await this._run(key, { type: "sol_habits/routine_steps", routine_id: d.id, steps }, "Routine saved", { grades: false, failText: "Couldn't save the steps." });
+      if (Object.keys(changes).length)
+        ok = await this._run(
+          key,
+          { type: "sol_habits/routine_update", routine_id: d.id, changes },
+          stepsChanged ? null : "Routine saved",
+          { grades: false, failText: "Couldn't save the routine." }
+        );
+      if (ok && stepsChanged)
+        ok = await this._run(
+          key,
+          { type: "sol_habits/routine_steps", routine_id: d.id, steps },
+          "Routine saved",
+          { grades: false, failText: "Couldn't save the steps." }
+        );
     }
     if (ok) {
       if (this._routineDraft === d) this._routineDraft = null;
@@ -11033,7 +12394,12 @@ var HabitsMethods = class {
     const usual = (this._data?.wake_schedule?.days || []).find((x) => x.weekday === weekday)?.wake_time?.slice(0, 5) || null;
     if (e?.source === "override" && usual && usual === value) {
       this._finishSheet();
-      return this._run(`wake:${date}`, { type: "sol_habits/wake_override", wake_date: date, clear: true }, "Back to your usual time", { needsFresh: false, grades: false, failText: "Couldn't change the alarm." });
+      return this._run(
+        `wake:${date}`,
+        { type: "sol_habits/wake_override", wake_date: date, clear: true },
+        "Back to your usual time",
+        { needsFresh: false, grades: false, failText: "Couldn't change the alarm." }
+      );
     }
     return this._setWake(date, value);
   }
@@ -11064,7 +12430,11 @@ var HabitsMethods = class {
   // Fixing a past day: a pill under the title on Routines and Habits (both show that day).
   _planPastPill() {
     if (!this._viewDay) return "";
-    const label = (/* @__PURE__ */ new Date(`${this._viewDay}T12:00:00`)).toLocaleDateString(void 0, { weekday: "short", month: "short", day: "numeric" });
+    const label = (/* @__PURE__ */ new Date(`${this._viewDay}T12:00:00`)).toLocaleDateString(void 0, {
+      weekday: "short",
+      month: "short",
+      day: "numeric"
+    });
     return `${this._sec("plan-past")}<div class="planpast" role="status"><ha-icon icon="mdi:history" aria-hidden="true"></ha-icon><span>Fixing <b>${esc(label)}</b></span><button class="link-inline" data-act="day-today">Back to today</button></div>`;
   }
   // The header: the page's name ("Plan" on the dashboard) with the small mascot beside it, the
@@ -11099,7 +12469,11 @@ var HabitsMethods = class {
   _planPartToggle(part2) {
     this._openParts ||= /* @__PURE__ */ new Set();
     const set = () => this._openParts.has(part2) ? this._openParts.delete(part2) : this._openParts.add(part2);
-    this._planResize(`plan-part-${String(part2).toLowerCase()}`, set, `[data-act="part-toggle"][data-part="${CSS.escape(part2)}"]`);
+    this._planResize(
+      `plan-part-${String(part2).toLowerCase()}`,
+      set,
+      `[data-act="part-toggle"][data-part="${CSS.escape(part2)}"]`
+    );
   }
   // ---- Folding with motion ----
   // State always changes first, so a refresh that lands mid-animation simply draws the new state;
@@ -11120,7 +12494,10 @@ var HabitsMethods = class {
     if (!now || before == null || this._planStill()) return;
     const after = now.getBoundingClientRect().height;
     if (Math.abs(after - before) < 1) return;
-    this._planAnimate(now, [{ height: `${before}px` }, { height: `${after}px` }], { duration: after > before ? 260 : 200, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+    this._planAnimate(now, [{ height: `${before}px` }, { height: `${after}px` }], {
+      duration: after > before ? 260 : 200,
+      easing: "cubic-bezier(0.2, 0.8, 0.2, 1)"
+    });
   }
   // Height animations clip their content with a class, removed when they end or are cancelled.
   _planAnimate(el, frames, opts) {
@@ -11148,7 +12525,10 @@ var HabitsMethods = class {
     const to = btn.getAttribute("aria-expanded") === "true" ? 180 : 0;
     const chev = btn.querySelector(".chev");
     if (chev?.animate && from != null && from !== to && !this._planStill()) {
-      chev.animate([{ transform: `rotate(${from}deg)` }, { transform: `rotate(${to}deg)` }], { duration: 220, easing: "ease-out" });
+      chev.animate([{ transform: `rotate(${from}deg)` }, { transform: `rotate(${to}deg)` }], {
+        duration: 220,
+        easing: "ease-out"
+      });
     }
   }
   // A sub-page's header strip in its sticker colour: a slim strip with the count in words ("2 of
@@ -11163,7 +12543,11 @@ var HabitsMethods = class {
   }
   _planRoutines(src, counts, waiting) {
     const c = counts.routines;
-    const html = this._planHead("routines", !waiting && c.total ? `${c.done} of ${c.total} done` : "", this._dayNav());
+    const html = this._planHead(
+      "routines",
+      !waiting && c.total ? `${c.done} of ${c.total} done` : "",
+      this._dayNav()
+    );
     if (waiting) return html + this._sec("plan-routines-body") + this._pastPlaceholder();
     const routines = src?.routines || [];
     if (!routines.length) {
@@ -11178,8 +12562,13 @@ var HabitsMethods = class {
       const foot = el.querySelector(".rfoot");
       if (id && foot) keep.h.set(`foot:${id}`, foot.getBoundingClientRect().height);
       const head = el.querySelector(".rhead");
-      if (id && head) keep.h.set(`head:${id}`, Math.max(keep.h.get(`head:${id}`) || 0, head.getBoundingClientRect().height));
-      for (const s of el.querySelectorAll('.steprow:has(> [data-act="routine-step"][data-done="0"])')) keep.h.set(s.querySelector("[data-step]").dataset.step, s.getBoundingClientRect().height);
+      if (id && head)
+        keep.h.set(
+          `head:${id}`,
+          Math.max(keep.h.get(`head:${id}`) || 0, head.getBoundingClientRect().height)
+        );
+      for (const s of el.querySelectorAll('.steprow:has(> [data-act="routine-step"][data-done="0"])'))
+        keep.h.set(s.querySelector("[data-step]").dataset.step, s.getBoundingClientRect().height);
     }
     return html + routines.map((r, i) => {
       const sec = this._sec(`plan-routine-${i}`);
@@ -11210,7 +12599,9 @@ var HabitsMethods = class {
     const timing = !this._viewDay && !c.rest;
     const order = ["Morning", "Afternoon", "Evening", "Anytime"];
     const late = typeof this._todayLate === "function" ? Boolean(this._todayLate()) : ((h) => h >= 20 || h < 4)((/* @__PURE__ */ new Date()).getHours());
-    const held = new Set((src?.today || []).filter((i) => i.occurrence && this._isCompleting(`habit:${i.occurrence.id}`)).map((i) => i.occurrence.id));
+    const held = new Set(
+      (src?.today || []).filter((i) => i.occurrence && this._isCompleting(`habit:${i.occurrence.id}`)).map((i) => i.occurrence.id)
+    );
     const visit = this._habitVisit(src, groups, { late, held });
     for (const part2 of order.filter((p) => groups.has(p))) {
       const items = visit.sort(solAppLogic.planHabitOrder(groups.get(part2), { late, held }));
@@ -11219,7 +12610,8 @@ var HabitsMethods = class {
       const tally = folded ? `<span class="count">${done} of ${items.length} done</span>` : `<span class="count">${done}/${items.length}</span>`;
       html += `${this._sec(`plan-part-${part2.toLowerCase()}`)}<h3 class="plansub partlabel${folded ? " folded" : ""}"><button class="parthead" data-act="part-toggle" data-part="${part2}" aria-expanded="${!folded}">${folded ? `<span class="check on" aria-hidden="true"><ha-icon icon="mdi:check"></ha-icon></span>` : ""}<span class="pn">${part2}</span>${tally}<ha-icon class="chev" icon="mdi:chevron-down" aria-hidden="true"></ha-icon></button></h3>${folded ? "" : `<div class="card list">${items.map((i) => this._habitRow(i, { timing, min: true, minH: visit.minH(i) })).join("")}</div>`}`;
     }
-    if (!c.rest && c.total && !c.left) html += `${this._sec("plan-habits-done")}${this._doneSticker("All habits done. Nice.")}`;
+    if (!c.rest && c.total && !c.left)
+      html += `${this._sec("plan-habits-done")}${this._doneSticker("All habits done. Nice.")}`;
     return html;
   }
   // Plan → Habits' order for this visit. A visit is what Today's _todayLate freezes: its
@@ -11235,7 +12627,14 @@ var HabitsMethods = class {
     const day = src?.habit_day?.day || this._viewDay || "";
     let v = this._habitOrder;
     if (!v || v.token !== token || v.day !== day) {
-      v = this._habitOrder = { token, day, rank: /* @__PURE__ */ new Map(), folded: /* @__PURE__ */ new Set(), open: /* @__PURE__ */ new Set(), h: /* @__PURE__ */ new Map() };
+      v = this._habitOrder = {
+        token,
+        day,
+        rank: /* @__PURE__ */ new Map(),
+        folded: /* @__PURE__ */ new Set(),
+        open: /* @__PURE__ */ new Set(),
+        h: /* @__PURE__ */ new Map()
+      };
       for (const [part2, list] of groups) {
         const items = solAppLogic.planHabitOrder(list, opts);
         items.forEach((i, n) => v.rank.set(i.occurrence.id, n));
@@ -11243,7 +12642,9 @@ var HabitsMethods = class {
         if (items.every((i) => DONE_STATUSES.has(i.occurrence.status))) v.folded.add(part2);
       }
     }
-    for (const el of this.shadowRoot?.querySelectorAll('#content [data-sec^="plan-part-"] [data-flip^="habit:"]') || []) {
+    for (const el of this.shadowRoot?.querySelectorAll(
+      '#content [data-sec^="plan-part-"] [data-flip^="habit:"]'
+    ) || []) {
       const h = el.querySelector('.hit[data-act="habit-done"]') && !el.querySelector(".row.completing, .row.busy") && el.getBoundingClientRect().height;
       if (h) v.h.set(el.dataset.flip.slice(6), h);
     }
@@ -11281,7 +12682,12 @@ var HabitsMethods = class {
     const rows = {
       habits: () => row('data-act="habit-library"', "mdi:pencil", "Your habits", "Add, edit, pause or delete"),
       routines: () => row('data-act="routines"', "mdi:playlist-edit", "Your routines", "Add, edit, pause or reorder steps"),
-      wake: () => row('data-act="plan-sub" data-plan="wake"', "mdi:alarm", "Wake schedule", "Next mornings, usual times, wake light"),
+      wake: () => row(
+        'data-act="plan-sub" data-plan="wake"',
+        "mdi:alarm",
+        "Wake schedule",
+        "Next mornings, usual times, wake light"
+      ),
       rest: () => this._planRestRow()
     };
     return `${this._sec("plan-manage")}<h2>Manage</h2><div class="card list">${which.map((k) => rows[k]()).join("")}</div>`;
@@ -11293,7 +12699,13 @@ var HabitsMethods = class {
     const rest = this._isRest(day);
     const rel = solAppLogic.relativeDay(day, current);
     const dayName = day === current ? "today" : rel === "Yesterday" ? "yesterday" : rel;
-    return this._planLinkRow(`data-act="${rest ? "rest-off" : "rest-ask"}" data-day="${esc(day)}"`, "mdi:sleep", rest ? `${esc(dayName[0].toUpperCase() + dayName.slice(1))} is a rest day` : `Take ${esc(dayName)} off`, rest ? "Tap to make it a normal day again" : "Habits skipped, streaks kept, no grade", !rest);
+    return this._planLinkRow(
+      `data-act="${rest ? "rest-off" : "rest-ask"}" data-day="${esc(day)}"`,
+      "mdi:sleep",
+      rest ? `${esc(dayName[0].toUpperCase() + dayName.slice(1))} is a rest day` : `Take ${esc(dayName)} off`,
+      rest ? "Tap to make it a normal day again" : "Habits skipped, streaks kept, no grade",
+      !rest
+    );
   }
   _planStill() {
     return Boolean(globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
@@ -11303,7 +12715,8 @@ var HabitsMethods = class {
   // a sheet), so nothing here is two stacked buttons.
   _renderWake() {
     const wake = this._data?.wake;
-    if (!wake) return `<p class="planempty">No wake schedule yet. <button class="link-inline" data-act="wake-week">Set usual wake times</button></p>`;
+    if (!wake)
+      return `<p class="planempty">No wake schedule yet. <button class="link-inline" data-act="wake-week">Set usual wake times</button></p>`;
     const today = solAppLogic.localIso();
     const rows = (wake.upcoming || []).map((w) => {
       const busy = this._busy.has(`wake:${w.wake_date}`);
@@ -11331,7 +12744,11 @@ var HabitsMethods = class {
     const off = 7 - on.length;
     if (!top) return "No alarm on any day";
     const rest = on.length - n;
-    return [`${solAppLogic.formatClock(top)} ${n === 7 ? "every day" : `on ${n} day${n === 1 ? "" : "s"}`}`, rest ? `${rest} other${rest === 1 ? "" : "s"}` : "", off ? `${off} off` : ""].filter(Boolean).join(" · ");
+    return [
+      `${solAppLogic.formatClock(top)} ${n === 7 ? "every day" : `on ${n} day${n === 1 ? "" : "s"}`}`,
+      rest ? `${rest} other${rest === 1 ? "" : "s"}` : "",
+      off ? `${off} off` : ""
+    ].filter(Boolean).join(" · ");
   }
 };
 
@@ -11339,7 +12756,9 @@ var HabitsMethods = class {
 var MAX_AUDIO_BYTES = 28e5;
 var VoiceMethods = class {
   _canRecord() {
-    return Boolean(globalThis.isSecureContext && navigator.mediaDevices?.getUserMedia && globalThis.MediaRecorder);
+    return Boolean(
+      globalThis.isSecureContext && navigator.mediaDevices?.getUserMedia && globalThis.MediaRecorder
+    );
   }
   // The permission prompt can take seconds: a second tap meanwhile does nothing (one stream), and
   // a sheet closed meanwhile gets no hidden recording (the stream is stopped at once).
@@ -11353,7 +12772,9 @@ var VoiceMethods = class {
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (error) {
-      return this._showToast(error?.name === "NotAllowedError" ? "Microphone permission was not granted." : this._errorMessage(error));
+      return this._showToast(
+        error?.name === "NotAllowedError" ? "Microphone permission was not granted." : this._errorMessage(error)
+      );
     } finally {
       this._recStarting = false;
       this._patchChat();
@@ -11366,7 +12787,10 @@ var VoiceMethods = class {
     const mimeType = types.find((t) => MediaRecorder.isTypeSupported?.(t)) || "";
     let recorder;
     try {
-      recorder = new MediaRecorder(stream, mimeType ? { mimeType, audioBitsPerSecond: 64e3 } : { audioBitsPerSecond: 64e3 });
+      recorder = new MediaRecorder(
+        stream,
+        mimeType ? { mimeType, audioBitsPerSecond: 64e3 } : { audioBitsPerSecond: 64e3 }
+      );
     } catch (error) {
       stream.getTracks().forEach((track) => track.stop());
       return this._showToast("This phone couldn't start recording. Try again.");
@@ -11383,10 +12807,13 @@ var VoiceMethods = class {
       }
     };
     recorder.onstop = () => this._finishRecording(rec);
-    rec.limit = setTimeout(() => {
-      rec.hitLimit = true;
-      this._stopRecording();
-    }, 5 * 60 * 1e3);
+    rec.limit = setTimeout(
+      () => {
+        rec.hitLimit = true;
+        this._stopRecording();
+      },
+      5 * 60 * 1e3
+    );
     this._rec = rec;
     try {
       recorder.start(1e3);
@@ -11482,12 +12909,15 @@ var VoiceMethods = class {
       rec.chunks.length = 0;
       this._haptic("light");
       this._announce("Recording discarded. Nothing was sent.");
-      requestAnimationFrame(() => this.shadowRoot?.querySelector(".chat-mic")?.focus({ preventScroll: true }));
+      requestAnimationFrame(
+        () => this.shadowRoot?.querySelector(".chat-mic")?.focus({ preventScroll: true })
+      );
       return this._showToast("Recording discarded.");
     }
     const blob = new Blob(rec.chunks, { type: rec.recorder.mimeType || "audio/webm" });
     if (!blob.size) return this._showToast("The recording was empty. Please try again.");
-    if (blob.size > MAX_AUDIO_BYTES) return this._showToast("That recording is too long to send. Record a shorter note and try again.");
+    if (blob.size > MAX_AUDIO_BYTES)
+      return this._showToast("That recording is too long to send. Record a shorter note and try again.");
     if (rec.hitLimit) this._showToast("Notes stop at 5 minutes. Saving what you said.");
     this._announce("Recording stopped. Sending it to Sol.");
     let base64;
@@ -11511,7 +12941,14 @@ var VoiceMethods = class {
       idempotency_key: this._key("voice", rec.startedAt.getTime())
     };
     this._chatSeq = (this._chatSeq || 0) + 1;
-    const local = { id: `local-${this._chatSeq}`, kind: "voice", at: message.captured_at, day: this._chatToday(), status: "sending", message };
+    const local = {
+      id: `local-${this._chatSeq}`,
+      kind: "voice",
+      at: message.captured_at,
+      day: this._chatToday(),
+      status: "sending",
+      message
+    };
     (this._chatLocal ||= []).push(local);
     this._chatStick = true;
     return this._saveVoice(local);
@@ -11542,7 +12979,8 @@ var VoiceMethods = class {
     } catch (error) {
       local.status = "failed";
       local.error = this._errorMessage(error);
-      if (!this._isChatSheet()) this._showToast("The voice note didn't save.", { label: "Retry", run: () => this._saveVoice(local) });
+      if (!this._isChatSheet())
+        this._showToast("The voice note didn't save.", { label: "Retry", run: () => this._saveVoice(local) });
     } finally {
       this._busy.delete(key);
       this._patchChat();
@@ -11555,7 +12993,9 @@ var VoiceMethods = class {
     return Array.isArray(inbox) ? inbox : inbox?.items || [];
   }
   _inboxNeedsYou() {
-    return this._inboxEntries().filter((e) => e.status === "review_required" || (e.proposals || []).some((p) => p.state === "needs_review" && p.kind !== "meal_item")).length;
+    return this._inboxEntries().filter(
+      (e) => e.status === "review_required" || (e.proposals || []).some((p) => p.state === "needs_review" && p.kind !== "meal_item")
+    ).length;
   }
   _proposalText(p) {
     switch (p.kind) {
@@ -11586,7 +13026,8 @@ var VoiceMethods = class {
   // Food. Its reason is the Food page's own line (logic.js foodReviewLine, "No match yet · needs a
   // label"), so the chat and the page say the same thing about the same item; or "".
   _mealFixLine(p) {
-    if (p?.kind !== "meal_item" || p.match && p.quantity || p.state && p.state !== "needs_review") return "";
+    if (p?.kind !== "meal_item" || p.match && p.quantity || p.state && p.state !== "needs_review")
+      return "";
     return solAppLogic.foodReviewLine(p);
   }
   // A food amount to log (Progress → Food's "How much" field, food_review items): why it can't be
@@ -11600,7 +13041,8 @@ var VoiceMethods = class {
     const amount = `${num(q)}${u ? ` ${unit}` : ""}`;
     if (q > cap) return `${amount} is more than one serving could be. Check the amount.`;
     const g = Number(guess);
-    if (Number.isFinite(g) && g > 0 && q > g * 10) return `${amount} is over ten times Sol's guess (${num(g)}${u ? ` ${unit}` : ""}). Check the amount.`;
+    if (Number.isFinite(g) && g > 0 && q > g * 10)
+      return `${amount} is over ten times Sol's guess (${num(g)}${u ? ` ${unit}` : ""}). Check the amount.`;
     return "";
   }
   _proposalActions(entry, p, index) {
@@ -11609,7 +13051,11 @@ var VoiceMethods = class {
     const btn = (action, label, cls = "") => `<button class="minibtn ${cls}" data-act="proposal" data-entry="${esc(entry.id)}" data-index="${index}" data-action="${action}" aria-label="${esc(`${label}: ${what}`)}">${label}</button>`;
     if (p.state === "applied") return btn("undo", "Undo");
     if (!p.state || p.state === "needs_review") {
-      const apply = actionable ? btn("apply", p.kind === "task" ? "Add task" : p.kind === "task_completion" ? "Check off" : "Apply", "primary") : "";
+      const apply = actionable ? btn(
+        "apply",
+        p.kind === "task" ? "Add task" : p.kind === "task_completion" ? "Check off" : "Apply",
+        "primary"
+      ) : "";
       const fix = this._mealFixLine(p) ? `<button class="minibtn" data-act="review-go" data-to="food" aria-label="${esc(`Fix in Food: ${what}`)}">Fix in Food</button>` : "";
       return apply + fix + btn("dismiss", "Dismiss");
     }
@@ -11684,7 +13130,9 @@ var ChatMethods = class {
   _chatItems() {
     const entries = this._chatEntriesAll();
     const ids = new Set(entries.map((e) => String(e.id)));
-    const match = (l) => entries.find((e) => Math.abs((Date.parse(e.captured_at) || 0) - (Date.parse(l.at) || 1)) < 1e3 && (l.kind === "voice" ? solAppLogic.chatKind(e) === "voice" : (e.transcript || "").trim() === l.text));
+    const match = (l) => entries.find(
+      (e) => Math.abs((Date.parse(e.captured_at) || 0) - (Date.parse(l.at) || 1)) < 1e3 && (l.kind === "voice" ? solAppLogic.chatKind(e) === "voice" : (e.transcript || "").trim() === l.text)
+    );
     this._chatLocal = (this._chatLocal || []).filter((l) => {
       if (l.entry) return !ids.has(String(l.entry.id));
       if (l.status === "sent" || l.status === "sending" || l.restored) {
@@ -11694,7 +13142,17 @@ var ChatMethods = class {
       }
       return true;
     });
-    const locals = this._chatLocal.map((l) => l.entry ? { ...l.entry, habit_day: l.entry.habit_day || l.day, _local: l } : { id: l.id, captured_at: l.at, day: l.day, content_type: l.kind === "voice" ? "audio/webm" : "text/plain", status: "local", proposals: [], _local: l });
+    const locals = this._chatLocal.map(
+      (l) => l.entry ? { ...l.entry, habit_day: l.entry.habit_day || l.day, _local: l } : {
+        id: l.id,
+        captured_at: l.at,
+        day: l.day,
+        content_type: l.kind === "voice" ? "audio/webm" : "text/plain",
+        status: "local",
+        proposals: [],
+        _local: l
+      }
+    );
     return [...entries, ...locals];
   }
   // After each dashboard answer: when the "needs you" count changed while the chat is open, its
@@ -11707,7 +13165,9 @@ var ChatMethods = class {
     this._chatNeedsSeen = n;
     if (was == null || was === n || !this._isChatSheet()) return;
     const day = this._chatDay();
-    this._chatLoadDay(day === this._chatToday() ? null : day, { fresh: true }).then(() => this._queueChatPatch());
+    this._chatLoadDay(day === this._chatToday() ? null : day, { fresh: true }).then(
+      () => this._queueChatPatch()
+    );
   }
   _chatUnknown(error) {
     return error?.code === "unknown_command" || /unknown.command/i.test(`${error?.message || error || ""}`);
@@ -11741,7 +13201,10 @@ var ChatMethods = class {
         this._chatCmd = "ok";
         const got = res?.day || day;
         if (!day && res?.day && res.day > (this._chatServerDay || "")) this._chatServerDay = res.day;
-        (this._chatCache ||= /* @__PURE__ */ new Map()).set(got, { entries: Array.isArray(res?.entries) ? res.entries : [], at: sentAt });
+        (this._chatCache ||= /* @__PURE__ */ new Map()).set(got, {
+          entries: Array.isArray(res?.entries) ? res.entries : [],
+          at: sentAt
+        });
         if (Array.isArray(res?.days)) this._chatDayList = res.days;
         else this._chatDayList = null;
         this._chatErrors?.delete(got);
@@ -11771,7 +13234,10 @@ var ChatMethods = class {
   // After a send or an action: the dashboard (Today's counts) and the day on screen.
   async _chatRefresh() {
     const day = this._chatDay();
-    await Promise.all([this._load(), this._chatLoadDay(day === this._chatToday() ? null : day, { fresh: true })]);
+    await Promise.all([
+      this._load(),
+      this._chatLoadDay(day === this._chatToday() ? null : day, { fresh: true })
+    ]);
     this._patchChat();
   }
   // Writes an entry a command just returned (an applied proposal, a retry) into every read that
@@ -11859,7 +13325,8 @@ var ChatMethods = class {
     for (const d of derived) {
       const r = merged.get(d.day);
       if (!r) merged.set(d.day, d);
-      else if (this._chatCache?.has(d.day) || d.day === today) Object.assign(r, { count: Math.max(r.count, d.count), needs_review: d.needs_review });
+      else if (this._chatCache?.has(d.day) || d.day === today)
+        Object.assign(r, { count: Math.max(r.count, d.count), needs_review: d.needs_review });
     }
     return [...merged.values()].filter((r) => r.day <= today).sort((a, b) => a.day < b.day ? 1 : -1);
   }
@@ -11894,7 +13361,8 @@ var ChatMethods = class {
   }
   _chatToggleList() {
     this._chatListOpen = !this._chatListOpen;
-    if (this._chatListOpen && this._chatCmd !== "missing") this._chatLoadDay(this._chatDay() === this._chatToday() ? null : this._chatDay());
+    if (this._chatListOpen && this._chatCmd !== "missing")
+      this._chatLoadDay(this._chatDay() === this._chatToday() ? null : this._chatDay());
     this._patchChat();
     const root = this.shadowRoot;
     requestAnimationFrame(() => {
@@ -11924,8 +13392,12 @@ var ChatMethods = class {
   // big to keep. A kept message comes back as failed; it is dropped after 24 hours, when dismissed,
   // or once a load brings in the entry it became (_chatItems).
   _chatSavePending() {
-    const keep = (this._chatLocal || []).filter((l) => l.kind === "text" && !l.entry && ["failed", "sending"].includes(l.status));
-    const text = JSON.stringify(keep.map((l) => ({ id: l.id, text: l.text, at: l.at, day: l.day, key: l.key, error: l.error || null })));
+    const keep = (this._chatLocal || []).filter(
+      (l) => l.kind === "text" && !l.entry && ["failed", "sending"].includes(l.status)
+    );
+    const text = JSON.stringify(
+      keep.map((l) => ({ id: l.id, text: l.text, at: l.at, day: l.day, key: l.key, error: l.error || null }))
+    );
     if (text === this._chatSavedPending) return;
     this._chatSavedPending = text;
     try {
@@ -11938,7 +13410,19 @@ var ChatMethods = class {
     try {
       const saved = JSON.parse(localStorage.getItem("sol-app:chat-pending") || "[]");
       const now = Date.now();
-      return (Array.isArray(saved) ? saved : []).filter((l) => l && typeof l.text === "string" && l.text && l.key && now - (Date.parse(l.at) || 0) < 864e5).map((l, i) => ({ id: `kept-${i + 1}`, kind: "text", text: l.text, at: l.at, day: l.day, key: l.key, status: "failed", error: l.error || "Not sent before the app closed.", restored: true }));
+      return (Array.isArray(saved) ? saved : []).filter(
+        (l) => l && typeof l.text === "string" && l.text && l.key && now - (Date.parse(l.at) || 0) < 864e5
+      ).map((l, i) => ({
+        id: `kept-${i + 1}`,
+        kind: "text",
+        text: l.text,
+        at: l.at,
+        day: l.day,
+        key: l.key,
+        status: "failed",
+        error: l.error || "Not sent before the app closed.",
+        restored: true
+      }));
     } catch (_) {
       return [];
     }
@@ -12029,12 +13513,15 @@ var ChatMethods = class {
       const n = Number(r.needs_review) || 0;
       const need = n > 0 ? `<b class="chat-dayrow-need">${n} need${n === 1 ? "s" : ""} you</b>` : "";
       return `<button type="button" class="chat-dayrow${r.day === day ? " sel" : ""}" data-act="chat-goto" data-day="${esc(r.day)}" aria-current="${r.day === day ? "true" : "false"}"><span class="chat-dayrow-name">${esc(name)}</span><span class="chat-dayrow-n">${esc(count)}</span>${need}</button>`;
-    }).join("")}${this._chatCmd === "missing" ? `<div class="chat-daylist-note">Only recent days are listed until Sol's Home Assistant integration is updated.</div>` : ""}`;
+    }).join(
+      ""
+    )}${this._chatCmd === "missing" ? `<div class="chat-daylist-note">Only recent days are listed until Sol's Home Assistant integration is updated.</div>` : ""}`;
     if (list.dataset.html !== html) {
       list.dataset.html = html;
       const focusedDay = this.shadowRoot.activeElement?.closest?.(".chat-dayrow")?.dataset.day;
       list.innerHTML = html;
-      if (focusedDay) list.querySelector(`[data-day="${CSS.escape(focusedDay)}"]`)?.focus({ preventScroll: true });
+      if (focusedDay)
+        list.querySelector(`[data-day="${CSS.escape(focusedDay)}"]`)?.focus({ preventScroll: true });
     }
   }
   // Thread scrolling: remember whether the reader is at the newest message, and keep them there
@@ -12042,9 +13529,13 @@ var ChatMethods = class {
   _chatWatchThread(thread) {
     this._chatRO?.disconnect();
     this._chatAtBottom = true;
-    thread.addEventListener("scroll", () => {
-      this._chatAtBottom = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 40;
-    }, { passive: true });
+    thread.addEventListener(
+      "scroll",
+      () => {
+        this._chatAtBottom = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 40;
+      },
+      { passive: true }
+    );
     if (globalThis.ResizeObserver) {
       this._chatRO = new ResizeObserver(() => {
         if (this._chatAtBottom) thread.scrollTop = thread.scrollHeight;
@@ -12077,7 +13568,11 @@ var ChatMethods = class {
       for (const e of shown) {
         const at = Date.parse(e.captured_at || "") || 0;
         const key = this._chatKey(e);
-        if (at && (!last || at - last > 20 * 6e4)) blocks.push([`t:${key}`, `<div class="chat-time">${esc(new Date(at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }))}</div>`]);
+        if (at && (!last || at - last > 20 * 6e4))
+          blocks.push([
+            `t:${key}`,
+            `<div class="chat-time">${esc(new Date(at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }))}</div>`
+          ]);
         if (at) last = at;
         blocks.push([key, this._chatItemHtml(e, key, today)]);
       }
@@ -12222,7 +13717,8 @@ var ChatMethods = class {
     const text = pendingLocal ? l.text || "" : e.transcript || l?.text || "";
     const open = this._chatOpenItems || /* @__PURE__ */ new Set();
     let mine;
-    if (voice && !text) mine = `${mic}<span>${pendingLocal ? l.status === "failed" ? "Voice note · not sent" : "Voice note · sending…" : waiting ? "Voice note · transcribing…" : "Voice note"}</span>`;
+    if (voice && !text)
+      mine = `${mic}<span>${pendingLocal ? l.status === "failed" ? "Voice note · not sent" : "Voice note · sending…" : waiting ? "Voice note · transcribing…" : "Voice note"}</span>`;
     else {
       const long = text.length > CHAT_LONG || text.split("\n").length > 6;
       const more = long && !open.has(`more:${key}`);
@@ -12252,9 +13748,13 @@ var ChatMethods = class {
       if (state === "queued") {
         const tasked = this._chatTasked?.get(String(e.id));
         const stuck = !voice && !e.attempt_count && Date.now() - (Date.parse(e.captured_at) || Date.now()) > CHAT_STUCK_MS;
-        reply = thinking(e.attempt_count > 0 ? "Queued to try again when your PC is on." : "Queued. Sol's PC picks it up when it's on.") + reach;
-        if (tasked) reply += `<div class="chat-note">Added to your tasks${tasked.due ? ` (due ${esc(solAppLogic.relativeDay(tasked.due, this._data?.tasks?.today || solAppLogic.localIso()).toLowerCase())})` : ""}. Sol still reads it when the PC is on.</div>`;
-        else if (stuck) reply += `<div class="chat-acts"><button type="button" class="minibtn" data-act="chat-task" data-entry="${esc(e.id)}" aria-label="Make it a task now: ${first}">Make it a task now</button></div>`;
+        reply = thinking(
+          e.attempt_count > 0 ? "Queued to try again when your PC is on." : "Queued. Sol's PC picks it up when it's on."
+        ) + reach;
+        if (tasked)
+          reply += `<div class="chat-note">Added to your tasks${tasked.due ? ` (due ${esc(solAppLogic.relativeDay(tasked.due, this._data?.tasks?.today || solAppLogic.localIso()).toLowerCase())})` : ""}. Sol still reads it when the PC is on.</div>`;
+        else if (stuck)
+          reply += `<div class="chat-acts"><button type="button" class="minibtn" data-act="chat-task" data-entry="${esc(e.id)}" aria-label="Make it a task now: ${first}">Make it a task now</button></div>`;
       } else if (state === "thinking") reply = thinking("Thinking…") + reach;
       else if (state === "failed") {
         reply = `<div class="chat-bad">Sol couldn't finish this${e.error_message ? `: ${esc(e.error_message)}` : "."}</div><div class="chat-acts">${retry("Retry")}</div>`;
@@ -12269,10 +13769,19 @@ var ChatMethods = class {
           reply = `<button type="button" class="chat-sum" data-act="chat-toggle" data-item="${esc(key)}" aria-expanded="false" aria-label="Sol: ${esc(this._chatBrief(e))}. Show details"><ha-icon class="chat-sum-icon${nothing ? " plain" : ""}" icon="${nothing ? "mdi:information-outline" : "mdi:check-circle"}" aria-hidden="true"></ha-icon><span class="chat-sum-text">${esc(this._chatBrief(e))}</span><ha-icon class="chat-sum-more" icon="mdi:chevron-down" aria-hidden="true"></ha-icon></button>`;
           return this._chatItemWrap(key, state, cls, voice, mine, reply, "sum", busy);
         }
-        const names = { needs_review: "Needs your decision", skipped: "No change", undone: "Undone", dismissed: "Dismissed" };
+        const names = {
+          needs_review: "Needs your decision",
+          skipped: "No change",
+          undone: "Undone",
+          dismissed: "Dismissed"
+        };
         const list = props.map((p, i) => {
           const applied = p.state === "applied" ? p.kind === "task" ? "Added to Inbox ✓" : p.kind === "task_completion" ? "Checked off ✓" : "Applied ✓" : names[p.state] || "";
-          const sub = [deciding && p.state === "needs_review" ? "" : applied, this._mealFixLine(p), p.state === "needs_review" ? p.review_reason || p.state_reason : ""].filter(Boolean).join(" · ");
+          const sub = [
+            deciding && p.state === "needs_review" ? "" : applied,
+            this._mealFixLine(p),
+            p.state === "needs_review" ? p.review_reason || p.state_reason : ""
+          ].filter(Boolean).join(" · ");
           const acts = this._proposalActions(e, p, i);
           return `<div class="chat-prop"><div class="chat-prop-text">${esc(this._proposalText(p))}</div>${sub ? `<div class="chat-prop-sub">${esc(sub)}</div>` : ""}${acts ? `<div class="chat-acts">${acts}</div>` : ""}</div>`;
         }).join("");
@@ -12321,7 +13830,8 @@ var ChatMethods = class {
       }[mode];
       slot.closest(".chat-composer")?.classList.toggle("rec", mode === "rec");
     }
-    for (const timer of slot.closest(".chat-composer")?.querySelectorAll(".chat-rectime, .chat-rectime-big") || []) if (timer.textContent !== time) timer.textContent = time;
+    for (const timer of slot.closest(".chat-composer")?.querySelectorAll(".chat-rectime, .chat-rectime-big") || [])
+      if (timer.textContent !== time) timer.textContent = time;
   }
   _chatDraftValue() {
     if (this._chatDraft == null) {
@@ -12358,7 +13868,9 @@ var ChatMethods = class {
   // that aren't loaded (the dashboard only carries the 20 newest entries).
   _chatRecentMeals() {
     const norm = (t) => t.replace(/\s+/g, " ").trim();
-    const meal = (e) => solAppLogic.chatKind(e) === "text" && typeof e.transcript === "string" && norm(e.transcript) && (e.proposals || []).some((p) => p.kind === "meal_item" && (p.state === "applied" || p.state === "needs_review"));
+    const meal = (e) => solAppLogic.chatKind(e) === "text" && typeof e.transcript === "string" && norm(e.transcript) && (e.proposals || []).some(
+      (p) => p.kind === "meal_item" && (p.state === "applied" || p.state === "needs_review")
+    );
     const loaded = this._chatEntriesAll().filter(meal).sort((a, b) => (Date.parse(b.captured_at) || 0) - (Date.parse(a.captured_at) || 0)).map((e) => norm(e.transcript));
     let kept = [];
     try {
@@ -12391,7 +13903,9 @@ var ChatMethods = class {
     if (!box) return;
     const show = !draft && !this._rec && !this._recStarting;
     const list = show ? this._chatRecentMeals() : [];
-    const html = list.map((t) => `<button type="button" class="chip" data-recent="${esc(t)}" aria-label="${esc(`Fill in: ${t}`)}"><span class="chat-recent-text">${esc(t)}</span></button>`).join("");
+    const html = list.map(
+      (t) => `<button type="button" class="chip" data-recent="${esc(t)}" aria-label="${esc(`Fill in: ${t}`)}"><span class="chat-recent-text">${esc(t)}</span></button>`
+    ).join("");
     if (box.dataset.html !== html) {
       box.dataset.html = html;
       box.innerHTML = html;
@@ -12434,7 +13948,15 @@ var ChatMethods = class {
     if (!text) return;
     this._chatBackToToday();
     this._chatSeq = (this._chatSeq || 0) + 1;
-    const local = { id: `local-${this._chatSeq}`, kind: "text", text, at: (/* @__PURE__ */ new Date()).toISOString(), day: this._chatToday(), status: "sending", key: this._key("text", Date.now()) };
+    const local = {
+      id: `local-${this._chatSeq}`,
+      kind: "text",
+      text,
+      at: (/* @__PURE__ */ new Date()).toISOString(),
+      day: this._chatToday(),
+      status: "sending",
+      key: this._key("text", Date.now())
+    };
     (this._chatLocal ||= []).push(local);
     this._chatDraft = "";
     this._chatSaveDraft();
@@ -12453,7 +13975,12 @@ var ChatMethods = class {
     this._patchChat();
     if (this._chatChannelMissing) return this._chatAsTask(local);
     try {
-      const entry = await this._send({ type: "sol_habits/capture_text", text: local.text, captured_at: local.at, idempotency_key: local.key });
+      const entry = await this._send({
+        type: "sol_habits/capture_text",
+        text: local.text,
+        captured_at: local.at,
+        idempotency_key: local.key
+      });
       if (!entry?.id) {
         local.status = "failed";
         local.error = "Sol didn't confirm the message.";
@@ -12486,10 +14013,18 @@ var ChatMethods = class {
   }
   // Before the text channel is installed, a message becomes an Inbox task, so nothing is lost.
   async _chatAsTask(local) {
-    const { title, due } = solAppLogic.chatFallbackTask(local.text, this._data?.tasks?.today || solAppLogic.localIso());
+    const { title, due } = solAppLogic.chatFallbackTask(
+      local.text,
+      this._data?.tasks?.today || solAppLogic.localIso()
+    );
     local.taskKey ||= this._key("task", Date.now());
     try {
-      await this._send({ type: "sol_habits/task_create", title, ...due ? { due_date: due } : {}, idempotency_key: local.taskKey });
+      await this._send({
+        type: "sol_habits/task_create",
+        title,
+        ...due ? { due_date: due } : {},
+        idempotency_key: local.taskKey
+      });
       Object.assign(local, { status: "task", title, due });
       this._chatStick = true;
       this._patchChat();
@@ -12508,8 +14043,21 @@ var ChatMethods = class {
   async _chatEntryAsTask(entryId) {
     const e = this._chatEntriesAll().find((x) => String(x.id) === String(entryId));
     if (!e?.transcript || this._busy.has(`voice:${e.id}`)) return;
-    const { title, due } = solAppLogic.chatFallbackTask(e.transcript, this._data?.tasks?.today || solAppLogic.localIso());
-    const ok = await this._run(`voice:${e.id}`, { type: "sol_habits/task_create", title, ...due ? { due_date: due } : {}, idempotency_key: `app-task-entry-${e.id}`.slice(0, 150) }, "Added to your tasks", { grades: false, needsFresh: false, failText: "Couldn't add it to your tasks." });
+    const { title, due } = solAppLogic.chatFallbackTask(
+      e.transcript,
+      this._data?.tasks?.today || solAppLogic.localIso()
+    );
+    const ok = await this._run(
+      `voice:${e.id}`,
+      {
+        type: "sol_habits/task_create",
+        title,
+        ...due ? { due_date: due } : {},
+        idempotency_key: `app-task-entry-${e.id}`.slice(0, 150)
+      },
+      "Added to your tasks",
+      { grades: false, needsFresh: false, failText: "Couldn't add it to your tasks." }
+    );
     if (ok) (this._chatTasked ||= /* @__PURE__ */ new Map()).set(String(e.id), { title, due });
     this._patchChat();
   }
@@ -12528,7 +14076,9 @@ var ChatMethods = class {
     this._chatErrors?.clear();
     this._patchChat();
     const day = this._chatDay();
-    return Promise.allSettled([this._load(), this._chatLoadDay(day === this._chatToday() ? null : day)]).then(() => this._patchChat());
+    return Promise.allSettled([this._load(), this._chatLoadDay(day === this._chatToday() ? null : day)]).then(
+      () => this._patchChat()
+    );
   }
   // ---- Polling: while something waits for the PC, check again, slower the longer nothing
   // changes (5 s, 15 s, 30 s, then every minute). The light inbox_day read when the integration
@@ -12551,7 +14101,10 @@ var ChatMethods = class {
       return;
     }
     if (this._chatPollTimer || this._chatPolling) return;
-    this._chatPollTimer = setTimeout(() => this._chatPollRun(), solAppLogic.chatPollDelay(this._chatPollN || 0));
+    this._chatPollTimer = setTimeout(
+      () => this._chatPollRun(),
+      solAppLogic.chatPollDelay(this._chatPollN || 0)
+    );
   }
   async _chatPollRun() {
     this._chatPollTimer = null;
@@ -12617,7 +14170,15 @@ var ChatMethods = class {
 };
 
 // src/panel/calendar.js
-var CAL_STICKER = { "#4285f4": "sky", "#34a853": "mint", "#fbbc05": "sun", "#ea4335": "tomato", "#a142f4": "grape", "#24c1e0": "sky", "#f06292": "pink" };
+var CAL_STICKER = {
+  "#4285f4": "sky",
+  "#34a853": "mint",
+  "#fbbc05": "sun",
+  "#ea4335": "tomato",
+  "#a142f4": "grape",
+  "#24c1e0": "sky",
+  "#f06292": "pink"
+};
 var CalendarMethods = class {
   _calSticker(id) {
     return CAL_STICKER[solAppLogic.calendarColor(id)] || "sky";
@@ -12632,7 +14193,9 @@ var CalendarMethods = class {
   // Calendars that accept new events (CalendarEntityFeature.CREATE_EVENT = 1).
   _writableCalendars() {
     const preferred = this._config.calendar?.create_in;
-    const list = this._calendars().filter((id) => (this._hass.states[id]?.attributes?.supported_features || 0) & 1);
+    const list = this._calendars().filter(
+      (id) => (this._hass.states[id]?.attributes?.supported_features || 0) & 1
+    );
     return preferred && list.includes(preferred) ? [preferred, ...list.filter((id) => id !== preferred)] : list;
   }
   _calendarName(id) {
@@ -12652,7 +14215,10 @@ var CalendarMethods = class {
     const seq = this._calSeq = (this._calSeq || 0) + 1;
     const results = await Promise.all(
       ids.map(
-        (id) => this._hass.callApi("GET", `calendars/${encodeURIComponent(id)}?start=${encodeURIComponent(start.toISOString())}&end=${encodeURIComponent(end.toISOString())}`).then((list) => (list || []).map((e) => ({ ...e, calendar: id }))).catch(() => {
+        (id) => this._hass.callApi(
+          "GET",
+          `calendars/${encodeURIComponent(id)}?start=${encodeURIComponent(start.toISOString())}&end=${encodeURIComponent(end.toISOString())}`
+        ).then((list) => (list || []).map((e) => ({ ...e, calendar: id }))).catch(() => {
           errors += 1;
           return [];
         })
@@ -12688,7 +14254,12 @@ var CalendarMethods = class {
   // event opens its short sheet over the page, and closing it returns to the page.
   _openCalendar() {
     const back = this._backLabel();
-    return this._openSheet({ kind: "calendar-week", calPage: true, home: back, page: { back, title: "Calendar" } });
+    return this._openSheet({
+      kind: "calendar-week",
+      calPage: true,
+      home: back,
+      page: { back, title: "Calendar" }
+    });
   }
   // New event: the page's second view ("‹ Calendar · New event · Add"); a sheet anywhere else.
   _openEventNew() {
@@ -12706,12 +14277,31 @@ var CalendarMethods = class {
     if (!p) return;
     if (s.kind === "event-new") {
       const can = this._writableCalendars().length > 0;
-      Object.assign(p, { view: "new", back: "Calendar", title: "New event", sub: "", onBack: () => {
-        s.kind = "calendar-week";
-      }, action: can ? { label: this._busy.has("event-new") ? "Adding…" : "Add", submit: "ev-form", disabled: this._busy.has("event-new"), aria: "Add event" } : null });
+      Object.assign(p, {
+        view: "new",
+        back: "Calendar",
+        title: "New event",
+        sub: "",
+        onBack: () => {
+          s.kind = "calendar-week";
+        },
+        action: can ? {
+          label: this._busy.has("event-new") ? "Adding…" : "Add",
+          submit: "ev-form",
+          disabled: this._busy.has("event-new"),
+          aria: "Add event"
+        } : null
+      });
     } else {
       const can = this._writableCalendars().length > 0;
-      Object.assign(p, { view: "week", back: s.home || "Today", title: "Calendar", sub: "Next 7 days", onBack: null, action: can ? { label: "New event", act: "event-new", icon: "mdi:plus" } : null });
+      Object.assign(p, {
+        view: "week",
+        back: s.home || "Today",
+        title: "Calendar",
+        sub: "Next 7 days",
+        onBack: null,
+        action: can ? { label: "New event", act: "event-new", icon: "mdi:plus" } : null
+      });
     }
   }
   _renderCalendarWeekSheet() {
@@ -12751,7 +14341,8 @@ var CalendarMethods = class {
     const paged = this._pageHasHead();
     if (paged) this._calPageHead(this._sheet);
     const cals = this._writableCalendars();
-    if (!cals.length) return `${paged ? "" : `<h3 id="sheet-title">New event</h3>`}<p>None of your calendars accept new events from Home Assistant.</p>${paged ? "" : `<div class="actions"><button class="btn" data-act="close">Close</button></div>`}`;
+    if (!cals.length)
+      return `${paged ? "" : `<h3 id="sheet-title">New event</h3>`}<p>None of your calendars accept new events from Home Assistant.</p>${paged ? "" : `<div class="actions"><button class="btn" data-act="close">Close</button></div>`}`;
     const def = this._sheet?.defaults || solAppLogic.eventDefaults();
     const foot = paged ? "" : `<div class="actions"><button class="btn primary" type="submit">Add event</button><button class="btn" type="button" data-act="close">Cancel</button></div>`;
     return `${paged ? "" : `<h3 id="sheet-title">New event</h3>`}
@@ -12810,7 +14401,8 @@ var TasksMethods = class {
     const draft = this._taskDraft.trim();
     const open = counts.tasks ? `${counts.tasks} open` : "None open";
     let html = this._planHead("tasks", this._viewDay || problem ? "" : draft ? `${open} · draft kept` : open);
-    if (this._viewDay) return html + `${this._sec("plan-tasks-body")}<p class="planempty">Tasks always show today's list. <button class="link-inline" data-act="day-today">Back to today</button></p>`;
+    if (this._viewDay)
+      return html + `${this._sec("plan-tasks-body")}<p class="planempty">Tasks always show today's list. <button class="link-inline" data-act="day-today">Back to today</button></p>`;
     if (problem) return html + `${this._sec("plan-tasks-body")}<p class="planempty">${esc(problem)}</p>`;
     const keep = this._planVisit("tasks", (v) => {
       v.h = /* @__PURE__ */ new Map();
@@ -12819,7 +14411,8 @@ var TasksMethods = class {
       v.doneAt = /* @__PURE__ */ new Map();
     });
     for (const el of !keep.fresh && this.shadowRoot?.querySelectorAll('#content [data-sec^="plan-group-"] [data-flip^="task:"]') || []) {
-      if (el.querySelector('.hit[data-act="task-done"][data-done="0"]') && !el.querySelector(".row.completing")) keep.h.set(el.dataset.flip, el.getBoundingClientRect().height);
+      if (el.querySelector('.hit[data-act="task-done"][data-done="0"]') && !el.querySelector(".row.completing"))
+        keep.h.set(el.dataset.flip, el.getBoundingClientRect().height);
     }
     const groups = solAppLogic.planTaskGroups(tasks);
     const listed = new Set(groups.flatMap((g) => g.list.map((t) => t.id)));
@@ -12829,7 +14422,8 @@ var TasksMethods = class {
       const ids = new Set(g.list.map((t) => t.id));
       const held = was.filter((t) => !ids.has(t.id) && !listed.has(t.id) && keep.ticked.has(t.id)).map((t) => ({ ...t, done: true }));
       const order = new Map(was.map((t, i) => [t.id, i]));
-      if (was.length) g.list = [...g.list, ...held].sort((a, b) => (order.get(a.id) ?? 1e9) - (order.get(b.id) ?? 1e9));
+      if (was.length)
+        g.list = [...g.list, ...held].sort((a, b) => (order.get(a.id) ?? 1e9) - (order.get(b.id) ?? 1e9));
       keep.lists[g.key] = g.list;
     }
     const now = Date.now();
@@ -12837,7 +14431,8 @@ var TasksMethods = class {
     for (const g of groups) {
       for (const t of g.list) {
         if (!t.done) keep.doneAt.delete(t.id);
-        else if (!keep.doneAt.has(t.id)) keep.doneAt.set(t.id, keep.fresh || !keep.ticked.has(t.id) ? 0 : now);
+        else if (!keep.doneAt.has(t.id))
+          keep.doneAt.set(t.id, keep.fresh || !keep.ticked.has(t.id) ? 0 : now);
       }
       g.list = g.list.filter((t) => {
         if (!t.done) return true;
@@ -12850,7 +14445,8 @@ var TasksMethods = class {
     this._taskHideTimer = next < Infinity ? setTimeout(() => this._taskHideDue(), next + 20) : null;
     if (keep.fresh && this._taskHist) this._taskHist.open = false;
     const history2 = this._taskHistoryHtml(tasks.today);
-    if (!groups.some((g) => g.list.length)) return html + `${this._sec("plan-tasks-none")}${this._doneSticker("No open tasks. Nice.")}${history2}`;
+    if (!groups.some((g) => g.list.length))
+      return html + `${this._sec("plan-tasks-none")}${this._doneSticker("No open tasks. Nice.")}${history2}`;
     const limit = Number(tasks.focus_limit) > 0 ? Number(tasks.focus_limit) : null;
     for (const g of groups) {
       const sec = this._sec(`plan-group-${g.key.replace("_", "")}`);
@@ -12861,7 +14457,8 @@ var TasksMethods = class {
       const openCount = g.list.filter((t) => !t.done).length;
       const hiddenOpen = g.list.slice(shown).filter((t) => !t.done).length;
       let extra = `<span class="count">${g.key === "focus" && limit ? `${openCount}/${limit}` : openCount}</span>`;
-      if (g.key === "overdue") extra += `<button class="link" data-act="overdue-today">All to today</button><button class="link" data-act="overdue-tomorrow">Tomorrow</button>`;
+      if (g.key === "overdue")
+        extra += `<button class="link" data-act="overdue-today">All to today</button><button class="link" data-act="overdue-tomorrow">Tomorrow</button>`;
       const more = shown < g.list.length ? `<button class="row planmore" data-act="task-more" data-group="${g.key}" aria-expanded="false"><div class="main">${hiddenOpen ? `Show ${hiddenOpen} more` : "Show more"}</div><ha-icon class="trail" icon="mdi:chevron-down" aria-hidden="true"></ha-icon></button>` : opened && solAppLogic.planShown(g.key, g.list.length) < g.list.length ? `<button class="row planmore" data-act="task-more" data-group="${g.key}" aria-expanded="true"><div class="main">Show fewer</div><ha-icon class="trail" icon="mdi:chevron-up" aria-hidden="true"></ha-icon></button>` : "";
       html += `${sec}<h3 class="plansub${g.key === "overdue" ? " bad" : ""}">${g.name}${extra}</h3><div class="card list">${g.list.slice(0, shown).map((t) => this._taskRow(t, tasks.today, { minH: keep.h.get(`task:${t.id}`) || 0 })).join("")}${more}</div>`;
     }
@@ -12884,7 +14481,13 @@ var TasksMethods = class {
     for (const el of rows) {
       const h = el.getBoundingClientRect().height;
       el.classList.add("task-gone");
-      el.animate?.([{ height: `${h}px`, opacity: 1 }, { height: "0px", opacity: 0 }], { duration: 260, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "forwards" });
+      el.animate?.(
+        [
+          { height: `${h}px`, opacity: 1 },
+          { height: "0px", opacity: 0 }
+        ],
+        { duration: 260, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "forwards" }
+      );
     }
     if (gone.length && this._taskHist?.open) this._taskHistLoad(1);
     setTimeout(() => this._queueRender(true), rows.length ? 270 : 0);
@@ -12894,7 +14497,15 @@ var TasksMethods = class {
   // newest first, by day (logic.js taskHistoryDays), 25 at a time with "Show older". The check on
   // a row reopens that task. Folded again whenever the page is opened afresh.
   _taskHistoryHtml(today) {
-    const h = this._taskHist ||= { open: false, items: [], page: 0, hasMore: false, total: null, loading: false, error: null };
+    const h = this._taskHist ||= {
+      open: false,
+      items: [],
+      page: 0,
+      hasMore: false,
+      total: null,
+      loading: false,
+      error: null
+    };
     const count = h.total != null ? `<span class="count">${h.total}</span>` : "";
     const head = `<button class="row" data-act="task-history" aria-expanded="${h.open}"><span class="check on" aria-hidden="true"><ha-icon icon="mdi:check"></ha-icon></span><div class="main"><div class="title">Completed${count ? ` ${count}` : ""}</div><div class="sub">${h.open ? "Newest first" : "Finished tasks"}</div></div><ha-icon class="trail chev" icon="mdi:chevron-down" aria-hidden="true"></ha-icon></button>`;
     let body = "";
@@ -12906,9 +14517,12 @@ var TasksMethods = class {
         ).join("")}`
       ).join("");
       if (h.loading) body += `<div class="row"><div class="main"><div class="sub">Loading…</div></div></div>`;
-      else if (h.error) body += `<div class="row"><div class="main"><div class="sub">${esc(h.error)}</div></div><button class="link" data-act="task-history-more">Try again</button></div>`;
-      else if (!h.items.length) body += `<div class="row"><div class="main"><div class="sub">Nothing finished yet.</div></div></div>`;
-      else if (h.hasMore) body += `<button class="row planmore" data-act="task-history-more"><div class="main">Show older</div><ha-icon class="trail" icon="mdi:chevron-down" aria-hidden="true"></ha-icon></button>`;
+      else if (h.error)
+        body += `<div class="row"><div class="main"><div class="sub">${esc(h.error)}</div></div><button class="link" data-act="task-history-more">Try again</button></div>`;
+      else if (!h.items.length)
+        body += `<div class="row"><div class="main"><div class="sub">Nothing finished yet.</div></div></div>`;
+      else if (h.hasMore)
+        body += `<button class="row planmore" data-act="task-history-more"><div class="main">Show older</div><ha-icon class="trail" icon="mdi:chevron-down" aria-hidden="true"></ha-icon></button>`;
     }
     return `${this._sec("plan-taskhist")}<div class="card list plangap taskhist">${head}${body}</div>`;
   }
@@ -12957,7 +14571,11 @@ var TasksMethods = class {
   _planMore(group) {
     this._tasksMore ||= /* @__PURE__ */ new Set();
     const open = !this._tasksMore.has(group);
-    this._planResize(`plan-group-${group.replace("_", "")}`, () => open ? this._tasksMore.add(group) : this._tasksMore.delete(group), `[data-act="task-more"][data-group="${CSS.escape(group)}"]`);
+    this._planResize(
+      `plan-group-${group.replace("_", "")}`,
+      () => open ? this._tasksMore.add(group) : this._tasksMore.delete(group),
+      `[data-act="task-more"][data-group="${CSS.escape(group)}"]`
+    );
   }
   // "Add a task" on Plan: a small New task sheet with its field focused, so the keyboard opens
   // in the same tap (iOS only opens it for a focus made during the tap). The + button is the Sol
@@ -12976,7 +14594,9 @@ var TasksMethods = class {
       ["date", "Date…"],
       ["none", "No date"]
     ];
-    const projects = (this._data?.tasks?.projects || []).filter((p) => String(p.title).toLowerCase() !== "inbox");
+    const projects = (this._data?.tasks?.projects || []).filter(
+      (p) => String(p.title).toLowerCase() !== "inbox"
+    );
     const picker = projects.length ? `<label class="field" style="padding-top:0"><span class="sub">List</span><select name="task-project" aria-label="Task list"><option value="">Inbox</option>${projects.map((p) => `<option value="${Number(p.id)}">${esc(p.title)}</option>`).join("")}</select></label>` : "";
     return `<form class="card" data-form="task"${inSheet ? ' id="task-new-form"' : ""} style="${inSheet ? "" : "margin-top:4px"}">
       <div class="addbar"><input name="task-title" placeholder="New task" autocomplete="off" enterkeyhint="send" maxlength="250" aria-label="New task title">
@@ -12993,14 +14613,24 @@ var TasksMethods = class {
     if (!t) return null;
     for (const list of Object.values(t.groups || {})) {
       const found = (list || []).find((x) => x.id === taskId);
-      if (found) return { ...found, focused: found.focused || (t.focus || []).some((f2) => f2.task_id === taskId) };
+      if (found)
+        return { ...found, focused: found.focused || (t.focus || []).some((f2) => f2.task_id === taskId) };
     }
     const f = (t.focus || []).find((x) => x.task_id === taskId);
-    return f ? { id: f.task_id, title: f.title, project_title: f.project_title, due_date: solAppLogic.focusDueDate(f), done: f.done, url: f.url, focused: true } : null;
+    return f ? {
+      id: f.task_id,
+      title: f.title,
+      project_title: f.project_title,
+      due_date: solAppLogic.focusDueDate(f),
+      done: f.done,
+      url: f.url,
+      focused: true
+    } : null;
   }
   _renderTaskSheet(taskId) {
     const t = this._findTask(taskId);
-    if (!t) return `<h3 id="sheet-title">Task not found</h3><p>It may have been finished elsewhere.</p><div class="actions"><button class="btn" data-act="close">Close</button></div>`;
+    if (!t)
+      return `<h3 id="sheet-title">Task not found</h3><p>It may have been finished elsewhere.</p><div class="actions"><button class="btn" data-act="close">Close</button></div>`;
     const today = this._data?.tasks?.today || solAppLogic.localIso();
     const facts = [
       t.due_date ? `Due ${solAppLogic.relativeDay(t.due_date, today).toLowerCase()}` : "No due date",
@@ -13036,7 +14666,11 @@ var PlanMethods = class {
     const shownDay = today ? /* @__PURE__ */ new Date(`${today}T12:00:00`) : null;
     const eyebrow = shownDay ? shownDay.toLocaleDateString(void 0, { weekday: "long", month: "short", day: "numeric" }) : "";
     const title = view === "wake" ? "Wake" : page?.label || "Plan";
-    const html = this._planTitle(eyebrow, shownDay ? shownDay.toLocaleDateString(void 0, { month: "short", day: "numeric" }) : "", title);
+    const html = this._planTitle(
+      eyebrow,
+      shownDay ? shownDay.toLocaleDateString(void 0, { month: "short", day: "numeric" }) : "",
+      title
+    );
     const status = this._statusBanner();
     if (status) return html + this._sec("status") + status;
     if (view === "wake") return `${html}${this._sec("plan-wake")}${this._renderWake()}`;
@@ -13045,7 +14679,12 @@ var PlanMethods = class {
     const src = this._habitSource();
     const waiting = Boolean(this._viewDay && !this._pastData);
     const day = this._viewDay || today;
-    const counts = solAppLogic.planCounts({ routines: waiting ? [] : src?.routines, today: waiting ? [] : src?.today, tasks: this._data.tasks, rest: this._isRest(day) });
+    const counts = solAppLogic.planCounts({
+      routines: waiting ? [] : src?.routines,
+      today: waiting ? [] : src?.today,
+      tasks: this._data.tasks,
+      rest: this._isRest(day)
+    });
     if (view === "routines") return html + this._renderPlanRoutines(src, counts, waiting);
     if (view === "habits") return html + this._renderPlanHabits(src, counts, waiting);
     return html + this._renderTasksBody(counts);
@@ -13087,7 +14726,11 @@ var PlanMethods = class {
   // Routines and Habits, Add on Tasks, at the right of the Back row; the same on every state of
   // the page. Today, Wake and Gym have none.
   _planPageHead(view) {
-    const a = { routines: { act: "routine-edit", aria: "New routine", label: "New" }, habits: { act: "habit-edit", aria: "New habit", label: "New" }, tasks: { act: "task-compose", aria: "Add a task", label: "Add" } }[view];
+    const a = {
+      routines: { act: "routine-edit", aria: "New routine", label: "New" },
+      habits: { act: "habit-edit", aria: "New habit", label: "New" },
+      tasks: { act: "task-compose", aria: "Add a task", label: "Add" }
+    }[view];
     return a ? { action: { ...a, icon: "mdi:plus" } } : null;
   }
   // Where Back on a page opened from here leads, as a word ("Habits", "Today", "Plan"): the
@@ -13168,7 +14811,15 @@ var PlanMethods = class {
       },
       // A big number like its siblings: workouts in the last 7 Sol days ("5", "last 7 days · Push next"),
       // or the sets of the workout in progress ("3", "sets · in progress").
-      gym.value != null ? { attrs: open("gym"), k: "Gym", c: "pink", v: gym.value, s: gym.sub, spoken: `Gym, ${gym.text}` } : { attrs: open("gym"), k: "Gym", c: "pink", icon: "mdi:dumbbell", s: gym.text, html: gym.html, spoken: `Gym, ${gym.text}` }
+      gym.value != null ? { attrs: open("gym"), k: "Gym", c: "pink", v: gym.value, s: gym.sub, spoken: `Gym, ${gym.text}` } : {
+        attrs: open("gym"),
+        k: "Gym",
+        c: "pink",
+        icon: "mdi:dumbbell",
+        s: gym.text,
+        html: gym.html,
+        spoken: `Gym, ${gym.text}`
+      }
     ];
     const shown = tiles.filter((x) => !solAppLogic.travelHides("plan", x.k.toLowerCase(), this._tvOn()));
     return `<div class="glance dtiles" style="--cols:2">${shown.map((x) => this._glanceTile({ ...x, spoken: `${x.spoken}. Open ${x.k}` })).join("")}</div>`;
@@ -13180,8 +14831,14 @@ var PlanMethods = class {
     const t = solAppLogic.planDashTasks(tasks);
     if (!t) return t;
     const today = tasks?.today || this._data?.habit_day?.current_day || solAppLogic.localIso();
-    const focus = (solAppLogic.planTaskGroups(tasks).find((g) => g.key === "focus")?.list || []).filter((x) => !x.done && x.due_date);
-    return { ...t, overdue: t.overdue + focus.filter((x) => x.due_date < today).length, today: t.today + focus.filter((x) => x.due_date === today).length };
+    const focus = (solAppLogic.planTaskGroups(tasks).find((g) => g.key === "focus")?.list || []).filter(
+      (x) => !x.done && x.due_date
+    );
+    return {
+      ...t,
+      overdue: t.overdue + focus.filter((x) => x.due_date < today).length,
+      today: t.today + focus.filter((x) => x.due_date === today).length
+    };
   }
   // Gym for a dashboard (this tile and Progress's Gym row): panel/gym.js _gymGlance() answers
   // { text, value?, sub? }; a failure there never breaks the dashboard. { text, html, value, sub }.
@@ -13200,8 +14857,18 @@ var PlanMethods = class {
   _planDashMore() {
     const needs = this._inboxNeedsYou();
     const chip = (attrs, icon, title, sub) => `<button class="dmini" ${attrs}><ha-icon icon="${icon}" aria-hidden="true"></ha-icon><span class="main"><span class="title">${title}</span><span class="sub">${sub}</span></span></button>`;
-    const out = [this._tvOn() ? chip('data-act="travel"', "mdi:airplane", "Travel mode", esc(this._tvSinceText())) : chip('data-act="plan-sub" data-plan="wake"', "mdi:alarm", "Wake", esc(this._planWakeLine()))];
-    if (needs) out.push(chip('data-act="inbox"', "mdi:message-text-outline", "Sol chat", `${needs} need${needs === 1 ? "s" : ""} you`));
+    const out = [
+      this._tvOn() ? chip('data-act="travel"', "mdi:airplane", "Travel mode", esc(this._tvSinceText())) : chip('data-act="plan-sub" data-plan="wake"', "mdi:alarm", "Wake", esc(this._planWakeLine()))
+    ];
+    if (needs)
+      out.push(
+        chip(
+          'data-act="inbox"',
+          "mdi:message-text-outline",
+          "Sol chat",
+          `${needs} need${needs === 1 ? "s" : ""} you`
+        )
+      );
     return `<div class="dminis">${out.join("")}</div>`;
   }
   // "Tomorrow 7 AM" (":00" dropped, as Today's wake line does, so the small sticker doesn't wrap
@@ -13210,7 +14877,9 @@ var PlanMethods = class {
     const now = /* @__PURE__ */ new Date();
     const today = solAppLogic.localIso(now);
     const clock = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-    const next = (this._data?.wake?.upcoming || []).find((w) => w.wake_time && (w.wake_date > today || w.wake_date === today && w.wake_time.slice(0, 5) > clock)) || null;
+    const next = (this._data?.wake?.upcoming || []).find(
+      (w) => w.wake_time && (w.wake_date > today || w.wake_date === today && w.wake_time.slice(0, 5) > clock)
+    ) || null;
     if (!next) return "Next mornings, usual times, wake light";
     return `${solAppLogic.relativeDay(next.wake_date, today)} ${solAppLogic.formatClock(next.wake_time).replace(":00", "")}`;
   }
@@ -13331,7 +15000,23 @@ var GymMethods = class {
     const q = GL.gymQueueFor(this._gymQueue(), a.id);
     const drops = this._gymDrops();
     const shown = (e) => e.after ? { weight: e.after.weight, ...GL.gymRepsFields(e.after.reps, e.after.sides) } : e;
-    const queued = q.map((e) => ({ workout: a.id, op: "add", set: { id: `tmp-${e.key}`, exercise_id: e.exercise_id, weight: shown(e).weight, reps: shown(e).reps, reps_left: shown(e).reps_left ?? null, reps_right: shown(e).reps_right ?? null, drop_of: drops ? GL.gymQueueParent(e, q, this._gymSetIds) : null, waiting: e.state === "waiting", failed: e.state === "failed", qkey: e.key }, exercise: e.exercise }));
+    const queued = q.map((e) => ({
+      workout: a.id,
+      op: "add",
+      set: {
+        id: `tmp-${e.key}`,
+        exercise_id: e.exercise_id,
+        weight: shown(e).weight,
+        reps: shown(e).reps,
+        reps_left: shown(e).reps_left ?? null,
+        reps_right: shown(e).reps_right ?? null,
+        drop_of: drops ? GL.gymQueueParent(e, q, this._gymSetIds) : null,
+        waiting: e.state === "waiting",
+        failed: e.state === "failed",
+        qkey: e.key
+      },
+      exercise: e.exercise
+    }));
     return GL.gymApply(a, [...queued, ...(this._gymOps || []).filter((o) => o.workout === a.id)]);
   }
   // ---- The set queue. Every set add goes through it: in order, one at a time, each with
@@ -13397,7 +15082,13 @@ var GymMethods = class {
     const waiting = q.filter((e) => e.state === "waiting").length;
     const failed = q.filter((e) => e.state === "failed").length;
     const ops = (this._gymOps || []).filter((o) => o.workout === wid).length;
-    return { sending: q.length - waiting - failed + ops, waiting, failed, unsent: waiting + failed, total: q.length + ops };
+    return {
+      sending: q.length - waiting - failed + ops,
+      waiting,
+      failed,
+      unsent: waiting + failed,
+      total: q.length + ops
+    };
   }
   _gymEnqueue(entry) {
     this._gymQueueSave(GL.gymQueueAdd(this._gymQueue(), { ...entry, state: "sending", at: Date.now() }));
@@ -13414,7 +15105,9 @@ var GymMethods = class {
       for (; ; ) {
         if (this._busy.has("gym-finish")) break;
         const active = this._gymS?.data?.active;
-        const e = this._gymQueue().find((x) => (x.workout === active?.id || this._gymOrphans?.[x.workout]?.adopt) && x.state !== "failed");
+        const e = this._gymQueue().find(
+          (x) => (x.workout === active?.id || this._gymOrphans?.[x.workout]?.adopt) && x.state !== "failed"
+        );
         if (!e) break;
         if (this._offline()) {
           this._gymQueueWait();
@@ -13426,7 +15119,16 @@ var GymMethods = class {
         const dropKey = this._gymDrops() && e.drop_of_key && !this._gymQueue().some((x) => x.key === e.drop_of_key && x.state === "failed") ? e.drop_of_key : null;
         const dropOf = dropKey ? { drop_of_key: dropKey } : this._gymDrops() && !e.drop_of_key && e.drop_of != null ? { drop_of: e.drop_of } : {};
         const when = Number.isFinite(e.at) && this._gymSetTime() ? { performed_at: new Date(e.at).toISOString() } : {};
-        const msg = { type: "sol_habits/gym_set_add", workout_id: e.workout, exercise_id: e.exercise_id, weight: e.weight, ...reps, ...dropOf, ...when, idempotency_key: e.key };
+        const msg = {
+          type: "sol_habits/gym_set_add",
+          workout_id: e.workout,
+          exercise_id: e.exercise_id,
+          weight: e.weight,
+          ...reps,
+          ...dropOf,
+          ...when,
+          idempotency_key: e.key
+        };
         let res;
         let error = null;
         let prior = null;
@@ -13470,7 +15172,10 @@ var GymMethods = class {
         e.error = this._errorMessage(error);
         this._gymQueueSave([...this._gymQueue()]);
         this._gymFinishCancel();
-        this._runFailed(`gym-set:${e.key}`, e.error, { failText: `Couldn't log ${e.exercise?.name || "the set"} ${GY.dropOf(e)}.`, retry: () => this._gymQueueRetry(e.key) });
+        this._runFailed(`gym-set:${e.key}`, e.error, {
+          failText: `Couldn't log ${e.exercise?.name || "the set"} ${GY.dropOf(e)}.`,
+          retry: () => this._gymQueueRetry(e.key)
+        });
       }
     };
     this._gymFlushing = run().finally(() => {
@@ -13571,7 +15276,8 @@ var GymMethods = class {
         this._gymQueueTimer = null;
         return;
       }
-      if (!this._offline() && !this._gymFlushing && document.visibilityState !== "hidden" && Date.now() >= (this._gymQueueNext || 0)) this._gymFlush();
+      if (!this._offline() && !this._gymFlushing && document.visibilityState !== "hidden" && Date.now() >= (this._gymQueueNext || 0))
+        this._gymFlush();
     }, 5e3);
   }
   // After a gym read: send the workout in progress's sets; sets of any other workout are looked
@@ -13593,7 +15299,11 @@ var GymMethods = class {
     o[wid] = { state: "checking", name: null, adopt: false };
     this._send({ type: "sol_habits/gym_workout", workout_id: wid }).then((w) => {
       o[wid] = { state: "found", name: w?.name || "that workout", day: w?.habit_day || null, adopt: false };
-      if (this._tab !== "plan" || this._planView !== "gym") this._showToast(`Unsent sets for ${o[wid].name} are waiting on the Gym page.`, { label: "Show", run: () => this._setTab("plan", "gym") });
+      if (this._tab !== "plan" || this._planView !== "gym")
+        this._showToast(`Unsent sets for ${o[wid].name} are waiting on the Gym page.`, {
+          label: "Show",
+          run: () => this._setTab("plan", "gym")
+        });
       (this._gymPast ||= /* @__PURE__ */ new Map()).set(wid, { data: w, at: Date.now() });
     }).catch((error) => {
       const gone = /not found|no longer exists/i.test(this._errorMessage(error));
@@ -13639,11 +15349,16 @@ var GymMethods = class {
       const busy = q.some((e) => e.workout === wid && e.state === "sending");
       let body;
       if (o.state === "found" && o.adopt) body = `<p>${esc(`Adding ${sets} to ${o.name}…`)}</p>`;
-      else if (o.state === "found") body = `<p>${esc(`${sets} on this phone ${n === 1 ? "belongs" : "belong"} to ${o.name}${o.day ? ` (${this._gymWhen(o.day)})` : ""}, which isn't in progress any more.`)}</p><div class="gy-stalebtns"><button class="btn small primary" data-act="gym" data-action="orphan-add" data-id="${esc(wid)}">${esc(`Add ${n} set${n === 1 ? "" : "s"} to ${o.name}`)}</button><button class="btn small danger" data-act="gym" data-action="orphan-discard" data-id="${esc(wid)}">Discard</button></div>`;
-      else if (o.state === "gone") body = `<p>${esc(`${sets} on this phone ${n === 1 ? "belongs" : "belong"} to a workout that was removed, so ${n === 1 ? "it" : "they"} can't be added.`)}</p><div class="gy-stalebtns"><button class="btn small" data-act="gym" data-action="orphan-discard" data-id="${esc(wid)}">Dismiss</button></div>`;
-      else if (o.state === "error") body = `<p>${esc(`${sets} on this phone ${n === 1 ? "is" : "are"} for a workout that couldn't be looked up.`)}</p><div class="gy-stalebtns"><button class="btn small" data-act="gym" data-action="orphan-check" data-id="${esc(wid)}">Try again</button></div>`;
+      else if (o.state === "found")
+        body = `<p>${esc(`${sets} on this phone ${n === 1 ? "belongs" : "belong"} to ${o.name}${o.day ? ` (${this._gymWhen(o.day)})` : ""}, which isn't in progress any more.`)}</p><div class="gy-stalebtns"><button class="btn small primary" data-act="gym" data-action="orphan-add" data-id="${esc(wid)}">${esc(`Add ${n} set${n === 1 ? "" : "s"} to ${o.name}`)}</button><button class="btn small danger" data-act="gym" data-action="orphan-discard" data-id="${esc(wid)}">Discard</button></div>`;
+      else if (o.state === "gone")
+        body = `<p>${esc(`${sets} on this phone ${n === 1 ? "belongs" : "belong"} to a workout that was removed, so ${n === 1 ? "it" : "they"} can't be added.`)}</p><div class="gy-stalebtns"><button class="btn small" data-act="gym" data-action="orphan-discard" data-id="${esc(wid)}">Dismiss</button></div>`;
+      else if (o.state === "error")
+        body = `<p>${esc(`${sets} on this phone ${n === 1 ? "is" : "are"} for a workout that couldn't be looked up.`)}</p><div class="gy-stalebtns"><button class="btn small" data-act="gym" data-action="orphan-check" data-id="${esc(wid)}">Try again</button></div>`;
       else body = `<p role="status">${esc(`${sets} on this phone: checking their workout…`)}</p>`;
-      out.push(`<div class="card gy-card gy-stale gy-orphan${busy ? " busy" : ""}" role="group" aria-label="${esc(`Unsent sets`)}">${body}</div>`);
+      out.push(
+        `<div class="card gy-card gy-stale gy-orphan${busy ? " busy" : ""}" role="group" aria-label="${esc(`Unsent sets`)}">${body}</div>`
+      );
     }
     return out.join("");
   }
@@ -13675,7 +15390,15 @@ var GymMethods = class {
   //   onFail   (error) => true to handle the failure itself (no toast)
   //   guard    () => a reason not to send after all, checked when the write's turn comes (Finish:
   //            a set still unsent); the write is then dropped with that reason as a toast
-  _gymWrite(key, message, { op = null, failText = "Nothing was changed.", onResult = null, onFail = null, retry = null, haptic = null, guard = null } = {}) {
+  _gymWrite(key, message, {
+    op = null,
+    failText = "Nothing was changed.",
+    onResult = null,
+    onFail = null,
+    retry = null,
+    haptic = null,
+    guard = null
+  } = {}) {
     if (this._offline()) {
       this._runFailed(key, `You're offline. ${failText}`, { raw: true, retry });
       return Promise.resolve(false);
@@ -13753,7 +15476,8 @@ var GymMethods = class {
   _gymReportsEnsure(force = false) {
     const r = this._gymRep ||= {};
     if (this._gymS?.missing) return null;
-    if (r.loading || !force && r.data && Date.now() - r.at < 6e4 && !(this._gymS?.at > r.at)) return r.promise;
+    if (r.loading || !force && r.data && Date.now() - r.at < 6e4 && !(this._gymS?.at > r.at))
+      return r.promise;
     if (!force && r.error && Date.now() - (r.failedAt || 0) < 15e3) return null;
     r.loading = true;
     r.promise = this._send({ type: "sol_habits/gym_reports", weeks: 12 }).then((data) => {
@@ -13826,7 +15550,12 @@ var GymMethods = class {
     const r = this._gymRestLoad();
     const lastLocal = r?.workout === w.id && r.lastSetAt ? new Date(r.lastSetAt).toISOString() : null;
     const reopened = this._gymReopenedAt(w.id);
-    return GL.gymStale(w, { now: Date.now(), today: this._gymToday(), lastSetAt: lastLocal, reopenedAt: reopened }).stale;
+    return GL.gymStale(w, {
+      now: Date.now(),
+      today: this._gymToday(),
+      lastSetAt: lastLocal,
+      reopenedAt: reopened
+    }).stale;
   }
   // When this phone reopened the workout (localStorage GYM_REOPEN_KEY): a reopen is activity.
   _gymReopenedAt(wid) {
@@ -13899,7 +15628,9 @@ var GymMethods = class {
   _gymBars(days, { mini = false } = {}) {
     const max = Math.max(...days.map((d) => d.volume), 1);
     const letter = (iso) => (/* @__PURE__ */ new Date(`${iso}T12:00:00`)).toLocaleDateString("en-US", { weekday: mini ? "narrow" : "short" });
-    const spoken = days.map((d) => `${letter(d.iso)} ${d.volume ? `${GY.fmt(d.volume)} pounds` : d.today ? "nothing yet" : "rest"}`).join(", ");
+    const spoken = days.map(
+      (d) => `${letter(d.iso)} ${d.volume ? `${GY.fmt(d.volume)} pounds` : d.today ? "nothing yet" : "rest"}`
+    ).join(", ");
     const cols = days.map((d) => {
       const h = d.volume ? Math.max(12, Math.round(100 * d.volume / max)) : 0;
       const bar = d.volume ? `<i class="gy-bar c-pink" style="height:${h}%"></i>` : d.today ? `<i class="gy-bar plan"></i>` : `<i class="gy-bar rest"></i>`;
@@ -13930,11 +15661,13 @@ var GymMethods = class {
     const r = this._gymRep || {};
     const head = `<h2 class="gy-h">Personal records</h2>`;
     if (!r.data) {
-      if (r.error) return `${head}<div class="card gy-card gy-none">Records didn't load. <button class="link-inline" data-act="gym" data-action="reports-retry">Try again</button></div>`;
+      if (r.error)
+        return `${head}<div class="card gy-card gy-none">Records didn't load. <button class="link-inline" data-act="gym" data-action="reports-retry">Try again</button></div>`;
       return `${head}<div class="card gy-card gy-none" role="status">Loading records…</div>`;
     }
     const list = [...r.data.records || []].sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 5);
-    if (!list.length) return `${head}<div class="card gy-card gy-none">No records yet. They appear after a few workouts.</div>`;
+    if (!list.length)
+      return `${head}<div class="card gy-card gy-none">No records yet. They appear after a few workouts.</div>`;
     const week = GL.addDays(this._gymToday(), -6);
     const rows = list.map((x) => {
       const name = x.exercise?.name || x.exercise || "Exercise";
@@ -13944,7 +15677,13 @@ var GymMethods = class {
     return `${head}<div class="card list gy-card">${rows}</div>`;
   }
   _gymRecordKind(kind) {
-    return { weight: "Heaviest", heaviest: "Heaviest", e1rm: "Best estimated max", reps: "Rep record", volume: "Most volume" }[kind] || (kind ? GL.gymName(kind) : "Record");
+    return {
+      weight: "Heaviest",
+      heaviest: "Heaviest",
+      e1rm: "Best estimated max",
+      reps: "Rep record",
+      volume: "Most volume"
+    }[kind] || (kind ? GL.gymName(kind) : "Record");
   }
   // Reports live in Progress → Gym (Explorer, gym-explorer.js): one row that opens it. Without
   // the set log that page says Sol needs an update, and so does this row.
@@ -13958,7 +15697,10 @@ var GymMethods = class {
   // "Nov 9" for a Sol day (the workout view's last-time dates, numbers to beat).
   _gymShort(iso) {
     if (!iso) return "";
-    return (/* @__PURE__ */ new Date(`${String(iso).slice(0, 10)}T12:00:00`)).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    return (/* @__PURE__ */ new Date(`${String(iso).slice(0, 10)}T12:00:00`)).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric"
+    });
   }
   // ---- Dashboards. _gymDash: what the dashboards show, from the dashboard payload's `gym`
   // (always loaded with the dashboard) or, with an older backend that doesn't send it, from the
@@ -13974,9 +15716,17 @@ var GymMethods = class {
       const nd = this._gymDay(g.next_day_type_id);
       const done = (g.recent || []).filter((x) => x.finished_at);
       return {
-        active: active ? { id: active.id, name: active.name, started_at: active.started_at, set_count: active.set_count || 0, minutes: GY.since(this._gymClockFrom(active)) } : null,
+        active: active ? {
+          id: active.id,
+          name: active.name,
+          started_at: active.started_at,
+          set_count: active.set_count || 0,
+          minutes: GY.since(this._gymClockFrom(active))
+        } : null,
         next: nd ? { id: nd.id, name: nd.name, focus: nd.focus || [], muscles: nd.muscles || [] } : null,
-        week: ((x) => ({ workouts: x.sessions, sets: x.sets, minutes: x.minutes }))(GL.gymWeek(done, this._gymToday())),
+        week: ((x) => ({ workouts: x.sessions, sets: x.sets, minutes: x.minutes }))(
+          GL.gymWeek(done, this._gymToday())
+        ),
         last: done[0] ? { id: done[0].id, name: done[0].name, habit_day: done[0].habit_day } : null
       };
     }
@@ -13984,7 +15734,11 @@ var GymMethods = class {
       return {
         active: own.active || null,
         next: own.next_day_type || null,
-        week: { workouts: Number(own.week?.workouts) || 0, sets: Number(own.week?.sets) || 0, minutes: Number(own.week?.minutes) || 0 },
+        week: {
+          workouts: Number(own.week?.workouts) || 0,
+          sets: Number(own.week?.sets) || 0,
+          minutes: Number(own.week?.minutes) || 0
+        },
         last: own.last || null
       };
     }
@@ -14001,11 +15755,20 @@ var GymMethods = class {
     if (g.active) {
       const n2 = Number(g.active.set_count) || 0;
       const sets = `${n2} set${n2 === 1 ? "" : "s"}`;
-      return { text: `${g.active.name || "Workout"} in progress · ${sets}`, value: String(n2), sub: `${n2 === 1 ? "set" : "sets"} · in progress`, live: true };
+      return {
+        text: `${g.active.name || "Workout"} in progress · ${sets}`,
+        value: String(n2),
+        sub: `${n2 === 1 ? "set" : "sets"} · in progress`,
+        live: true
+      };
     }
     const n = g.week.workouts;
     const next = g.next?.name ? `${g.next.name} next` : "";
-    return { text: `${n ? `${n} in the last 7 days` : "None in the last 7 days"}${next ? ` · ${next}` : ""}`, value: String(n), sub: ["last 7 days", next].filter(Boolean).join(" · ") };
+    return {
+      text: `${n ? `${n} in the last 7 days` : "None in the last 7 days"}${next ? ` · ${next}` : ""}`,
+      value: String(n),
+      sub: ["last 7 days", next].filter(Boolean).join(" · ")
+    };
   }
   // ---- Taps (data-act="gym", panel/events.js), and the fields (gym-*) and forms (gym*).
   _gymAct(d, el = null, event = null) {
@@ -14090,13 +15853,16 @@ var GymMethods = class {
     if (!top.length) return `<p class="gy-none gy-rank0">Nothing logged yet.</p>`;
     const max = top[0].value || 1;
     const lv = GL.gymHeat(load, scale);
-    return `<ol class="gy-rank">${top.map((x, i) => `<li><span class="gy-rn">${i + 1}</span><span class="gy-rname">${esc(GL.gymName(x.muscle))}</span><span class="gy-rbar" aria-hidden="true"><i class="h${lv[x.muscle] || 1}" style="width:${Math.max(6, Math.round(100 * x.value / max))}%"></i></span><span class="gy-rv">${esc(this._gymMuscleText(x.muscle, load, split))}</span></li>`).join("")}</ol>${this._gymSetsKey(split)}`;
+    return `<ol class="gy-rank">${top.map(
+      (x, i) => `<li><span class="gy-rn">${i + 1}</span><span class="gy-rname">${esc(GL.gymName(x.muscle))}</span><span class="gy-rbar" aria-hidden="true"><i class="h${lv[x.muscle] || 1}" style="width:${Math.max(6, Math.round(100 * x.value / max))}%"></i></span><span class="gy-rv">${esc(this._gymMuscleText(x.muscle, load, split))}</span></li>`
+    ).join("")}</ol>${this._gymSetsKey(split)}`;
   }
   // ---- Sheets (panel/sheets.js routes every "gym-*" kind here).
   _renderGymSheet() {
     const s = this._sheet;
     if (s.kind === "gym-workout") return this._gymWorkoutSheet(s);
-    if (s.kind === "gym-summary") return (s.back && !this._pageHasHead(s) ? this._gymXBackLink(s, this._gymModel()) : "") + this._gymSummarySheet(s);
+    if (s.kind === "gym-summary")
+      return (s.back && !this._pageHasHead(s) ? this._gymXBackLink(s, this._gymModel()) : "") + this._gymSummarySheet(s);
     if (s.kind === "gym-days") return this._gymDaysSheet(s);
     if (s.kind === "gym-history") return this._gymHistorySheet(s);
     if (s.kind?.startsWith("gym-x-")) return this._gymXSheet(s);
@@ -14164,12 +15930,16 @@ var GymMethods = class {
       };
     }
     const groups = GL.gymByMonth(h.items || []);
-    const body = groups.map((g) => `<div class="eyebrow gy-eb">${esc(g.label)}<span class="count">${g.items.length}</span></div><div class="card list gy-card gy-hist">${g.items.map((w) => this._gymWorkoutRow(w)).join("")}</div>`).join("");
+    const body = groups.map(
+      (g) => `<div class="eyebrow gy-eb">${esc(g.label)}<span class="count">${g.items.length}</span></div><div class="card list gy-card gy-hist">${g.items.map((w) => this._gymWorkoutRow(w)).join("")}</div>`
+    ).join("");
     let foot;
-    if (h.error) foot = `<div class="gy-none">${esc(GL.sentence(h.error))} <button class="link-inline" data-act="gym" data-action="history-more">Try again</button></div>`;
+    if (h.error)
+      foot = `<div class="gy-none">${esc(GL.sentence(h.error))} <button class="link-inline" data-act="gym" data-action="history-more">Try again</button></div>`;
     else if (h.loading) foot = `<div class="gy-none" role="status">Loading…</div>`;
     else if (!h.items?.length) foot = `<div class="gy-none">No finished workouts yet.</div>`;
-    else if (!h.done) foot = `<button class="btn gy-more" data-act="gym" data-action="history-more">Show earlier</button>`;
+    else if (!h.done)
+      foot = `<button class="btn gy-more" data-act="gym" data-action="history-more">Show earlier</button>`;
     else foot = `<p class="gy-none gy-end">That's every workout.</p>`;
     if (paged) return `<div class="gy-hpage">${body}${foot}</div>`;
     return `<h3 id="sheet-title">All workouts</h3>${body}${foot}<div class="actions"><button class="btn" data-act="close">Close</button></div>`;
@@ -14178,7 +15948,27 @@ var GymMethods = class {
 
 // src/gym-stats.js
 var GST_L = solAppLogic;
-var GST_MUSCLES = ["chest", "front_delts", "side_delts", "rear_delts", "biceps", "triceps", "forearms", "abs", "obliques", "traps", "lats", "upper_back", "lower_back", "glutes", "quads", "hamstrings", "adductors", "abductors", "calves"];
+var GST_MUSCLES = [
+  "chest",
+  "front_delts",
+  "side_delts",
+  "rear_delts",
+  "biceps",
+  "triceps",
+  "forearms",
+  "abs",
+  "obliques",
+  "traps",
+  "lats",
+  "upper_back",
+  "lower_back",
+  "glutes",
+  "quads",
+  "hamstrings",
+  "adductors",
+  "abductors",
+  "calves"
+];
 var GST_AREAS = {
   chest: ["chest"],
   shoulders: ["front_delts", "side_delts", "rear_delts"],
@@ -14205,7 +15995,38 @@ var GST_GROUPS = [
 ];
 var GST_MUSCLE_ORDER = GST_GROUPS.flatMap((g) => g[2]);
 var GST_BAND = [10, 20];
-var GST_RULES = { maxWeeks: 1040, trendMin: 3, upPct: 3, upPct3: 4, downPct: -3, nearBestPct: 2, upLookback: 4, baseFromDays: 21, baseToDays: 56, flatPct: 1.5, stallSessions: 4, stallDays: 21, rateSessions: 6, rateDays: 14, restMaxSec: 900, restMin: 5, lengthLookback: 10, lengthMin: 3, byNowMin: 2, freqSets: 2, idleDays: 14, bestReps: 10, newDays: 7, sameMinLb: 1, samePct: 0.5, early: 4, sideRep: 1, sideSessions: 3, sideShare: 0.6, sideMean: 1.5 };
+var GST_RULES = {
+  maxWeeks: 1040,
+  trendMin: 3,
+  upPct: 3,
+  upPct3: 4,
+  downPct: -3,
+  nearBestPct: 2,
+  upLookback: 4,
+  baseFromDays: 21,
+  baseToDays: 56,
+  flatPct: 1.5,
+  stallSessions: 4,
+  stallDays: 21,
+  rateSessions: 6,
+  rateDays: 14,
+  restMaxSec: 900,
+  restMin: 5,
+  lengthLookback: 10,
+  lengthMin: 3,
+  byNowMin: 2,
+  freqSets: 2,
+  idleDays: 14,
+  bestReps: 10,
+  newDays: 7,
+  sameMinLb: 1,
+  samePct: 0.5,
+  early: 4,
+  sideRep: 1,
+  sideSessions: 3,
+  sideShare: 0.6,
+  sideMean: 1.5
+};
 var GST_MAIN_KINDS = ["weight", "e1rm"];
 var GST_TROPHY_KINDS = ["e1rm"];
 var GST_EPS = 1e-9;
@@ -14214,7 +16035,13 @@ var gstNum = (v) => Number(v) || 0;
 var gstIsDrop = (s) => Boolean(s) && (s.drop_of != null || s.drop_of_key != null || s.drop === true);
 var gstE1rm = (s) => GST_L.gymE1rm(gstNum(s?.weight), gstNum(s?.reps));
 var gstSides = (s) => s?.reps_left != null && s?.reps_right != null;
-var gstSet = (s) => ({ weight: gstNum(s.weight), reps: gstNum(s.reps), reps_left: s.reps_left ?? null, reps_right: s.reps_right ?? null, e1rm: gstE1rm(s) });
+var gstSet = (s) => ({
+  weight: gstNum(s.weight),
+  reps: gstNum(s.reps),
+  reps_left: s.reps_left ?? null,
+  reps_right: s.reps_right ?? null,
+  e1rm: gstE1rm(s)
+});
 var gstVol = (s) => gstNum(s.weight) * (gstSides(s) ? gstNum(s.reps_left) + gstNum(s.reps_right) : gstNum(s.reps));
 var gstBetter = (a, b) => {
   const x = [gstE1rm(b), gstNum(b.weight), gstNum(b.reps)];
@@ -14223,7 +16050,9 @@ var gstBetter = (a, b) => {
   return a;
 };
 var gstBest = (sets) => (sets || []).length ? sets.reduce(gstBetter) : null;
-var gstTop = (sets) => sets.reduce((a, b) => gstNum(b.weight) > gstNum(a.weight) || gstNum(b.weight) === gstNum(a.weight) && gstNum(b.reps) > gstNum(a.reps) ? b : a);
+var gstTop = (sets) => sets.reduce(
+  (a, b) => gstNum(b.weight) > gstNum(a.weight) || gstNum(b.weight) === gstNum(a.weight) && gstNum(b.reps) > gstNum(a.reps) ? b : a
+);
 var gstDays = (a, b) => Math.round((Date.parse(`${b}T12:00:00`) - Date.parse(`${a}T12:00:00`)) / GST_DAY);
 var gstMedian = (xs) => {
   const v = [...xs].sort((a, b) => a - b);
@@ -14259,10 +16088,19 @@ function gstDropPoints(chrono, exerciseId) {
       if (s.exercise_id !== exerciseId) continue;
       const score = [gstE1rm(s), gstNum(s.weight)];
       const cur = byDay.get(w.habit_day);
-      if (!cur || score[0] > cur.score[0] || score[0] === cur.score[0] && score[1] > cur.score[1]) byDay.set(w.habit_day, { score, drop: s, from: parent });
+      if (!cur || score[0] > cur.score[0] || score[0] === cur.score[0] && score[1] > cur.score[1])
+        byDay.set(w.habit_day, { score, drop: s, from: parent });
     }
   }
-  return [...byDay.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([date, { drop, from }]) => ({ date, weight: gstNum(drop.weight), reps: gstNum(drop.reps), reps_left: drop.reps_left ?? null, reps_right: drop.reps_right ?? null, from_weight: gstNum(from.weight), from_reps: gstNum(from.reps) }));
+  return [...byDay.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([date, { drop, from }]) => ({
+    date,
+    weight: gstNum(drop.weight),
+    reps: gstNum(drop.reps),
+    reps_left: drop.reps_left ?? null,
+    reps_right: drop.reps_right ?? null,
+    from_weight: gstNum(from.weight),
+    from_reps: gstNum(from.reps)
+  }));
 }
 function gstStatus(pts, basis = "e1rm") {
   const R = GST_RULES;
@@ -14273,7 +16111,9 @@ function gstStatus(pts, basis = "e1rm") {
   const last2 = series.slice(-2);
   const recent = gstMean(last2);
   const newest = pts[n - 1].date;
-  const win = series.slice(0, n - 2).filter((_, i) => gstDays(pts[i].date, newest) >= R.baseFromDays && gstDays(pts[i].date, newest) <= R.baseToDays);
+  const win = series.slice(0, n - 2).filter(
+    (_, i) => gstDays(pts[i].date, newest) >= R.baseFromDays && gstDays(pts[i].date, newest) <= R.baseToDays
+  );
   let prior, kind;
   if (win.length >= 2) [prior, kind] = [gstMedian(win), "weeks"];
   else if (n >= 4) [prior, kind] = [gstMean(series.slice(-4, -2)), "before"];
@@ -14282,7 +16122,8 @@ function gstStatus(pts, basis = "e1rm") {
   const prev = series.slice(Math.max(0, n - 2 - R.upLookback), n - 2);
   const bestBefore = Math.max(...series.slice(0, n - 2));
   let status = "flat";
-  if (prior && pct2 >= (n >= 4 ? R.upPct : R.upPct3) - GST_EPS && recent >= Math.max(...prev) && recent >= (1 - R.nearBestPct / 100) * bestBefore - GST_EPS) status = "up";
+  if (prior && pct2 >= (n >= 4 ? R.upPct : R.upPct3) - GST_EPS && recent >= Math.max(...prev) && recent >= (1 - R.nearBestPct / 100) * bestBefore - GST_EPS)
+    status = "up";
   else if (prior && n >= 4 && pct2 <= R.downPct + GST_EPS && Math.max(...last2) < prior) status = "down";
   let run = 1;
   for (let i = n - 2; i >= 0; i--) {
@@ -14297,17 +16138,34 @@ function gstStatus(pts, basis = "e1rm") {
   const runRecord = runPts.slice(1).some((p) => p.records.some((k) => kinds.includes(k)));
   const stalled = status === "flat" && run >= R.stallSessions && runDays >= R.stallDays && !runRecord;
   const text = { weeks: "3 to 8 weeks ago", before: "the 2 sessions before", first: "your first session" }[kind];
-  return { status, stalled, run, pct: gstR1(pct2), abs: Math.round(recent - prior), baseline: { value: gstR1(prior), kind, text, unit: basis === "reps" ? "reps" : "lb" } };
+  return {
+    status,
+    stalled,
+    run,
+    pct: gstR1(pct2),
+    abs: Math.round(recent - prior),
+    baseline: { value: gstR1(prior), kind, text, unit: basis === "reps" ? "reps" : "lb" }
+  };
 }
 function gstRate(pts, basis = "e1rm") {
   const R = GST_RULES;
   const unit = basis === "reps" ? "reps" : "lb";
   const has = pts.length;
-  if (has < R.rateSessions) return { ready: false, unit, sessions: has, need: `Needs ${R.rateSessions} sessions, has ${has}` };
+  if (has < R.rateSessions)
+    return { ready: false, unit, sessions: has, need: `Needs ${R.rateSessions} sessions, has ${has}` };
   const use = pts.slice(-R.rateSessions);
   const from = use[0].date, to = use[use.length - 1].date;
   const days = gstDays(from, to);
-  if (days < R.rateDays) return { ready: false, unit, sessions: use.length, from, to, days, need: `Needs ${R.rateSessions} sessions over ${R.rateDays} days, has ${days} days` };
+  if (days < R.rateDays)
+    return {
+      ready: false,
+      unit,
+      sessions: use.length,
+      from,
+      to,
+      days,
+      need: `Needs ${R.rateSessions} sessions over ${R.rateDays} days, has ${days} days`
+    };
   const xs = use.map((p) => gstDays(from, p.date));
   const ys = use.map((p) => basis === "reps" ? p.best.reps : p.e1rm);
   const mx = gstMean(xs), my = gstMean(ys);
@@ -14340,8 +16198,22 @@ function gstRestOf(pts) {
   const R = GST_RULES;
   const use = pts.slice(-R.rateSessions);
   const gaps = use.flatMap((p) => p.rests || []);
-  if (gaps.length < R.restMin) return { ready: false, gaps: gaps.length, sessions: use.length, need: `Needs ${R.restMin} timed rests, has ${gaps.length}` };
-  return { ready: true, median: Math.round(gstMedian(gaps)), gaps: gaps.length, sessions: use.length, from: use[0].date, to: use[use.length - 1].date, need: null };
+  if (gaps.length < R.restMin)
+    return {
+      ready: false,
+      gaps: gaps.length,
+      sessions: use.length,
+      need: `Needs ${R.restMin} timed rests, has ${gaps.length}`
+    };
+  return {
+    ready: true,
+    median: Math.round(gstMedian(gaps)),
+    gaps: gaps.length,
+    sessions: use.length,
+    from: use[0].date,
+    to: use[use.length - 1].date,
+    need: null
+  };
 }
 function gstActiveMin(sets) {
   const t = (sets || []).map((s) => gstTime(s.created_at)).filter((x) => x > 0);
@@ -14355,7 +16227,14 @@ function gstSessionLength(model, workoutId, startedAt = null) {
   const at = gstTime(me?.started_at || startedAt) || Infinity;
   const before = list.filter((s) => s.id !== workoutId && s.activeMin != null && gstTime(s.started_at) < at).sort((a, b) => gstTime(b.started_at) - gstTime(a.started_at)).slice(0, R.lengthLookback);
   const minutes = me?.activeMin ?? null;
-  if (before.length < R.lengthMin) return { minutes, usual: null, n: before.length, diff: null, need: `Needs ${R.lengthMin} earlier timed workouts, has ${before.length}` };
+  if (before.length < R.lengthMin)
+    return {
+      minutes,
+      usual: null,
+      n: before.length,
+      diff: null,
+      need: `Needs ${R.lengthMin} earlier timed workouts, has ${before.length}`
+    };
   const usual = Math.round(gstMedian(before.map((s) => s.activeMin)));
   return { minutes, usual, n: before.length, diff: minutes == null ? null : minutes - usual, need: null };
 }
@@ -14366,17 +16245,29 @@ function gstBalance(model) {
   const ms = model?.muscles || [];
   const sum4 = (ids) => {
     let n = 0;
-    for (const m of ms) if (ids.includes(m.id)) n += m.weeks.filter((w) => w.week_start !== model.week?.week_start).slice(-4).reduce((t, w) => t + w.main, 0);
+    for (const m of ms)
+      if (ids.includes(m.id))
+        n += m.weeks.filter((w) => w.week_start !== model.week?.week_start).slice(-4).reduce((t, w) => t + w.main, 0);
     return n;
   };
   const weeks = (model?.weeks || []).filter((w) => !w.current).slice(-4).length;
   const idle = ms.filter((m) => m.daysSince == null || m.daysSince >= R.idleDays).map((m) => m.name);
-  return { weeks, push: weeks ? sum4(GST_PUSH) : null, pull: weeks ? sum4(GST_PULL) : null, idle, idleDays: R.idleDays };
+  return {
+    weeks,
+    push: weeks ? sum4(GST_PUSH) : null,
+    pull: weeks ? sum4(GST_PULL) : null,
+    idle,
+    idleDays: R.idleDays
+  };
 }
 var gstClock = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, "0")}`;
 function gstLiftCounts(lifts) {
   const list = lifts || [];
-  return { total: list.length, trend: list.filter((l) => l.status !== "new").length, stalled: list.filter((l) => l.stalled).length };
+  return {
+    total: list.length,
+    trend: list.filter((l) => l.status !== "new").length,
+    stalled: list.filter((l) => l.stalled).length
+  };
 }
 function gstSidesOf(pts) {
   const R = GST_RULES;
@@ -14401,7 +16292,8 @@ function gstSidesOf(pts) {
 }
 function gstBuild({ log, today } = {}) {
   const R = GST_RULES;
-  if (!gstIsDay(today)) throw new Error(`gym stats: today must be a Sol day (YYYY-MM-DD), not ${JSON.stringify(today)}`);
+  if (!gstIsDay(today))
+    throw new Error(`gym stats: today must be a Sol day (YYYY-MM-DD), not ${JSON.stringify(today)}`);
   const ex = log?.exercises || {};
   const bests = log?.bests || {};
   const exName = (id) => ex[id]?.name || "Exercise";
@@ -14435,7 +16327,20 @@ function gstBuild({ log, today } = {}) {
         rests: gstRests(mains)
       });
     }
-    const records2 = (w.records || []).map((r) => ({ exercise_id: r.exercise_id, set_id: r.set_id ?? null, name: exName(r.exercise_id), kind: r.kind, weight: gstNum(r.weight), reps: gstNum(r.reps), reps_left: r.reps_left ?? null, reps_right: r.reps_right ?? null, e1rm: r.e1rm ?? gstE1rm(r), date: w.habit_day, workout_id: w.id, day: w.name || "Workout" }));
+    const records2 = (w.records || []).map((r) => ({
+      exercise_id: r.exercise_id,
+      set_id: r.set_id ?? null,
+      name: exName(r.exercise_id),
+      kind: r.kind,
+      weight: gstNum(r.weight),
+      reps: gstNum(r.reps),
+      reps_left: r.reps_left ?? null,
+      reps_right: r.reps_right ?? null,
+      e1rm: r.e1rm ?? gstE1rm(r),
+      date: w.habit_day,
+      workout_id: w.id,
+      day: w.name || "Workout"
+    }));
     const sets = (w.sets || []).filter((s) => !gstIsDrop(s)).length;
     return {
       id: w.id,
@@ -14464,7 +16369,16 @@ function gstBuild({ log, today } = {}) {
       let x = liftMap.get(l.exercise_id);
       if (!x) {
         const e = ex[l.exercise_id] || {};
-        x = { id: l.exercise_id, name: l.name, primary: [...e.primary || []], secondary: [...e.secondary || []], equipment: e.equipment || null, custom: Boolean(e.custom), archived: Boolean(e.archived), points: [] };
+        x = {
+          id: l.exercise_id,
+          name: l.name,
+          primary: [...e.primary || []],
+          secondary: [...e.secondary || []],
+          equipment: e.equipment || null,
+          custom: Boolean(e.custom),
+          archived: Boolean(e.archived),
+          points: []
+        };
         liftMap.set(l.exercise_id, x);
       }
       const one = l.sets.filter(gstSides);
@@ -14480,7 +16394,12 @@ function gstBuild({ log, today } = {}) {
         top: l.top,
         topWeight: l.top.weight,
         volume: l.volume,
-        sides: one.length ? { sets: one.length, left: one.reduce((n, z) => n + z.reps_left, 0), right: one.reduce((n, z) => n + z.reps_right, 0), diff: gstMean(one.map((z) => z.reps_right - z.reps_left)) } : null,
+        sides: one.length ? {
+          sets: one.length,
+          left: one.reduce((n, z) => n + z.reps_left, 0),
+          right: one.reduce((n, z) => n + z.reps_right, 0),
+          diff: gstMean(one.map((z) => z.reps_right - z.reps_left))
+        } : null,
         records: s.records.filter((r) => r.exercise_id === l.exercise_id).map((r) => r.kind),
         rests: l.rests
       });
@@ -14497,24 +16416,57 @@ function gstBuild({ log, today } = {}) {
     const basisPts = pts.filter((p) => basis === "reps" ? !(p.best.weight > 0) : p.best.weight > 0);
     const st = gstStatus(basisPts, basis);
     const metricOf = (p) => metric === "best" ? p.best.weight : p.e1rm;
-    const changeAll = n >= 2 ? { fromDate: first.date, from: metricOf(first), to: metricOf(last), abs: Math.round((metricOf(last) - metricOf(first)) * 100) / 100, e1rmAbs: last.e1rm - first.e1rm, pct: first.e1rm ? gstR1(100 * (last.e1rm - first.e1rm) / first.e1rm) : 0, fromSet: first.best, toSet: last.best, repsAbs: last.best.reps - first.best.reps } : null;
+    const changeAll = n >= 2 ? {
+      fromDate: first.date,
+      from: metricOf(first),
+      to: metricOf(last),
+      abs: Math.round((metricOf(last) - metricOf(first)) * 100) / 100,
+      e1rmAbs: last.e1rm - first.e1rm,
+      pct: first.e1rm ? gstR1(100 * (last.e1rm - first.e1rm) / first.e1rm) : 0,
+      fromSet: first.best,
+      toSet: last.best,
+      repsAbs: last.best.reps - first.best.reps
+    } : null;
     let change;
     const unit = basis === "reps" ? "reps" : "lb";
-    if (st.status === "new") change = { status: "new", abs: null, unit, figure: null, against: null, line: null };
+    if (st.status === "new")
+      change = { status: "new", abs: null, unit, figure: null, against: null, line: null };
     else {
       const status = st.status === "up" ? "up" : st.status === "down" ? "down" : "same";
       const abs = status === "same" ? 0 : metric === "best" && basis === "e1rm" || !st.abs ? null : st.abs;
       const figure = status === "same" ? st.stalled ? "stalled" : "holding" : abs != null ? gstSigned(abs, unit) : status;
-      change = { status, abs, unit, figure, against: st.baseline.text, line: `${figure} against ${st.baseline.text}` };
+      change = {
+        status,
+        abs,
+        unit,
+        figure,
+        against: st.baseline.text,
+        line: `${figure} against ${st.baseline.text}`
+      };
     }
     const b = bests[x.id] || {};
-    const best = b.best ? { weight: gstNum(b.best.weight), reps: gstNum(b.best.reps), reps_left: b.best.reps_left ?? null, reps_right: b.best.reps_right ?? null, e1rm: gstNum(b.best.e1rm), date: b.best.date || null } : null;
-    const heaviest = b.heaviest ? { weight: gstNum(b.heaviest.weight), reps: gstNum(b.heaviest.reps), reps_left: b.heaviest.reps_left ?? null, reps_right: b.heaviest.reps_right ?? null, e1rm: gstNum(b.heaviest.e1rm), date: b.heaviest.date || null } : null;
+    const best = b.best ? {
+      weight: gstNum(b.best.weight),
+      reps: gstNum(b.best.reps),
+      reps_left: b.best.reps_left ?? null,
+      reps_right: b.best.reps_right ?? null,
+      e1rm: gstNum(b.best.e1rm),
+      date: b.best.date || null
+    } : null;
+    const heaviest = b.heaviest ? {
+      weight: gstNum(b.heaviest.weight),
+      reps: gstNum(b.heaviest.reps),
+      reps_left: b.heaviest.reps_left ?? null,
+      reps_right: b.heaviest.reps_right ?? null,
+      e1rm: gstNum(b.heaviest.e1rm),
+      date: b.heaviest.date || null
+    } : null;
     const byRepsMap = /* @__PURE__ */ new Map();
     for (const p of pts) {
       for (const s of p.sets) {
         const cur2 = byRepsMap.get(s.reps);
-        if (!cur2 || s.weight > cur2.weight) byRepsMap.set(s.reps, { reps: s.reps, weight: s.weight, date: p.date, workout_id: p.workout_id });
+        if (!cur2 || s.weight > cur2.weight)
+          byRepsMap.set(s.reps, { reps: s.reps, weight: s.weight, date: p.date, workout_id: p.workout_id });
       }
     }
     const byReps = [...byRepsMap.values()].sort((a, c) => a.reps - c.reps);
@@ -14555,8 +16507,18 @@ function gstBuild({ log, today } = {}) {
       baseline: st.baseline,
       change,
       changeAll,
-      records: { heaviest, bestE1rm: best, byReps, byRepsShown: wanted.length >= 2 ? wanted : byReps.slice(0, 4) },
-      bests: { ready, isNew: ready && (isNew(heaviest.date) || isNew(best.date)), heaviestNew: ready && isNew(heaviest.date), bestNew: ready && isNew(best.date) },
+      records: {
+        heaviest,
+        bestE1rm: best,
+        byReps,
+        byRepsShown: wanted.length >= 2 ? wanted : byReps.slice(0, 4)
+      },
+      bests: {
+        ready,
+        isNew: ready && (isNew(heaviest.date) || isNew(best.date)),
+        heaviestNew: ready && isNew(heaviest.date),
+        bestNew: ready && isNew(best.date)
+      },
       sides: gstSidesOf(pts),
       toBeat: { date: last.date, workout_id: last.workout_id, sets: last.sets, best },
       dropPoints,
@@ -14566,16 +16528,27 @@ function gstBuild({ log, today } = {}) {
       sinceRecord: gstSinceRecord(basisPts, basis, today)
     };
   });
-  lifts.sort((a, b) => b.sessions - a.sessions || (a.lastDate < b.lastDate ? 1 : a.lastDate > b.lastDate ? -1 : 0) || a.name.localeCompare(b.name));
+  lifts.sort(
+    (a, b) => b.sessions - a.sessions || (a.lastDate < b.lastDate ? 1 : a.lastDate > b.lastDate ? -1 : 0) || a.name.localeCompare(b.name)
+  );
   const records = [...sessions].reverse().flatMap((s) => s.records);
   const isMain = (r) => GST_MAIN_KINDS.includes(r.kind);
   const weekKeys = [];
   const startWeek = gstDays(firstWeek, thisWeek) / 7 >= R.maxWeeks ? GST_L.addDays(thisWeek, -7 * (R.maxWeeks - 1)) : firstWeek;
-  for (let w = startWeek; w <= thisWeek && weekKeys.length < R.maxWeeks; w = GST_L.addDays(w, 7)) weekKeys.push(w);
+  for (let w = startWeek; w <= thisWeek && weekKeys.length < R.maxWeeks; w = GST_L.addDays(w, 7))
+    weekKeys.push(w);
   const weeks = weekKeys.map((w) => {
     const list = sessions.filter((s) => s.week === w);
     const recs = list.flatMap((s) => s.records);
-    return { week_start: w, current: w === thisWeek, workouts: list.length, sets: list.reduce((n, s) => n + s.sets, 0), records: recs.filter(isMain).length, repRecords: recs.filter((r) => r.kind === "reps").length, sessionIds: list.map((s) => s.id) };
+    return {
+      week_start: w,
+      current: w === thisWeek,
+      workouts: list.length,
+      sets: list.reduce((n, s) => n + s.sets, 0),
+      records: recs.filter(isMain).length,
+      repRecords: recs.filter((r) => r.kind === "reps").length,
+      sessionIds: list.map((s) => s.id)
+    };
   });
   const done = weeks.filter((w) => !w.current);
   const avgOf = (list, f) => list.length ? gstR1(gstMean(list.map(f))) : null;
@@ -14586,7 +16559,12 @@ function gstBuild({ log, today } = {}) {
     const complete = rows.filter((r) => r.week_start !== thisWeek);
     const avg = (k) => {
       const list = complete.slice(-k);
-      return { total: avgOf(list, (r) => r.total) ?? 0, main: avgOf(list, (r) => r.main) ?? 0, help: avgOf(list, (r) => r.help) ?? 0, weeks: list.length };
+      return {
+        total: avgOf(list, (r) => r.total) ?? 0,
+        main: avgOf(list, (r) => r.main) ?? 0,
+        help: avgOf(list, (r) => r.help) ?? 0,
+        weeks: list.length
+      };
     };
     const now = rows.find((r) => r.week_start === thisWeek) || { main: 0, help: 0, total: 0 };
     const a4 = avg(4);
@@ -14598,10 +16576,15 @@ function gstBuild({ log, today } = {}) {
       lastDate: lastMain,
       lastAny,
       daysSince: lastMain ? gstDays(lastMain, today) : null,
-      lifts: [...liftsHit.values()].sort((a, b) => a.role === b.role ? b.sets - a.sets : a.role === "main" ? -1 : 1),
+      lifts: [...liftsHit.values()].sort(
+        (a, b) => a.role === b.role ? b.sets - a.sets : a.role === "main" ? -1 : 1
+      ),
       band: a4.weeks ? a4.total < GST_BAND[0] ? "below" : a4.total > GST_BAND[1] ? "above" : "in" : null,
       trained: Boolean(lastAny),
-      freq4: { perWeek: fullWeeks4.length ? gstR1(fullWeeks4.reduce((n, w) => n + (hits.get(w) || 0), 0) / fullWeeks4.length) : null, weeks: fullWeeks4.length }
+      freq4: {
+        perWeek: fullWeeks4.length ? gstR1(fullWeeks4.reduce((n, w) => n + (hits.get(w) || 0), 0) / fullWeeks4.length) : null,
+        weeks: fullWeeks4.length
+      }
     };
   };
   const unitOf = (roles) => {
@@ -14637,7 +16620,10 @@ function gstBuild({ log, today } = {}) {
     name: gstName(m),
     area: gstAreaOfMuscle(m),
     group: gstGroupOf(m),
-    ...unitOf((e) => ({ main: (e.primary || []).filter((x) => x === m).length, help: (e.secondary || []).filter((x) => x === m).length }))
+    ...unitOf((e) => ({
+      main: (e.primary || []).filter((x) => x === m).length,
+      help: (e.secondary || []).filter((x) => x === m).length
+    }))
   }));
   const areas = Object.entries(GST_AREAS).map(([a, ms]) => ({
     id: a,
@@ -14661,7 +16647,13 @@ function gstBuild({ log, today } = {}) {
     weeksOfData: gstR1(weeksOfData),
     band: GST_BAND,
     rules: GST_RULES,
-    totals: { sessions: sessions.length, lifts: lifts.length, sets: sessions.reduce((n, s) => n + s.sets, 0), records: records.filter(isMain).length, liftsWithTrend: lifts.filter((l) => l.status !== "new").length },
+    totals: {
+      sessions: sessions.length,
+      lifts: lifts.length,
+      sets: sessions.reduce((n, s) => n + s.sets, 0),
+      records: records.filter(isMain).length,
+      liftsWithTrend: lifts.filter((l) => l.status !== "new").length
+    },
     sessions: [...sessions].reverse(),
     sessionById: Object.fromEntries(sessions.map((s) => [s.id, s])),
     lifts,
@@ -14681,8 +16673,14 @@ function gstBuild({ log, today } = {}) {
       records: { now: cur.records, avg: avgOf(last4, (w) => w.records) },
       avgWeeks: last4.length,
       today,
-      byNow: last4.length >= R.byNowMin ? { workouts: avgOf(last4, (w) => upTo(w).length), sets: avgOf(last4, (w) => upTo(w).reduce((n, s) => n + s.sets, 0)) } : null,
-      length: { median: timed.length >= R.lengthMin ? Math.round(gstMedian(timed.map((s) => s.activeMin))) : null, n: timed.length }
+      byNow: last4.length >= R.byNowMin ? {
+        workouts: avgOf(last4, (w) => upTo(w).length),
+        sets: avgOf(last4, (w) => upTo(w).reduce((n, s) => n + s.sets, 0))
+      } : null,
+      length: {
+        median: timed.length >= R.lengthMin ? Math.round(gstMedian(timed.map((s) => s.activeMin))) : null,
+        n: timed.length
+      }
     }
   };
 }
@@ -14698,19 +16696,35 @@ function gstLastTime(log, exerciseId, { before = null, exclude = null } = {}) {
   if (!found) return null;
   const sets = found.mine.map((s) => ({ ...gstSet(s), id: s.id, drop: gstIsDrop(s) }));
   const mains = sets.filter((s) => !s.drop);
-  return { workout_id: found.w.id, date: found.w.habit_day, started_at: found.w.started_at, sets, mains, best: gstBest(mains) };
+  return {
+    workout_id: found.w.id,
+    date: found.w.habit_day,
+    started_at: found.w.started_at,
+    sets,
+    mains,
+    best: gstBest(mains)
+  };
 }
 function gstMostRepsAt(log, exerciseId, weight, { before = null, exclude = null } = {}) {
   const want = gstNum(weight);
   const reps = (s) => gstSides(s) ? Math.min(gstNum(s.reps_left), gstNum(s.reps_right)) : gstNum(s.reps);
-  const list = (log?.workouts || []).filter((w) => w && w.id !== exclude && w.finished_at !== null && !(before && !(gstTime(w.started_at) < gstTime(before)))).sort((a, b) => gstTime(a.started_at) - gstTime(b.started_at));
+  const list = (log?.workouts || []).filter(
+    (w) => w && w.id !== exclude && w.finished_at !== null && !(before && !(gstTime(w.started_at) < gstTime(before)))
+  ).sort((a, b) => gstTime(a.started_at) - gstTime(b.started_at));
   let found = null;
   for (const w of list) {
     for (const s of gstByPosition(w.sets)) {
       if (s.exercise_id !== exerciseId || gstIsDrop(s) || Math.abs(gstNum(s.weight) - want) > 1e-9) continue;
       const r = reps(s);
       if (!(r > 0) || found && !(r > found.reps)) continue;
-      found = { weight: gstNum(s.weight), reps: r, reps_left: s.reps_left ?? null, reps_right: s.reps_right ?? null, date: w.habit_day || null, workout_id: w.id };
+      found = {
+        weight: gstNum(s.weight),
+        reps: r,
+        reps_left: s.reps_left ?? null,
+        reps_right: s.reps_right ?? null,
+        date: w.habit_day || null,
+        workout_id: w.id
+      };
     }
   }
   return found;
@@ -14733,7 +16747,10 @@ function gstSetCmp(now, then) {
 function gstSetTrophy(set, { records = [], best = null, day = null, first = false } = {}) {
   if (!set || gstIsDrop(set) || first) return false;
   const pending = Boolean(set.pending) || String(set.id ?? "").startsWith("tmp-");
-  if (!pending) return (records || []).some((r) => r && r.set_id != null && r.set_id === set.id && GST_TROPHY_KINDS.includes(r.kind));
+  if (!pending)
+    return (records || []).some(
+      (r) => r && r.set_id != null && r.set_id === set.id && GST_TROPHY_KINDS.includes(r.kind)
+    );
   if (!best || day && best.date === day || !(gstNum(set.weight) > 0)) return false;
   const bar = best.e1rm != null ? gstNum(best.e1rm) : gstE1rm(best);
   return gstE1rm(set) > bar;
@@ -14765,7 +16782,14 @@ function gstLiftLog(sets, last, { best = null, records = [], day = null } = {}) 
     const kind = gstSetMark(s, t?.set || null, won);
     if (kind) marks.set(String(s.id), { kind, n: nos[i].n, target: t?.set || null });
   });
-  return { has, logged: mains.length, next: mains.length + 1, target: has ? gstTargetSet(lastMains, mains.length + 1) : null, marks, beaten: has ? gstLiftBeaten(mains, lastMains, { trophy }) : null };
+  return {
+    has,
+    logged: mains.length,
+    next: mains.length + 1,
+    target: has ? gstTargetSet(lastMains, mains.length + 1) : null,
+    marks,
+    beaten: has ? gstLiftBeaten(mains, lastMains, { trophy }) : null
+  };
 }
 function gstTally(lifts) {
   const list = (lifts || []).filter(Boolean);
@@ -14822,10 +16846,25 @@ var solGymStats = {
 // src/panel/gym-workout.js
 var GYM_PICKS_KEY = "sol-app:gym-picks";
 var GYM_DONE_KEY = "sol-app:gym-done";
-var GYM_BEAT_ICON = { trophy: "mdi:trophy", up: "mdi:arrow-up-bold", same: "mdi:equal", down: "mdi:arrow-down-bold" };
-var GYM_BEAT_NAME = { trophy: "New best", up: "Beat last time", same: "Same as last time", down: "Below last time" };
+var GYM_BEAT_ICON = {
+  trophy: "mdi:trophy",
+  up: "mdi:arrow-up-bold",
+  same: "mdi:equal",
+  down: "mdi:arrow-down-bold"
+};
+var GYM_BEAT_NAME = {
+  trophy: "New best",
+  up: "Beat last time",
+  same: "Same as last time",
+  down: "Below last time"
+};
 var GYM_MAX_LB = 2e3;
-var GYM_BEAT_SAY = { trophy: "new best, beat last time's", up: "beat last time's", same: "same as last time's", down: "below last time's" };
+var GYM_BEAT_SAY = {
+  trophy: "new best, beat last time's",
+  up: "beat last time's",
+  same: "same as last time's",
+  down: "below last time's"
+};
 var GYM_BEAT_WAIT = {
   loading: { tally: "Loading last time", dock: "Last time is loading" },
   late: { tally: "Reopen to see the numbers to beat", dock: "Reopen to see the numbers to beat" },
@@ -14900,21 +16939,32 @@ var GymWorkoutMethods = class {
     const body = this.shadowRoot?.querySelector("#sheet .sheet-body");
     if (!body) return false;
     return [...body.querySelectorAll("input[name], textarea[name], select[name]")].some((f) => {
-      if (f.name === "gym-note" || f.name === "gym-q" || f.name === "gym-cname" || f.name === "gym-cequip") return false;
-      if (f.tagName === "SELECT") return f.value !== ([...f.options].find((o) => o.defaultSelected)?.value ?? f.options[0]?.value ?? "");
+      if (f.name === "gym-note" || f.name === "gym-q" || f.name === "gym-cname" || f.name === "gym-cequip")
+        return false;
+      if (f.tagName === "SELECT")
+        return f.value !== ([...f.options].find((o) => o.defaultSelected)?.value ?? f.options[0]?.value ?? "");
       return f.value !== f.defaultValue;
     });
   }
   // The lifts in the order their cards are drawn: the filled slots in order, then the extras.
   _gymDrawnOrder(w) {
-    const { slots, extra } = solAppLogic.gymSlots(this._gymDay(w.day_type_id)?.focus || [], this._gymEntries(w), this._gymAreas());
-    return [...slots.filter((s) => s.entry).map((s) => s.entry.exercise.id), ...extra.map((e) => e.exercise.id)];
+    const { slots, extra } = solAppLogic.gymSlots(
+      this._gymDay(w.day_type_id)?.focus || [],
+      this._gymEntries(w),
+      this._gymAreas()
+    );
+    return [
+      ...slots.filter((s) => s.entry).map((s) => s.entry.exercise.id),
+      ...extra.map((e) => e.exercise.id)
+    ];
   }
   // The next lift after `fromId` in drawn order that is not done (then from the top), or null.
   _gymNextOpen(w, fromId, done = this._gymDoneIds(w.id)) {
     const order = this._gymDrawnOrder(w);
     const i = order.indexOf(fromId);
-    return [...order.slice(i + 1), ...order.slice(0, Math.max(0, i))].find((id) => id !== fromId && !done.has(id)) || null;
+    return [...order.slice(i + 1), ...order.slice(0, Math.max(0, i))].find(
+      (id) => id !== fromId && !done.has(id)
+    ) || null;
   }
   // The dock's lift (`cur`) and the lift a set was last logged to (`logged`), kept with the
   // picks for this workout id (memory and localStorage), so reopening the sheet, even after the
@@ -14945,13 +16995,24 @@ var GymWorkoutMethods = class {
     if (has(m.logged)) return m.logged;
     const last = [...open].reverse().find((e) => e.sets.length);
     if (last) return last.exercise.id;
-    if (!this._isDesktop()) return this._gymDrawnOrder(w).find((id) => open.some((e) => e.exercise.id === id)) || open[0]?.exercise.id || null;
+    if (!this._isDesktop())
+      return this._gymDrawnOrder(w).find((id) => open.some((e) => e.exercise.id === id)) || open[0]?.exercise.id || null;
     return open[open.length - 1]?.exercise.id || null;
   }
   _gymAddPick(wid, ex, area = null, at = -1) {
     const items = [...this._gymPicks(wid)];
     if (items.some((p) => p.id === ex.id)) return;
-    const pick = { id: ex.id, area: area || null, ex: { id: ex.id, name: ex.name, primary: ex.primary || [], secondary: ex.secondary || [], equipment: ex.equipment } };
+    const pick = {
+      id: ex.id,
+      area: area || null,
+      ex: {
+        id: ex.id,
+        name: ex.name,
+        primary: ex.primary || [],
+        secondary: ex.secondary || [],
+        equipment: ex.equipment
+      }
+    };
     if (at >= 0 && at <= items.length) items.splice(at, 0, pick);
     else items.push(pick);
     this._gymPicksSet(wid, items);
@@ -14967,7 +17028,17 @@ var GymWorkoutMethods = class {
     const j = i + dir;
     if (j < 0 || j >= g.ids.length) return;
     const other = g.ids[j];
-    const picks = entries.map((e) => ({ id: e.exercise.id, area: g.area && g.ids.includes(e.exercise.id) ? g.area : e.area || null, ex: { id: e.exercise.id, name: e.exercise.name, primary: e.exercise.primary || [], secondary: e.exercise.secondary || [], equipment: e.exercise.equipment } }));
+    const picks = entries.map((e) => ({
+      id: e.exercise.id,
+      area: g.area && g.ids.includes(e.exercise.id) ? g.area : e.area || null,
+      ex: {
+        id: e.exercise.id,
+        name: e.exercise.name,
+        primary: e.exercise.primary || [],
+        secondary: e.exercise.secondary || [],
+        equipment: e.exercise.equipment
+      }
+    }));
     const a = picks.findIndex((p) => p.id === exId);
     const b = picks.findIndex((p) => p.id === other);
     [picks[a], picks[b]] = [picks[b], picks[a]];
@@ -15009,19 +17080,51 @@ var GymWorkoutMethods = class {
     const w = this._gymActive();
     if (!w) {
       if (this._data?.gym?.active && !this._gymS?.data?.active) {
-        return this._gymLoad()?.then?.(() => this._gymActive() ? this._gymOpenWorkout() : this._showToast("No workout in progress."));
+        return this._gymLoad()?.then?.(
+          () => this._gymActive() ? this._gymOpenWorkout() : this._showToast("No workout in progress.")
+        );
       }
       return this._showToast("No workout in progress.");
     }
-    if (!this._gymOps?.length && !this._gymFlushing && Date.now() - (this._gymS?.at || 0) > 1e4) this._gymLoad();
+    if (!this._gymOps?.length && !this._gymFlushing && Date.now() - (this._gymS?.at || 0) > 1e4)
+      this._gymLoad();
     this._gymCatalogEnsure();
     this._gymBeatV = null;
     this._gymLogEnsure?.();
     const entries = this._gymEntries(w);
     const picked = new Set(this._gymPicks(w.id).map((p) => p.id));
-    if (entries.some((e) => !picked.has(e.exercise.id))) this._gymPicksSet(w.id, entries.map((e) => ({ id: e.exercise.id, area: e.area || null, ex: { id: e.exercise.id, name: e.exercise.name, primary: e.exercise.primary || [], secondary: e.exercise.secondary || [], equipment: e.exercise.equipment } })));
+    if (entries.some((e) => !picked.has(e.exercise.id)))
+      this._gymPicksSet(
+        w.id,
+        entries.map((e) => ({
+          id: e.exercise.id,
+          area: e.area || null,
+          ex: {
+            id: e.exercise.id,
+            name: e.exercise.name,
+            primary: e.exercise.primary || [],
+            secondary: e.exercise.secondary || [],
+            equipment: e.exercise.equipment
+          }
+        }))
+      );
     const cur = this._gymOpenCur(w, entries);
-    const sheet = { kind: "gym-workout", view: "log", cur: null, edit: null, w: 0, r: 8, u: false, rl: 8, rr: 8, q: "", area: null, askRm: null, quick: null, menu: null };
+    const sheet = {
+      kind: "gym-workout",
+      view: "log",
+      cur: null,
+      edit: null,
+      w: 0,
+      r: 8,
+      u: false,
+      rl: 8,
+      rr: 8,
+      q: "",
+      area: null,
+      askRm: null,
+      quick: null,
+      menu: null
+    };
     if (cur) this._gymSetCur(sheet, cur, w);
     this._gymScrollCur = true;
     this._gymScrollTo = null;
@@ -15029,7 +17132,13 @@ var GymWorkoutMethods = class {
       Object.assign(this._sheet, sheet);
       return this._queueRender(true);
     }
-    sheet.page = { head: false, back: "Gym", view: "log", onBack: null, dirty: () => this._gymWoDirty(sheet) };
+    sheet.page = {
+      head: false,
+      back: "Gym",
+      view: "log",
+      onBack: null,
+      dirty: () => this._gymWoDirty(sheet)
+    };
     return this._openSheet(sheet);
   }
   // What the page's Back does (its header's Back, a right swipe, Escape; index.js _pageBack), by
@@ -15043,8 +17152,10 @@ var GymWorkoutMethods = class {
     if (!w || s.view === "log" && (onGym || this._isDesktop())) return null;
     return () => {
       if (this._sheet !== s) return;
-      if (s.view === "lift") return void this._gymLiftAct({ action: "l-back", ex: s.cur }, s, this._gymActive());
-      if (s.view === "hidden" || s.view === "custom") return void this._gymWorkoutAct({ action: "w-pickback" }, null);
+      if (s.view === "lift")
+        return void this._gymLiftAct({ action: "l-back", ex: s.cur }, s, this._gymActive());
+      if (s.view === "hidden" || s.view === "custom")
+        return void this._gymWorkoutAct({ action: "w-pickback" }, null);
       if (s.view !== "log") return void this._gymWorkoutAct({ action: "w-back" }, null);
       this._closeSheet({ dismissed: true });
       this._planGo("gym");
@@ -15078,7 +17189,10 @@ var GymWorkoutMethods = class {
     let dock = !this._isDesktop() ? root.querySelector("#sheet .gy-dock") : null;
     if (dock && dock.getBoundingClientRect().left >= card.getBoundingClientRect().right - 1) dock = null;
     const head = root.querySelector("#sheet .gy-wotop");
-    const top = Math.max(box.top, head && getComputedStyle(head).position === "sticky" ? head.getBoundingClientRect().bottom : box.top) + 8;
+    const top = Math.max(
+      box.top,
+      head && getComputedStyle(head).position === "sticky" ? head.getBoundingClientRect().bottom : box.top
+    ) + 8;
     const bottom = (dock ? Math.min(box.bottom, dock.getBoundingClientRect().top) : box.bottom) - 8;
     const r = card.getBoundingClientRect();
     const end = dock && r.height <= bottom - top ? r.bottom : (card.querySelector(".gy-chips") || card.querySelector(".gy-prev") || card.querySelector(".gy-exhrow") || card).getBoundingClientRect().bottom;
@@ -15086,7 +17200,10 @@ var GymWorkoutMethods = class {
     if (r.top < top) dy = r.top - top;
     else if (end > bottom) dy = Math.min(end - bottom, r.top - top);
     if (Math.abs(dy) < 2) return;
-    sc.scrollBy({ top: dy, behavior: globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "auto" : "smooth" });
+    sc.scrollBy({
+      top: dy,
+      behavior: globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "auto" : "smooth"
+    });
   }
   // A lift's card brought to the top of the page, just under the header (the logger moved
   // on to it because the user marked the lift before it done). As far as the page can scroll.
@@ -15098,10 +17215,16 @@ var GymWorkoutMethods = class {
     while (sc && sc !== root && !/(auto|scroll)/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement;
     if (!sc || sc === root) return;
     const head = root.querySelector("#sheet .gy-wotop");
-    const top = Math.max(sc.getBoundingClientRect().top, head && getComputedStyle(head).position === "sticky" ? head.getBoundingClientRect().bottom : 0) + 8;
+    const top = Math.max(
+      sc.getBoundingClientRect().top,
+      head && getComputedStyle(head).position === "sticky" ? head.getBoundingClientRect().bottom : 0
+    ) + 8;
     const dy = card.getBoundingClientRect().top - top;
     if (Math.abs(dy) < 2) return;
-    sc.scrollBy({ top: dy, behavior: globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "auto" : "smooth" });
+    sc.scrollBy({
+      top: dy,
+      behavior: globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "auto" : "smooth"
+    });
   }
   // Makes an exercise the current one; the steppers start at its last MAIN set in this workout
   // (never at a drop, so after a drop the weight is back where the next real set needs it),
@@ -15137,22 +17260,31 @@ var GymWorkoutMethods = class {
     const day = dayId ? this._gymDay(dayId) : null;
     const key = this._key("gym-start", dayId || "custom");
     this._haptic("light");
-    const ok = await this._gymWrite("gym-start", { type: "sol_habits/gym_workout_start", day_type_id: dayId || null, ...dayId ? {} : { name: "Custom workout" }, idempotency_key: key }, {
-      failText: `Couldn't start ${day ? day.name : "the workout"}.`,
-      onResult: (w) => {
-        this._gymTake(w);
-        this._gymPicksSet(w?.id, []);
+    const ok = await this._gymWrite(
+      "gym-start",
+      {
+        type: "sol_habits/gym_workout_start",
+        day_type_id: dayId || null,
+        ...dayId ? {} : { name: "Custom workout" },
+        idempotency_key: key
       },
-      // 409: one is already in progress (on another phone, say): error code gym_workout_active,
-      // its id as the message. Read it and open that one.
-      onFail: (error) => {
-        if (!this._gymActiveError(error)) return false;
-        this._showToast("A workout is already in progress.");
-        this._gymLoad()?.then?.(() => this._gymActive() && this._gymOpenWorkout());
-        return true;
-      },
-      retry: () => this._gymStart(dayId)
-    });
+      {
+        failText: `Couldn't start ${day ? day.name : "the workout"}.`,
+        onResult: (w) => {
+          this._gymTake(w);
+          this._gymPicksSet(w?.id, []);
+        },
+        // 409: one is already in progress (on another phone, say): error code gym_workout_active,
+        // its id as the message. Read it and open that one.
+        onFail: (error) => {
+          if (!this._gymActiveError(error)) return false;
+          this._showToast("A workout is already in progress.");
+          this._gymLoad()?.then?.(() => this._gymActive() && this._gymOpenWorkout());
+          return true;
+        },
+        retry: () => this._gymStart(dayId)
+      }
+    );
     if (ok) this._gymOpenWorkout();
   }
   // The backend's "a workout is already in progress" (start, reopen): code gym_workout_active.
@@ -15203,7 +17335,8 @@ var GymWorkoutMethods = class {
       if (this._gymRestMem?.start) setTimeout(() => this._gymRestArm(), 0);
     }
     const a = this._gymS?.data?.active;
-    if (this._gymRestMem && this._gymS?.data && (!a || a.id !== this._gymRestMem.workout)) this._gymRestSave(null);
+    if (this._gymRestMem && this._gymS?.data && (!a || a.id !== this._gymRestMem.workout))
+      this._gymRestSave(null);
     return this._gymRestMem;
   }
   _gymRestSave(v) {
@@ -15235,7 +17368,8 @@ var GymWorkoutMethods = class {
     this._gymRestTimer = setTimeout(() => {
       const cur = this._gymRestMem;
       if (!cur || cur.start !== r.start || !this.isConnected) return;
-      if (document.visibilityState !== "hidden" && solAppLogic.gymRestBuzz(cur.start, this._gymRestTargetFor(cur.ex), Date.now())) this._haptic("success");
+      if (document.visibilityState !== "hidden" && solAppLogic.gymRestBuzz(cur.start, this._gymRestTargetFor(cur.ex), Date.now()))
+        this._haptic("success");
       this._announce("Rest done");
     }, left);
   }
@@ -15284,11 +17418,13 @@ var GymWorkoutMethods = class {
     const w = this._gymActive();
     if (!w) {
       const back = this._isDesktop() ? "" : `<button class="link-inline gy-back" type="button" data-act="close">${GY.icon("mdi:chevron-left")}Gym</button>`;
-      if (this._gymS?.loading) return `<div class="gy-flow gy-sub">${back}<h3 id="sheet-title">Workout</h3><p role="status">Loading…</p></div>`;
+      if (this._gymS?.loading)
+        return `<div class="gy-flow gy-sub">${back}<h3 id="sheet-title">Workout</h3><p role="status">Loading…</p></div>`;
       return `<div class="gy-flow gy-sub">${back}<h3 id="sheet-title">No workout in progress</h3><p>It was finished or discarded.</p><div class="actions"><button class="btn" data-act="close">Close</button></div></div>`;
     }
     this._gymTickOn();
-    if (s.view === "pick") return this._isDesktop() ? this._gymLogView(s, w, { pick: true }) : this._gymPickView(s, w);
+    if (s.view === "pick")
+      return this._isDesktop() ? this._gymLogView(s, w, { pick: true }) : this._gymPickView(s, w);
     if (s.view === "hidden") return this._gymHiddenView(s, w);
     if (s.view === "custom") return this._gymCustomView(s, w);
     if (s.view === "day") return this._gymDayView(s, w);
@@ -15301,7 +17437,25 @@ var GymWorkoutMethods = class {
   _gymAskView(s, w) {
     const a = s.ask;
     const n = a.n || 0;
-    const text = a.kind === "early" ? { title: "Finish already?", body: `${w.name || "The workout"} started a moment ago. Finishing ends it now.`, yes: "Finish workout", no: "Keep the workout open", cls: "primary" } : a.kind === "finish" ? { title: `Finish without the ${n} unsent set${n === 1 ? "" : "s"}?`, body: `${n === 1 ? "It hasn't" : "They haven't"} reached Sol and will be dropped. To keep ${n === 1 ? "it" : "them"}, leave the workout open: ${n === 1 ? "it sends" : "they send"} when the connection is back.`, yes: `Finish without ${n === 1 ? "it" : "them"}`, no: "Keep the workout open", cls: "primary" } : { title: "Discard this workout?", body: w.set_count ? `Its ${w.set_count} set${w.set_count === 1 ? " is" : "s are"} deleted. This can't be undone.` : "Nothing was logged yet.", yes: "Discard workout", no: "Keep the workout", cls: "danger" };
+    const text = a.kind === "early" ? {
+      title: "Finish already?",
+      body: `${w.name || "The workout"} started a moment ago. Finishing ends it now.`,
+      yes: "Finish workout",
+      no: "Keep the workout open",
+      cls: "primary"
+    } : a.kind === "finish" ? {
+      title: `Finish without the ${n} unsent set${n === 1 ? "" : "s"}?`,
+      body: `${n === 1 ? "It hasn't" : "They haven't"} reached Sol and will be dropped. To keep ${n === 1 ? "it" : "them"}, leave the workout open: ${n === 1 ? "it sends" : "they send"} when the connection is back.`,
+      yes: `Finish without ${n === 1 ? "it" : "them"}`,
+      no: "Keep the workout open",
+      cls: "primary"
+    } : {
+      title: "Discard this workout?",
+      body: w.set_count ? `Its ${w.set_count} set${w.set_count === 1 ? " is" : "s are"} deleted. This can't be undone.` : "Nothing was logged yet.",
+      yes: "Discard workout",
+      no: "Keep the workout",
+      cls: "danger"
+    };
     return `<div class="gy-flow gy-sub gy-ask-page"><button class="link-inline gy-back" type="button" data-act="gym" data-action="w-back">${GY.icon("mdi:chevron-left")}${esc(w.name || "Workout")}</button><h3 id="sheet-title">${esc(text.title)}</h3><p>${esc(text.body)}</p>
       <div class="actions"><button class="btn ${text.cls}" type="button" data-act="gym" data-action="ask-yes">${esc(text.yes)}</button><button class="btn" type="button" data-act="gym" data-action="w-back">${esc(text.no)}</button></div></div>`;
   }
@@ -15350,9 +17504,20 @@ var GymWorkoutMethods = class {
     for (const slot of slots) {
       const label = `${L.gymName(slot.area)} ${slot.index} of ${slot.of}`;
       if (slot.entry) cards.push(card(slot.entry, label));
-      else cards.push(`<button class="gy-slot" data-act="gym" data-action="pick" data-area="${esc(slot.area)}"><span class="gy-slotl">${esc(label)}</span><span class="gy-slotadd">${GY.icon("mdi:plus")}Add ${esc(L.gymName(slot.area).toLowerCase())} exercise</span></button>`);
+      else
+        cards.push(
+          `<button class="gy-slot" data-act="gym" data-action="pick" data-area="${esc(slot.area)}"><span class="gy-slotl">${esc(label)}</span><span class="gy-slotadd">${GY.icon("mdi:plus")}Add ${esc(L.gymName(slot.area).toLowerCase())} exercise</span></button>`
+        );
     }
-    for (const e of extra) cards.push(card(e, focus.length ? "Extra" : L.gymName(L.gymExerciseArea(e.exercise, Object.keys(areas), areas) || e.exercise.primary?.[0] || "exercise")));
+    for (const e of extra)
+      cards.push(
+        card(
+          e,
+          focus.length ? "Extra" : L.gymName(
+            L.gymExerciseArea(e.exercise, Object.keys(areas), areas) || e.exercise.primary?.[0] || "exercise"
+          )
+        )
+      );
     const allDone = !s.cur && entries.length > 0 && entries.every((e) => done.has(e.exercise.id));
     const dock = () => this._gymDock(s, w, entries, nextArea) || (allDone && !pick ? this._gymDockIdle(w, nextArea) : "");
     const any = `<button class="gy-slot any" data-act="gym" data-action="pick" data-area=""><span class="gy-slotadd">${GY.icon("mdi:plus")}${focus.length ? "Add another exercise" : "Add an exercise"}</span></button>`;
@@ -15432,7 +17597,10 @@ var GymWorkoutMethods = class {
     const at = g ? g.ids.indexOf(ex.id) : -1;
     const order = g && g.ids.length > 1 ? `<span class="gy-ord" role="group" aria-label="${esc(`Move ${ex.name}`)}"><button class="gy-ob" data-act="gym" data-action="ex-move" data-ex="${esc(ex.id)}" data-d="-1" aria-label="${esc(`Move ${ex.name} up`)}"${at === 0 ? " disabled" : ""}>${GY.icon("mdi:chevron-up")}</button><button class="gy-ob" data-act="gym" data-action="ex-move" data-ex="${esc(ex.id)}" data-d="1" aria-label="${esc(`Move ${ex.name} down`)}"${at === g.ids.length - 1 ? " disabled" : ""}>${GY.icon("mdi:chevron-down")}</button></span>` : "";
     const lines = this._gymPrevLines(ex, beat);
-    const prev = this._gymPrevRow(ex, beat && { ...beat, targetNo: cur && s.view === "log" ? this._gymBeatTargetNo(s, e, beat) : 0 });
+    const prev = this._gymPrevRow(
+      ex,
+      beat && { ...beat, targetNo: cur && s.view === "log" ? this._gymBeatTargetNo(s, e, beat) : 0 }
+    );
     const rest = cur && !dockOn ? this._gymRestChip(w, ex.id) : "";
     const doneBtn = e.sets.length && !(cur && dockOn) ? this._gymDoneBtn(ex) : "";
     const head = `<div class="gy-exhrow"><button class="gy-exh" data-act="gym" data-action="cur" data-ex="${esc(ex.id)}" aria-expanded="${cur}" aria-label="${esc(`${label}: ${ex.name}, ${mains} set${mains === 1 ? "" : "s"}. ${cur ? "In the logger" : "Log sets"}`)}"><span class="gy-slotl">${esc(label)}${cur ? ` · <span class="gy-now"><span class="gy-nowb">logging below</span><span class="gy-nowh">logging here</span></span>` : ""}</span><b>${esc(ex.name)}</b>${lines.map((l) => `<small>${esc(l)}</small>`).join("")}${rest}</button>${doneBtn}${order}</div>`;
@@ -15442,8 +17610,10 @@ var GymWorkoutMethods = class {
     } else {
       const rm = `<button class="btn small quiet gy-rm" data-act="gym" data-action="remove-ex" data-ex="${esc(ex.id)}" aria-label="${esc(`Remove ${ex.name}`)}"${confirmed.length < e.sets.length ? " disabled" : ""}>Remove</button>`;
       if (cur) body = `<div class="gy-exacts">${rm}</div>`;
-      else if (last) body = `<div class="gy-exacts"><button class="btn small gy-again" data-act="gym" data-action="again" data-ex="${esc(ex.id)}" aria-label="${esc(`Same again: ${ex.name}, ${GY.setSpokenOf(last)}`)}">${GY.icon("mdi:repeat")}Same again · ${esc(GY.setOf(last))}</button>${rm}</div>`;
-      else body = `<div class="gy-exacts"><button class="btn small" data-act="gym" data-action="cur" data-ex="${esc(ex.id)}">${GY.icon("mdi:plus")}Log a set</button>${rm}</div>`;
+      else if (last)
+        body = `<div class="gy-exacts"><button class="btn small gy-again" data-act="gym" data-action="again" data-ex="${esc(ex.id)}" aria-label="${esc(`Same again: ${ex.name}, ${GY.setSpokenOf(last)}`)}">${GY.icon("mdi:repeat")}Same again · ${esc(GY.setOf(last))}</button>${rm}</div>`;
+      else
+        body = `<div class="gy-exacts"><button class="btn small" data-act="gym" data-action="cur" data-ex="${esc(ex.id)}">${GY.icon("mdi:plus")}Log a set</button>${rm}</div>`;
     }
     const wait = (failed ? `<p class="gy-wait">${GY.icon("mdi:alert-circle-outline")}${failed} couldn't be sent: tap it to retry or discard</p>` : "") + (waiting ? `<p class="gy-wait">${GY.icon("mdi:cloud-off-outline")}${waiting} waiting to send</p>` : "");
     return `<div class="card gy-exc${cur ? " cur" : ""}" data-flip="gyex:${esc(ex.id)}">${head}${prev}${chips ? `<div class="gy-chips" role="group" aria-label="${esc(`${ex.name} sets`)}">${chips}</div>` : ""}${wait}${body}</div>`;
@@ -15460,13 +17630,15 @@ var GymWorkoutMethods = class {
     if (beat) {
       const out2 = [];
       if (!beat.info.has) out2.push("First time");
-      if (beat.best && (Number(beat.best.weight) > 0 || Number(beat.best.reps) > 0)) out2.push(`Best: ${solAppLogic.gymSetsLine([beat.best])}`);
+      if (beat.best && (Number(beat.best.weight) > 0 || Number(beat.best.reps) > 0))
+        out2.push(`Best: ${solAppLogic.gymSetsLine([beat.best])}`);
       return out2;
     }
     const c = this._gymExercise(ex.id) || ex;
     const out = [];
     if (!this._gymPrevSets(c).length) out.push("First time");
-    if (c.best && (Number(c.best.weight) > 0 || Number(c.best.reps) > 0)) out.push(`Best: ${solAppLogic.gymSetsLine([c.best])}`);
+    if (c.best && (Number(c.best.weight) > 0 || Number(c.best.reps) > 0))
+      out.push(`Best: ${solAppLogic.gymSetsLine([c.best])}`);
     return out;
   }
   // Last time's sets: `last_sets`, or an older backend's single `last`.
@@ -15495,7 +17667,9 @@ var GymWorkoutMethods = class {
     const sets = this._gymPrevSets(c);
     if (!sets.length) return "";
     const when = c.last?.date ? this._gymShort(c.last.date) : "";
-    const chips = sets.map((x, i) => `<button class="gy-sc static gy-lastset${x.drop ? " drop" : ""}" type="button" data-act="gym" data-action="last-fill" data-ex="${esc(ex.id)}" data-i="${i}" aria-label="${esc(`Put ${x.drop ? "the drop, " : ""}${GY.setSpokenOf(x)}${x.drop ? "," : ""} in the logger`)}">${esc(solAppLogic.gymSetsLine([x]))}</button>`).join("");
+    const chips = sets.map(
+      (x, i) => `<button class="gy-sc static gy-lastset${x.drop ? " drop" : ""}" type="button" data-act="gym" data-action="last-fill" data-ex="${esc(ex.id)}" data-i="${i}" aria-label="${esc(`Put ${x.drop ? "the drop, " : ""}${GY.setSpokenOf(x)}${x.drop ? "," : ""} in the logger`)}">${esc(solAppLogic.gymSetsLine([x]))}</button>`
+    ).join("");
     return `<div class="gy-prev" role="group" aria-label="${esc(`Last time${when ? `, ${when}` : ""}`)}"><span class="gy-prevl">Last time${when ? ` (${esc(when)})` : ""}</span>${chips}</div>`;
   }
   // Last time's sets as chips, each a button that fills the logger; the target set carries
@@ -15561,7 +17735,25 @@ var GymWorkoutMethods = class {
     const beatLine = this._gymBeatDockLine(s, w, e, qerr);
     const state = queued ? queued.failed ? `${what} couldn't be sent` : qSending ? `${what} sending` : `${what} not sent yet` : editing ? `Editing ${what.toLowerCase()}` : next ? "" : `Set ${n}`;
     const doneB = !editing && e.sets.length ? this._gymDoneBtn(ex, " gy-dockdone") : "";
-    return { ex, editing, queued, isDrop, n, what, state, doneB, pill, next, qerr, rest, beatLine, weight, reps, plates, acts };
+    return {
+      ex,
+      editing,
+      queued,
+      isDrop,
+      n,
+      what,
+      state,
+      doneB,
+      pill,
+      next,
+      qerr,
+      rest,
+      beatLine,
+      weight,
+      reps,
+      plates,
+      acts
+    };
   }
   // The dock's rest row: the timer (or its target before the first set) and −30 s / +30 s.
   _gymRestRow(w, exId) {
@@ -15573,7 +17765,8 @@ var GymWorkoutMethods = class {
       const v = solAppLogic.gymRest(r.start, target, Date.now());
       this._gymTickOn();
       chip = `<span class="gy-rest${v.done ? " done" : ""}" data-gy-rest style="--p:${v.p.toFixed(3)}" role="timer" aria-label="${esc(`Rest timer, target ${v.targetText}`)}">${GY.icon("mdi:timer-sand")}<span>Rest <b class="gy-restt">${v.text}</b><small> / ${v.targetText}</small></span></span>`;
-    } else chip = `<span class="gy-rest idle" aria-label="${esc(`Rest timer, ${solAppLogic.gymClock(target)} after each set`)}">${GY.icon("mdi:timer-sand")}<span>Rest <b>${solAppLogic.gymClock(target)}</b></span></span>`;
+    } else
+      chip = `<span class="gy-rest idle" aria-label="${esc(`Rest timer, ${solAppLogic.gymClock(target)} after each set`)}">${GY.icon("mdi:timer-sand")}<span>Rest <b>${solAppLogic.gymClock(target)}</b></span></span>`;
     return `<div class="gy-restrow">${chip}<button class="gy-rc" type="button" data-act="gym" data-action="rest" data-ex="${esc(exId)}" data-d="-30" aria-label="Rest target 30 seconds shorter">−30s</button><button class="gy-rc" type="button" data-act="gym" data-action="rest" data-ex="${esc(exId)}" data-d="30" aria-label="Rest target 30 seconds longer">+30s</button></div>`;
   }
   // Plates per side for the weight in the dock (barbell lifts): "185 = 45 + 25 per side", and
@@ -15592,7 +17785,11 @@ var GymWorkoutMethods = class {
     if (!q) return "";
     const n = q.list.length;
     const set = (x) => GY.set(x.w, x.r, q.lr ? [x.r, x.r] : null);
-    const plan = solAppLogic.gymLineDrops(q.list, Boolean(this._gymDropFor(q.exId, q.list[0].w)), this._gymDrops());
+    const plan = solAppLogic.gymLineDrops(
+      q.list,
+      Boolean(this._gymDropFor(q.exId, q.list[0].w)),
+      this._gymDrops()
+    );
     const nd = plan.filter((p) => p != null).length;
     const nm = n - nd;
     const count = [nm ? `${nm} set${nm === 1 ? "" : "s"}` : "", nd ? `${nd} drop${nd === 1 ? "" : "s"}` : ""].filter(Boolean).join(" and ");
@@ -15624,9 +17821,14 @@ var GymWorkoutMethods = class {
     const q = String(s.q || "").toLowerCase().replace(/-/g, " ").trim();
     const words = q.split(/\s+/).filter(Boolean);
     const want = s.area && !s.allAreas ? new Set(L.gymAreaMuscles(s.area, areas)) : null;
-    const inWo = new Set((w.exercises || []).map((e) => e.exercise?.id).concat(this._gymPicks(w.id).map((p) => p.id)));
-    const list = this._gymCatalog().filter((e) => !e.archived).filter((e) => !want || (e.primary || []).some((m) => want.has(m))).filter((e) => words.every((x) => e.name.toLowerCase().replace(/-/g, " ").includes(x))).sort((a, b) => Number(inWo.has(a.id)) - Number(inWo.has(b.id)) || Number(Boolean(b.last)) - Number(Boolean(a.last)) || String(b.last?.date || "").localeCompare(String(a.last?.date || "")) || a.name.localeCompare(b.name)).slice(0, 80);
-    if (!list.length) return `<div class="gy-none">${q ? `Nothing matches “${esc(s.q)}”.` : "No exercises for this area yet."} Add your own below.</div>`;
+    const inWo = new Set(
+      (w.exercises || []).map((e) => e.exercise?.id).concat(this._gymPicks(w.id).map((p) => p.id))
+    );
+    const list = this._gymCatalog().filter((e) => !e.archived).filter((e) => !want || (e.primary || []).some((m) => want.has(m))).filter((e) => words.every((x) => e.name.toLowerCase().replace(/-/g, " ").includes(x))).sort(
+      (a, b) => Number(inWo.has(a.id)) - Number(inWo.has(b.id)) || Number(Boolean(b.last)) - Number(Boolean(a.last)) || String(b.last?.date || "").localeCompare(String(a.last?.date || "")) || a.name.localeCompare(b.name)
+    ).slice(0, 80);
+    if (!list.length)
+      return `<div class="gy-none">${q ? `Nothing matches “${esc(s.q)}”.` : "No exercises for this area yet."} Add your own below.</div>`;
     return list.map((e) => {
       const muscles = [...e.primary || [], ...e.secondary || []].slice(0, 3).map((m) => L.gymName(m)).join(", ");
       const meta = [muscles, e.equipment ? L.gymName(e.equipment) : "", e.custom ? "yours" : ""].filter(Boolean).join(" · ");
@@ -15645,9 +17847,12 @@ var GymWorkoutMethods = class {
     let body;
     if (h.error) body = `<div class="gy-none">${esc(h.error)}</div>`;
     else if (!h.items) body = `<div class="gy-none" role="status">Loading…</div>`;
-    else if (!h.items.length) body = `<div class="gy-none">No hidden lifts. Hide one with ⋯ in the exercise list.</div>`;
+    else if (!h.items.length)
+      body = `<div class="gy-none">No hidden lifts. Hide one with ⋯ in the exercise list.</div>`;
     else {
-      body = h.items.map((e) => `<div class="row gy-hidrow"><div class="main"><div class="title">${esc(e.name)}</div><div class="sub">${esc([e.equipment ? solAppLogic.gymName(e.equipment) : "", e.custom ? "yours" : ""].filter(Boolean).join(" · "))}</div></div><button class="btn small" data-act="gym" data-action="ex-unhide" data-ex="${esc(e.id)}"${this._busy.has(`gym-arch:${e.id}`) ? " disabled" : ""}>Show again</button></div>`).join("");
+      body = h.items.map(
+        (e) => `<div class="row gy-hidrow"><div class="main"><div class="title">${esc(e.name)}</div><div class="sub">${esc([e.equipment ? solAppLogic.gymName(e.equipment) : "", e.custom ? "yours" : ""].filter(Boolean).join(" · "))}</div></div><button class="btn small" data-act="gym" data-action="ex-unhide" data-ex="${esc(e.id)}"${this._busy.has(`gym-arch:${e.id}`) ? " disabled" : ""}>Show again</button></div>`
+      ).join("");
     }
     const top = this._gymSubHead("Exercises", "Hidden lifts") || `<button class="link-inline gy-back" type="button" data-act="gym" data-action="w-pickback">${GY.icon("mdi:chevron-left")}Exercises</button><h3 id="sheet-title">Hidden lifts</h3>`;
     return `<div class="gy-flow gy-sub gy-subv">${top}<p>Hidden lifts stay in past workouts and records; they just leave the list.</p><div class="card list gy-results">${body}</div></div>`;
@@ -15667,22 +17872,31 @@ var GymWorkoutMethods = class {
   // Hides (archived true) or shows again (false) a lift. Hiding offers Undo.
   _gymArchive(id, archived) {
     const ex = this._gymExercise(id) || this._gymHiddenS?.items?.find((e) => e.id === id) || { id, name: "The lift" };
-    return this._gymWrite(`gym-arch:${id}`, { type: "sol_habits/gym_exercise_archive", exercise_id: id, archived }, {
-      failText: archived ? `Couldn't hide ${ex.name}.` : `Couldn't show ${ex.name} again.`,
-      onFail: (error) => {
-        if (!this._gymNewerError(error)) return false;
-        this._showToast("Hiding lifts needs a newer Sol server.");
-        return true;
-      },
-      onResult: (res) => {
-        const c = this._gymCat ||= {};
-        const next = { ...ex, ...res && typeof res === "object" ? res : {}, archived };
-        c.items = [...(c.items || []).filter((x) => x.id !== id), next];
-        if (this._gymHiddenS?.items) this._gymHiddenS.items = archived ? [...this._gymHiddenS.items.filter((x) => x.id !== id), next] : this._gymHiddenS.items.filter((x) => x.id !== id);
-        if (archived) this._showToast(`${ex.name} ${ex.custom ? "deleted" : "hidden"}`, { label: "Undo", run: () => this._gymArchive(id, false) });
-        else this._showToast(`${ex.name} is back in the list`);
+    return this._gymWrite(
+      `gym-arch:${id}`,
+      { type: "sol_habits/gym_exercise_archive", exercise_id: id, archived },
+      {
+        failText: archived ? `Couldn't hide ${ex.name}.` : `Couldn't show ${ex.name} again.`,
+        onFail: (error) => {
+          if (!this._gymNewerError(error)) return false;
+          this._showToast("Hiding lifts needs a newer Sol server.");
+          return true;
+        },
+        onResult: (res) => {
+          const c = this._gymCat ||= {};
+          const next = { ...ex, ...res && typeof res === "object" ? res : {}, archived };
+          c.items = [...(c.items || []).filter((x) => x.id !== id), next];
+          if (this._gymHiddenS?.items)
+            this._gymHiddenS.items = archived ? [...this._gymHiddenS.items.filter((x) => x.id !== id), next] : this._gymHiddenS.items.filter((x) => x.id !== id);
+          if (archived)
+            this._showToast(`${ex.name} ${ex.custom ? "deleted" : "hidden"}`, {
+              label: "Undo",
+              run: () => this._gymArchive(id, false)
+            });
+          else this._showToast(`${ex.name} is back in the list`);
+        }
       }
-    });
+    );
   }
   // Add your own: name, equipment, and its muscles on the body picture (tap once for primary,
   // twice for secondary, again to clear) or on the chips under it.
@@ -15703,12 +17917,17 @@ var GymWorkoutMethods = class {
       <form id="gy-custom-form" data-form="gym-custom" autocomplete="off"><div class="card list"><label class="field"><span>Name</span><input name="gym-cname" type="text" maxlength="80" enterkeyhint="done" value="${esc(p.name)}" placeholder="e.g. Landmine press" required></label>
       <label class="field"><span>Equipment</span><select name="gym-cequip">${GYM_EQUIPMENT.map((x) => `<option value="${x}"${x === p.equipment ? " selected" : ""}>${esc(L.gymName(x))}</option>`).join("")}</select></label></div>
       <p class="gy-pickhelp">Tap a muscle once for <b>primary</b>, twice for <b>secondary</b>, a third time to clear.</p>
-      <div class="gy-pickbody" data-bm-host="pick">${bodyMap({ load: p.load, mode: "pick", size: "lg", tap: "pick-muscle" })}<p class="gy-cap on" role="status">${sel.length ? esc(`Primary: ${sel.filter((m) => p.load[m] === "p").map((m) => L.gymName(m)).join(", ") || "none"}. Secondary: ${sel.filter((m) => p.load[m] === "s").map((m) => L.gymName(m)).join(", ") || "none"}.`) : "No muscles picked yet."}</p></div>
+      <div class="gy-pickbody" data-bm-host="pick">${bodyMap({ load: p.load, mode: "pick", size: "lg", tap: "pick-muscle" })}<p class="gy-cap on" role="status">${sel.length ? esc(
+      `Primary: ${sel.filter((m) => p.load[m] === "p").map((m) => L.gymName(m)).join(", ") || "none"}. Secondary: ${sel.filter((m) => p.load[m] === "s").map((m) => L.gymName(m)).join(", ") || "none"}.`
+    ) : "No muscles picked yet."}</p></div>
       <div class="gy-mchips" role="group" aria-label="Muscles">${chips}</div>
       ${foot}</form></div>`;
   }
   _gymDayView(s, w) {
-    const days = solAppLogic.gymDayOrder(this._gymS?.data?.day_types || [], this._gymS?.data?.next_day_type_id);
+    const days = solAppLogic.gymDayOrder(
+      this._gymS?.data?.day_types || [],
+      this._gymS?.data?.next_day_type_id
+    );
     const row = (id, name, sub) => {
       const on = (w.day_type_id || "") === id;
       return `<button class="row gy-dayrow${on ? " on" : ""}" data-act="gym" data-action="w-day-set" data-day="${esc(id)}" aria-pressed="${on}"><div class="main"><div class="title">${esc(name)}</div><div class="sub">${esc(sub)}</div></div>${on ? `<ha-icon class="trail" icon="mdi:check" aria-hidden="true"></ha-icon>` : ""}</button>`;
@@ -15741,7 +17960,22 @@ var GymWorkoutMethods = class {
     if (!this._gymDrops()) drop = null;
     this._announce(`${ex.name}: ${drop ? "drop" : "set"} logged, ${GY.setSpoken(w, fields.reps, sides)}`);
     if (rest) this._gymRestStart(a.id, exId);
-    const sent = this._gymEnqueue({ key: k, workout: a.id, exercise_id: exId, weight: w, ...fields, drop_of_key: drop?.key || null, drop_of: drop?.key ? null : drop?.id ?? null, exercise: { id: ex.id, name: ex.name, primary: ex.primary || [], secondary: ex.secondary || [], equipment: ex.equipment } });
+    const sent = this._gymEnqueue({
+      key: k,
+      workout: a.id,
+      exercise_id: exId,
+      weight: w,
+      ...fields,
+      drop_of_key: drop?.key || null,
+      drop_of: drop?.key ? null : drop?.id ?? null,
+      exercise: {
+        id: ex.id,
+        name: ex.name,
+        primary: ex.primary || [],
+        secondary: ex.secondary || [],
+        equipment: ex.equipment
+      }
+    });
     if (rest) this._gymLiveSet(exId, { weight: w, reps: fields.reps, sides, drop: Boolean(drop) });
     return sent;
   }
@@ -15750,18 +17984,23 @@ var GymWorkoutMethods = class {
   _gymUpdateSet(setId, weight, reps, sides = null) {
     const a = this._gymS?.data?.active;
     if (!a) return;
-    if (String(setId).startsWith("tmp-")) return this._gymQueueEdit(String(setId).slice(4), weight, reps, sides);
+    if (String(setId).startsWith("tmp-"))
+      return this._gymQueueEdit(String(setId).slice(4), weight, reps, sides);
     const r = Math.round(Number(reps));
     if (!solAppLogic.gymRepsOk(r, sides)) return this._showToast("Reps go from 1 to 200.");
     const w = solAppLogic.gymStep(weight, 0);
     const fields = solAppLogic.gymRepsFields(r, sides);
     const sent = sides ? { reps_left: sides[0], reps_right: sides[1] } : { reps: r, reps_left: null, reps_right: null };
-    return this._gymWrite(`gym-setx:${setId}`, { type: "sol_habits/gym_set_update", set_id: setId, weight: w, ...sent }, {
-      op: { workout: a.id, op: "update", id: setId, weight: w, ...fields },
-      failText: "Couldn't change the set.",
-      onResult: (wk) => this._gymTake(wk),
-      retry: () => this._gymUpdateSet(setId, w, r, sides)
-    });
+    return this._gymWrite(
+      `gym-setx:${setId}`,
+      { type: "sol_habits/gym_set_update", set_id: setId, weight: w, ...sent },
+      {
+        op: { workout: a.id, op: "update", id: setId, weight: w, ...fields },
+        failText: "Couldn't change the set.",
+        onResult: (wk) => this._gymTake(wk),
+        retry: () => this._gymUpdateSet(setId, w, r, sides)
+      }
+    );
   }
   // ---- Drop sets. No button: a lighter set logged
   // within 90 seconds of the lift's previous set is a drop of the lift's last main set.
@@ -15779,7 +18018,8 @@ var GymWorkoutMethods = class {
   // back first: a redraw carries a typed value over while its field starts from the same value
   // (index.js _typedFields), and after a drop the fields start from the main set's again.
   _gymAfterDrop(s, exId) {
-    for (const f of this.shadowRoot?.querySelectorAll("#sheet .gy-dock input[name]") || []) f.value = f.defaultValue;
+    for (const f of this.shadowRoot?.querySelectorAll("#sheet .gy-dock input[name]") || [])
+      f.value = f.defaultValue;
     this._gymSetCur(s, exId, this._gymActive());
   }
   // How a new set names that main set: by its key (still queued, or sent by this phone), else by
@@ -15793,19 +18033,24 @@ var GymWorkoutMethods = class {
   _gymSetDrop(setId, mainId) {
     const a = this._gymS?.data?.active;
     if (!a) return null;
-    return this._gymWrite(`gym-setd:${setId}`, { type: "sol_habits/gym_set_update", set_id: setId, drop_of: mainId }, {
-      op: { workout: a.id, op: "update", id: setId, drop_of: mainId },
-      failText: mainId ? "Couldn't make it a drop." : "Couldn't make it an ordinary set.",
-      onResult: (wk) => this._gymTake(wk),
-      retry: () => this._gymSetDrop(setId, mainId)
-    });
+    return this._gymWrite(
+      `gym-setd:${setId}`,
+      { type: "sol_habits/gym_set_update", set_id: setId, drop_of: mainId },
+      {
+        op: { workout: a.id, op: "update", id: setId, drop_of: mainId },
+        failText: mainId ? "Couldn't make it a drop." : "Couldn't make it an ordinary set.",
+        onResult: (wk) => this._gymTake(wk),
+        retry: () => this._gymSetDrop(setId, mainId)
+      }
+    );
   }
   // "Not a drop" on the toast: the set logged with `key` becomes an ordinary set. Still queued,
   // it loses its link; on its way, Sol's answer is waited for; on Sol, it is changed there.
   async _gymNotDrop(key, exId) {
     const find = () => this._gymQueue().find((x) => x.key === key);
     const until = Date.now() + 2e4;
-    while (Date.now() < until && find() && this._gymSending === key) await new Promise((r) => setTimeout(r, 100));
+    while (Date.now() < until && find() && this._gymSending === key)
+      await new Promise((r) => setTimeout(r, 100));
     const e = find();
     if (e) {
       e.drop_of_key = null;
@@ -15819,7 +18064,8 @@ var GymWorkoutMethods = class {
     this._haptic("selection");
     this._announce("Now an ordinary set");
     const s = this._sheet?.kind === "gym-workout" ? this._sheet : null;
-    if (s && (s.view === "log" || s.view === "lift") && s.cur === exId && !s.edit) this._gymSetCur(s, exId, this._gymActive());
+    if (s && (s.view === "log" || s.view === "lift") && s.cur === exId && !s.edit)
+      this._gymSetCur(s, exId, this._gymActive());
     this._queueRender(true);
   }
   // Undo of a deleted set: the same set again with a new key, then its drops naming that key. A
@@ -15827,10 +18073,22 @@ var GymWorkoutMethods = class {
   _gymReAdd(exId, set, drops = [], opts = {}) {
     const key = this._key("gym-set", exId);
     const main = set.drop_of != null ? (this._gymActive()?.exercises || []).flatMap((e) => e.sets).find((x) => x.id === set.drop_of && x.drop_of == null) : null;
-    this._gymAddSet(exId, set.weight, set.reps, key, { rest: false, sides: solAppLogic.gymSides(set), drop: this._gymDropRef(main), ...opts });
-    for (const d of drops) this._gymAddSet(exId, d.weight, d.reps, null, { rest: false, sides: solAppLogic.gymSides(d), drop: { key }, ...opts });
+    this._gymAddSet(exId, set.weight, set.reps, key, {
+      rest: false,
+      sides: solAppLogic.gymSides(set),
+      drop: this._gymDropRef(main),
+      ...opts
+    });
+    for (const d of drops)
+      this._gymAddSet(exId, d.weight, d.reps, null, {
+        rest: false,
+        sides: solAppLogic.gymSides(d),
+        drop: { key },
+        ...opts
+      });
     const s = this._sheet?.kind === "gym-workout" ? this._sheet : null;
-    if (s && (s.view === "log" || s.view === "lift") && s.cur === exId && !s.edit) this._gymSetCur(s, exId, this._gymActive());
+    if (s && (s.view === "log" || s.view === "lift") && s.cur === exId && !s.edit)
+      this._gymSetCur(s, exId, this._gymActive());
   }
   // Deletes a set; `undo` (default) offers Undo, which logs the same weight and reps again with a
   // new key (it lands at the end of that exercise's sets). A main set's drops go with it
@@ -15844,22 +18102,32 @@ var GymWorkoutMethods = class {
     const set = owner?.sets.find((x) => x.id === setId);
     const drops = set && set.drop_of == null ? owner.sets.filter((x) => x.drop_of === setId) : [];
     this._haptic("light");
-    return this._gymWrite(`gym-setx:${setId}`, { type: "sol_habits/gym_set_delete", set_id: setId }, {
-      op: { workout: a.id, op: "delete", id: setId },
-      failText: "Couldn't delete the set.",
-      onFail,
-      onResult: (wk) => {
-        this._gymTake(wk);
-        if (undo && set && owner) this._showToast(`${owner.exercise?.name || "Set"}: ${GY.dropOf(set)}${drops.length ? ` and ${GY.drops(drops.length)}` : ""} deleted`, { label: "Undo", run: () => this._gymReAdd(owner.exercise.id, set, drops) });
-      },
-      retry: () => this._gymDeleteSet(setId, { undo })
-    });
+    return this._gymWrite(
+      `gym-setx:${setId}`,
+      { type: "sol_habits/gym_set_delete", set_id: setId },
+      {
+        op: { workout: a.id, op: "delete", id: setId },
+        failText: "Couldn't delete the set.",
+        onFail,
+        onResult: (wk) => {
+          this._gymTake(wk);
+          if (undo && set && owner)
+            this._showToast(
+              `${owner.exercise?.name || "Set"}: ${GY.dropOf(set)}${drops.length ? ` and ${GY.drops(drops.length)}` : ""} deleted`,
+              { label: "Undo", run: () => this._gymReAdd(owner.exercise.id, set, drops) }
+            );
+        },
+        retry: () => this._gymDeleteSet(setId, { undo })
+      }
+    );
   }
   // The dock's lift after its card was removed: the lift whose set is newest (a set still
   // on its way, else the lift this phone last logged to, else Sol's highest set position), else
   // the first card. Null when no card is left.
   _gymCurAfterRemove(w, exId) {
-    const queued = (solAppLogic.gymQueueFor?.(this._gymQueue?.() || [], w.id) || []).map((q) => q.exercise_id);
+    const queued = (solAppLogic.gymQueueFor?.(this._gymQueue?.() || [], w.id) || []).map(
+      (q) => q.exercise_id
+    );
     const m = this._gymPicksMem?.workout === w.id ? this._gymPicksMem : {};
     return solAppLogic.gymCurAfter(this._gymEntries(w), exId, queued, m.logged);
   }
@@ -15877,7 +18145,10 @@ var GymWorkoutMethods = class {
     const pickAt = this._gymPicks(w.id).findIndex((p) => p.id === exId);
     const done = this._gymDoneIds(w.id);
     const nextOpen = this._gymNextOpen(w, exId, done);
-    this._gymPicksSet(w.id, this._gymPicks(w.id).filter((p) => p.id !== exId));
+    this._gymPicksSet(
+      w.id,
+      this._gymPicks(w.id).filter((p) => p.id !== exId)
+    );
     this._gymDoneMark(w.id, exId, false);
     const s = this._sheet?.kind === "gym-workout" ? this._sheet : null;
     if (s) {
@@ -15898,7 +18169,13 @@ var GymWorkoutMethods = class {
       this._showToast(`${e.exercise.name} removed`, {
         label: "Undo",
         run: () => {
-          for (const x of sets) this._gymReAdd(exId, x, all.filter((d) => d.drop_of === x.id), { area: e.area, at: pickAt });
+          for (const x of sets)
+            this._gymReAdd(
+              exId,
+              x,
+              all.filter((d) => d.drop_of === x.id),
+              { area: e.area, at: pickAt }
+            );
         }
       });
     }
@@ -15913,9 +18190,16 @@ var GymWorkoutMethods = class {
     const w = this._gymActive();
     if (!w) return;
     const s = this._sheet?.kind === "gym-workout" ? this._sheet : null;
-    const known = [...this._gymCatalog().filter((e) => !e.archived), ...(w.exercises || []).map((e) => e.exercise)];
+    const known = [
+      ...this._gymCatalog().filter((e) => !e.archived),
+      ...(w.exercises || []).map((e) => e.exercise)
+    ];
     const focusLoad = solAppLogic.gymFocusLoad(this._gymDay(w.day_type_id)?.focus || [], this._gymAreas());
-    const prefer = [...(w.exercises || []).map((e) => e.exercise?.id), ...this._gymPicks(w.id).map((p) => p.id), ...this._gymCatalog().filter((e) => (e.primary || []).some((x) => focusLoad[x])).map((e) => e.id)];
+    const prefer = [
+      ...(w.exercises || []).map((e) => e.exercise?.id),
+      ...this._gymPicks(w.id).map((p) => p.id),
+      ...this._gymCatalog().filter((e) => (e.primary || []).some((x) => focusLoad[x])).map((e) => e.id)
+    ];
     const overview = s && !this._isDesktop() && s.view === "log";
     const openId = overview ? this._gymNowId(s, w, this._gymDoneIds(w.id)) : s?.cur || null;
     const open = openId ? known.find((e) => e?.id === openId) || null : null;
@@ -15923,9 +18207,18 @@ var GymWorkoutMethods = class {
       const last = solAppLogic.gymLastMain((w.exercises || []).find((e) => e.exercise?.id === ex?.id)?.sets || []) || this._gymExercise(ex?.id)?.last;
       return last ? Number(last.reps) || null : null;
     };
-    if (overview && !open && /^\d|^(?:bw|body ?weight)\b/i.test(text.trim())) return this._showToast("Every lift is done. Name the lift: “bench 185 for 5”.");
-    const m = solAppLogic.gymMatch(text, known, prefer, overview ? { repsFor: ownReps, open } : { reps: s ? this._gymField("gym-r", s.r) : null, open });
-    if (!m) return this._showToast(this._gymCat?.loading ? "Still loading exercises. Try again in a moment." : open ? `Didn't catch that. Try “185x5” for ${open.name}, or “bench 185 for 5”.` : "Didn't catch that. Try “bench 185 for 5” or “bench 185x5 185x5”.");
+    if (overview && !open && /^\d|^(?:bw|body ?weight)\b/i.test(text.trim()))
+      return this._showToast("Every lift is done. Name the lift: “bench 185 for 5”.");
+    const m = solAppLogic.gymMatch(
+      text,
+      known,
+      prefer,
+      overview ? { repsFor: ownReps, open } : { reps: s ? this._gymField("gym-r", s.r) : null, open }
+    );
+    if (!m)
+      return this._showToast(
+        this._gymCat?.loading ? "Still loading exercises. Try again in a moment." : open ? `Didn't catch that. Try “185x5” for ${open.name}, or “bench 185 for 5”.` : "Didn't catch that. Try “bench 185 for 5” or “bench 185x5 185x5”."
+      );
     const lr = Boolean(s?.u && (s.view === "log" || s.view === "lift") && s.cur === m.exercise.id);
     if ((m.list.length > 1 || m.ask) && s) {
       s.quick = { exId: m.exercise.id, name: m.exercise.name, list: m.list, lr };
@@ -15958,13 +18251,26 @@ var GymWorkoutMethods = class {
     const first = this._gymDropFor(exercise.id, list[0].w);
     const plan = solAppLogic.gymLineDrops(list, Boolean(first), this._gymDrops());
     const drops = plan.some((p) => p != null);
-    list.forEach((x, i) => this._gymAddSet(exercise.id, x.w, x.r, keys[i], { sides: sidesOf(x), drop: plan[i] == null ? null : plan[i] < 0 ? this._gymDropRef(first) : { key: keys[plan[i]] } }));
+    list.forEach(
+      (x, i) => this._gymAddSet(exercise.id, x.w, x.r, keys[i], {
+        sides: sidesOf(x),
+        drop: plan[i] == null ? null : plan[i] < 0 ? this._gymDropRef(first) : { key: keys[plan[i]] }
+      })
+    );
     if (s && drops) this._gymAfterDrop(s, exercise.id);
     const same = !drops && list.every((x) => x.w === list[0].w && x.r === list[0].r);
     const one = (x) => GY.set(x.w, x.r, sidesOf(x));
     const text = list.length > 1 ? same ? `${list.length} sets of ${one(list[0])}` : list.map((x, i) => `${plan[i] != null ? i ? " ↘ " : "drop " : i ? ", " : ""}${one(x)}`).join("") : `${drops ? "drop " : ""}${one(list[0])}`;
-    const line = { keys, done: false, workout: this._gymActive()?.id ?? null, drops: plan.filter((p) => p != null).length };
-    this._showToast(`${exercise.name}: ${text}`, { label: "Undo", run: () => this._gymQuickUndo(exercise, line) });
+    const line = {
+      keys,
+      done: false,
+      workout: this._gymActive()?.id ?? null,
+      drops: plan.filter((p) => p != null).length
+    };
+    this._showToast(`${exercise.name}: ${text}`, {
+      label: "Undo",
+      run: () => this._gymQuickUndo(exercise, line)
+    });
   }
   // Undo for a typed line. It deletes exactly the sets this line created and
   // nothing else: a set not sent yet is dropped from the queue; the one on its way is waited for;
@@ -15983,7 +18289,8 @@ var GymWorkoutMethods = class {
     const held = inQ().filter((e) => e.key !== this._gymSending).map((e) => e.key);
     if (held.length) this._gymQueueDrop(held);
     const until = Date.now() + 2e4;
-    while (Date.now() < until && inQ().length && this._gymFlushing) await Promise.race([this._gymFlushing, new Promise((r) => setTimeout(r, 500))]);
+    while (Date.now() < until && inQ().length && this._gymFlushing)
+      await Promise.race([this._gymFlushing, new Promise((r) => setTimeout(r, 500))]);
     const late = inQ().map((e) => e.key);
     if (late.length) this._gymQueueDrop(late);
     const ids = this._gymSetIds || /* @__PURE__ */ new Map();
@@ -15996,9 +18303,14 @@ var GymWorkoutMethods = class {
       if (w?.id !== wid) {
         this._queueRender(true);
         const kept = todo.length;
-        if (kept) return this._showToast(`${name}: ${kept === 1 ? "set" : `${kept} sets`} not removed. That workout is already finished.`);
+        if (kept)
+          return this._showToast(
+            `${name}: ${kept === 1 ? "set" : `${kept} sets`} not removed. That workout is already finished.`
+          );
       } else {
-        const onSol = new Map((w.exercises || []).flatMap((e) => (e.sets || []).map((x) => [x.id, x.drop_of ?? null])));
+        const onSol = new Map(
+          (w.exercises || []).flatMap((e) => (e.sets || []).map((x) => [x.id, x.drop_of ?? null]))
+        );
         const live = todo.filter((id) => onSol.has(id) && !todo.includes(onSol.get(id)));
         let failed = [];
         let why = null;
@@ -16023,17 +18335,22 @@ var GymWorkoutMethods = class {
         if (failed.length) {
           const did = gone + todo.length - failed.length;
           const what = failed.length === 1 && !did ? "the set" : `${failed.length === 1 ? "1 set" : `${failed.length} sets`}`;
-          return this._runFailed(`gym-undo:${keys[0]}`, `${name}: ${did ? `${did} undone; ` : ""}couldn't undo ${what}. ${why || "Nothing was changed."}`, {
-            raw: true,
-            retry: () => attempt(failed, did)
-          });
+          return this._runFailed(
+            `gym-undo:${keys[0]}`,
+            `${name}: ${did ? `${did} undone; ` : ""}couldn't undo ${what}. ${why || "Nothing was changed."}`,
+            {
+              raw: true,
+              retry: () => attempt(failed, did)
+            }
+          );
         }
       }
       const n = keys.length - unsure;
       const nd = line.drops || 0;
       const all = nd ? [keys.length > nd ? sets(keys.length - nd) : "", `${nd} drop${nd === 1 ? "" : "s"}`].filter(Boolean).join(" and ") : keys.length === 1 ? "set" : `${keys.length} sets`;
       if (!unsure) this._showToast(`${name}: ${all} undone`);
-      else this._showToast(`${name}: ${n ? `${n} undone; ` : ""}${sets(unsure)} may be logged. Check the list.`);
+      else
+        this._showToast(`${name}: ${n ? `${n} undone; ` : ""}${sets(unsure)} may be logged. Check the list.`);
     };
     return attempt(known, keys.length - unsure - known.length);
   }
@@ -16046,43 +18363,61 @@ var GymWorkoutMethods = class {
     const w = this._gymActive();
     if (!w) return;
     const p = this._gymPending(w.id);
-    if (p.sending) return this._showToast(`Saving ${p.sending} set${p.sending === 1 ? "" : "s"}… Finish once ${p.sending === 1 ? "it's" : "they're"} saved.`);
-    if (p.unsent && this._offline()) return this._showToast("Waiting for a connection: your sets are saved on this phone.");
+    if (p.sending)
+      return this._showToast(
+        `Saving ${p.sending} set${p.sending === 1 ? "" : "s"}… Finish once ${p.sending === 1 ? "it's" : "they're"} saved.`
+      );
+    if (p.unsent && this._offline())
+      return this._showToast("Waiting for a connection: your sets are saved on this phone.");
     const saved = Number(this._gymS?.data?.active?.set_count) || 0;
-    if (!saved) return this._showToast(p.unsent ? "None of the sets has reached Sol yet. Wait for them to send, or Discard the workout." : "Log a set first, or Discard the workout.");
+    if (!saved)
+      return this._showToast(
+        p.unsent ? "None of the sets has reached Sol yet. Wait for them to send, or Discard the workout." : "Log a set first, or Discard the workout."
+      );
     if (!early && !dropUnsent && this._gymJustStarted(w)) return this._gymAskFinishEarly(w);
     if (p.unsent && !dropUnsent) return this._gymAskFinishUnsent(w, p.unsent);
     const unsentKeys = dropUnsent ? solAppLogic.gymQueueFor(this._gymQueue(), w.id).map((e) => e.key) : [];
     this._gymFinishToken = {};
     const token = this._gymFinishToken;
-    return this._gymWrite("gym-finish", { type: "sol_habits/gym_workout_update", workout_id: w.id, finish: true }, {
-      failText: "Couldn't finish the workout.",
-      haptic: "success",
-      guard: () => {
-        if (this._gymFinishToken !== token) return "Finish cancelled: a set didn't save. Retry it, then finish.";
-        const q = this._gymPending(w.id);
-        if (dropUnsent ? q.sending : q.total) return "Finish cancelled: a set is still being saved.";
-        if (dropUnsent && solAppLogic.gymQueueFor(this._gymQueue(), w.id).some((e) => !unsentKeys.includes(e.key))) return "Finish cancelled: a new set is waiting to send.";
-        return null;
-      },
-      onResult: (done) => {
-        if (unsentKeys.length) this._gymQueueDrop(unsentKeys);
-        this._gymTake(done);
-        if (this._gymS?.data) this._gymS.data.active = null;
-        this._gymPicksSet(null, []);
-        this._gymRestSave(null);
-        this._gymDoneSave(null);
-        clearTimeout(this._gymRestTimer);
-        this._gymLive("end", { workoutId: w.id });
-        this._gymCatalogEnsure(true);
-        this._gymReportsEnsure(true);
-        this._gymLoad();
-        this._load();
-        this._sheet = null;
-        this._openSheet({ kind: "gym-summary", id: done?.id || w.id, fresh: true, page: { back: "Gym", title: "Workout done", action: { label: "Done", act: "page-back" } } });
-      },
-      retry: () => this._gymFinish({ dropUnsent })
-    });
+    return this._gymWrite(
+      "gym-finish",
+      { type: "sol_habits/gym_workout_update", workout_id: w.id, finish: true },
+      {
+        failText: "Couldn't finish the workout.",
+        haptic: "success",
+        guard: () => {
+          if (this._gymFinishToken !== token)
+            return "Finish cancelled: a set didn't save. Retry it, then finish.";
+          const q = this._gymPending(w.id);
+          if (dropUnsent ? q.sending : q.total) return "Finish cancelled: a set is still being saved.";
+          if (dropUnsent && solAppLogic.gymQueueFor(this._gymQueue(), w.id).some((e) => !unsentKeys.includes(e.key)))
+            return "Finish cancelled: a new set is waiting to send.";
+          return null;
+        },
+        onResult: (done) => {
+          if (unsentKeys.length) this._gymQueueDrop(unsentKeys);
+          this._gymTake(done);
+          if (this._gymS?.data) this._gymS.data.active = null;
+          this._gymPicksSet(null, []);
+          this._gymRestSave(null);
+          this._gymDoneSave(null);
+          clearTimeout(this._gymRestTimer);
+          this._gymLive("end", { workoutId: w.id });
+          this._gymCatalogEnsure(true);
+          this._gymReportsEnsure(true);
+          this._gymLoad();
+          this._load();
+          this._sheet = null;
+          this._openSheet({
+            kind: "gym-summary",
+            id: done?.id || w.id,
+            fresh: true,
+            page: { back: "Gym", title: "Workout done", action: { label: "Done", act: "page-back" } }
+          });
+        },
+        retry: () => this._gymFinish({ dropUnsent })
+      }
+    );
   }
   // Started under two minutes ago on Sol, and not reopened by this phone.
   _gymJustStarted(w) {
@@ -16129,7 +18464,8 @@ var GymWorkoutMethods = class {
   _gymDiscard() {
     const w = this._gymActive();
     if (!w) return;
-    if (this._gymPending(w.id).sending) return this._showToast("A set is still being saved. Try again in a moment.");
+    if (this._gymPending(w.id).sending)
+      return this._showToast("A set is still being saved. Try again in a moment.");
     const page = this._sheet?.kind === "gym-workout" && !this._isDesktop() ? this._sheet : null;
     if (page) {
       page.view = "ask";
@@ -16145,22 +18481,27 @@ var GymWorkoutMethods = class {
     });
   }
   _gymDiscardNow(w) {
-    if (this._gymPending(w.id).sending) return this._showToast("A set is still being saved. Try again in a moment.");
-    return this._gymWrite("gym-discard", { type: "sol_habits/gym_workout_delete", workout_id: w.id }, {
-      failText: "Couldn't discard the workout.",
-      onResult: () => {
-        if (this._gymS?.data?.active?.id === w.id) this._gymS.data.active = null;
-        this._gymPicksSet(null, []);
-        this._gymQueueDrop(solAppLogic.gymQueueFor(this._gymQueue(), w.id).map((e) => e.key));
-        this._gymRestSave(null);
-        this._gymDoneSave(null);
-        this._gymLive("end", { workoutId: w.id });
-        if (this._sheet?.kind === "gym-workout") this._closeSheet();
-        this._showToast("Workout discarded");
-        this._gymLoad();
-        this._load();
+    if (this._gymPending(w.id).sending)
+      return this._showToast("A set is still being saved. Try again in a moment.");
+    return this._gymWrite(
+      "gym-discard",
+      { type: "sol_habits/gym_workout_delete", workout_id: w.id },
+      {
+        failText: "Couldn't discard the workout.",
+        onResult: () => {
+          if (this._gymS?.data?.active?.id === w.id) this._gymS.data.active = null;
+          this._gymPicksSet(null, []);
+          this._gymQueueDrop(solAppLogic.gymQueueFor(this._gymQueue(), w.id).map((e) => e.key));
+          this._gymRestSave(null);
+          this._gymDoneSave(null);
+          this._gymLive("end", { workoutId: w.id });
+          if (this._sheet?.kind === "gym-workout") this._closeSheet();
+          this._showToast("Workout discarded");
+          this._gymLoad();
+          this._load();
+        }
       }
-    });
+    );
   }
   // ---- Taps and fields for these views; true when handled ------------------------------------
   _gymWorkoutAct(d, el) {
@@ -16224,9 +18565,13 @@ var GymWorkoutMethods = class {
         }
         this._haptic("light");
         const nextName = next ? this._gymEntries(w).find((x) => x.exercise.id === next)?.exercise.name : null;
-        this._announce(`${e.exercise.name} done${nextName ? `. Logging ${nextName}` : wo.cur ? "" : ". Every lift is done"}`);
+        this._announce(
+          `${e.exercise.name} done${nextName ? `. Logging ${nextName}` : wo.cur ? "" : ". Every lift is done"}`
+        );
         redraw();
-        requestAnimationFrame(() => this.shadowRoot.querySelector(`#sheet [data-action="undone"][data-ex="${CSS.escape(d.ex)}"]`)?.focus({ preventScroll: true }));
+        requestAnimationFrame(
+          () => this.shadowRoot.querySelector(`#sheet [data-action="undone"][data-ex="${CSS.escape(d.ex)}"]`)?.focus({ preventScroll: true })
+        );
         return true;
       }
       case "undone": {
@@ -16240,7 +18585,9 @@ var GymWorkoutMethods = class {
         }
         this._haptic("selection");
         redraw();
-        requestAnimationFrame(() => this.shadowRoot.querySelector(`#sheet .gy-exh[data-ex="${CSS.escape(d.ex)}"]`)?.focus({ preventScroll: true }));
+        requestAnimationFrame(
+          () => this.shadowRoot.querySelector(`#sheet .gy-exh[data-ex="${CSS.escape(d.ex)}"]`)?.focus({ preventScroll: true })
+        );
         return true;
       }
       case "ask-yes": {
@@ -16278,7 +18625,11 @@ var GymWorkoutMethods = class {
         wo.view = "log";
         const id = d.day || null;
         if (w && (w.day_type_id || null) !== id) {
-          this._gymWrite("gym-day", { type: "sol_habits/gym_workout_update", workout_id: w.id, day_type_id: id }, { failText: "Couldn't change the day.", onResult: (x) => this._gymTake(x) });
+          this._gymWrite(
+            "gym-day",
+            { type: "sol_habits/gym_workout_update", workout_id: w.id, day_type_id: id },
+            { failText: "Couldn't change the day.", onResult: (x) => this._gymTake(x) }
+          );
         }
         redraw();
         return true;
@@ -16332,7 +18683,8 @@ var GymWorkoutMethods = class {
         return true;
       case "custom":
         wo.view = "custom";
-        if (!(wo.pick && (String(wo.pick.name || "").trim() || Object.keys(wo.pick.load || {}).length))) wo.pick = { name: wo.q || "", equipment: "barbell", load: {} };
+        if (!(wo.pick && (String(wo.pick.name || "").trim() || Object.keys(wo.pick.load || {}).length)))
+          wo.pick = { name: wo.q || "", equipment: "barbell", load: {} };
         redraw();
         return true;
       case "pick-muscle": {
@@ -16353,7 +18705,9 @@ var GymWorkoutMethods = class {
       case "last-fill": {
         const drawn = w ? this._gymBeatDrawn(w) : null;
         const beatLast = drawn ? this._gymBeatLast(drawn, d.ex).last : null;
-        const set = (beatLast ? beatLast.sets : this._gymPrevSets(this._gymExercise(d.ex) || (w?.exercises || []).find((e) => e.exercise?.id === d.ex)?.exercise))[Number(d.i) || 0];
+        const set = (beatLast ? beatLast.sets : this._gymPrevSets(
+          this._gymExercise(d.ex) || (w?.exercises || []).find((e) => e.exercise?.id === d.ex)?.exercise
+        ))[Number(d.i) || 0];
         if (!set) return true;
         if (wo.cur !== d.ex || wo.edit) this._gymSetCur(wo, d.ex, w);
         wo.w = L.gymStep(Number(set.weight) || 0, 0);
@@ -16367,7 +18721,11 @@ var GymWorkoutMethods = class {
         if (w) this._gymPicksMove(w, d.ex, Number(d.d) || 0);
         this._haptic("selection");
         redraw();
-        requestAnimationFrame(() => this.shadowRoot.querySelector(`#sheet [data-action="ex-move"][data-ex="${CSS.escape(d.ex)}"][data-d="${d.d}"]:not([disabled])`)?.focus({ preventScroll: true }));
+        requestAnimationFrame(
+          () => this.shadowRoot.querySelector(
+            `#sheet [data-action="ex-move"][data-ex="${CSS.escape(d.ex)}"][data-d="${d.d}"]:not([disabled])`
+          )?.focus({ preventScroll: true })
+        );
         return true;
       case "remove-ex": {
         const e = w && this._gymEntries(w).find((x) => x.exercise.id === d.ex);
@@ -16376,7 +18734,11 @@ var GymWorkoutMethods = class {
           redraw();
           return true;
         }
-        if (w) this._gymPicksSet(w.id, this._gymPicks(w.id).filter((p) => p.id !== d.ex));
+        if (w)
+          this._gymPicksSet(
+            w.id,
+            this._gymPicks(w.id).filter((p) => p.id !== d.ex)
+          );
         if (w) this._gymDoneMark(w.id, d.ex, false);
         if (wo.cur === d.ex) wo.cur = null;
         redraw();
@@ -16406,7 +18768,10 @@ var GymWorkoutMethods = class {
         redraw();
         return true;
       case "r":
-        wo.r = Math.max(1, Math.min(200, Math.round(Number(this._gymField("gym-r", wo.r)) || 0) + (Number(d.d) || 0)));
+        wo.r = Math.max(
+          1,
+          Math.min(200, Math.round(Number(this._gymField("gym-r", wo.r)) || 0) + (Number(d.d) || 0))
+        );
         this._haptic("selection");
         redraw();
         return true;
@@ -16461,7 +18826,10 @@ var GymWorkoutMethods = class {
         const key = this._key("gym-set", d.ex);
         if (this._gymAddSet(d.ex, wo.w, wo.r, key, { sides, drop: this._gymDropRef(main) }) && main) {
           this._gymAfterDrop(wo, d.ex);
-          this._showToast("Logged as a drop", { label: "Not a drop", run: () => this._gymNotDrop(key, d.ex) });
+          this._showToast("Logged as a drop", {
+            label: "Not a drop",
+            run: () => this._gymNotDrop(key, d.ex)
+          });
         }
         return true;
       }
@@ -16567,7 +18935,11 @@ var GymWorkoutMethods = class {
       return Number.isFinite(v) && ok(v) ? null : { name, text: text(f.value.trim()) };
     };
     const reps = (v) => v >= 1 && v <= 200;
-    return check("gym-w", (v) => v >= 0 && v <= GYM_MAX_LB, (t) => `${t} lb can't be right: a set is 0 to ${GYM_MAX_LB} lb. Nothing was logged.`) || check("gym-r", reps, (t) => `${t} reps can't be right: a set is 1 to 200 reps. Nothing was logged.`) || check("gym-rl", reps, (t) => `${t} reps can't be right: a set is 1 to 200 reps. Nothing was logged.`) || check("gym-rr", reps, (t) => `${t} reps can't be right: a set is 1 to 200 reps. Nothing was logged.`);
+    return check(
+      "gym-w",
+      (v) => v >= 0 && v <= GYM_MAX_LB,
+      (t) => `${t} lb can't be right: a set is 0 to ${GYM_MAX_LB} lb. Nothing was logged.`
+    ) || check("gym-r", reps, (t) => `${t} reps can't be right: a set is 1 to 200 reps. Nothing was logged.`) || check("gym-rl", reps, (t) => `${t} reps can't be right: a set is 1 to 200 reps. Nothing was logged.`) || check("gym-rr", reps, (t) => `${t} reps can't be right: a set is 1 to 200 reps. Nothing was logged.`);
   }
   // Refuses the logger's action when a field is out of range: says why, marks and focuses it.
   _gymDockRefused() {
@@ -16591,7 +18963,12 @@ var GymWorkoutMethods = class {
     const name = t.name || "";
     if (name === "gym-note" && event.type === "change") {
       const w = this._gymActive();
-      if (w && (w.note || "") !== t.value) this._gymWrite("gym-note", { type: "sol_habits/gym_workout_update", workout_id: w.id, note: t.value }, { failText: "Couldn't save the note.", onResult: (x) => this._gymTake(x) });
+      if (w && (w.note || "") !== t.value)
+        this._gymWrite(
+          "gym-note",
+          { type: "sol_habits/gym_workout_update", workout_id: w.id, note: t.value },
+          { failText: "Couldn't save the note.", onResult: (x) => this._gymTake(x) }
+        );
       return true;
     }
     if (s?.kind !== "gym-workout") return name.startsWith("gym-") && !name.startsWith("gym-day");
@@ -16609,7 +18986,8 @@ var GymWorkoutMethods = class {
       const lbl = this.shadowRoot.querySelector("#sheet .gy-loglbl");
       if (lbl) lbl.textContent = GY.set(s.w, s.r, s.u ? [s.rl, s.rr] : null);
       const pl = this.shadowRoot.querySelector("#sheet .gy-platet");
-      if (pl) pl.textContent = solAppLogic.gymPlatesText(s.w, Number(this._readPref("gym-bar", "45")) || 45) || "Set a weight";
+      if (pl)
+        pl.textContent = solAppLogic.gymPlatesText(s.w, Number(this._readPref("gym-bar", "45")) || 45) || "Set a weight";
       return true;
     }
     if (name === "gym-q") {
@@ -16638,29 +19016,33 @@ var GymWorkoutMethods = class {
     if (!primary.length) return this._showToast("Pick at least one primary muscle.");
     if (primary.length > 6) return this._showToast("Pick at most 6 primary muscles.");
     if (secondary.length > 8) return this._showToast("Pick at most 8 secondary muscles.");
-    return this._gymWrite("gym-exercise", { type: "sol_habits/gym_exercise_save", name, primary, secondary, equipment: p.equipment || "other" }, {
-      failText: `Couldn't add ${name}.`,
-      haptic: "success",
-      onResult: (ex) => {
-        if (!ex?.id) return;
-        const c = this._gymCat ||= {};
-        c.items = [...(c.items || []).filter((x) => x.id !== ex.id), ex];
-        const w = this._gymActive();
-        if (w) this._gymAddPick(w.id, ex, s.area || null);
-        if (this._sheet === s) {
-          if (w) this._gymDoneMark(w.id, ex.id, false);
-          s.view = this._isDesktop() ? "log" : "lift";
-          if (s.view === "lift") {
-            this._gymLiftAnim(s, "fwd");
-            this._gymLiftFocus(s);
+    return this._gymWrite(
+      "gym-exercise",
+      { type: "sol_habits/gym_exercise_save", name, primary, secondary, equipment: p.equipment || "other" },
+      {
+        failText: `Couldn't add ${name}.`,
+        haptic: "success",
+        onResult: (ex) => {
+          if (!ex?.id) return;
+          const c = this._gymCat ||= {};
+          c.items = [...(c.items || []).filter((x) => x.id !== ex.id), ex];
+          const w = this._gymActive();
+          if (w) this._gymAddPick(w.id, ex, s.area || null);
+          if (this._sheet === s) {
+            if (w) this._gymDoneMark(w.id, ex.id, false);
+            s.view = this._isDesktop() ? "log" : "lift";
+            if (s.view === "lift") {
+              this._gymLiftAnim(s, "fwd");
+              this._gymLiftFocus(s);
+            }
+            s.pick = null;
+            s.q = "";
+            this._gymSetCur(s, ex.id, w);
           }
-          s.pick = null;
-          s.q = "";
-          this._gymSetCur(s, ex.id, w);
+          this._showToast(`${ex.name} added`);
         }
-        this._showToast(`${ex.name} added`);
       }
-    });
+    );
   }
   // ---- Numbers to beat ---------------------
   //
@@ -16699,7 +19081,16 @@ var GymWorkoutMethods = class {
       const now = this._gymBeatLogNow();
       if (now.state === "error") this._gymLogEnsure({ force: true });
       const mode = now.state === "off" ? "off" : now.state === "ready" ? "log" : "wait";
-      v = this._gymBeatV = { sheet, wid: w.id, started: w.started_at || null, at: performance.now(), mode, note: "loading", log: now.log || null, lifts: /* @__PURE__ */ new Map() };
+      v = this._gymBeatV = {
+        sheet,
+        wid: w.id,
+        started: w.started_at || null,
+        at: performance.now(),
+        mode,
+        note: "loading",
+        log: now.log || null,
+        lifts: /* @__PURE__ */ new Map()
+      };
     } else if (v.mode === "wait" && v.note === "loading") {
       const now = this._gymBeatLogNow();
       if (now.state === "ready") {
@@ -16725,7 +19116,9 @@ var GymWorkoutMethods = class {
       if ((v.log?.workouts || []).some((o) => o.id === v.wid)) {
         const at = Date.parse(v.started || "");
         const before = v.log.workouts.filter((o) => o.id !== v.wid && Date.parse(o.started_at) < at).sort((a, b) => Date.parse(a.started_at) - Date.parse(b.started_at));
-        const dated = before.flatMap((o) => (o.sets || []).filter((t) => t.exercise_id === exId && !solGymStats.isDrop(t)).map((t) => ({ ...t, date: o.habit_day })));
+        const dated = before.flatMap(
+          (o) => (o.sets || []).filter((t) => t.exercise_id === exId && !solGymStats.isDrop(t)).map((t) => ({ ...t, date: o.habit_day }))
+        );
         best = solGymStats.best(dated);
         heaviest = solGymStats.top(dated);
       }
@@ -16761,7 +19154,11 @@ var GymWorkoutMethods = class {
   _gymBeatTally(w, entries) {
     const v = this._gymBeatVisit(w);
     if (v.mode === "off") return "";
-    const text = v.mode === "wait" ? esc(GYM_BEAT_WAIT[v.note].tally) : esc(solGymStats.tally(entries.map((e) => this._gymBeatLift(w, { ...e, sets: e.sets.filter((x) => !x.failed) }).info)).text).replace(/\d+/g, "<b>$&</b>");
+    const text = v.mode === "wait" ? esc(GYM_BEAT_WAIT[v.note].tally) : esc(
+      solGymStats.tally(
+        entries.map((e) => this._gymBeatLift(w, { ...e, sets: e.sets.filter((x) => !x.failed) }).info)
+      ).text
+    ).replace(/\d+/g, "<b>$&</b>");
     return `<div class="gy-beatln gy-tally">${GY.icon("mdi:target")}<span>${text}</span></div>`;
   }
   // The logger's line above its fields, one fixed height in every state: "Set 2 · to beat
@@ -16770,7 +19167,8 @@ var GymWorkoutMethods = class {
   _gymBeatDockLine(s, w, e, refused = null) {
     const v = this._gymBeatVisit(w);
     if (v.mode === "off") return "";
-    if (refused) return `<div class="gy-beatln gy-dockline gy-dockerr" role="status">${GY.icon("mdi:alert-circle-outline")}<span>${esc(refused)}</span></div>`;
+    if (refused)
+      return `<div class="gy-beatln gy-dockline gy-dockerr" role="status">${GY.icon("mdi:alert-circle-outline")}<span>${esc(refused)}</span></div>`;
     let text;
     let said = null;
     if (v.mode === "wait") text = esc(GYM_BEAT_WAIT[v.note].dock);
@@ -16821,11 +19219,15 @@ var GymWorkoutMethods = class {
       const today = solGymStats.best(mains);
       const name = esc(x.exercise?.name || "Exercise");
       if (!info.has) {
-        rows.push(`<div class="row"><span class="gy-mk none" aria-hidden="true"></span><div class="main"><div class="title">${name}</div><div class="sub">${now} <b>${esc(GY.setOf(today))}</b> · first time</div></div></div>`);
+        rows.push(
+          `<div class="row"><span class="gy-mk none" aria-hidden="true"></span><div class="main"><div class="title">${name}</div><div class="sub">${now} <b>${esc(GY.setOf(today))}</b> · first time</div></div></div>`
+        );
         continue;
       }
       const kind = [...info.marks.values()].some((m) => m.kind === "trophy") ? "trophy" : solGymStats.setCmp(today, last.best);
-      rows.push(`<div class="row">${this._gymBeatMark(kind, { spoken: true })}<div class="main"><div class="title">${name}</div><div class="sub">${now} <b>${esc(GY.setOf(today))}</b> · last time <b>${esc(GY.setOf(last.best))}</b>${last.date ? ` on ${esc(this._gymShort(last.date))}` : ""}</div></div></div>`);
+      rows.push(
+        `<div class="row">${this._gymBeatMark(kind, { spoken: true })}<div class="main"><div class="title">${name}</div><div class="sub">${now} <b>${esc(GY.setOf(today))}</b> · last time <b>${esc(GY.setOf(last.best))}</b>${last.date ? ` on ${esc(this._gymShort(last.date))}` : ""}</div></div></div>`
+      );
     }
     if (!rows.length) return "";
     const t = solGymStats.tally(infos);
@@ -16847,7 +19249,12 @@ var GymWorkoutMethods = class {
       h.past = { kind: "gym-summary", id, name, page: h.page };
       return this._queueRender(true);
     }
-    this._openSheet({ kind: "gym-summary", id, gymOwn: true, page: { back: "Gym", title: name || "Workout" } });
+    this._openSheet({
+      kind: "gym-summary",
+      id,
+      gymOwn: true,
+      page: { back: "Gym", title: name || "Workout" }
+    });
   }
   // The summary the open sheet shows: the gym-summary page itself, or All workouts' past view.
   _gymSumOf(s = this._sheet) {
@@ -16872,7 +19279,8 @@ var GymWorkoutMethods = class {
       const d = sl.diff;
       const vs = d === 0 ? `same as your usual ${sl.usual} min` : `${Math.abs(d)} min ${d < 0 ? "shorter" : "longer"} than your usual ${sl.usual}`;
       text = `First set to last: ${sl.minutes} min · ${vs} (${workouts(sl.n)})`;
-    } else if (sl.minutes != null) text = `First set to last: ${sl.minutes} min · usual: ${sl.need.charAt(0).toLowerCase()}${sl.need.slice(1)}`;
+    } else if (sl.minutes != null)
+      text = `First set to last: ${sl.minutes} min · usual: ${sl.need.charAt(0).toLowerCase()}${sl.need.slice(1)}`;
     else if (sl.usual != null) text = `Your usual, first set to last: ${sl.usual} min (${workouts(sl.n)})`;
     else text = "First set to last: needs logged set times";
     return `<p class="gy-sumlen">${esc(text)}</p>`;
@@ -16894,7 +19302,8 @@ var GymWorkoutMethods = class {
     }
     const h3 = paged ? "" : `<h3 id="sheet-title">Workout</h3>`;
     if (!w) {
-      if (e.error) return `${h3}<p>${esc(L.sentence(e.error))}</p><div class="actions"><button class="btn primary" data-act="gym" data-action="sum-retry">Try again</button>${paged ? "" : `<button class="btn" data-act="close">Close</button>`}</div>`;
+      if (e.error)
+        return `${h3}<p>${esc(L.sentence(e.error))}</p><div class="actions"><button class="btn primary" data-act="gym" data-action="sum-retry">Try again</button>${paged ? "" : `<button class="btn" data-act="close">Close</button>`}</div>`;
       return `${h3}<div class="gy-none" role="status">Loading…</div>`;
     }
     const vs = this._gymBeatVs(s, w);
@@ -16902,17 +19311,27 @@ var GymWorkoutMethods = class {
     const load = w.muscle_load || L.gymLoad(w.exercises || []);
     const split = L.gymLoadSplit(w.exercises || []);
     const names = new Map((w.exercises || []).map((x) => [x.exercise?.id, x.exercise?.name]));
-    const records = Array.isArray(w.records) ? w.records.map((r) => ({ ...r, exercise: { id: r.exercise_id, name: names.get(r.exercise_id) || "Exercise" } })) : L.gymRecordsIn(this._gymRep?.data?.records || [], w);
+    const records = Array.isArray(w.records) ? w.records.map((r) => ({
+      ...r,
+      exercise: { id: r.exercise_id, name: names.get(r.exercise_id) || "Exercise" }
+    })) : L.gymRecordsIn(this._gymRep?.data?.records || [], w);
     const sel = this._gymTapped?.key === "sum" ? this._gymTapped.m : null;
     const started = Date.parse(w.started_at || "");
     const at = Number.isFinite(started) ? new Date(started).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
     const stat = (v, unit, label, c) => `<div class="gy-stat sticker c-${c}"><b>${v}<small>${unit}</small></b><span>${label}</span></div>`;
     const recs = records.length ? `<div class="eyebrow gy-eb">New records</div><div class="card list gy-card gy-sumrec">${records.map((r) => `<div class="row gy-pr"><span class="gy-medal new" aria-hidden="true">${GY.icon("mdi:trophy")}</span><div class="main"><div class="title">${esc(r.exercise?.name || r.exercise || "Exercise")}</div><div class="sub">${esc(this._gymRecordKind(r.kind))}</div></div><span class="gy-prv"><b>${esc(GY.setOf(r))}</b></span></div>`).join("")}</div>` : !Array.isArray(w.records) && this._gymRep?.loading && s.fresh ? `<p class="gy-none" role="status">Checking for records…</p>` : "";
     const blocks = (w.exercises || []).map((x) => {
-      const vol = L.gymVolume((x.sets || []).map((y) => ({ w: y.weight, r: y.reps, l: y.reps_left, rr: y.reps_right })));
-      const reps = (x.sets || []).reduce((n, y) => n + L.gymRepsDone({ r: y.reps, l: y.reps_left, rr: y.reps_right }), 0);
+      const vol = L.gymVolume(
+        (x.sets || []).map((y) => ({ w: y.weight, r: y.reps, l: y.reps_left, rr: y.reps_right }))
+      );
+      const reps = (x.sets || []).reduce(
+        (n, y) => n + L.gymRepsDone({ r: y.reps, l: y.reps_left, rr: y.reps_right }),
+        0
+      );
       const total = vol > 0 ? `${GY.fmt(vol)} lb` : `${reps} rep${reps === 1 ? "" : "s"}`;
-      return `<div class="gy-wex"><div class="gy-wexh"><b>${esc(x.exercise?.name || "Exercise")}</b><span>${total}</span></div><div class="gy-chips">${L.gymSetGroups(x.sets || []).map((g) => `<span class="gy-sc static">${esc(g.map(GY.setOf).join(" ↘ "))}</span>`).join("")}</div></div>`;
+      return `<div class="gy-wex"><div class="gy-wexh"><b>${esc(x.exercise?.name || "Exercise")}</b><span>${total}</span></div><div class="gy-chips">${L.gymSetGroups(
+        x.sets || []
+      ).map((g) => `<span class="gy-sc static">${esc(g.map(GY.setOf).join(" ↘ "))}</span>`).join("")}</div></div>`;
     }).join("");
     const busy = this._busy.has("gym-reopen") || this._busy.has(`gym-del:${w.id}`);
     const acts = s.fresh ? `<button class="btn primary" data-act="close">Done</button>` : `<button class="btn" data-act="gym" data-action="sum-reopen"${busy ? " disabled" : ""}>${GY.icon("mdi:restore")}Reopen workout</button><button class="btn danger" data-act="gym" data-action="sum-delete"${busy ? " disabled" : ""}>${GY.icon("mdi:delete-outline")}Delete workout</button><button class="btn" data-act="close">Close</button>`;
@@ -16933,7 +19352,8 @@ var GymWorkoutMethods = class {
       ${w.note ? `<div class="eyebrow gy-eb">Note</div><div class="bubble gy-said">${esc(w.note)}</div>` : ""}`;
     const actsHtml = paged ? deleteBtn : `<div class="actions">${acts}</div>`;
     const statsHtml2 = paged ? statsHtml + reopenBtn : statsHtml;
-    if (this._isDesktop()) return `${topHtml}<div class="gy-sum2"><div class="gy-sum-l">${statsHtml2}${workedHtml}</div><div class="gy-sum-r">${listHtml}</div></div>${actsHtml}`;
+    if (this._isDesktop())
+      return `${topHtml}<div class="gy-sum2"><div class="gy-sum-l">${statsHtml2}${workedHtml}</div><div class="gy-sum-r">${listHtml}</div></div>${actsHtml}`;
     return `${topHtml}
       ${statsHtml2}
       ${workedHtml}
@@ -16944,27 +19364,34 @@ var GymWorkoutMethods = class {
     if (!id) return;
     const act = this._gymActive();
     if (act && act.id !== id) return this._showToast("Finish the workout in progress first.");
-    return this._gymWrite("gym-reopen", { type: "sol_habits/gym_workout_update", workout_id: id, reopen: true }, {
-      failText: "Couldn't reopen the workout.",
-      onFail: (error) => {
-        if (!this._gymActiveError(error)) return false;
-        this._showToast("Another workout is in progress. Finish it first.");
-        this._gymLoad();
-        return true;
-      },
-      onResult: (w) => {
-        this._gymTake(w);
-        if (w && !w.finished_at && this._gymS?.data) this._gymS.data.active = w;
-        this._gymPicksSet(id, solAppLogic.gymPicksFrom(w, this._gymDay(w?.day_type_id)?.focus || [], this._gymAreas()));
-        try {
-          localStorage.setItem(GYM_REOPEN_KEY, JSON.stringify({ workout: id, at: Date.now() }));
-        } catch (_) {
+    return this._gymWrite(
+      "gym-reopen",
+      { type: "sol_habits/gym_workout_update", workout_id: id, reopen: true },
+      {
+        failText: "Couldn't reopen the workout.",
+        onFail: (error) => {
+          if (!this._gymActiveError(error)) return false;
+          this._showToast("Another workout is in progress. Finish it first.");
+          this._gymLoad();
+          return true;
+        },
+        onResult: (w) => {
+          this._gymTake(w);
+          if (w && !w.finished_at && this._gymS?.data) this._gymS.data.active = w;
+          this._gymPicksSet(
+            id,
+            solAppLogic.gymPicksFrom(w, this._gymDay(w?.day_type_id)?.focus || [], this._gymAreas())
+          );
+          try {
+            localStorage.setItem(GYM_REOPEN_KEY, JSON.stringify({ workout: id, at: Date.now() }));
+          } catch (_) {
+          }
+          this._sheet = null;
+          this._gymOpenWorkout();
+          this._gymLoad();
         }
-        this._sheet = null;
-        this._gymOpenWorkout();
-        this._gymLoad();
       }
-    });
+    );
   }
   _gymDeletePast(id) {
     if (!id) return;
@@ -16981,22 +19408,26 @@ var GymWorkoutMethods = class {
           from.past = null;
           this._openSheet(from);
         }
-        return this._gymWrite(`gym-del:${id}`, { type: "sol_habits/gym_workout_delete", workout_id: id }, {
-          failText: "Couldn't delete the workout.",
-          onResult: () => {
-            if (this._gymHist?.items) this._gymHist.items = this._gymHist.items.filter((x) => x.id !== id);
-            this._gymPast?.delete(id);
-            const g = this._gymS?.data;
-            if (g?.recent) g.recent = g.recent.filter((x) => x.id !== id);
-            if (g?.active?.id === id) {
-              g.active = null;
-              this._gymLive("end", { workoutId: id });
+        return this._gymWrite(
+          `gym-del:${id}`,
+          { type: "sol_habits/gym_workout_delete", workout_id: id },
+          {
+            failText: "Couldn't delete the workout.",
+            onResult: () => {
+              if (this._gymHist?.items) this._gymHist.items = this._gymHist.items.filter((x) => x.id !== id);
+              this._gymPast?.delete(id);
+              const g = this._gymS?.data;
+              if (g?.recent) g.recent = g.recent.filter((x) => x.id !== id);
+              if (g?.active?.id === id) {
+                g.active = null;
+                this._gymLive("end", { workoutId: id });
+              }
+              this._showToast("Workout deleted");
+              this._gymLoad();
+              this._gymReportsEnsure(true);
             }
-            this._showToast("Workout deleted");
-            this._gymLoad();
-            this._gymReportsEnsure(true);
           }
-        });
+        );
       }
     });
   }
@@ -17008,8 +19439,24 @@ var GymDaysMethods = class {
   _gymOpenDays() {
     const g = this._gymS?.data;
     if (!g) return;
-    const draft = [...g.day_types || []].sort((a, b) => (a.position ?? 0) - (b.position ?? 0)).map((d) => ({ id: d.id, name: d.name, in_rotation: d.in_rotation !== false, focus: (d.focus || []).map((f) => ({ area: f.area, exercises: f.exercises })) }));
-    this._openSheet({ kind: "gym-days", draft, ownDraft: true, ask: null, dirty: false, page: { back: "Gym", title: "Edit days", action: { label: "Save", submit: "gy-days-form", disabled: true } } });
+    const draft = [...g.day_types || []].sort((a, b) => (a.position ?? 0) - (b.position ?? 0)).map((d) => ({
+      id: d.id,
+      name: d.name,
+      in_rotation: d.in_rotation !== false,
+      focus: (d.focus || []).map((f) => ({ area: f.area, exercises: f.exercises }))
+    }));
+    this._openSheet({
+      kind: "gym-days",
+      draft,
+      ownDraft: true,
+      ask: null,
+      dirty: false,
+      page: {
+        back: "Gym",
+        title: "Edit days",
+        action: { label: "Save", submit: "gy-days-form", disabled: true }
+      }
+    });
   }
   _gymDaysSheet(s) {
     const L = solAppLogic;
@@ -17018,7 +19465,9 @@ var GymDaysMethods = class {
     const n = s.draft.length;
     const days = s.draft.map((d, i) => {
       const used = new Set(d.focus.map((f) => f.area));
-      const focus = d.focus.map((f, j) => `<div class="gy-frow"><span class="gy-fname">${esc(L.gymName(f.area))}</span><div class="gy-fstep" role="group" aria-label="${esc(`${L.gymName(f.area)} exercises`)}"><button type="button" class="gy-sb" data-act="gym" data-action="dd-f" data-i="${i}" data-j="${j}" data-d="-1" aria-label="${esc(`${L.gymName(f.area)}: one fewer${f.exercises === 1 ? ", removes it" : ""}`)}">${GY.icon(f.exercises === 1 ? "mdi:close" : "mdi:minus")}</button><b aria-live="polite">${f.exercises}</b><button type="button" class="gy-sb" data-act="gym" data-action="dd-f" data-i="${i}" data-j="${j}" data-d="1" aria-label="${esc(`${L.gymName(f.area)}: one more${f.exercises >= GYM_DAY_LIMITS.perArea ? ", at the most" : ""}`)}"${f.exercises >= GYM_DAY_LIMITS.perArea ? " disabled" : ""}>${GY.icon("mdi:plus")}</button></div></div>`).join("");
+      const focus = d.focus.map(
+        (f, j) => `<div class="gy-frow"><span class="gy-fname">${esc(L.gymName(f.area))}</span><div class="gy-fstep" role="group" aria-label="${esc(`${L.gymName(f.area)} exercises`)}"><button type="button" class="gy-sb" data-act="gym" data-action="dd-f" data-i="${i}" data-j="${j}" data-d="-1" aria-label="${esc(`${L.gymName(f.area)}: one fewer${f.exercises === 1 ? ", removes it" : ""}`)}">${GY.icon(f.exercises === 1 ? "mdi:close" : "mdi:minus")}</button><b aria-live="polite">${f.exercises}</b><button type="button" class="gy-sb" data-act="gym" data-action="dd-f" data-i="${i}" data-j="${j}" data-d="1" aria-label="${esc(`${L.gymName(f.area)}: one more${f.exercises >= GYM_DAY_LIMITS.perArea ? ", at the most" : ""}`)}"${f.exercises >= GYM_DAY_LIMITS.perArea ? " disabled" : ""}>${GY.icon("mdi:plus")}</button></div></div>`
+      ).join("");
       const free = all.filter((a) => !used.has(a));
       const add = free.length ? `<label class="gy-fadd"><span class="sr">Add an area to ${esc(d.name || "this day")}</span><select name="gymday-add-${i}" data-i="${i}"><option value="">+ Add an area</option>${free.map((a) => `<option value="${a}">${esc(L.gymName(a))}</option>`).join("")}</select></label>` : "";
       const ask = s.ask === i ? `<div class="gy-ask" role="group" aria-label="Remove ${esc(d.name)}?"><span>Remove ${esc(d.name || "this day")}? Past workouts keep it.</span><button type="button" class="btn small danger" data-act="gym" data-action="dd-rm-yes" data-i="${i}">Remove</button><button type="button" class="btn small" data-act="gym" data-action="dd-rm-no">Keep</button></div>` : "";
@@ -17065,7 +19514,9 @@ var GymDaysMethods = class {
         s.ask = null;
         this._haptic("selection");
         done();
-        requestAnimationFrame(() => this.shadowRoot.querySelector(`#sheet [data-action="dd-move"][data-i="${j}"][data-d="${d.d}"]:not([disabled])`)?.focus({ preventScroll: true }));
+        requestAnimationFrame(
+          () => this.shadowRoot.querySelector(`#sheet [data-action="dd-move"][data-i="${j}"][data-d="${d.d}"]:not([disabled])`)?.focus({ preventScroll: true })
+        );
         return true;
       }
       case "dd-f": {
@@ -17129,25 +19580,37 @@ var GymDaysMethods = class {
   _gymSaveDays() {
     const s = this._sheet;
     if (s?.kind !== "gym-days") return;
-    const list = s.draft.map((d) => ({ ...d.id ? { id: d.id } : {}, name: String(d.name || "").trim(), in_rotation: Boolean(d.in_rotation), focus: d.focus.filter((f) => f.exercises > 0) }));
+    const list = s.draft.map((d) => ({
+      ...d.id ? { id: d.id } : {},
+      name: String(d.name || "").trim(),
+      in_rotation: Boolean(d.in_rotation),
+      focus: d.focus.filter((f) => f.exercises > 0)
+    }));
     if (list.some((d) => !d.name)) return this._showToast("Every day needs a name.");
-    if (list.some((d) => d.name.length > GYM_DAY_LIMITS.name)) return this._showToast(`Day names go up to ${GYM_DAY_LIMITS.name} characters.`);
-    if (list.length > GYM_DAY_LIMITS.days) return this._showToast(`A rotation has at most ${GYM_DAY_LIMITS.days} days.`);
-    if (list.some((d) => new Set(d.focus.map((f) => f.area)).size !== d.focus.length)) return this._showToast("Each area can be in a day once.");
+    if (list.some((d) => d.name.length > GYM_DAY_LIMITS.name))
+      return this._showToast(`Day names go up to ${GYM_DAY_LIMITS.name} characters.`);
+    if (list.length > GYM_DAY_LIMITS.days)
+      return this._showToast(`A rotation has at most ${GYM_DAY_LIMITS.days} days.`);
+    if (list.some((d) => new Set(d.focus.map((f) => f.area)).size !== d.focus.length))
+      return this._showToast("Each area can be in a day once.");
     if (!list.some((d) => d.in_rotation)) return this._showToast("Keep at least one day in the rotation.");
-    return this._gymWrite("gym-days", { type: "sol_habits/gym_day_types_save", day_types: list }, {
-      failText: "Couldn't save the days.",
-      haptic: "success",
-      onResult: (days) => {
-        const g = this._gymS?.data;
-        if (g && Array.isArray(days)) g.day_types = days;
-        s.dirty = false;
-        this._gymDaysRev = (this._gymDaysRev || 0) + 1;
-        if (this._sheet === s) this._closeSheet();
-        this._showToast("Days saved");
-        this._gymLoad();
+    return this._gymWrite(
+      "gym-days",
+      { type: "sol_habits/gym_day_types_save", day_types: list },
+      {
+        failText: "Couldn't save the days.",
+        haptic: "success",
+        onResult: (days) => {
+          const g = this._gymS?.data;
+          if (g && Array.isArray(days)) g.day_types = days;
+          s.dirty = false;
+          this._gymDaysRev = (this._gymDaysRev || 0) + 1;
+          if (this._sheet === s) this._closeSheet();
+          this._showToast("Days saved");
+          this._gymLoad();
+        }
       }
-    });
+    );
   }
   // Closing Edit days with changes: "Discard changes?" (the confirm sheet; Keep editing goes back
   // to the same draft).
@@ -17155,8 +19618,16 @@ var GymDaysMethods = class {
     const s = this._sheet;
     if (s?.kind !== "gym-days") return false;
     this._haptic("warning");
-    this._openSheet({ kind: "confirm", prev: s, title: "Discard changes?", body: "Your changes to the days aren't saved.", confirm: "Discard changes", cancel: "Keep editing", onConfirm: () => {
-    } });
+    this._openSheet({
+      kind: "confirm",
+      prev: s,
+      title: "Discard changes?",
+      body: "Your changes to the days aren't saved.",
+      confirm: "Discard changes",
+      cancel: "Keep editing",
+      onConfirm: () => {
+      }
+    });
     return true;
   }
 };
@@ -17202,7 +19673,10 @@ var GymLogMethods = class {
   // The visit as gym-log.js tells visits apart (see the top of this file): today.js's frozen
   // evening object and the page shown. Read only; _gymModel calls _todayLate first.
   _gymLogVisit() {
-    return { late: this._lateFrozen || null, view: `${this._tab || ""}|${typeof this._subView === "function" ? this._subView() || "" : ""}` };
+    return {
+      late: this._lateFrozen || null,
+      view: `${this._tab || ""}|${typeof this._subView === "function" ? this._subView() || "" : ""}`
+    };
   }
   _gymLogSameVisit(v) {
     const now = this._gymLogVisit();
@@ -17285,7 +19759,10 @@ var GymLogMethods = class {
 
 // src/gym-charts.js
 var GYC_L = solAppLogic;
-var gycShort = (iso) => iso ? (/* @__PURE__ */ new Date(`${String(iso).slice(0, 10)}T12:00:00`)).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
+var gycShort = (iso) => iso ? (/* @__PURE__ */ new Date(`${String(iso).slice(0, 10)}T12:00:00`)).toLocaleDateString("en-US", {
+  month: "short",
+  day: "numeric"
+}) : "";
 var gycPct = (v) => Math.round(v * 1e3) / 10;
 var gycDays = (a, b) => Math.round((Date.parse(`${b}T12:00:00`) - Date.parse(`${a}T12:00:00`)) / 864e5);
 var gycIcon = (name) => `<ha-icon icon="${name}" aria-hidden="true"></ha-icon>`;
@@ -17308,9 +19785,20 @@ function gycScale(values, { minSpanPct = 0.08, minSpan = 4 } = {}) {
   const step = gycStep(hi - lo, 3);
   return { min: Math.floor(lo / step) * step, max: Math.ceil(hi / step) * step, step };
 }
-function gycLineChart({ id, points = [], sel = null, from = null, to = null, name = "", unit = "lb", fmt = (v) => GYC_L.gymW(v), height = 176 } = {}) {
+function gycLineChart({
+  id,
+  points = [],
+  sel = null,
+  from = null,
+  to = null,
+  name = "",
+  unit = "lb",
+  fmt = (v) => GYC_L.gymW(v),
+  height = 176
+} = {}) {
   const pts = points.filter((p) => p && p.date && Number.isFinite(p.value));
-  if (!pts.length) return `<div class="gy-lc gy-lc-empty" style="--gyh:${height}px"><p class="gy-none">Nothing in this range.</p></div>`;
+  if (!pts.length)
+    return `<div class="gy-lc gy-lc-empty" style="--gyh:${height}px"><p class="gy-none">Nothing in this range.</p></div>`;
   const d0 = from || pts[0].date;
   const d1 = to || pts[pts.length - 1].date;
   const span = Math.max(1, gycDays(d0, d1));
@@ -17320,8 +19808,14 @@ function gycLineChart({ id, points = [], sel = null, from = null, to = null, nam
   const at = sel != null && sel >= 0 && sel < pts.length ? sel : pts.length - 1;
   const line = pts.map((p) => `${gycPct(xOf(p.date))},${gycPct(yOf(p.value))}`).join(" ");
   const readOut = (p) => `${gycShort(p.date)}${p.detail ? ` · ${p.detail}` : ""}`;
-  const dots = pts.map((p, i) => `<i class="gy-dot${i === pts.length - 1 ? " now" : ""}${i === at ? " sel" : ""}" style="left:${gycPct(xOf(p.date))}%;top:${gycPct(yOf(p.value))}%" data-i="${i}" data-v="${esc(p.label)}" data-d="${esc(readOut(p))}"></i>`).join("");
-  const xl = [[d0, 0, "s"], ...span >= 42 ? [[GYC_L.addDays(d0, Math.round(span / 2)), 0.5, "m"]] : [], [d1, 1, "e"]];
+  const dots = pts.map(
+    (p, i) => `<i class="gy-dot${i === pts.length - 1 ? " now" : ""}${i === at ? " sel" : ""}" style="left:${gycPct(xOf(p.date))}%;top:${gycPct(yOf(p.value))}%" data-i="${i}" data-v="${esc(p.label)}" data-d="${esc(readOut(p))}"></i>`
+  ).join("");
+  const xl = [
+    [d0, 0, "s"],
+    ...span >= 42 ? [[GYC_L.addDays(d0, Math.round(span / 2)), 0.5, "m"]] : [],
+    [d1, 1, "e"]
+  ];
   const xlab = xl.map(([d, x, k]) => `<span class="gy-xl ${k}" style="left:${x * 100}%">${esc(gycShort(d))}</span>`).join("");
   const sp = pts[at];
   const first = pts[0];
@@ -17372,9 +19866,12 @@ function gycWeekBars({ weeks = [], band = null, height = 120, label = "", today 
 }
 function gycChip(status, text) {
   if (!text) return "";
-  if (status === "up") return `<span class="dchip c-mint gy-xchip">${gycIcon("mdi:arrow-up")}${esc(text)}</span>`;
-  if (status === "down") return `<span class="dchip quiet gy-xchip">${gycIcon("mdi:arrow-down")}${esc(text)}</span>`;
-  if (status === "same") return `<span class="dchip quiet gy-xchip">${gycIcon("mdi:equal")}${esc(text)}</span>`;
+  if (status === "up")
+    return `<span class="dchip c-mint gy-xchip">${gycIcon("mdi:arrow-up")}${esc(text)}</span>`;
+  if (status === "down")
+    return `<span class="dchip quiet gy-xchip">${gycIcon("mdi:arrow-down")}${esc(text)}</span>`;
+  if (status === "same")
+    return `<span class="dchip quiet gy-xchip">${gycIcon("mdi:equal")}${esc(text)}</span>`;
   return `<span class="dchip quiet gy-xchip">${esc(text)}</span>`;
 }
 var gycShortDate = gycShort;
@@ -17387,17 +19884,41 @@ var GYX_STATUS = [
   ["down", "Slipping", "Down 3% or more against 3 to 8 weeks ago."],
   ["new", "New", "Fewer than 3 sessions, so no trend yet."]
 ];
-var GYX_STATUS_CHIP = { up: ["Improving", "c-mint"], flat: ["Holding", "quiet"], down: ["Slipping", "c-sun"], new: ["New", "quiet"] };
-var GYX_RANGES = [["thisWeek", "This week"], ["avg4", "Last 4 weeks"], ["avg12", "Last 12 weeks"]];
+var GYX_STATUS_CHIP = {
+  up: ["Improving", "c-mint"],
+  flat: ["Holding", "quiet"],
+  down: ["Slipping", "c-sun"],
+  new: ["New", "quiet"]
+};
+var GYX_RANGES = [
+  ["thisWeek", "This week"],
+  ["avg4", "Last 4 weeks"],
+  ["avg12", "Last 12 weeks"]
+];
 var GYX_SORTS = [
   ["logged", "Most logged", "The lifts you have done most often first."],
   ["gain", "Biggest gain", "The biggest recent rise in est. 1RM first."],
   ["recent", "Most recent", "The lifts you did last first."]
 ];
-var GYX_LEGEND = [[5, "12 or more"], [4, "8 to 11"], [3, "5 to 7"], [2, "3 to 4"], [1, "under 3"], [0, "none"]];
+var GYX_LEGEND = [
+  [5, "12 or more"],
+  [4, "8 to 11"],
+  [3, "5 to 7"],
+  [2, "3 to 4"],
+  [1, "under 3"],
+  [0, "none"]
+];
 var GYX_MONTHS_PER_PAGE = 3;
-var GYX_METRICS = [["e1rm", "Est. 1RM"], ["top", "Top set"], ["volume", "Volume"]];
-var GYX_LIFT_RANGES = [["4w", "4 weeks"], ["12w", "12 weeks"], ["all", "All"]];
+var GYX_METRICS = [
+  ["e1rm", "Est. 1RM"],
+  ["top", "Top set"],
+  ["volume", "Volume"]
+];
+var GYX_LIFT_RANGES = [
+  ["4w", "4 weeks"],
+  ["12w", "12 weeks"],
+  ["all", "All"]
+];
 var GYX_RECORD_KIND = { weight: "Heaviest", e1rm: "Best est. 1RM", reps: "Rep record" };
 var GYX_BAR_MAX = 24;
 var GYX_CHEV = `<ha-icon class="trail" icon="mdi:chevron-right" aria-hidden="true"></ha-icon>`;
@@ -17409,33 +19930,86 @@ var gyxSet = (s) => GYX_S.setText(s);
 var gyxW = (v) => solAppLogic.gymW(v);
 var gyxCap = (t) => t ? t.charAt(0).toUpperCase() + t.slice(1) : "";
 var GYX_HELP = {
-  muscles: ["Reading Muscles", [
-    ["Sets a week", "Each set counts 1 for every main muscle of the lift and ½ for every helping muscle. A bench press set gives 1 to chest and ½ each to front delts and triceps. A drop set counts with the set before it, not on its own."],
-    ["The ranges", "This week counts from Monday. Last 4 weeks and Last 12 weeks are averages over full weeks, this week left out, or over the full weeks you have so far."],
-    ["The bar", "Runs from 0 to 24 sets a week, the same scale on every row. Shaded: 10 to 20, a range often suggested for growth. It is a guide, not a target."],
-    ["The body", "Darker aqua means more sets: under 3, 3 to 4, 5 to 7, 8 to 11, 12 or more."],
-    ["Tapping", "The body or a row opens that muscle: its weekly sets, the lifts that work it and your records on them. The arrows at the top of that page walk through every muscle in this list's order."]
-  ]],
-  lifts: ["Reading Lifts", [
-    ["Est. 1RM", "Estimated one-rep max: the most you could lift once, worked out from your best set of a session as weight × (1 + reps ÷ 30). 185 × 5 gives 216 lb. A lift whose latest best set is over 10 reps shows that set instead, since the estimate is rough there. A bodyweight lift is followed by the reps of its best set. Drop sets are left out."],
-    ["The groups", "Your last 2 sessions of a lift are compared with its usual level 3 to 8 weeks ago (the middle value, so one light day doesn't count). Improving: up 3% or more and at or above the 4 sessions before. Slipping: down 3% or more with both sessions below. Holding: anything between. Stalled: holding within 3% for 4 or more sessions over 3 weeks or more, with no record among them. New: under 3 sessions."],
-    ["The row", "The small line is the last 10 sessions. The chip is the change behind the group, in pounds of est. 1RM (in reps for a bodyweight lift), the same figure the lift's page shows at the top."],
-    ["Stalled and rate", "Stalled counts the lifts with a trend that are Stalled; Only stalled lists just those. A lift's page shows its rate: the straight-line change of est. 1RM (reps for a bodyweight lift) over its last 6 sessions, per week, once those span 14 days or more, how long since its last record, and the median rest between its sets (by when each set was logged; gaps over 15 minutes left out)."],
-    ["Sort", "Changes the order inside each group: most logged, biggest gain or most recent."],
-    ["Tapping", "A lift opens its page: what to beat next time, the chart, records and every session. The arrows at the top walk through this list as it is filtered and sorted."]
-  ]],
-  records: ["Reading Records", [
-    ["Heaviest", "The most weight you have lifted in one set of that lift, any reps."],
-    ["Best est. 1RM", "The set with the highest estimated one-rep max: weight × (1 + reps ÷ 30)."],
-    ["Rep record", "More reps at a weight than you had ever done at that weight or heavier. Recent leaves these out unless Rep records too is on."],
-    ["When a record counts", "A lift's first session sets the starting point, not a record. Drop sets never set a record. New marks a best set in the last 7 days."]
-  ]]
+  muscles: [
+    "Reading Muscles",
+    [
+      [
+        "Sets a week",
+        "Each set counts 1 for every main muscle of the lift and ½ for every helping muscle. A bench press set gives 1 to chest and ½ each to front delts and triceps. A drop set counts with the set before it, not on its own."
+      ],
+      [
+        "The ranges",
+        "This week counts from Monday. Last 4 weeks and Last 12 weeks are averages over full weeks, this week left out, or over the full weeks you have so far."
+      ],
+      [
+        "The bar",
+        "Runs from 0 to 24 sets a week, the same scale on every row. Shaded: 10 to 20, a range often suggested for growth. It is a guide, not a target."
+      ],
+      ["The body", "Darker aqua means more sets: under 3, 3 to 4, 5 to 7, 8 to 11, 12 or more."],
+      [
+        "Tapping",
+        "The body or a row opens that muscle: its weekly sets, the lifts that work it and your records on them. The arrows at the top of that page walk through every muscle in this list's order."
+      ]
+    ]
+  ],
+  lifts: [
+    "Reading Lifts",
+    [
+      [
+        "Est. 1RM",
+        "Estimated one-rep max: the most you could lift once, worked out from your best set of a session as weight × (1 + reps ÷ 30). 185 × 5 gives 216 lb. A lift whose latest best set is over 10 reps shows that set instead, since the estimate is rough there. A bodyweight lift is followed by the reps of its best set. Drop sets are left out."
+      ],
+      [
+        "The groups",
+        "Your last 2 sessions of a lift are compared with its usual level 3 to 8 weeks ago (the middle value, so one light day doesn't count). Improving: up 3% or more and at or above the 4 sessions before. Slipping: down 3% or more with both sessions below. Holding: anything between. Stalled: holding within 3% for 4 or more sessions over 3 weeks or more, with no record among them. New: under 3 sessions."
+      ],
+      [
+        "The row",
+        "The small line is the last 10 sessions. The chip is the change behind the group, in pounds of est. 1RM (in reps for a bodyweight lift), the same figure the lift's page shows at the top."
+      ],
+      [
+        "Stalled and rate",
+        "Stalled counts the lifts with a trend that are Stalled; Only stalled lists just those. A lift's page shows its rate: the straight-line change of est. 1RM (reps for a bodyweight lift) over its last 6 sessions, per week, once those span 14 days or more, how long since its last record, and the median rest between its sets (by when each set was logged; gaps over 15 minutes left out)."
+      ],
+      ["Sort", "Changes the order inside each group: most logged, biggest gain or most recent."],
+      [
+        "Tapping",
+        "A lift opens its page: what to beat next time, the chart, records and every session. The arrows at the top walk through this list as it is filtered and sorted."
+      ]
+    ]
+  ],
+  records: [
+    "Reading Records",
+    [
+      ["Heaviest", "The most weight you have lifted in one set of that lift, any reps."],
+      ["Best est. 1RM", "The set with the highest estimated one-rep max: weight × (1 + reps ÷ 30)."],
+      [
+        "Rep record",
+        "More reps at a weight than you had ever done at that weight or heavier. Recent leaves these out unless Rep records too is on."
+      ],
+      [
+        "When a record counts",
+        "A lift's first session sets the starting point, not a record. Drop sets never set a record. New marks a best set in the last 7 days."
+      ]
+    ]
+  ]
 };
 var GYX_WIRED = /* @__PURE__ */ new WeakSet();
 var GymExplorerMethods = class {
   // The user's choices on this screen, kept while the app runs.
   _gymX() {
-    return this._gyx ||= { seg: "muscles", range: "avg4", q: "", sort: "logged", area: "all", stall: false, rec: "bests", reps: false, pages: 1, sel: /* @__PURE__ */ new Map() };
+    return this._gyx ||= {
+      seg: "muscles",
+      range: "avg4",
+      q: "",
+      sort: "logged",
+      area: "all",
+      stall: false,
+      rec: "bests",
+      reps: false,
+      pages: 1,
+      sel: /* @__PURE__ */ new Map()
+    };
   }
   // ---- The screen ------------------------------------------------------------------------------
   // Progress → Gym with the set log: sections p-gym (the strip and the control), gx-body (the
@@ -17449,17 +20023,29 @@ var GymExplorerMethods = class {
     this._gymXSprite();
     if (status === "error") {
       const why = this._gymLogError();
-      return wrap(`<div class="card gy-card gy-xstate" role="alert"><span class="gy-xstate-i" aria-hidden="true">${GY.icon("mdi:cloud-alert-outline")}</span><div><b>Your gym history didn't load</b><p>${esc(solAppLogic.sentence(why || "Something went wrong."))}</p><button class="btn small" data-act="gym" data-action="x-retry">Try again</button></div></div>`) + this._sec("gx-body") + this._sec("gx-list");
+      return wrap(
+        `<div class="card gy-card gy-xstate" role="alert"><span class="gy-xstate-i" aria-hidden="true">${GY.icon("mdi:cloud-alert-outline")}</span><div><b>Your gym history didn't load</b><p>${esc(solAppLogic.sentence(why || "Something went wrong."))}</p><button class="btn small" data-act="gym" data-action="x-retry">Try again</button></div></div>`
+      ) + this._sec("gx-body") + this._sec("gx-list");
     }
     const model = status === "ready" ? this._gymModel() : null;
     if (!model) {
-      return wrap(`<div class="card gy-card gy-xstate gy-xload" role="status"><span class="gy-xstate-i" aria-hidden="true">${GY.icon("mdi:dumbbell")}</span><div><b>Loading your gym history…</b></div></div>`) + this._sec("gx-body") + this._sec("gx-list");
+      return wrap(
+        `<div class="card gy-card gy-xstate gy-xload" role="status"><span class="gy-xstate-i" aria-hidden="true">${GY.icon("mdi:dumbbell")}</span><div><b>Loading your gym history…</b></div></div>`
+      ) + this._sec("gx-body") + this._sec("gx-list");
     }
     const x = this._gymX();
     if (!model.sessions.length) {
-      return wrap(`${this._gymXWeek(model)}${this._gymXThin({ title: "No finished workouts yet", body: "Muscles, lifts and records start with your first finished workout.", icon: "mdi:dumbbell" })}`) + this._sec("gx-body") + this._sec("gx-list");
+      return wrap(
+        `${this._gymXWeek(model)}${this._gymXThin({ title: "No finished workouts yet", body: "Muscles, lifts and records start with your first finished workout.", icon: "mdi:dumbbell" })}`
+      ) + this._sec("gx-body") + this._sec("gx-list");
     }
-    const seg = `<div class="gy-seg" role="group" aria-label="Look up">${[["muscles", "Muscles"], ["lifts", "Lifts"], ["records", "Records"]].map(([v, l]) => `<button class="gy-segb${v === x.seg ? " on" : ""}" data-act="gym" data-action="x-seg" data-v="${v}" aria-pressed="${v === x.seg}">${l}</button>`).join("")}</div>`;
+    const seg = `<div class="gy-seg" role="group" aria-label="Look up">${[
+      ["muscles", "Muscles"],
+      ["lifts", "Lifts"],
+      ["records", "Records"]
+    ].map(
+      ([v, l]) => `<button class="gy-segb${v === x.seg ? " on" : ""}" data-act="gym" data-action="x-seg" data-v="${v}" aria-pressed="${v === x.seg}">${l}</button>`
+    ).join("")}</div>`;
     let body;
     let list = "";
     if (x.seg === "lifts") {
@@ -17528,7 +20114,16 @@ var GymExplorerMethods = class {
     const [when, span] = this._gymXWhen(model, key);
     const worked = model.muscles.filter((m) => val(m) > 0).sort((a, b) => val(b) - val(a));
     const spoken = `Body, ${when.toLowerCase()}, sets a week: ${worked.map((m) => `${m.name.toLowerCase()} ${gyxNum(val(m))}`).join(", ") || "nothing yet"}. Tap a muscle to open it.`;
-    const body = bodyMap({ load, mode: "heat", size: "md", scale: "abs", legend: false, tap: "x-muscle", tapName: (m) => `${model.muscleById[m]?.name || m}. Open`, label: spoken });
+    const body = bodyMap({
+      load,
+      mode: "heat",
+      size: "md",
+      scale: "abs",
+      legend: false,
+      tap: "x-muscle",
+      tapName: (m) => `${model.muscleById[m]?.name || m}. Open`,
+      label: spoken
+    });
     const legend = GYX_LEGEND.map(([h, t]) => `<li><i class="h${h}"></i>${esc(t)}</li>`).join("");
     const groups = model.groups.map(([, label, ids]) => {
       const rows = ids.map((id) => model.muscleById[id]).filter(Boolean);
@@ -17590,13 +20185,23 @@ var GymExplorerMethods = class {
   _gymXLiftGroups(model) {
     const x = this._gymX();
     const words = x.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    const shown = model.lifts.filter((l) => (x.area === "all" || l.group === x.area) && (!x.stall || l.stalled) && words.every((t) => l.name.toLowerCase().includes(t)));
+    const shown = model.lifts.filter(
+      (l) => (x.area === "all" || l.group === x.area) && (!x.stall || l.stalled) && words.every((t) => l.name.toLowerCase().includes(t))
+    );
     const by = {
       logged: (a, b) => b.sessions - a.sessions || String(b.lastDate).localeCompare(String(a.lastDate)),
       gain: (a, b) => (b.trendPct ?? -1e9) - (a.trendPct ?? -1e9) || b.sessions - a.sessions,
       recent: (a, b) => String(b.lastDate).localeCompare(String(a.lastDate)) || b.sessions - a.sessions
     }[x.sort] || (() => 0);
-    return { shown, groups: GYX_STATUS.map(([st, label, def]) => ({ st, label, def, items: shown.filter((l) => l.status === st).sort(by) })).filter((g) => g.items.length) };
+    return {
+      shown,
+      groups: GYX_STATUS.map(([st, label, def]) => ({
+        st,
+        label,
+        def,
+        items: shown.filter((l) => l.status === st).sort(by)
+      })).filter((g) => g.items.length)
+    };
   }
   _gymXLiftList(model) {
     const x = this._gymX();
@@ -17618,7 +20223,8 @@ var GymExplorerMethods = class {
   }
   // The second meta line on the Lifts tab: sessions, the stall, or when (sorted by most recent).
   _gymXLiftSecond(l) {
-    if (this._gymX().sort === "recent") return l.daysSince === 0 ? "Today" : l.daysSince === 1 ? "Yesterday" : gyxShort(l.lastDate);
+    if (this._gymX().sort === "recent")
+      return l.daysSince === 0 ? "Today" : l.daysSince === 1 ? "Yesterday" : gyxShort(l.lastDate);
     if (l.stalled) return `Flat for ${l.flatRun} sessions`;
     return this._gymXLiftCount(l);
   }
@@ -17653,8 +20259,17 @@ var GymExplorerMethods = class {
   _gymXRecords(model) {
     const x = this._gymX();
     const bests = x.rec === "bests";
-    const chips = this._gymXChips([["bests", "Bests"], ["recent", "Recent"]], x.rec, "x-rec", "Records view");
-    if (bests) return `${chips}${this._gymXLead("Your heaviest set and best est. 1RM on each lift. Tap one to open it.", "records")}${this._gymXBests(model)}`;
+    const chips = this._gymXChips(
+      [
+        ["bests", "Bests"],
+        ["recent", "Recent"]
+      ],
+      x.rec,
+      "x-rec",
+      "Records view"
+    );
+    if (bests)
+      return `${chips}${this._gymXLead("Your heaviest set and best est. 1RM on each lift. Tap one to open it.", "records")}${this._gymXBests(model)}`;
     const repsN = model.records.filter((r) => r.kind === "reps").length;
     const toggle = `<div class="gy-xtools"><button class="chip gy-pick gy-xtoggle${x.reps ? " on" : ""}" data-act="gym" data-action="x-reps" aria-pressed="${x.reps}">${GY.icon(x.reps ? "mdi:check-circle" : "mdi:circle-outline")}Rep records too<small>${repsN}</small></button>${this._gymXHelpPill("records")}</div>`;
     const line = `Weight and est. 1RM records as you set them, newest first${x.reps ? ", with rep records" : ""}.`;
@@ -17677,7 +20292,13 @@ var GymExplorerMethods = class {
   _gymXBestRow(l, { list = "bests", icon = true } = {}) {
     const R = l.records;
     const bw = l.basis === "reps";
-    const lines = l.bests.ready ? bw ? [`Best set ${gyxSet(R.bestE1rm)} · ${gyxShort(R.bestE1rm.date)}`, R.heaviest.weight > 0 ? `Heaviest ${gyxSet(R.heaviest)} · ${gyxShort(R.heaviest.date)}` : "Bodyweight, judged by reps"] : [`Heaviest ${gyxSet(R.heaviest)} · ${gyxShort(R.heaviest.date)}`, `Best est. 1RM ${gyxW(R.bestE1rm.e1rm)} lb · ${gyxShort(R.bestE1rm.date)}`] : [`First session logged · ${gyxShort(l.firstDate)}`, "Records start with the second"];
+    const lines = l.bests.ready ? bw ? [
+      `Best set ${gyxSet(R.bestE1rm)} · ${gyxShort(R.bestE1rm.date)}`,
+      R.heaviest.weight > 0 ? `Heaviest ${gyxSet(R.heaviest)} · ${gyxShort(R.heaviest.date)}` : "Bodyweight, judged by reps"
+    ] : [
+      `Heaviest ${gyxSet(R.heaviest)} · ${gyxShort(R.heaviest.date)}`,
+      `Best est. 1RM ${gyxW(R.bestE1rm.e1rm)} lb · ${gyxShort(R.bestE1rm.date)}`
+    ] : [`First session logged · ${gyxShort(l.firstDate)}`, "Records start with the second"];
     const isNew = l.bests.isNew;
     return `<button class="row gy-xrow gy-xbestrow" data-act="gym" data-action="x-lift" data-ex="${esc(l.id)}" data-list="${esc(list)}" aria-label="${esc(`${l.name}${isNew ? ", new record" : ""}. ${lines.join(". ")}. Open`)}">${icon ? bodyIcon(l.main, { size: 40 }) : ""}<div class="main"><div class="title">${esc(l.name)}${isNew ? ` <span class="gy-xnew sticker c-sun">New</span>` : ""}</div>${lines.map((t) => `<div class="sub">${esc(t)}</div>`).join("")}</div>${GYX_CHEV}</button>`;
   }
@@ -17699,7 +20320,12 @@ var GymExplorerMethods = class {
     const { show, rest } = this._gymXRecentMonths(model);
     const label = (ym) => (/* @__PURE__ */ new Date(`${ym}-15T12:00:00`)).toLocaleDateString("en-US", { month: "long", year: "numeric" });
     const month = (ym) => label(ym).split(" ")[0];
-    const body = show.length ? show.map((m) => `<div class="eyebrow gy-eb">${esc(label(m.ym))}<span class="count">${m.items.length}</span></div><div class="card list gy-card gy-xlistcard">${m.items.map((r) => this._gymXRecordRow(r, model)).join("")}</div>`).join("") : this._gymXThin({ title: "No records yet", body: "A lift's first session sets the starting point. Records start from the second." });
+    const body = show.length ? show.map(
+      (m) => `<div class="eyebrow gy-eb">${esc(label(m.ym))}<span class="count">${m.items.length}</span></div><div class="card list gy-card gy-xlistcard">${m.items.map((r) => this._gymXRecordRow(r, model)).join("")}</div>`
+    ).join("") : this._gymXThin({
+      title: "No records yet",
+      body: "A lift's first session sets the starting point. Records start from the second."
+    });
     const restN = rest.reduce((s, m) => s + m.items.length, 0);
     const span = rest.length === 1 ? month(rest[0].ym) : rest.length ? `${month(rest[rest.length - 1].ym)} to ${month(rest[0].ym)}` : "";
     const more = rest.length ? `<button class="btn gy-xmore" data-act="gym" data-action="x-more">Show earlier <small>${esc(`${gyxPlural(restN, "record")}, ${span}`)}</small></button>` : "";
@@ -17719,8 +20345,12 @@ var GymExplorerMethods = class {
   _gymXList(name, model) {
     if (name === "lifts") return this._gymXLiftGroups(model).groups.flatMap((g) => g.items.map((l) => l.id));
     if (name === "bests") return this._gymXBestIds(model);
-    if (name === "recent") return [...new Set(this._gymXRecentMonths(model).show.flatMap((m) => m.items.map((r) => r.exercise_id)))];
-    if (name === "muscle" && this._sheet?.kind === "gym-x-muscle") return this._gymXMuscleLifts(model, this._sheet.id).map((x) => x.l.id);
+    if (name === "recent")
+      return [
+        ...new Set(this._gymXRecentMonths(model).show.flatMap((m) => m.items.map((r) => r.exercise_id)))
+      ];
+    if (name === "muscle" && this._sheet?.kind === "gym-x-muscle")
+      return this._gymXMuscleLifts(model, this._sheet.id).map((x) => x.l.id);
     return null;
   }
   // A muscle's lifts: main lifts first, then helping ones, each { h, l }.
@@ -17739,10 +20369,19 @@ var GymExplorerMethods = class {
   // ("muscles", "lifts", "bests", "recent"), for the Back label. The page's view is its depth, so
   // previous / next (the same depth) redraw in place and only a push or Back slides.
   _gymXIsPage(s = this._sheet) {
-    return Boolean(s?.page && Array.isArray(s.stack) && (s.kind === "gym-x-muscle" || s.kind === "gym-x-lift"));
+    return Boolean(
+      s?.page && Array.isArray(s.stack) && (s.kind === "gym-x-muscle" || s.kind === "gym-x-lift")
+    );
   }
   _gymXEntry(s) {
-    return { kind: s.kind, id: s.id, list: s.list ?? null, metric: s.metric ?? null, range: s.range ?? null, from: s.from ?? null };
+    return {
+      kind: s.kind,
+      id: s.id,
+      list: s.list ?? null,
+      metric: s.metric ?? null,
+      range: s.range ?? null,
+      from: s.from ?? null
+    };
   }
   _gymXOpen(entry) {
     const cur = this._sheet;
@@ -17752,7 +20391,15 @@ var GymExplorerMethods = class {
       Object.assign(cur, { list: null, metric: null, range: null, from: null }, entry);
       return this._queueRender(true);
     }
-    this._openSheet({ list: null, metric: null, range: null, from: null, ...entry, stack: [], page: { back: "Gym", title: "" } });
+    this._openSheet({
+      list: null,
+      metric: null,
+      range: null,
+      from: null,
+      ...entry,
+      stack: [],
+      page: { back: "Gym", title: "" }
+    });
   }
   // Back inside the page: the entry it was opened from, as it was left (the shell puts its scroll
   // back, panel/index.js _patchSheet).
@@ -17784,8 +20431,13 @@ var GymExplorerMethods = class {
     this._gymLogEnsure?.();
     const back = () => this._gymXReturn(s, seen);
     const page = { back: model?.liftById[s.id]?.name || "Lift", title: "Workout" };
-    Object.defineProperty(page, "onBack", { get: () => back, set: () => {
-    }, enumerable: true, configurable: true });
+    Object.defineProperty(page, "onBack", {
+      get: () => back,
+      set: () => {
+      },
+      enumerable: true,
+      configurable: true
+    });
     this._openSheet({ kind: "gym-summary", id, prev: s, page });
   }
   // Back from that workout: the same page object, its view stack and scroll as they were.
@@ -17858,7 +20510,8 @@ var GymExplorerMethods = class {
     if (paged) this._gymXPageHead(s, model);
     const h3 = paged ? "" : `<h3 id="sheet-title">Gym history</h3>`;
     if (!model) {
-      if (this._gymLogStatus() === "error") return `${h3}<p>${esc(solAppLogic.sentence(this._gymLogError() || "Something went wrong."))}</p><div class="actions"><button class="btn primary" data-act="gym" data-action="x-retry">Try again</button></div>`;
+      if (this._gymLogStatus() === "error")
+        return `${h3}<p>${esc(solAppLogic.sentence(this._gymLogError() || "Something went wrong."))}</p><div class="actions"><button class="btn primary" data-act="gym" data-action="x-retry">Try again</button></div>`;
       return `${h3}<div class="gy-none" role="status">Loading your gym history…</div>`;
     }
     if (s.kind === "gym-x-muscle") return this._gymXMuscleSheet(s, model);
@@ -17883,12 +20536,24 @@ var GymExplorerMethods = class {
     const rows = (list, icon) => `<div class="card list gy-card gy-xlistcard">${list.map((x) => this._gymXLiftRow(x.l, { list: "muscle", second: second(x.l), icon })).join("")}</div>`;
     const lifts = all.length ? `${mains.length ? rows(mains, false) : `<div class="card gy-card gy-none">No lift you have logged works it as a main muscle.</div>`}${helps.length ? `<div class="gy-xsubh">Helping: works ${esc(m.name.toLowerCase())} as a second muscle, counted as half a set</div>${rows(helps, true)}` : ""}` : `<div class="card gy-card gy-none">No lift you have logged works it yet.</div>`;
     const records = mains.length ? `<div class="eyebrow gy-eb">Records on these lifts</div><div class="card list gy-card gy-xlistcard">${mains.map((x) => this._gymXBestRow(x.l, { list: "muscle", icon: false })).join("")}</div>` : "";
-    const thin = model.weeks.filter((w) => !w.current).length < 2 ? this._gymXThin({ title: "A few weeks in", body: "Averages settle after about 4 weeks. The bars show every week so far." }) : "";
+    const thin = model.weeks.filter((w) => !w.current).length < 2 ? this._gymXThin({
+      title: "A few weeks in",
+      body: "Averages settle after about 4 weeks. The bars show every week so far."
+    }) : "";
     return `<div class="gy-xmhead">${bodyIcon(m.id, { size: 88 })}<div class="gy-xmhead-t"><p class="gy-xmusc">${esc(group && group !== m.name ? `${group} · ${last}` : last)}</p></div></div>
       <div class="gy-xmfigs">${fig(m.thisWeek.total, m.thisWeek.total === 1 ? " set" : " sets", "this week so far")}${fig(a4, " a week", m.avg4.weeks >= 4 ? "4-week average" : m.avg4.weeks ? `${m.avg4.weeks}-week average` : "average after a full week")}</div>
       <p class="gy-xrate">${esc(m.freq4?.weeks ? `Workouts with 2+ main sets for it: ${gyxNum(m.freq4.perWeek)} a week, last ${m.freq4.weeks === 1 ? "full week" : `${m.freq4.weeks} full weeks`}` : "Workouts with 2+ main sets: needs a full week")}</p>
       <div class="card gy-card gy-xchartcard">
-        ${this._gymXChips([["12w", "12 weeks"], ["all", "All"]], range, "x-mrange", "Range", { fill: false })}
+        ${this._gymXChips(
+      [
+        ["12w", "12 weeks"],
+        ["all", "All"]
+      ],
+      range,
+      "x-mrange",
+      "Range",
+      { fill: false }
+    )}
         ${chart}
         <p class="gy-key">Sets a week. Solid: ${esc(m.name.toLowerCase())} is a main muscle of the lift. Lighter: helping, counted as half. Shaded: ${GYX_S.BAND[0]} to ${GYX_S.BAND[1]}, a common range, not a rule.</p>
       </div>
@@ -17923,14 +20588,18 @@ var GymExplorerMethods = class {
       fmt: (v) => metric === "volume" ? GY.kfmt(v) : gyxW(v)
     });
     const names = (list) => list.map((m) => GYX_S.muscleName(m).toLowerCase()).join(", ");
-    const muscles = gyxCap(`${names(l.primary)}${l.secondary.length ? ` · helps ${names(l.secondary)}` : ""}`);
+    const muscles = gyxCap(
+      `${names(l.primary)}${l.secondary.length ? ` · helps ${names(l.secondary)}` : ""}`
+    );
     const keys = {
       e1rm: l.metric === "best" ? "Est. 1RM: the one-rep max estimated from your best set. Your sets here are over 10 reps, where the estimate is rough, so Top set is the default." : "Est. 1RM: the one-rep max estimated from your best set.",
       top: `Top set: the heaviest set of each session.${l.metric === "best" ? " Shown first because your sets here are over 10 reps, where an est. 1RM is rough." : ""}`,
       volume: "Volume: weight times reps, every set of the session, drops too (both sides for one side at a time).",
       reps: "Reps: the most reps in one bodyweight set each session. A bodyweight lift is followed by its reps."
     };
-    const key = `<div class="gy-xkeys">${Object.entries(keys).filter(([k]) => bw ? k === "reps" : k !== "reps").map(([k, t]) => `<p class="gy-key${k === metric ? " on" : ""}"${k === metric ? "" : ' aria-hidden="true"'}>${esc(t)}</p>`).join("")}</div>`;
+    const key = `<div class="gy-xkeys">${Object.entries(keys).filter(([k]) => bw ? k === "reps" : k !== "reps").map(
+      ([k, t]) => `<p class="gy-key${k === metric ? " on" : ""}"${k === metric ? "" : ' aria-hidden="true"'}>${esc(t)}</p>`
+    ).join("")}</div>`;
     const fresh = l.status === "new";
     const head = fresh ? `<b class="sm">${esc(`${gyxPlural(l.sessions, "session")} so far. A trend shows after 3.`)}</b>` : `<b>${esc(gyxCap(l.change.figure))}</b> <span>against ${esc(l.change.against)}</span>`;
     const since = bw ? GYX_S.signed(l.changeAll?.repsAbs ?? 0, "reps") : GYX_S.signed(l.changeAll?.abs ?? 0);
@@ -17960,15 +20629,23 @@ var GymExplorerMethods = class {
         ${R.heaviest.weight > 0 ? `<div class="row gy-pr"><span class="gy-medal" aria-hidden="true">${GY.icon("mdi:weight-lifter")}</span><div class="main"><div class="title">Heaviest</div><div class="sub">${esc(gyxShort(R.heaviest.date))}</div></div><span class="gy-prv"><b>${esc(gyxSet(R.heaviest))}</b></span></div>` : ""}</div>` : l.bests.ready ? `<div class="card list gy-card gy-xrecs">
         <div class="row gy-pr"><span class="gy-medal" aria-hidden="true">${GY.icon("mdi:weight-lifter")}</span><div class="main"><div class="title">Heaviest</div><div class="sub">${esc(gyxShort(R.heaviest.date))}</div></div><span class="gy-prv"><b>${esc(gyxSet(R.heaviest))}</b></span></div>
         <div class="row gy-pr"><span class="gy-medal" aria-hidden="true">${GY.icon("mdi:trophy")}</span><div class="main"><div class="title">Best est. 1RM</div><div class="sub">${esc(`${gyxSet(R.bestE1rm)} · ${gyxShort(R.bestE1rm.date)}`)}</div></div><span class="gy-prv"><b>${gyxW(R.bestE1rm.e1rm)} lb</b></span></div>
-        ${repsTable}</div>` : this._gymXThin({ title: "First session logged", body: "Records start with your second session of this lift." });
+        ${repsTable}</div>` : this._gymXThin({
+      title: "First session logged",
+      body: "Records start with your second session of this lift."
+    });
     const sides = l.sides?.text ? `<p class="gy-xsides">${GY.icon("mdi:arm-flex-outline")}<span>${esc(l.sides.text)} Reps count the weaker side.</span></p>` : "";
     const hist = [...l.points].reverse().map((p) => {
       const d = /* @__PURE__ */ new Date(`${p.date}T12:00:00`);
-      const drops = (p.drops || []).map((x) => `<span class="gy-sc static gy-xdropc">${GY.icon("mdi:arrow-bottom-right")}${esc(gyxSet(x))}</span>`).join("");
+      const drops = (p.drops || []).map(
+        (x) => `<span class="gy-sc static gy-xdropc">${GY.icon("mdi:arrow-bottom-right")}${esc(gyxSet(x))}</span>`
+      ).join("");
       const spoken = `${p.day}, ${gyxDay(p.date)}: ${p.sets.map(gyxSet).join(", ")}${p.drops?.length ? `, drops ${p.drops.map(gyxSet).join(", ")}` : ""}${p.records.length ? `, ${gyxPlural(p.records.length, "record")}` : ""}. Open the workout`;
       return `<button class="row gy-xrow gy-xhrow" data-act="gym" data-action="x-workout" data-id="${esc(p.workout_id)}" aria-label="${esc(spoken)}"><span class="gy-cal" aria-hidden="true"><small>${esc(d.toLocaleDateString("en-US", { weekday: "short" }))}</small><b>${d.getDate()}</b></span><div class="main"><div class="title">${esc(p.day)} <span class="gy-xhdate">${esc(gyxShort(p.date))}</span>${p.records.length ? `<span class="gy-xtrophy" aria-hidden="true">${GY.icon("mdi:trophy")}</span>` : ""}</div><div class="gy-xhsets">${p.sets.map((x) => `<span class="gy-sc static">${esc(gyxSet(x))}</span>`).join("")}${drops}</div></div>${GYX_CHEV}</button>`;
     }).join("");
-    const chartCard = (bw ? l.points.filter((p) => !(p.best.weight > 0)).length : l.points.length) < 2 ? this._gymXThin({ title: "1 session so far", body: "The chart starts with your second session of this lift." }) : `<div class="card gy-card gy-xchartcard">
+    const chartCard = (bw ? l.points.filter((p) => !(p.best.weight > 0)).length : l.points.length) < 2 ? this._gymXThin({
+      title: "1 session so far",
+      body: "The chart starts with your second session of this lift."
+    }) : `<div class="card gy-card gy-xchartcard">
         ${bw ? "" : `<div class="gy-seg gy-xmetric" role="group" aria-label="Show">`}${(bw ? [] : GYX_METRICS).map(([v, t]) => `<button class="gy-segb${v === metric ? " on" : ""}" data-act="gym" data-action="x-metric" data-v="${v}" aria-pressed="${v === metric}">${t}</button>`).join("")}${bw ? "" : "</div>"}
         ${chart}
         ${this._gymXChips(GYX_LIFT_RANGES, range, "x-lrange", "Range")}
@@ -18044,7 +20721,12 @@ var GymExplorerMethods = class {
         const model = this._gymModel();
         if (!model || !d.ex) return void 0;
         const list = this._gymXList(d.list, model);
-        return this._gymXOpen({ kind: "gym-x-lift", id: d.ex, list: list && list.includes(d.ex) ? list : null, from: d.list || "lifts" });
+        return this._gymXOpen({
+          kind: "gym-x-lift",
+          id: d.ex,
+          list: list && list.includes(d.ex) ? list : null,
+          from: d.list || "lifts"
+        });
       }
       case "x-workout": {
         if (!d.id) return void 0;
@@ -18158,7 +20840,14 @@ var GymExplorerMethods = class {
         if (!plot || this._gesture) return;
         if (event.clientX < 20 || this._backEdge(event) || !dotsOf(plot).length) return;
         const was = dotsOf(plot).findIndex((d) => d.classList.contains("sel"));
-        const s = g = { plot, was, pid: event.pointerId, drag: new SolDrag(event.clientX, event.clientY, { slop: 6, ratio: 1.2 }), live: false, x: event.clientX };
+        const s = g = {
+          plot,
+          was,
+          pid: event.pointerId,
+          drag: new SolDrag(event.clientX, event.clientY, { slop: 6, ratio: 1.2 }),
+          live: false,
+          x: event.clientX
+        };
         this._gestureStart(KIND, {
           el: plot,
           pid: s.pid,
@@ -18221,8 +20910,18 @@ var GymExplorerMethods = class {
 
 // src/panel/gym-lift.js
 var GYL_MARK_WORD = { trophy: "Best", up: "Beat", same: "Same", down: "Below" };
-var GYL_MARK_SAY = { trophy: "new best", up: "beat last time", same: "same as last time", down: "below last time" };
-var GYL_MARK_VS = { trophy: "new best, beat last time's", up: "beat last time's", same: "same as last time's", down: "below last time's" };
+var GYL_MARK_SAY = {
+  trophy: "new best",
+  up: "beat last time",
+  same: "same as last time",
+  down: "below last time"
+};
+var GYL_MARK_VS = {
+  trophy: "new best, beat last time's",
+  up: "beat last time's",
+  same: "same as last time's",
+  down: "below last time's"
+};
 var GymLiftMethods = class {
   // The lifts in the order they are drawn (filled slots, then the extras), as entries.
   _gymLiftList(w) {
@@ -18275,10 +20974,35 @@ var GymLiftMethods = class {
     const rows = [];
     for (const slot of slots) {
       const label = `${L.gymName(slot.area)} ${slot.index} of ${slot.of}`;
-      if (slot.entry) rows.push(this._gymLiftRow(s, w, slot.entry, { label, done, now, order, groups, n: pos(slot.entry.exercise.id) }));
-      else rows.push(`<button class="gy-lrow gy-lslot" type="button" data-act="gym" data-action="pick" data-area="${esc(slot.area)}"><span class="gy-lic gy-licadd" aria-hidden="true">${GY.icon("mdi:plus")}</span><span class="gy-ltx"><small class="gy-lk">${esc(label)}</small><b>Add a ${esc(L.gymName(slot.area).toLowerCase())} exercise</b></span></button>`);
+      if (slot.entry)
+        rows.push(
+          this._gymLiftRow(s, w, slot.entry, {
+            label,
+            done,
+            now,
+            order,
+            groups,
+            n: pos(slot.entry.exercise.id)
+          })
+        );
+      else
+        rows.push(
+          `<button class="gy-lrow gy-lslot" type="button" data-act="gym" data-action="pick" data-area="${esc(slot.area)}"><span class="gy-lic gy-licadd" aria-hidden="true">${GY.icon("mdi:plus")}</span><span class="gy-ltx"><small class="gy-lk">${esc(label)}</small><b>Add a ${esc(L.gymName(slot.area).toLowerCase())} exercise</b></span></button>`
+        );
     }
-    for (const e of extra) rows.push(this._gymLiftRow(s, w, e, { label: focus.length ? "Extra" : L.gymName(L.gymExerciseArea(e.exercise, Object.keys(areas), areas) || e.exercise.primary?.[0] || "exercise"), done, now, order, groups, n: pos(e.exercise.id) }));
+    for (const e of extra)
+      rows.push(
+        this._gymLiftRow(s, w, e, {
+          label: focus.length ? "Extra" : L.gymName(
+            L.gymExerciseArea(e.exercise, Object.keys(areas), areas) || e.exercise.primary?.[0] || "exercise"
+          ),
+          done,
+          now,
+          order,
+          groups,
+          n: pos(e.exercise.id)
+        })
+      );
     const nDone = list.filter((e) => done.has(e.exercise.id)).length;
     const head = `<div class="gy-wotop gy-pghead"><button class="gy-pgback" type="button" data-act="gym" data-action="w-leave" aria-label="Gym. The workout keeps going">${GY.icon("mdi:chevron-left")}<span>Gym</span></button><div class="gy-pgt"><h3 id="sheet-title">${esc(w.name || "Workout")}</h3><span class="gy-pgtime">${GY.icon("mdi:timer-outline")}<span data-gy-since="${esc(this._gymClockFrom(w))}">${GY.dur(min)}</span></span></div>${this._gymLiftFinishBtn(w, true)}</div>`;
     const stats = `<div class="gy-wohead" role="group" aria-label="${esc(`${w.set_count || 0} set${w.set_count === 1 ? "" : "s"}, ${GY.fmt(w.volume)} pounds`)}"><span class="gy-wostat"><span class="gy-wov n">${w.set_count || 0} set${w.set_count === 1 ? "" : "s"}</span></span><span class="gy-wostat"><span class="gy-wov v">${GY.fmt(w.volume)} lb</span></span><button class="chip gy-daychip" data-act="gym" data-action="w-day" aria-label="Change day, now ${esc(dayName)}">${GY.icon("mdi:swap-horizontal")}${esc(dayName)}</button></div>${this._gymBeatTally(w, entries)}`;
@@ -18309,7 +21033,8 @@ var GymLiftMethods = class {
     const offlineHold = !saving && pend.unsent > 0 && this._offline();
     const label = saving ? `Saving ${pend.sending} set${pend.sending === 1 ? "" : "s"}…` : offlineHold ? "Waiting for a connection" : pend.unsent ? `Finish without the ${pend.unsent} unsent set${pend.unsent === 1 ? "" : "s"}` : "Finish workout";
     const off = busy || saving || offlineHold ? " disabled" : "";
-    if (top) return `<button class="btn small gy-topfin" data-act="gym" data-action="finish" aria-label="${esc(label)}"${off}>${GY.icon("mdi:flag-checkered")}Finish</button>`;
+    if (top)
+      return `<button class="btn small gy-topfin" data-act="gym" data-action="finish" aria-label="${esc(label)}"${off}>${GY.icon("mdi:flag-checkered")}Finish</button>`;
     return `<button class="btn gy-finq" data-act="gym" data-action="finish"${off}>${saving || offlineHold ? "" : GY.icon("mdi:flag-checkered")}${esc(label)}</button>`;
   }
   // One lift on the overview: one row of a fixed height. Done: mint, a check on its icon, its sets
@@ -18432,7 +21157,10 @@ var GymLiftMethods = class {
     const ex = e.exercise;
     const v = this._gymBeatVisit(w);
     const x = this._gymBeatLast(v, ex.id);
-    const say = (iso) => iso ? (/* @__PURE__ */ new Date(`${String(iso).slice(0, 10)}T12:00:00`)).toLocaleDateString("en-US", { month: "long", day: "numeric" }) : "";
+    const say = (iso) => iso ? (/* @__PURE__ */ new Date(`${String(iso).slice(0, 10)}T12:00:00`)).toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric"
+    }) : "";
     const setVal = (t) => `<b>${Number(t.weight) > 0 ? esc(solAppLogic.gymW(t.weight)) : "BW"}</b><i>×</i><b>${esc(String(Number(t.reps) || 0))}</b>`;
     const tile = (kind, icon, lab, val, iso, spoken) => `<div class="gy-lrt ${kind}" role="img" aria-label="${esc(spoken)}"><span class="gy-lrk"><span class="gy-lri">${GY.icon(icon)}</span><span class="gy-lrkt">${lab}</span></span><span class="gy-lrvl"><span class="gy-lrv">${val}</span><span class="gy-lrd">${esc(iso ? this._gymShort(iso) : "")}</span></span></div>`;
     if (!beat.info.has || !x.last?.sets?.length) {
@@ -18451,13 +21179,32 @@ var GymLiftMethods = class {
     const h = x.heaviest;
     const bw = h ? !(Number(h.weight) > 0) : !(Number(x.last.best?.weight) > 0) && !(wt > 0);
     const hLab = bw ? "Most reps" : "Heaviest";
-    tiles.push(h ? tile("heavy", bw ? "mdi:arm-flex-outline" : "mdi:weight", hLab, setVal(h), h.date, `${hLab}, ${GY.setSpokenOf(h)}${h.date ? `, ${say(h.date)}` : ""}`) : tile("heavy", "mdi:weight", hLab, "<b>–</b>", null, `${hLab}: not known yet`));
+    tiles.push(
+      h ? tile(
+        "heavy",
+        bw ? "mdi:arm-flex-outline" : "mdi:weight",
+        hLab,
+        setVal(h),
+        h.date,
+        `${hLab}, ${GY.setSpokenOf(h)}${h.date ? `, ${say(h.date)}` : ""}`
+      ) : tile("heavy", "mdi:weight", hLab, "<b>–</b>", null, `${hLab}: not known yet`)
+    );
     if (!bw) {
-      if (!x.repsAt.has(wt)) x.repsAt.set(wt, solGymStats.mostRepsAt(v.log, ex.id, wt, { before: v.started, exclude: v.wid }));
+      if (!x.repsAt.has(wt))
+        x.repsAt.set(wt, solGymStats.mostRepsAt(v.log, ex.id, wt, { before: v.started, exclude: v.wid }));
       const m = x.repsAt.get(wt);
       const at = wt > 0 ? esc(solAppLogic.gymW(wt)) : "BW";
       const atSaid = wt > 0 ? `${solAppLogic.gymW(wt)} pounds` : "bodyweight";
-      tiles.push(m ? tile("reps", "mdi:repeat", `Most at ${at}`, `<b>${esc(String(m.reps))}</b><small>${m.reps === 1 ? "rep" : "reps"}</small>`, m.date, `Most reps at ${atSaid}, ${m.reps}${m.reps_left != null && m.reps_right != null ? ` (${m.reps_left} left, ${m.reps_right} right)` : ""}, ${say(m.date)}`) : tile("reps", "mdi:repeat", `Most at ${at}`, "<b>–</b>", null, `Most reps at ${atSaid}: none yet`));
+      tiles.push(
+        m ? tile(
+          "reps",
+          "mdi:repeat",
+          `Most at ${at}`,
+          `<b>${esc(String(m.reps))}</b><small>${m.reps === 1 ? "rep" : "reps"}</small>`,
+          m.date,
+          `Most reps at ${atSaid}, ${m.reps}${m.reps_left != null && m.reps_right != null ? ` (${m.reps_left} left, ${m.reps_right} right)` : ""}, ${say(m.date)}`
+        ) : tile("reps", "mdi:repeat", `Most at ${at}`, "<b>–</b>", null, `Most reps at ${atSaid}: none yet`)
+      );
     }
     this._gymLiftChipsX(s, ex.id);
     return `<div class="gy-lrec gy-tobeat" role="group" aria-label="${esc(`To beat, last time${x.last.date ? ` on ${say(x.last.date)}` : ""}, and your records`)}">${head}<div class="gy-lrrow n${tiles.length}">${tiles.join("")}</div></div>`;
@@ -18614,7 +21361,11 @@ var GymLiftMethods = class {
         const edge = this._gymLiftEdge(last);
         if (!last || edge == null) return;
         const dy = last.getBoundingClientRect().bottom - (edge - 10);
-        if (dy > 1) sc.scrollBy({ top: dy, behavior: globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "auto" : "smooth" });
+        if (dy > 1)
+          sc.scrollBy({
+            top: dy,
+            behavior: globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "auto" : "smooth"
+          });
       });
     }
   }
@@ -18625,7 +21376,8 @@ var GymLiftMethods = class {
     const root = this.shadowRoot;
     const ctl = root?.querySelector("#sheet .gy-lift .gy-lctl");
     if (!el || !ctl || getComputedStyle(ctl).position !== "sticky") return null;
-    if (ctl.getBoundingClientRect().left < el.getBoundingClientRect().right) return ctl.getBoundingClientRect().top;
+    if (ctl.getBoundingClientRect().left < el.getBoundingClientRect().right)
+      return ctl.getBoundingClientRect().top;
     const foot = root.querySelector("#sheet .gy-lfoot-side");
     return foot && getComputedStyle(foot).display !== "none" ? foot.getBoundingClientRect().top : null;
   }
@@ -18646,10 +21398,13 @@ var GymLiftMethods = class {
         seen.h = h;
         if (was == null || h <= was + 0.5) return;
         const sc = this.shadowRoot?.querySelector("#sheet .sheet");
-        const last = [...this.shadowRoot?.querySelectorAll("#sheet .gy-lset, #sheet .gy-lnone") || []].pop();
+        const last = [
+          ...this.shadowRoot?.querySelectorAll("#sheet .gy-lset, #sheet .gy-lnone") || []
+        ].pop();
         if (!sc || !last || getComputedStyle(e.target).position !== "sticky") return;
         const dy = last.getBoundingClientRect().bottom - (e.target.getBoundingClientRect().top - 8);
-        if (dy > 1 && e.target.getBoundingClientRect().left <= last.getBoundingClientRect().left) sc.scrollTop += dy;
+        if (dy > 1 && e.target.getBoundingClientRect().left <= last.getBoundingClientRect().left)
+          sc.scrollTop += dy;
       });
       this._gymBandObs.disconnect();
       this._gymBandSeen = { el: band, h: null };
@@ -18679,7 +21434,8 @@ var GymLiftMethods = class {
       else {
         wo.w = solAppLogic.gymStep(this._gymField("gym-w", wo.w), 0);
         const sides = this._gymDockSides(wo);
-        if (!sides) wo.r = Math.max(1, Math.min(200, Math.round(Number(this._gymField("gym-r", wo.r)) || wo.r)));
+        if (!sides)
+          wo.r = Math.max(1, Math.min(200, Math.round(Number(this._gymField("gym-r", wo.r)) || wo.r)));
       }
       wo.view = "log";
       this._gymLiftAnim(wo, "back");
@@ -18746,7 +21502,22 @@ var GymLiftMethods = class {
 // src/panel/deep-work.js
 var DL = solAppLogic;
 var DW_BACK_DAYS = 13;
-var DW_VIEW_KEYS = ["kind", "day", "id", "mode", "session", "focus", "prod", "met", "note", "earlier", "endPick", "items", "items0", "checked"];
+var DW_VIEW_KEYS = [
+  "kind",
+  "day",
+  "id",
+  "mode",
+  "session",
+  "focus",
+  "prod",
+  "met",
+  "note",
+  "earlier",
+  "endPick",
+  "items",
+  "items0",
+  "checked"
+];
 var DW_NEW_FIELDS = /* @__PURE__ */ new Set(["dw-intention", "dw-int"]);
 var DW_FOCUS_START = /* @__PURE__ */ new Set(["home_assistant", "knob"]);
 var dwKey = 0;
@@ -18875,7 +21646,9 @@ var DeepWorkMethods = class {
   _dwFind(id) {
     const days = [this._dwDay(), this._dwS?.prev, ...Object.values(this._dwDays || {}).map((x) => x.data)];
     for (const d of days) {
-      const hit = [d?.active, ...d?.sessions || [], ...d?.needs_reflection || []].find((x) => x && x.id === id);
+      const hit = [d?.active, ...d?.sessions || [], ...d?.needs_reflection || []].find(
+        (x) => x && x.id === id
+      );
       if (hit) return hit;
     }
     return null;
@@ -18895,7 +21668,8 @@ var DeepWorkMethods = class {
     const s = this._dwS || {};
     const d = this._dwDay();
     if (!d) {
-      if (s.error && !s.missing) return `<div class="card dwc dwc-off"><ha-icon icon="mdi:head-lightbulb-outline" aria-hidden="true"></ha-icon><span>Deep work didn't load.</span><button class="link-inline" data-act="refresh">Try again</button></div>`;
+      if (s.error && !s.missing)
+        return `<div class="card dwc dwc-off"><ha-icon icon="mdi:head-lightbulb-outline" aria-hidden="true"></ha-icon><span>Deep work didn't load.</span><button class="link-inline" data-act="refresh">Try again</button></div>`;
       return "";
     }
     const a = d.active;
@@ -18914,12 +21688,16 @@ var DeepWorkMethods = class {
     const grade = away ? "Not graded while away" : d.graded ? "35% of today's grade" : "Not in the grade yet";
     let score;
     if (away) score = "";
-    else if (d.score != null) score = `<span class="dwc-score well" aria-hidden="true">Score ${Math.round(d.score)}</span>`;
-    else if (d.graded) score = `<span class="dwc-score well quiet" aria-hidden="true">Counts at ${esc(DL.dwFmt(d.target_minutes))}</span>`;
+    else if (d.score != null)
+      score = `<span class="dwc-score well" aria-hidden="true">Score ${Math.round(d.score)}</span>`;
+    else if (d.graded)
+      score = `<span class="dwc-score well quiet" aria-hidden="true">Counts at ${esc(DL.dwFmt(d.target_minutes))}</span>`;
     else score = "";
     const head = `<div class="dwc-head"><span class="dwc-ic" aria-hidden="true"><ha-icon icon="mdi:head-lightbulb-outline"></ha-icon></span><span class="dwc-kv"><h2 class="dwc-k" id="dw-h">Deep work</h2><span class="dwc-w">${esc(grade)}</span></span><button class="dwc-more" data-act="dw" data-action="day" aria-label="Today's deep work sessions${n ? `, ${n}` : ""}">Sessions${n ? `<span class="count-pill">${n}</span>` : ""}<ha-icon icon="mdi:chevron-right" aria-hidden="true"></ha-icon></button></div>`;
     const minLen = Number(d.minimum_session_minutes) || 15;
-    const half = running || (d.sessions || []).some((x) => !x.running && !x.reflected && !x.needs_end_time && (Number(x.minutes) || 0) >= minLen);
+    const half = running || (d.sessions || []).some(
+      (x) => !x.running && !x.reflected && !x.needs_end_time && (Number(x.minutes) || 0) >= minLen
+    );
     const spokenBar = `${DL.dwSpoken(counted)} counted of a ${DL.dwSpoken(d.target_minutes)} target. An A needs ${DL.dwSpoken(d.stretch_minutes)}${d.score != null ? `. Deep work score ${Math.round(d.score)}` : ""}.${half ? " A session counts in full after you reflect." : ""}`;
     const nums = `<div class="dwc-nums"><span class="dwc-v">${esc(DL.dwFmt(counted))}</span><span class="dwc-of">of ${esc(DL.dwFmt(d.target_minutes))}</span>${score}<span class="dwc-half${half ? "" : " off"}" aria-hidden="true">Counts in full after you reflect</span></div>`;
     const track = `<div class="dwbar" role="img" aria-label="${esc(spokenBar)}"><span class="progress candy ${running ? "c-sun" : "c-grape"}"><i style="width:${Math.round(bar.p * 100)}%"></i></span><span class="dwmark" style="left:${(bar.target * 100).toFixed(1)}%"></span></div>
@@ -19029,7 +21807,10 @@ var DeepWorkMethods = class {
         }
         this._haptic("selection");
         this._queueRender(true);
-        if (d.action === "item-remove") requestAnimationFrame(() => this.shadowRoot?.querySelector("#sheet [data-dw-new]")?.focus({ preventScroll: true }));
+        if (d.action === "item-remove")
+          requestAnimationFrame(
+            () => this.shadowRoot?.querySelector("#sheet [data-dw-new]")?.focus({ preventScroll: true })
+          );
         return;
       }
       // "Left from last time": a tap adds that item, linked to its Vikunja task.
@@ -19037,7 +21818,8 @@ var DeepWorkMethods = class {
         const s = this._sheet;
         if (!Array.isArray(s?.items)) return;
         this._dwSyncItems(s);
-        if (s.items.length >= DL.DW_MAX_ITEMS) return this._showToast(`${DL.DW_MAX_ITEMS} items is the most a session holds.`);
+        if (s.items.length >= DL.DW_MAX_ITEMS)
+          return this._showToast(`${DL.DW_MAX_ITEMS} items is the most a session holds.`);
         const text = DL.dwItemClean(d.text);
         if (!text) return;
         s.items.push({ key: dwRowKey(), text, source_task_id: Number(d.task) || null });
@@ -19081,7 +21863,11 @@ var DeepWorkMethods = class {
         if (!day) return;
         if (!this._dwDayFor(day)) this._dwLoadDay(day);
         const g = this._sheet?.kind === "grade" ? this._sheet : null;
-        if (g) return this._dwOpenPage({ kind: "dw-day", day }, { back: g.page?.title || this._gradeShortDay(g.day), ret: g });
+        if (g)
+          return this._dwOpenPage(
+            { kind: "dw-day", day },
+            { back: g.page?.title || this._gradeShortDay(g.day), ret: g }
+          );
         return this._dwShow({ kind: "dw-day", day });
       }
       case "day-nav": {
@@ -19103,7 +21889,12 @@ var DeepWorkMethods = class {
       case "edit": {
         const x = this._dwFind(d.id);
         if (!x) return;
-        return this._dwShow({ kind: "dw-edit", mode: x.needs_end_time ? "end" : "edit", id: x.id, day: x.local_date });
+        return this._dwShow({
+          kind: "dw-edit",
+          mode: x.needs_end_time ? "end" : "edit",
+          id: x.id,
+          day: x.local_date
+        });
       }
       case "end": {
         const x = this._dwFind(d.id);
@@ -19183,11 +21974,14 @@ var DeepWorkMethods = class {
         const have = new Set(s.items.map((x) => DL.dwItemClean(x.text).toLowerCase()));
         const parts = DL.dwSplitItems(d.text || "").filter((t) => !have.has(t.toLowerCase()));
         const room = DL.DW_MAX_ITEMS - s.items.length;
-        for (const text of parts.slice(0, Math.max(0, room))) s.items.push({ key: dwRowKey(), text, source_task_id: null });
+        for (const text of parts.slice(0, Math.max(0, room)))
+          s.items.push({ key: dwRowKey(), text, source_task_id: null });
         if (parts.length > room) this._showToast(`${DL.DW_MAX_ITEMS} items is the most a session holds.`);
         this._haptic("selection");
         this._queueRender(true);
-        requestAnimationFrame(() => this.shadowRoot?.querySelector("#sheet [data-dw-new]")?.focus({ preventScroll: true }));
+        requestAnimationFrame(
+          () => this.shadowRoot?.querySelector("#sheet [data-dw-new]")?.focus({ preventScroll: true })
+        );
         return;
       }
       default:
@@ -19273,7 +22067,13 @@ var DeepWorkMethods = class {
   }
   // A session's items as rows of the list editor.
   _dwRows(session) {
-    return DL.dwItems(session).map((x) => ({ key: dwRowKey(), id: x.id, text: x.text, source_task_id: x.source_task_id ?? null, done: Boolean(x.done) }));
+    return DL.dwItems(session).map((x) => ({
+      key: dwRowKey(),
+      id: x.id,
+      text: x.text,
+      source_task_id: x.source_task_id ?? null,
+      done: Boolean(x.done)
+    }));
   }
   // The rows' fields into the view's list (what was typed in a row since it was drawn).
   _dwSyncItems(s) {
@@ -19292,8 +22092,10 @@ var DeepWorkMethods = class {
     const f = this.shadowRoot?.querySelector("#sheet [data-dw-new]");
     const typed = f ? DL.dwSplitItems(f.value, Number.MAX_SAFE_INTEGER) : [];
     const room = DL.DW_MAX_ITEMS - rows.length;
-    for (const text of typed.slice(0, Math.max(0, room))) rows.push({ key: dwRowKey(), text, source_task_id: null });
-    if (typed.length > room) this._showToast(`Only ${DL.DW_MAX_ITEMS} items fit. ${typed.length - Math.max(0, room)} left out.`);
+    for (const text of typed.slice(0, Math.max(0, room)))
+      rows.push({ key: dwRowKey(), text, source_task_id: null });
+    if (typed.length > room)
+      this._showToast(`Only ${DL.DW_MAX_ITEMS} items fit. ${typed.length - Math.max(0, room)} left out.`);
     return rows;
   }
   // Enter in the add field (or its Add button): what was typed becomes rows, the field empties
@@ -19305,8 +22107,10 @@ var DeepWorkMethods = class {
     this._dwSyncItems(s);
     const parts = DL.dwSplitItems(f.value, Number.MAX_SAFE_INTEGER);
     const room = DL.DW_MAX_ITEMS - s.items.length;
-    for (const text of parts.slice(0, Math.max(0, room))) s.items.push({ key: dwRowKey(), text, source_task_id: null });
-    if (parts.length > room) this._showToast(`Only ${DL.DW_MAX_ITEMS} items fit. ${parts.length - Math.max(0, room)} left out.`);
+    for (const text of parts.slice(0, Math.max(0, room)))
+      s.items.push({ key: dwRowKey(), text, source_task_id: null });
+    if (parts.length > room)
+      this._showToast(`Only ${DL.DW_MAX_ITEMS} items fit. ${parts.length - Math.max(0, room)} left out.`);
     f.value = "";
     this._haptic("selection");
     this._queueRender(true);
@@ -19365,7 +22169,8 @@ var DeepWorkMethods = class {
         }
       },
       (error) => {
-        if (this._chatUnknown(error) && this._dashOkGen != null && this._dashOkGen === this._connGen) s.suggOffGen = this._connGen;
+        if (this._chatUnknown(error) && this._dashOkGen != null && this._dashOkGen === this._connGen)
+          s.suggOffGen = this._connGen;
       }
     ).finally(() => {
       s.suggReading = null;
@@ -19418,20 +22223,31 @@ var DeepWorkMethods = class {
       onResult: (session) => {
         if (session?.id) this._dwPatch(session);
         const line = DL.dwLeftLine(DL.dwItems(session));
-        this._showToast(DL.dwItems(session).some((it) => !it.done && it.task_state === "failed") ? "Vikunja still couldn't take them." : line || "Added to Vikunja.");
+        this._showToast(
+          DL.dwItems(session).some((it) => !it.done && it.task_state === "failed") ? "Vikunja still couldn't take them." : line || "Added to Vikunja."
+        );
       }
     });
   }
   // Replaces a session's list (deep_work_items): the running card's ticks, Add item, a session's
   // form. An integration without the command: the list is kept as the intention line instead.
   _dwSaveItems(x, rows, { words = null, failText = "Couldn't save the list.", onFail = null, haptic = "success" } = {}) {
-    const items = rows.map((it) => ({ ...it.id && !String(it.id).startsWith("pending") ? { id: it.id } : {}, text: DL.dwItemClean(it.text), ...it.source_task_id != null ? { source_task_id: it.source_task_id } : {}, done: Boolean(it.done) })).filter((it) => it.text);
+    const items = rows.map((it) => ({
+      ...it.id && !String(it.id).startsWith("pending") ? { id: it.id } : {},
+      text: DL.dwItemClean(it.text),
+      ...it.source_task_id != null ? { source_task_id: it.source_task_id } : {},
+      done: Boolean(it.done)
+    })).filter((it) => it.text);
     this._dwSeq = (this._dwSeq || 0) + 1;
     const msg = { type: "sol_habits/deep_work_items", session_id: x.id, items };
     const fallback = (e) => {
       if (!this._chatUnknown(e)) return null;
       (this._dwS ||= {}).noItemsCmdGen = this._connGen;
-      return { type: "sol_habits/deep_work_session", session_id: x.id, intention: DL.dwJoinItems(items) || null };
+      return {
+        type: "sol_habits/deep_work_session",
+        session_id: x.id,
+        intention: DL.dwJoinItems(items) || null
+      };
     };
     return this._dwRunCompat("dw-items", msg, fallback, words, {
       needsFresh: false,
@@ -19485,12 +22301,21 @@ var DeepWorkMethods = class {
       return this._showToast("That session has stopped. Add items from its reflection or Sessions.");
     }
     const have = DL.dwItems(x);
-    const parts = DL.dwSplitItems(form.querySelector('[name="dw-add-text"]')?.value || "", Number.MAX_SAFE_INTEGER);
+    const parts = DL.dwSplitItems(
+      form.querySelector('[name="dw-add-text"]')?.value || "",
+      Number.MAX_SAFE_INTEGER
+    );
     if (!parts.length) return this._showToast("Type an item first.");
     const room = DL.DW_MAX_ITEMS - have.length;
     if (room <= 0) return this._showToast(`${DL.DW_MAX_ITEMS} items is the most a session holds.`);
-    const rows = [...have, ...parts.slice(0, room).map((text) => ({ text, source_task_id: null, done: false }))];
-    const ok = await this._dwSaveItems(x, rows, { words: parts.length > room ? `Added ${room}. ${DL.DW_MAX_ITEMS} items is the most.` : parts.length > 1 ? `${parts.length} items added` : "Item added", failText: "Couldn't add that." });
+    const rows = [
+      ...have,
+      ...parts.slice(0, room).map((text) => ({ text, source_task_id: null, done: false }))
+    ];
+    const ok = await this._dwSaveItems(x, rows, {
+      words: parts.length > room ? `Added ${room}. ${DL.DW_MAX_ITEMS} items is the most.` : parts.length > 1 ? `${parts.length} items added` : "Item added",
+      failText: "Couldn't add that."
+    });
     if (ok && this._sheet === s) this._closeSheet();
     return ok;
   }
@@ -19503,36 +22328,80 @@ var DeepWorkMethods = class {
     const items = (Array.isArray(list) ? list : DL.dwSplitItems(list || "").map((text) => ({ text }))).map((x) => ({ text: DL.dwItemClean(x.text), source_task_id: x.source_task_id ?? null })).filter((x) => x.text).slice(0, DL.DW_MAX_ITEMS);
     const intention = DL.dwJoinItems(items) || null;
     if (this._sheet?.kind === "dw-start") this._closeSheet();
-    if (intention) this._writePref("dw-intents", JSON.stringify(DL.dwRememberIntention(this._dwSavedIntentions(), intention)));
+    if (intention)
+      this._writePref(
+        "dw-intents",
+        JSON.stringify(DL.dwRememberIntention(this._dwSavedIntentions(), intention))
+      );
     const s = this._dwS ||= {};
     const before = s.data;
     this._dwSeq = (this._dwSeq || 0) + 1;
     if (before && !before.active) {
       const now = (/* @__PURE__ */ new Date()).toISOString();
-      const rows = items.map((x, i) => ({ id: `pending-${i}`, position: i, text: x.text, done: false, done_at: null, source_task_id: x.source_task_id, task_id: null, task_state: null }));
-      s.data = { ...before, active: { id: "pending", local_date: before.day, started_at: now, ended_at: null, running: true, minutes: 0, counted_minutes: 0, intention, items: rows, intention_credit: null, start_source: "app", reflected: false, needs_end_time: false } };
+      const rows = items.map((x, i) => ({
+        id: `pending-${i}`,
+        position: i,
+        text: x.text,
+        done: false,
+        done_at: null,
+        source_task_id: x.source_task_id,
+        task_id: null,
+        task_state: null
+      }));
+      s.data = {
+        ...before,
+        active: {
+          id: "pending",
+          local_date: before.day,
+          started_at: now,
+          ended_at: null,
+          running: true,
+          minutes: 0,
+          counted_minutes: 0,
+          intention,
+          items: rows,
+          intention_credit: null,
+          start_source: "app",
+          reflected: false,
+          needs_end_time: false
+        }
+      };
       this._queueRender(true);
     }
-    const wire = items.map((x) => ({ text: x.text, ...x.source_task_id != null ? { source_task_id: x.source_task_id } : {} }));
-    const base = { type: "sol_habits/deep_work_action", action: "start", ...intention ? { intention } : {} };
+    const wire = items.map((x) => ({
+      text: x.text,
+      ...x.source_task_id != null ? { source_task_id: x.source_task_id } : {}
+    }));
+    const base = {
+      type: "sol_habits/deep_work_action",
+      action: "start",
+      ...intention ? { intention } : {}
+    };
     const msg = wire.length && !this._dwItemsOff() ? { ...base, items: wire } : base;
     const what = DL.dwFirstMore(items);
-    const ok = await this._dwRunCompat("dw", msg, (e) => msg.items && this._dwRefused(e) ? base : null, null, {
-      needsFresh: false,
-      early: true,
-      haptic: "medium",
-      failText: "Couldn't start deep work.",
-      retry: () => this._dwStart(items),
-      onFail: () => {
-        if (s.data?.active?.id === "pending") s.data = before;
-      },
-      onResult: (result) => {
-        this._dwSeq = (this._dwSeq || 0) + 1;
-        this._dwTake(result);
-        if (result && result.changed === false) this._showToast("A session was already running. It carries on.");
-        else this._showToast(what ? `Deep work started: ${what}` : "Deep work started");
+    const ok = await this._dwRunCompat(
+      "dw",
+      msg,
+      (e) => msg.items && this._dwRefused(e) ? base : null,
+      null,
+      {
+        needsFresh: false,
+        early: true,
+        haptic: "medium",
+        failText: "Couldn't start deep work.",
+        retry: () => this._dwStart(items),
+        onFail: () => {
+          if (s.data?.active?.id === "pending") s.data = before;
+        },
+        onResult: (result) => {
+          this._dwSeq = (this._dwSeq || 0) + 1;
+          this._dwTake(result);
+          if (result && result.changed === false)
+            this._showToast("A session was already running. It carries on.");
+          else this._showToast(what ? `Deep work started: ${what}` : "Deep work started");
+        }
       }
-    });
+    );
     return ok;
   }
   // Stop: the clock freezes at once ("Stopping…"); then a session of 15 minutes or more opens
@@ -19559,15 +22428,20 @@ var DeepWorkMethods = class {
         const x = result?.session;
         const min = Number(result?.minimum_session_minutes) || 15;
         const today = result?.current_day || result?.day;
-        if (!x && shown && shown.id !== "pending" && today && shown.local_date && shown.local_date < today) return this._dwStoppedAtRollover(shown);
+        if (!x && shown && shown.id !== "pending" && today && shown.local_date && shown.local_date < today)
+          return this._dwStoppedAtRollover(shown);
         if (!x) return this._showToast("Nothing was running. It may have been stopped with focus mode.");
-        if (result.changed === false && x.reflected) return this._showToast("That session was already stopped.");
+        if (result.changed === false && x.reflected)
+          return this._showToast("That session was already stopped.");
         if (earlier && result.changed !== false && !x.needs_end_time) {
           this._dwOpenReflect(x);
           return this._dwOpenEnd(x, { earlier: true });
         }
         if ((Number(x.minutes) || 0) >= min) return this._dwOpenReflect(x);
-        this._showToast(`${DL.dwFmt(x.minutes)} is too short to count (${min} min minimum).`, { label: "Delete it", run: () => this._dwDelete(x) });
+        this._showToast(`${DL.dwFmt(x.minutes)} is too short to count (${min} min minimum).`, {
+          label: "Delete it",
+          run: () => this._dwDelete(x)
+        });
       }
     });
     if (!ok) this._dwStopping = false;
@@ -19620,33 +22494,59 @@ var DeepWorkMethods = class {
     if (s?.kind !== "dw-reflect") return;
     const x = this._dwFind(s.id) || s.session || {};
     const items = this._dwReflectItems(x);
-    if (!s.focus || !s.prod || !items.length && !s.met) return this._showToast(items.length ? "Pick focus and productivity." : "Pick focus, productivity and whether you finished.");
+    if (!s.focus || !s.prod || !items.length && !s.met)
+      return this._showToast(
+        items.length ? "Pick focus and productivity." : "Pick focus, productivity and whether you finished."
+      );
     const text = String(form.querySelector('[name="dw-accomplished"]')?.value || "").trim().slice(0, 2e3);
     const ids = new Set(items.map((it) => String(it.id)));
     const checked = (s.checked || []).filter((id) => ids.has(id));
-    const base = { type: "sol_habits/deep_work_reflect", session_id: s.id, focus_rating: s.focus, productivity_rating: s.prod, ...text ? { accomplished: text } : {} };
+    const base = {
+      type: "sol_habits/deep_work_reflect",
+      session_id: s.id,
+      focus_rating: s.focus,
+      productivity_rating: s.prod,
+      ...text ? { accomplished: text } : {}
+    };
     const msg = items.length ? { ...base, checked } : { ...base, intention_met: s.met };
     const fallback = (e) => items.length && this._dwRefused(e) ? { ...base, intention_met: DL.dwMetFromChecks(checked.length, items.length) } : null;
     this._dwSeq = (this._dwSeq || 0) + 1;
     const edit = Boolean(s.session?.reflected);
     const said = edit ? "Reflection updated" : "Reflection saved. It counts in full now.";
-    const ok = await this._dwRunCompat("dw-reflect", msg, fallback, (session) => {
-      const after = DL.dwItems(session?.items ? session : { items: items.map((it) => ({ ...it, done: checked.includes(String(it.id)), task_state: "created" })) });
-      const line = items.length ? DL.dwLeftLine(after) : "";
-      const failed = after.some((it) => !it.done && it.task_state === "failed");
-      return { text: line ? `${said} ${line}` : said, action: failed && session?.id ? { label: "Retry", run: () => this._dwRetryTasks(session.id) } : null };
-    }, {
-      needsFresh: false,
-      early: true,
-      failText: "Couldn't save the reflection.",
-      onResult: (session) => {
-        if (session?.id) this._dwPatch(session);
-        if (items.length && this._dwS) {
-          this._dwS.sugg = null;
-          this._dwLoadSugg(true);
+    const ok = await this._dwRunCompat(
+      "dw-reflect",
+      msg,
+      fallback,
+      (session) => {
+        const after = DL.dwItems(
+          session?.items ? session : {
+            items: items.map((it) => ({
+              ...it,
+              done: checked.includes(String(it.id)),
+              task_state: "created"
+            }))
+          }
+        );
+        const line = items.length ? DL.dwLeftLine(after) : "";
+        const failed = after.some((it) => !it.done && it.task_state === "failed");
+        return {
+          text: line ? `${said} ${line}` : said,
+          action: failed && session?.id ? { label: "Retry", run: () => this._dwRetryTasks(session.id) } : null
+        };
+      },
+      {
+        needsFresh: false,
+        early: true,
+        failText: "Couldn't save the reflection.",
+        onResult: (session) => {
+          if (session?.id) this._dwPatch(session);
+          if (items.length && this._dwS) {
+            this._dwS.sugg = null;
+            this._dwLoadSugg(true);
+          }
         }
       }
-    });
+    );
     if (ok && this._sheet === s && s.kind === "dw-reflect") {
       if (s.stack?.length) {
         this._dwPop(s);
@@ -19673,32 +22573,59 @@ var DeepWorkMethods = class {
     } else if (s.mode === "edit" && x.running) {
       const st = DL.dwOnDay(x.local_date, val("dw-start"));
       if (!st || st.getTime() > Date.now() + 6e4) return this._showToast("That start is still to come.");
-      msg = { type: "sol_habits/deep_work_session", session_id: x.id, started_at: DL.dwIso(st), ...listed ? {} : { intention: line } };
+      msg = {
+        type: "sol_habits/deep_work_session",
+        session_id: x.id,
+        started_at: DL.dwIso(st),
+        ...listed ? {} : { intention: line }
+      };
     } else {
-      const w = DL.dwWindow({ day: s.mode === "log" ? s.day : x.local_date, start: val("dw-start"), end: val("dw-end") });
+      const w = DL.dwWindow({
+        day: s.mode === "log" ? s.day : x.local_date,
+        start: val("dw-start"),
+        end: val("dw-end")
+      });
       if (w.error) return this._showToast(w.error);
-      msg = { type: "sol_habits/deep_work_session", started_at: w.started_at, ended_at: w.ended_at, ...x ? { session_id: x.id } : {} };
+      msg = {
+        type: "sol_habits/deep_work_session",
+        started_at: w.started_at,
+        ended_at: w.ended_at,
+        ...x ? { session_id: x.id } : {}
+      };
       if (s.mode === "log") {
         if (line) msg.intention = line;
-        if (listed && rows.length) msg.items = rows.map((it) => ({ text: it.text, ...it.source_task_id != null ? { source_task_id: it.source_task_id } : {} }));
+        if (listed && rows.length)
+          msg.items = rows.map((it) => ({
+            text: it.text,
+            ...it.source_task_id != null ? { source_task_id: it.source_task_id } : {}
+          }));
       } else if (!listed) msg.intention = line;
     }
     if (msg.intention === null && s.mode === "log") delete msg.intention;
     this._dwSeq = (this._dwSeq || 0) + 1;
     const words = s.mode === "log" ? "Session logged" : s.mode === "end" ? x.needs_end_time ? "End time set. It counts now." : "End time set" : "Session updated";
     const more = Boolean(x && changed && s.mode !== "log");
-    const ok = await this._dwRunCompat("dw-edit", msg.items && !this._dwItemsOff() ? msg : dwWithout(msg, "items"), (e) => msg.items && this._dwRefused(e) ? dwWithout(msg, "items") : null, more ? null : words, {
-      needsFresh: false,
-      early: true,
-      failText: s.mode === "log" ? "Couldn't log the session." : "Couldn't save the session.",
-      onResult: (session) => {
-        if (session?.id) this._dwPatch(session);
+    const ok = await this._dwRunCompat(
+      "dw-edit",
+      msg.items && !this._dwItemsOff() ? msg : dwWithout(msg, "items"),
+      (e) => msg.items && this._dwRefused(e) ? dwWithout(msg, "items") : null,
+      more ? null : words,
+      {
+        needsFresh: false,
+        early: true,
+        failText: s.mode === "log" ? "Couldn't log the session." : "Couldn't save the session.",
+        onResult: (session) => {
+          if (session?.id) this._dwPatch(session);
+        }
       }
-    });
+    );
     if (!ok) return false;
     if (more) {
       const fresh = this._dwFind(x.id) || x;
-      const done = await this._dwSaveItems(fresh, rows, { words, failText: "The times were saved, but the list wasn't." });
+      const done = await this._dwSaveItems(fresh, rows, {
+        words,
+        failText: "The times were saved, but the list wasn't."
+      });
       if (!done) return false;
     }
     const day = s.day;
@@ -19713,12 +22640,17 @@ var DeepWorkMethods = class {
   }
   async _dwDelete(x, { back = null } = {}) {
     this._dwSeq = (this._dwSeq || 0) + 1;
-    const ok = await this._run("dw-edit", { type: "sol_habits/deep_work_session", session_id: x.id, delete: true }, "Session deleted", {
-      needsFresh: false,
-      early: true,
-      failText: "Couldn't delete the session.",
-      onResult: () => this._dwPatch(x, { drop: true })
-    });
+    const ok = await this._run(
+      "dw-edit",
+      { type: "sol_habits/deep_work_session", session_id: x.id, delete: true },
+      "Session deleted",
+      {
+        needsFresh: false,
+        early: true,
+        failText: "Couldn't delete the session.",
+        onResult: () => this._dwPatch(x, { drop: true })
+      }
+    );
     if (ok && x.local_date !== this._dwDay()?.day) this._dwLoadDay(x.local_date, true);
     if (ok && back && !this._sheet) this._openSheet(back);
     this._queueRender(true);
@@ -19773,7 +22705,8 @@ var DeepWorkMethods = class {
     if (!this._onTodayPage()) this._planGo("today");
     if (list) {
       const active = s.data.active;
-      if (active && active.id !== "pending" && !this._dwItemsOff()) return this._openSheet({ kind: "dw-add", id: active.id });
+      if (active && active.id !== "pending" && !this._dwItemsOff())
+        return this._openSheet({ kind: "dw-add", id: active.id });
       return this._dwShowCard();
     }
     const x = (s.data.needs_reflection || [])[0];
@@ -19832,7 +22765,11 @@ var DeepWorkMethods = class {
     const left2 = sugg.length ? `<div class="dwrecent dwleft" role="group" aria-labelledby="dw-left-l"><div class="dwsugl" id="dw-left-l">Left from last time</div>${sugg.map((x) => `<button type="button" class="chip dwchip" data-act="dw" data-action="suggest" data-text="${esc(x.text)}" data-task="${esc(x.task_id ?? "")}" aria-label="Add ${esc(x.text)}"><ha-icon icon="mdi:plus" aria-hidden="true"></ha-icon><span>${esc(x.text)}</span></button>`).join("")}</div>` : "";
     const recent = this._dwRecentIntentions();
     const chips = recent.length ? `<div class="dwrecent" role="group" aria-label="Recent intentions">${recent.map((t) => `<button type="button" class="chip dwchip" data-act="dw" data-action="intent" data-text="${esc(t)}" aria-label="Use ${esc(DL.dwFirstMore(DL.dwSplitItems(t)) || t)}"><span>${esc(t)}</span></button>`).join("")}</div>` : "";
-    const editor = this._dwItemsOff() ? `<label class="field dwfield stack"><span>Your intention <small>Optional</small></span><input type="text" name="dw-intention" data-dw-new data-dw-legacy maxlength="300" placeholder="One line, like Problem set 6" autocomplete="off" enterkeyhint="go"></label>` : this._dwListEditor(s, { input: "dw-intention", label: "What you'll get done", placeholder: "Problem set 6, email the professor" });
+    const editor = this._dwItemsOff() ? `<label class="field dwfield stack"><span>Your intention <small>Optional</small></span><input type="text" name="dw-intention" data-dw-new data-dw-legacy maxlength="300" placeholder="One line, like Problem set 6" autocomplete="off" enterkeyhint="go"></label>` : this._dwListEditor(s, {
+      input: "dw-intention",
+      label: "What you'll get done",
+      placeholder: "Problem set 6, email the professor"
+    });
     return `<h3 id="sheet-title">What will you work on?</h3>${line ? `<p>${esc(line)}</p>` : ""}
       <form data-form="dw-start"><div class="card">${editor}${left2}${chips}</div>
       <p class="sub dwhint">Sessions under 15 minutes don't count. Stop it here, or by ending focus mode if that started it.</p>
@@ -19865,7 +22802,13 @@ var DeepWorkMethods = class {
     const items = this._dwReflectItems(x);
     const ready = s.focus && s.prod && (items.length || s.met);
     const busy = this._busy.has("dw-reflect");
-    if (paged) this._dwPageHead(s, "How did it go?", { label: busy ? "Saving…" : "Save", submit: "dw-reflect-form", disabled: !ready || busy, aria: x.reflected ? "Save changes" : "Save reflection" });
+    if (paged)
+      this._dwPageHead(s, "How did it go?", {
+        label: busy ? "Saving…" : "Save",
+        submit: "dw-reflect-form",
+        disabled: !ready || busy,
+        aria: x.reflected ? "Save changes" : "Save reflection"
+      });
     const head = `${paged ? "" : `<h3 id="sheet-title">How did it go?</h3>`}<p class="dwmeta${change ? " dwch" : ""}"><span>${esc(when)}${esc(DL.dwRange(x))} · ${esc(DL.dwFmt(x.minutes))}</span>${change}</p>`;
     const half = x.reflected ? "" : `<p class="dwhalf"><ha-icon icon="mdi:scale-balance" aria-hidden="true"></ha-icon><span>Until you reflect, this session counts half its time.</span></p>`;
     const met = DW_MET.map(([v, label]) => {
@@ -19879,7 +22822,11 @@ var DeepWorkMethods = class {
       const on = ticked.has(id);
       return `<li><label class="dwck${on ? " done" : ""}"><input type="checkbox" name="dw-chk-${esc(id)}" data-act="dw" data-action="check" data-id="${esc(id)}" ${on ? "checked" : ""}><span>${esc(it.text)}</span></label></li>`;
     }).join("")}</ul></div>` : "";
-    const need = [!s.focus && "focus", !s.prod && "productivity", !items.length && !s.met && "whether you finished"].filter(Boolean);
+    const need = [
+      !s.focus && "focus",
+      !s.prod && "productivity",
+      !items.length && !s.met && "whether you finished"
+    ].filter(Boolean);
     const needLine = `<p class="sub dwneed" role="status">${need.length ? `Still needed to save: ${esc(need.length > 1 ? `${need.slice(0, -1).join(", ")} and ${need[need.length - 1]}` : need[0])}.` : busy ? "Saving…" : "Ready to save."}</p>`;
     const note = s.note != null ? s.note : x.accomplished || "";
     const foot = paged ? needLine : `<div class="actions"><button class="btn primary" type="submit" ${ready && !busy ? "" : "disabled"}>${busy ? "Saving…" : x.reflected ? "Save changes" : "Save reflection"}</button><button class="btn" type="button" data-act="close">Later</button></div>`;
@@ -19916,7 +22863,8 @@ var DeepWorkMethods = class {
       <div class="sub">${esc(scoreLine)} · an A needs ${esc(DL.dwFmt(d.stretch_minutes))}</div></div>`;
     const list = [...d.sessions || []];
     if (d.active && !list.some((x) => x.id === d.active.id)) list.push(d.active);
-    if (!list.length) body += `<div class="card empty">${s.day === today ? "No sessions yet today." : "No sessions that day."}</div>`;
+    if (!list.length)
+      body += `<div class="card empty">${s.day === today ? "No sessions yet today." : "No sessions that day."}</div>`;
     else body += `<div class="card list dwlist">${list.map((x) => this._dwRow(x, d)).join("")}</div>`;
     const hint = `<p class="sub dwhint">A session counts once it reaches ${Number(d.minimum_session_minutes) || 15} minutes; one you haven't reflected on counts half.</p>`;
     const log = `<button class="btn" data-act="dw" data-action="log" data-day="${esc(s.day)}"><ha-icon icon="mdi:plus" aria-hidden="true"></ha-icon>Log a past session</button>`;
@@ -19965,7 +22913,12 @@ var DeepWorkMethods = class {
   _dwEditInit(s, x) {
     if (Array.isArray(s.items)) return;
     const own = x ? this._dwRows(x) : [];
-    s.items = own.length || !x ? own : DL.dwSplitItems(x.intention || "").map((text) => ({ key: dwRowKey(), text, source_task_id: null, done: false }));
+    s.items = own.length || !x ? own : DL.dwSplitItems(x.intention || "").map((text) => ({
+      key: dwRowKey(),
+      text,
+      source_task_id: null,
+      done: false
+    }));
     s.items0 = s.items.map((it) => `${it.id || ""}:${DL.dwItemClean(it.text)}`);
   }
   _dwEditSheet(s) {
@@ -19978,7 +22931,13 @@ var DeepWorkMethods = class {
     const busy = this._busy.has("dw-edit");
     const cancelBtn = paged ? "" : `<button class="btn" type="button" data-act="close">Cancel</button>`;
     const save = (label, title, aria) => {
-      if (paged) this._dwPageHead(s, title, { label: busy ? "Saving…" : label, submit: "dw-edit-form", disabled: busy, aria });
+      if (paged)
+        this._dwPageHead(s, title, {
+          label: busy ? "Saving…" : label,
+          submit: "dw-edit-form",
+          disabled: busy,
+          aria
+        });
       return paged ? "" : null;
     };
     const delFoot = (id) => `<div class="dwdanger"><button class="btn danger" type="button" data-act="dw" data-action="delete" data-id="${esc(id)}">Delete session</button></div>`;
@@ -19999,7 +22958,15 @@ var DeepWorkMethods = class {
       const half = (d) => `${DL.localIso(d)}:${d.getHours() < 12}`;
       const chipAt = (c) => half(c.at) === half(now) ? DL.dwAt(c.at).replace(/ [AP]M$/, "") : DL.dwAt(c.at);
       const atTarget = quick.find((c) => c.key === "target")?.hhmm;
-      const guess = s.endPick || (x.needs_end_time || s.earlier || !x.ended_at ? atTarget || DL.dwHhmm(new Date(Math.min(now.getTime(), cutoff ? Date.parse(cutoff) || Infinity : Infinity, start.getTime() + 90 * 6e4))) : DL.dwHhmm(new Date(x.ended_at)));
+      const guess = s.endPick || (x.needs_end_time || s.earlier || !x.ended_at ? atTarget || DL.dwHhmm(
+        new Date(
+          Math.min(
+            now.getTime(),
+            cutoff ? Date.parse(cutoff) || Infinity : Infinity,
+            start.getTime() + 90 * 6e4
+          )
+        )
+      ) : DL.dwHhmm(new Date(x.ended_at)));
       const chips = quick.length ? `<div class="dwrecent dwends" role="group" aria-label="Quick end times">${quick.map((c) => `<button type="button" class="chip dwchip${s.endPick === c.hhmm ? " on" : ""}" aria-pressed="${s.endPick === c.hhmm}" data-act="dw" data-action="end-at" data-hhmm="${c.hhmm}" aria-label="${esc(c.label)}, ${esc(DL.dwAt(c.at))}"><span>${esc(c.label)}</span><small>${esc(chipAt(c))}</small></button>`).join("")}</div>` : "";
       const text = x.needs_end_time ? `Started ${startWords}. It was left running, so Sol stopped it at 4 AM and it counts nothing until you set the real end.` : `Started ${startWords}. Set when you really stopped${s.stack?.[s.stack.length - 1]?.kind === "dw-reflect" && !x.reflected ? "; the reflection comes next" : ""}.`;
       const fromReflect = s.stack?.[s.stack.length - 1]?.kind === "dw-reflect";
@@ -20016,7 +22983,10 @@ var DeepWorkMethods = class {
       const today = this._dwDay()?.current_day || DL.habitDay();
       const isToday = s.day === today;
       const runningFrom = isToday && this._dwDay()?.active ? Date.parse(this._dwDay().active.started_at) : Infinity;
-      const { start, end } = isToday ? DL.dwLogDefaults({ day: s.day, now: /* @__PURE__ */ new Date(), runningFrom }) : { start: new Date(DL.dwOnDay(s.day, "11:00").getTime() - 60 * 6e4), end: DL.dwOnDay(s.day, "11:00") };
+      const { start, end } = isToday ? DL.dwLogDefaults({ day: s.day, now: /* @__PURE__ */ new Date(), runningFrom }) : {
+        start: new Date(DL.dwOnDay(s.day, "11:00").getTime() - 60 * 6e4),
+        end: DL.dwOnDay(s.day, "11:00")
+      };
       const when = `<p>${isToday ? "Today" : esc(DL.relativeDay(s.day, today))}. Times before 4 AM belong to the night after.</p>`;
       const fields = `<div class="card">${field("dw-start", "Started", DL.dwHhmm(start))}${field("dw-end", "Ended", DL.dwHhmm(end))}${listOrLine(null)}</div>`;
       if (paged) {
@@ -20073,7 +23043,13 @@ var HomeMethods = class {
     this._todayLate?.();
     if (fresh) {
       const h = (/* @__PURE__ */ new Date()).getHours();
-      this._homeV = { rooms: {}, scenes: null, modes: null, night: h >= 4 && h < 12 && this._nightKnows(), attn: null };
+      this._homeV = {
+        rooms: {},
+        scenes: null,
+        modes: null,
+        night: h >= 4 && h < 12 && this._nightKnows(),
+        attn: null
+      };
     }
     return this._homeV;
   }
@@ -20088,17 +23064,24 @@ var HomeMethods = class {
     part2("night", this._renderNight());
     queueMicrotask(() => this._loadHomeHistory());
     const rooms = this._homeRooms();
-    const roomParts = (pinned) => rooms.forEach((room, ri) => Boolean(room.pin) === pinned ? part2(`room-${ri}`, this._renderRoom(room, ri)) : null);
+    const roomParts = (pinned) => rooms.forEach(
+      (room, ri) => Boolean(room.pin) === pinned ? part2(`room-${ri}`, this._renderRoom(room, ri)) : null
+    );
     roomParts(true);
     const conf = this._config.quick_actions || [];
     if (!v.scenes) {
       const have = conf.filter((q) => q.mode ? this._modeConf(q.mode) : q.entity);
       const ordered = solAppLogic.orderScenes(have);
-      v.scenes = [...ordered.filter((q) => !q.mode), ...ordered.filter((q) => q.mode)].map((q) => conf.indexOf(q));
+      v.scenes = [...ordered.filter((q) => !q.mode), ...ordered.filter((q) => q.mode)].map(
+        (q) => conf.indexOf(q)
+      );
     }
     const quick = v.scenes.map((i) => conf[i]).filter((q) => q && (!q.mode || this._modeConf(q.mode)));
     const colour = (q) => SCENE_COLOURS[Math.max(0, conf.indexOf(q)) % SCENE_COLOURS.length];
-    part2("scenes", quick.length ? `<h2 class="hh">Scenes</h2><div class="chips scenes">${quick.map((q) => q.mode ? this._modeChip(q) : this._sceneChip(q, colour(q))).join("")}</div>` : "");
+    part2(
+      "scenes",
+      quick.length ? `<h2 class="hh">Scenes</h2><div class="chips scenes">${quick.map((q) => q.mode ? this._modeChip(q) : this._sceneChip(q, colour(q))).join("")}</div>` : ""
+    );
     const modeConf = this._config.modes || [];
     if (!v.modes) v.modes = modeConf.map((m, i) => m.entity ? i : -1).filter((i) => i >= 0);
     const modes = v.modes.map((i) => modeConf[i]).filter(Boolean);
@@ -20107,7 +23090,15 @@ var HomeMethods = class {
     if (modes.length || v.travel) {
       const on = modes.filter((m) => this._isOn(this._hass.states[m.entity])).length;
       const open = this._foldOpen("modes", false);
-      const head = this._homeFold({ key: "modes", def: false, open, title: "Modes", sub: on ? `${on} on` : "all off", icon: "mdi:tune-variant", colour: "grape" });
+      const head = this._homeFold({
+        key: "modes",
+        def: false,
+        open,
+        title: "Modes",
+        sub: on ? `${on} on` : "all off",
+        icon: "mdi:tune-variant",
+        colour: "grape"
+      });
       modesHtml = open ? `${head}${this._foldBody("modes", `<div class="tiles${this._tilesOne()}">${modes.map((m) => this._tile(m, true)).join("")}${v.travel ? this._tvTile() : ""}</div>`)}` : head;
     }
     part2("modes", modesHtml);
@@ -20115,9 +23106,15 @@ var HomeMethods = class {
     if (!rooms.length) part2("norooms", this._homeNoRooms());
     part2("system", this._renderSystem());
     const seen = this._tileSeen ||= {};
-    for (const room of rooms) for (const e of room.entities || []) if (e.entity && this._hass.states[e.entity]) seen[e.entity] = this._tileSig(e.entity);
+    for (const room of rooms)
+      for (const e of room.entities || [])
+        if (e.entity && this._hass.states[e.entity]) seen[e.entity] = this._tileSig(e.entity);
     for (const m of modes) seen[m.entity] = this._tileSig(m.entity);
-    if (this._readPref("home-hint-seen", "") !== "1") part2("hint", `<p class="hint">Tap the icon to switch. Tap the name, or press and hold any tile or scene, for full controls.</p>`);
+    if (this._readPref("home-hint-seen", "") !== "1")
+      part2(
+        "hint",
+        `<p class="hint">Tap the icon to switch. Tap the name, or press and hold any tile or scene, for full controls.</p>`
+      );
     const mark = (list) => list.map((x) => this._sec(x.key) + x.html).join("");
     if (!this._isDesktop()) return title + mark(parts);
     const SIDE = /* @__PURE__ */ new Set(["attn", "night", "scenes", "system", "hint"]);
@@ -20148,11 +23145,18 @@ var HomeMethods = class {
   // activity, bell and refresh buttons. _topbar's parts are laid out in that row by .home-head
   // (styles-home.js).
   _homeTitle() {
-    const bar = this._topbar("Sol Home", "Home", `<button class="iconbtn" data-act="activity" aria-label="Today's activity"><ha-icon icon="mdi:history"></ha-icon></button>`);
+    const bar = this._topbar(
+      "Sol Home",
+      "Home",
+      `<button class="iconbtn" data-act="activity" aria-label="Today's activity"><ha-icon icon="mdi:history"></ha-icon></button>`
+    );
     const top = bar.slice(0, bar.indexOf('<div class="eyebrow">')).trim();
     const stale = bar.slice(bar.indexOf("</h1>") + 5);
     const now = /* @__PURE__ */ new Date();
-    const date = this._headDate(now.toLocaleDateString(void 0, { weekday: "long", month: "short", day: "numeric" }), now.toLocaleDateString(void 0, { month: "short", day: "numeric" }));
+    const date = this._headDate(
+      now.toLocaleDateString(void 0, { weekday: "long", month: "short", day: "numeric" }),
+      now.toLocaleDateString(void 0, { month: "short", day: "numeric" })
+    );
     return `<div class="home-head"><h1>Home</h1>${solMascot(this.hasAttribute("dark"), "small")}${date}${top}</div>${stale}`;
   }
   // A collapsible Home section (a room or Modes). Open, it is a heading with the controls under
@@ -20162,7 +23166,8 @@ var HomeMethods = class {
   _homeFold({ key, def, open, title, sub = "", icon, colour, temp = "", trail = "", off = false }) {
     const attrs = `data-act="fold" data-fold="${esc(key)}"${def ? "" : ' data-def="0"'} aria-expanded="${open}"${open ? ` aria-controls="${this._foldId(key)}"` : ""}`;
     const chev = `<ha-icon class="chev" icon="mdi:chevron-down" aria-hidden="true"></ha-icon>`;
-    if (open) return `<div class="roomhead"><div class="rh-main"><h2><button class="foldbtn" ${attrs}><span class="ft">${esc(title)}</span>${chev}</button></h2>${temp}</div>${trail}</div>`;
+    if (open)
+      return `<div class="roomhead"><div class="rh-main"><h2><button class="foldbtn" ${attrs}><span class="ft">${esc(title)}</span>${chev}</button></h2>${temp}</div>${trail}</div>`;
     return `<h2 class="fc-h"><button class="fc foldcard" ${attrs}><span class="fc-badge ${off ? "off" : `c-${colour}`}" aria-hidden="true"><ha-icon icon="${esc(icon)}"></ha-icon></span><span class="fc-main"><span class="ft">${esc(title)}</span>${sub ? `<span class="fc-sub">${esc(sub)}</span>` : ""}</span>${chev}</button></h2>`;
   }
   // A room's badge icon: its own `icon`, else a guess from the name (decoration only).
@@ -20200,7 +23205,11 @@ var HomeMethods = class {
     const m = this._modeConf(q.mode);
     if (!m) return "";
     const missing = !this._hass.states[m.entity];
-    const state = this._hass.states[m.entity] || { entity_id: m.entity, state: "unavailable", attributes: {} };
+    const state = this._hass.states[m.entity] || {
+      entity_id: m.entity,
+      state: "unavailable",
+      attributes: {}
+    };
     const on = this._isOn(state);
     const offline = state.state === "unavailable" || state.state === "unknown";
     const name = q.name || m.name || state.attributes.friendly_name || m.entity;
@@ -20214,7 +23223,10 @@ var HomeMethods = class {
     const spoken = `${name}, ${offline ? "offline" : on ? "on" : "off"}${left ? `, ${left} left` : ""}${timed ? ". Press and hold for a timed session" : ""}`;
     let tail = "";
     if (timed) {
-      const most = Math.max(10, ...(this._config.focus?.minutes || [25, 50, 90]).map(Number).filter(Number.isFinite));
+      const most = Math.max(
+        10,
+        ...(this._config.focus?.minutes || [25, 50, 90]).map(Number).filter(Number.isFinite)
+      );
       const sizer = `${String(most).replace(/\d/g, "0")} min`;
       tail = `<span class="left" aria-hidden="true"><span class="lw">${esc(sizer)}</span><span class="lv">${esc(left)}</span></span>`;
     }
@@ -20250,7 +23262,8 @@ var HomeMethods = class {
     const stack = (list) => `<span class="tws">${list.map((x) => `<span>${esc(x)}</span>`).join("")}</span>`;
     const sizer = tsz ? `<span class="tw" aria-hidden="true">${stack(tsz.t)}<span class="tw-arrow"></span>${tsz.h.length ? ` · ${stack(tsz.h)}` : ""}</span>` : "";
     const wrap = (text) => tsz ? `<span class="tt tsized">${sizer}<span class="tv">${text}</span></span>` : `<span class="tt">${text}</span>`;
-    if (!t || t.state === "unavailable" || t.state === "unknown") return keep ? `<button class="temp off" data-act="more" data-entity="${esc(c.temperature)}" aria-label="Temperature unavailable, show history">${wrap("–")}</button>` : "";
+    if (!t || t.state === "unavailable" || t.state === "unknown")
+      return keep ? `<button class="temp off" data-act="more" data-entity="${esc(c.temperature)}" aria-label="Temperature unavailable, show history">${wrap("–")}</button>` : "";
     const tr = this._homeHist?.trends?.[c.temperature] || "";
     const arrow = tr ? `<ha-icon class="trend" icon="mdi:arrow-${tr === "up" ? "top-right" : "bottom-right"}" aria-hidden="true"></ha-icon>` : "";
     const spoken = `${this._fmtState(t)}${tr ? `, ${tr === "up" ? "rising" : "falling"}` : ""}${h && h.state !== "unavailable" ? `, ${this._fmtState(h)} humidity` : ""}, show history`;
@@ -20277,7 +23290,8 @@ var HomeMethods = class {
     })();
     const rolled = this._homeHist?.day && this._homeHist.day !== dayKey;
     const doorChanged = Date.parse(this._hass.states[this._doorConf()?.entity]?.last_changed || "") > (this._homeHist?.good || 0) && Date.now() - (this._homeHistTried || 0) > 6e4;
-    if (!force && !doorChanged && !rolled && this._homeHist && Date.now() - this._homeHist.at < 6e5) return;
+    if (!force && !doorChanged && !rolled && this._homeHist && Date.now() - this._homeHist.at < 6e5)
+      return;
     this._homeHistTried = Date.now();
     const temps = (this._config.climate || []).map((c) => c.temperature).filter((id) => this._hass.states[id]);
     const door = this._doorConf()?.entity;
@@ -20291,25 +23305,49 @@ var HomeMethods = class {
     this._homeHistLoading = true;
     try {
       const lists = await Promise.race([
-        this._hass.callApi("GET", `history/period/${encodeURIComponent(start.toISOString())}?filter_entity_id=${encodeURIComponent(ids.join(","))}&minimal_response&no_attributes`),
+        this._hass.callApi(
+          "GET",
+          `history/period/${encodeURIComponent(start.toISOString())}?filter_entity_id=${encodeURIComponent(ids.join(","))}&minimal_response&no_attributes`
+        ),
         new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 2e4))
       ]);
       const byId = {};
       for (const list of lists || []) if (list?.[0]?.entity_id) byId[list[0].entity_id] = list;
       const trends = {};
-      for (const id of temps) trends[id] = solAppLogic.trend(byId[id] || [], now, 3, /C/.test(this._hass.states[id]?.attributes?.unit_of_measurement || "") ? 0.6 : 1);
+      for (const id of temps)
+        trends[id] = solAppLogic.trend(
+          byId[id] || [],
+          now,
+          3,
+          /C/.test(this._hass.states[id]?.attributes?.unit_of_measurement || "") ? 0.6 : 1
+        );
       let doorToday = null;
       if (door && byId[door]) {
         const list = byId[door];
         const before = list.filter((h) => Date.parse(h.last_changed) < dayStart.getTime()).pop();
-        const since = [...before ? [before] : [], ...list.filter((h) => Date.parse(h.last_changed) >= dayStart.getTime())];
+        const since = [
+          ...before ? [before] : [],
+          ...list.filter((h) => Date.parse(h.last_changed) >= dayStart.getTime())
+        ];
         doorToday = solAppLogic.openings(since);
       }
-      this._homeHist = { at: Date.now(), good: now.getTime(), day: dayStart.toDateString(), trends, door: doorToday };
+      this._homeHist = {
+        at: Date.now(),
+        good: now.getTime(),
+        day: dayStart.toDateString(),
+        trends,
+        door: doorToday
+      };
     } catch (_) {
       const prev = this._homeHist;
       const fresh = prev?.good && Date.now() - prev.good < 18e5 && prev.day === dayStart.toDateString();
-      this._homeHist = { at: Date.now() - 48e4, good: fresh ? prev.good : 0, day: dayStart.toDateString(), trends: fresh ? prev.trends : {}, door: fresh ? prev.door : null };
+      this._homeHist = {
+        at: Date.now() - 48e4,
+        good: fresh ? prev.good : 0,
+        day: dayStart.toDateString(),
+        trends: fresh ? prev.trends : {},
+        door: fresh ? prev.door : null
+      };
     } finally {
       this._homeHistLoading = false;
     }
@@ -20319,7 +23357,9 @@ var HomeMethods = class {
   // a room, or the door. Without one there is no card.
   _nightKnows() {
     const s = this._hass.states;
-    const light = (this._config.rooms || []).some((r) => (r.entities || []).some((e) => e.entity?.startsWith("light.") && s[e.entity]));
+    const light = (this._config.rooms || []).some(
+      (r) => (r.entities || []).some((e) => e.entity?.startsWith("light.") && s[e.entity])
+    );
     return Boolean(light || s[this._bedroomTemp()] || s[this._doorConf()?.entity]);
   }
   // Mornings (4 AM to noon): last night from 9 PM, read once per morning.
@@ -20338,7 +23378,9 @@ var HomeMethods = class {
     if ((!have || stale) && !this._nightLoading) queueMicrotask(() => this._loadNight(key));
     const unit = this._hass.states[this._bedroomTemp()]?.attributes?.unit_of_measurement || "°";
     const fact = ([icon, text]) => `<span><ha-icon icon="${icon}" aria-hidden="true"></ha-icon>${esc(text)}</span>`;
-    const lights = (this._config.rooms || []).some((r2) => (r2.entities || []).some((e) => e.entity?.startsWith("light.") && this._hass.states[e.entity]));
+    const lights = (this._config.rooms || []).some(
+      (r2) => (r2.entities || []).some((e) => e.entity?.startsWith("light.") && this._hass.states[e.entity])
+    );
     const door = this._doorConf()?.entity;
     const longest = [
       ["mdi:thermometer", `Bedroom stayed at 00.0${unit}`],
@@ -20353,10 +23395,22 @@ var HomeMethods = class {
     }
     const r = this._night.report || {};
     const lines = [];
-    if (r.temp) lines.push(["mdi:thermometer", r.temp.min === r.temp.max ? `Bedroom stayed at ${r.temp.min}${unit}` : `Bedroom ${r.temp.min}–${r.temp.max}${unit}`]);
-    if (r.lightsOff) lines.push(["mdi:lightbulb-off-outline", `Lights off at ${new Date(r.lightsOff).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`]);
+    if (r.temp)
+      lines.push([
+        "mdi:thermometer",
+        r.temp.min === r.temp.max ? `Bedroom stayed at ${r.temp.min}${unit}` : `Bedroom ${r.temp.min}–${r.temp.max}${unit}`
+      ]);
+    if (r.lightsOff)
+      lines.push([
+        "mdi:lightbulb-off-outline",
+        `Lights off at ${new Date(r.lightsOff).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`
+      ]);
     if (r.lightLeftOn) lines.push(["mdi:lightbulb-alert-outline", "A light stayed on all night"]);
-    if (r.doorOpenings != null) lines.push(["mdi:door", r.doorOpenings ? `Door opened ${r.doorOpenings}× overnight` : "Door stayed closed"]);
+    if (r.doorOpenings != null)
+      lines.push([
+        "mdi:door",
+        r.doorOpenings ? `Door opened ${r.doorOpenings}× overnight` : "Door stayed closed"
+      ]);
     if (!lines.length && !v.nightPh) {
       v.night = false;
       return "";
@@ -20389,7 +23443,10 @@ var HomeMethods = class {
     try {
       if (ids.length) {
         const lists = await Promise.race([
-          this._hass.callApi("GET", `history/period/${encodeURIComponent(from.toISOString())}?filter_entity_id=${encodeURIComponent(ids.join(","))}&end_time=${encodeURIComponent(now.toISOString())}&minimal_response&no_attributes`),
+          this._hass.callApi(
+            "GET",
+            `history/period/${encodeURIComponent(from.toISOString())}?filter_entity_id=${encodeURIComponent(ids.join(","))}&end_time=${encodeURIComponent(now.toISOString())}&minimal_response&no_attributes`
+          ),
           new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 2e4))
         ]);
         const byId = {};
@@ -20434,7 +23491,9 @@ var HomeMethods = class {
     const canTime = Boolean(this._hass.states[f.start]);
     let body = `<h3 id="sheet-title">Focus mode</h3><p>${on ? left ? `On, ${esc(left)} left. It ends on its own.` : "On until you stop it." : canTime ? "Focus mode is also a deep work session. Pick a length and it ends on its own." : "Focus mode is also a deep work session."}</p>`;
     if (canTime) {
-      body += `<div class="chips" style="margin:8px 0 4px;padding:0">${(f.minutes || [25, 50, 90]).map((m) => `<button class="chip" data-act="focus-start" data-minutes="${Number(m)}" ${this._busy.has("focus") ? "disabled" : ""}>${on ? `Set to ${Number(m)} min` : `${Number(m)} min`}</button>`).join("")}</div>`;
+      body += `<div class="chips" style="margin:8px 0 4px;padding:0">${(f.minutes || [25, 50, 90]).map(
+        (m) => `<button class="chip" data-act="focus-start" data-minutes="${Number(m)}" ${this._busy.has("focus") ? "disabled" : ""}>${on ? `Set to ${Number(m)} min` : `${Number(m)} min`}</button>`
+      ).join("")}</div>`;
     }
     body += `<div class="actions">${on ? `<button class="btn primary" data-act="focus-stop">End focus now</button>` : `<button class="btn" data-act="focus-open">Until I stop it</button>`}</div>`;
     return body;
@@ -20456,7 +23515,9 @@ var HomeMethods = class {
     }
   }
   _doorConf() {
-    return (this._config.modes || []).find((m) => m.entity.startsWith("binary_sensor.") && /door/.test(m.entity));
+    return (this._config.modes || []).find(
+      (m) => m.entity.startsWith("binary_sensor.") && /door/.test(m.entity)
+    );
   }
   _renderRoom(room, ri) {
     const v = this._homeV || (this._homeV = { rooms: {} });
@@ -20470,12 +23531,20 @@ var HomeMethods = class {
         const s = e.entity && this._hass.states[e.entity];
         return e.entity && !e.confirm && ["light", "switch"].includes(e.entity.split(".")[0]) && !s?.attributes?.assumed_state;
       });
-      rv = v.rooms[ri] = { idx, temp: Boolean(climate), tsz: climate ? this._roomTempSizer(climate) : null, offable, grid: null };
+      rv = v.rooms[ri] = {
+        idx,
+        temp: Boolean(climate),
+        tsz: climate ? this._roomTempSizer(climate) : null,
+        offable,
+        grid: null
+      };
     }
     const items = rv.idx.map((i) => all[i]).filter(Boolean);
     const entities = items.filter((e) => e.entity);
     if (!items.length) return "";
-    const states = entities.map((e) => this._hass.states[e.entity] || { entity_id: e.entity, state: "unavailable", attributes: {} });
+    const states = entities.map(
+      (e) => this._hass.states[e.entity] || { entity_id: e.entity, state: "unavailable", attributes: {} }
+    );
     const offline = states.filter((s) => s.state === "unavailable" || s.state === "unknown").length;
     const allOffline = entities.length > 0 && offline === entities.length;
     const onCount = states.filter((s) => this._isOn(s)).length;
@@ -20490,7 +23559,18 @@ var HomeMethods = class {
     const trail = open && rv.offable ? `<button class="alloff" data-act="room-off" data-room="${ri}"${n ? "" : " disabled"} aria-label="${esc(offLabel)}"><ha-icon icon="mdi:power" aria-hidden="true"></ha-icon>All off</button>` : "";
     const temp = this._roomTempText(room);
     const colour = ROOM_COLOURS[ri % ROOM_COLOURS.length];
-    const head = this._homeFold({ key, def, open, title: room.name, sub: [temp, state].filter(Boolean).join(", "), icon: this._roomIcon(room), colour, temp: open && rv.temp ? this._roomClimate(room, true, rv.tsz) : "", trail, off: allOffline });
+    const head = this._homeFold({
+      key,
+      def,
+      open,
+      title: room.name,
+      sub: [temp, state].filter(Boolean).join(", "),
+      icon: this._roomIcon(room),
+      colour,
+      temp: open && rv.temp ? this._roomClimate(room, true, rv.tsz) : "",
+      trail,
+      off: allOffline
+    });
     if (!open) return head;
     if (rv.grid == null) rv.grid = !allOffline;
     if (!rv.grid && !this._expandedRooms.has(String(ri))) {
@@ -20498,7 +23578,11 @@ var HomeMethods = class {
       const plural = (k) => `${k} device${k === 1 ? "" : "s"}`;
       const lines = [
         [`${plural(offline)} offline`, `${plural(all2)} offline`, `${plural(all2)} back online`],
-        [offline ? "Usually means the wall switch is off. Tap to show them." : "The wall switch is back on. Tap to show them.", "Usually means the wall switch is off. Tap to show them.", "The wall switch is back on. Tap to show them."]
+        [
+          offline ? "Usually means the wall switch is off. Tap to show them." : "The wall switch is back on. Tap to show them.",
+          "Usually means the wall switch is off. Tap to show them.",
+          "The wall switch is back on. Tap to show them."
+        ]
       ];
       const line = ([shown, ...others], cls) => `<div class="${cls} stk">${others.map((o) => `<span aria-hidden="true">${esc(o)}</span>`).join("")}<span>${esc(offline ? shown : others[1])}</span></div>`;
       return `${head}<div class="card fold offline-card" id="${this._foldId(key)}"><button class="offline" data-act="room-expand" data-room="${ri}"><ha-icon icon="mdi:lan-disconnect"></ha-icon><div class="main">${line(lines[0], "ml")}${line(lines[1], "sub")}</div></button></div>`;
@@ -20511,7 +23595,9 @@ var HomeMethods = class {
   // The room's blinds (its first cover tile whose entity exists), or null. The presets follow
   // the configured tile, so they always command the same entity the tile shows.
   _roomCover(room) {
-    return (room.entities || []).find((e) => e.entity && e.entity.startsWith("cover.") && this._hass.states[e.entity]) || null;
+    return (room.entities || []).find(
+      (e) => e.entity && e.entity.startsWith("cover.") && this._hass.states[e.entity]
+    ) || null;
   }
   // One row of three 44pt chips under the room's tiles: Open, Half, Closed. The chip matching the
   // position is selected; offline, the chips stay in place but are disabled, so nothing below
@@ -20536,7 +23622,11 @@ var HomeMethods = class {
   // A blinds preset chip: open, half (50%) or closed, on the configured cover only. Nothing
   // else can be sent from here (never a switch).
   async _coverPreset(entity, preset) {
-    const call = { open: ["open_cover", {}], half: ["set_cover_position", { position: 50 }], closed: ["close_cover", {}] }[preset];
+    const call = {
+      open: ["open_cover", {}],
+      half: ["set_cover_position", { position: 50 }],
+      closed: ["close_cover", {}]
+    }[preset];
     const conf = (this._config.rooms || []).map((r) => this._roomCover(r)).find((c) => c?.entity === entity);
     const state = this._hass?.states[entity];
     if (!call || !conf || !state || state.state === "unavailable" || state.state === "unknown") return;
@@ -20550,7 +23640,9 @@ var HomeMethods = class {
     } catch (error) {
       this._haptic("failure");
       const name = solAppLogic.shortName(conf.name || state.attributes.friendly_name || "the blinds");
-      this._showToast(`Couldn't ${{ open: "open", half: "half-close", closed: "close" }[preset]} ${name}. ${solAppLogic.sentence(this._errorMessage(error))}`);
+      this._showToast(
+        `Couldn't ${{ open: "open", half: "half-close", closed: "close" }[preset]} ${name}. ${solAppLogic.sentence(this._errorMessage(error))}`
+      );
     } finally {
       setTimeout(() => {
         this._busy.delete(key);
@@ -20572,7 +23664,8 @@ var HomeMethods = class {
   }
   _sheetTileReady(e) {
     if (!this._sheetAct(e.sheet)) return false;
-    if (e.sheet === "remote") return Boolean(this._config.remote && this._hass.states[this._config.remote.ok]);
+    if (e.sheet === "remote")
+      return Boolean(this._config.remote && this._hass.states[this._config.remote.ok]);
     return Boolean(this._hass.states[this._config.focus?.mode]);
   }
   // One button: the whole tile opens the sheet. No state line. The remote's tile is drawn in the
@@ -20588,7 +23681,9 @@ var HomeMethods = class {
   // "All off" covers lights and switches whose state is reported, not assumed: an IR device's
   // assumed state can be wrong, and turning it "off" could send a power toggle that turns it on.
   _roomOffTargets(room) {
-    return (room.entities || []).filter((e) => e.entity && !e.confirm).map((e) => this._hass.states[e.entity]).filter((s) => s && ["light", "switch"].includes(s.entity_id.split(".")[0]) && s.state === "on" && !s.attributes.assumed_state).map((s) => s.entity_id);
+    return (room.entities || []).filter((e) => e.entity && !e.confirm).map((e) => this._hass.states[e.entity]).filter(
+      (s) => s && ["light", "switch"].includes(s.entity_id.split(".")[0]) && s.state === "on" && !s.attributes.assumed_state
+    ).map((s) => s.entity_id);
   }
   // The names of the room's lights and switches that read on but whose state is only assumed
   // (an IR device): All off never sends them "off", so it names them instead.
@@ -20617,12 +23712,21 @@ var HomeMethods = class {
       const note = held.length ? ` (${held.join(", ")} stay${held.length === 1 ? "s" : ""} off)` : "";
       const undoCall = () => this._service("homeassistant", "turn_on", { entity_id: [...undo] }).catch((error) => {
         this._haptic("failure");
-        this._showToast(`Couldn't turn ${room.name} back on. ${solAppLogic.sentence(this._errorMessage(error))}`, { label: "Retry", run: undoCall });
+        this._showToast(
+          `Couldn't turn ${room.name} back on. ${solAppLogic.sentence(this._errorMessage(error))}`,
+          { label: "Retry", run: undoCall }
+        );
       });
-      this._showToast(`${room.name}: ${targets.length} turned off${note}${still}`, undo.length ? { label: "Undo", run: undoCall } : null);
+      this._showToast(
+        `${room.name}: ${targets.length} turned off${note}${still}`,
+        undo.length ? { label: "Undo", run: undoCall } : null
+      );
     } catch (error) {
       this._haptic("failure");
-      this._showToast(`Couldn't turn off ${room.name}. ${solAppLogic.sentence(this._errorMessage(error))}`, { label: "Retry", run: () => this._roomOff(ri) });
+      this._showToast(`Couldn't turn off ${room.name}. ${solAppLogic.sentence(this._errorMessage(error))}`, {
+        label: "Retry",
+        run: () => this._roomOff(ri)
+      });
     } finally {
       this._busy.delete(key);
     }
@@ -20655,10 +23759,17 @@ var HomeMethods = class {
     this._queueRender(true);
     try {
       const list = await Promise.race([
-        this._hass.callApi("GET", `logbook/${encodeURIComponent(start.toISOString())}?entity=${encodeURIComponent(ids.join(","))}`),
-        new Promise((_, reject) => setTimeout(() => reject(new Error("The logbook didn't answer in time.")), 2e4))
+        this._hass.callApi(
+          "GET",
+          `logbook/${encodeURIComponent(start.toISOString())}?entity=${encodeURIComponent(ids.join(","))}`
+        ),
+        new Promise(
+          (_, reject) => setTimeout(() => reject(new Error("The logbook didn't answer in time.")), 2e4)
+        )
       ]);
-      this._activity = { items: (list || []).filter((e) => e.when && !(String(e.entity_id || "").startsWith("script.") && !e.message)).sort((a, b) => a.when < b.when ? 1 : -1).slice(0, 80) };
+      this._activity = {
+        items: (list || []).filter((e) => e.when && !(String(e.entity_id || "").startsWith("script.") && !e.message)).sort((a, b) => a.when < b.when ? 1 : -1).slice(0, 80)
+      };
     } catch (error) {
       this._activity = { error: this._errorMessage(error), items: [] };
     }
@@ -20668,14 +23779,17 @@ var HomeMethods = class {
     const a = this._activity || { loading: true, items: [] };
     const paged = this._pageHasHead();
     const n = a.items.length;
-    if (paged) this._sheet.page.sub = a.error ? "" : a.loading && !n ? "Loading…" : n ? `${n === 80 ? "The last 80 changes" : `${n} change${n === 1 ? "" : "s"}`} since 4 AM` : "Since 4 AM";
+    if (paged)
+      this._sheet.page.sub = a.error ? "" : a.loading && !n ? "Loading…" : n ? `${n === 80 ? "The last 80 changes" : `${n} change${n === 1 ? "" : "s"}`} since 4 AM` : "Since 4 AM";
     let body = paged ? "" : `<h3 id="sheet-title">Today's activity</h3>`;
-    if (a.error) return body + `<div class="card empty pgstate"><ha-icon icon="mdi:cloud-off-outline" aria-hidden="true"></ha-icon><b>Couldn't load today's activity</b><span>${esc(a.error)}</span><button class="btn small" data-act="activity">Try again</button></div>`;
+    if (a.error)
+      return body + `<div class="card empty pgstate"><ha-icon icon="mdi:cloud-off-outline" aria-hidden="true"></ha-icon><b>Couldn't load today's activity</b><span>${esc(a.error)}</span><button class="btn small" data-act="activity">Try again</button></div>`;
     if (a.loading && !n) {
       const row = (w) => `<div class="row skel-row"><div class="main"><span class="skel line" style="width:${w}%"></span><span class="skel line half"></span></div></div>`;
       return body + `<div class="card list" role="status" aria-label="Loading today's activity">${[62, 48, 70, 54, 66, 44].map(row).join("")}</div>`;
     }
-    if (!n) return body + `<div class="card empty pgstate"><ha-icon icon="mdi:sleep" aria-hidden="true"></ha-icon><b>A quiet day so far</b><span>Nothing has changed on your devices since 4 AM.</span></div>`;
+    if (!n)
+      return body + `<div class="card empty pgstate"><ha-icon icon="mdi:sleep" aria-hidden="true"></ha-icon><b>A quiet day so far</b><span>Nothing has changed on your devices since 4 AM.</span></div>`;
     const conf = (id) => this._entityConfig(id) || {};
     body += `<div class="card list">${a.items.map((e) => {
       const name = conf(e.entity_id).name || e.name || e.entity_id;
@@ -20716,7 +23830,8 @@ var HomeMethods = class {
     }
     if (conf.note && !unavailable) detail += ` · ${conf.note}`;
     const held = (on || unavailable || conf.entity.startsWith("binary_sensor.")) && !conf.note ? solAppLogic.since(state.last_changed) : "";
-    if (conf.entity.startsWith("light.") && on && state.attributes.brightness) detail = `${Math.round(state.attributes.brightness / 255 * 100)}%`;
+    if (conf.entity.startsWith("light.") && on && state.attributes.brightness)
+      detail = `${Math.round(state.attributes.brightness / 255 * 100)}%`;
     if (conf.entity.startsWith("cover.")) {
       const pos2 = state.attributes.current_position;
       const moving = state.state === "opening" ? "Opening…" : state.state === "closing" ? "Closing…" : null;
@@ -20798,7 +23913,9 @@ var HomeMethods = class {
     const crit = this._attention().critical;
     const first = items.find((i) => !i.entity.startsWith("binary_sensor."));
     const summary = crit.length ? crit.join(" · ") : `All good${first ? ` · ${first.name} ${first.value}` : ""}`;
-    const rows = this._systemOpen ? items.map((i) => `<button class="row" data-act="more" data-entity="${esc(i.entity)}"><div class="main"><div class="title">${esc(i.name)}</div></div><div class="trail">${esc(i.value)}<ha-icon icon="mdi:chevron-right"></ha-icon></div></button>`).join("") : "";
+    const rows = this._systemOpen ? items.map(
+      (i) => `<button class="row" data-act="more" data-entity="${esc(i.entity)}"><div class="main"><div class="title">${esc(i.name)}</div></div><div class="trail">${esc(i.value)}<ha-icon icon="mdi:chevron-right"></ha-icon></div></button>`
+    ).join("") : "";
     const sys = this._systemOpen;
     return `<div class="card list system${crit.length ? " crit" : ""}">
       <button class="fc" data-act="system-toggle" aria-expanded="${Boolean(sys)}"${sys ? ' aria-controls="system-rows"' : ""}><span class="fc-badge ${crit.length ? "c-tomato" : "c-sun"}" aria-hidden="true"><ha-icon icon="${crit.length ? "mdi:alert-circle-outline" : "mdi:shield-check-outline"}"></ha-icon></span><span class="fc-main"><span class="ft">System</span><span class="fc-sub">${esc(summary)}</span></span><ha-icon class="chev" icon="mdi:chevron-down" aria-hidden="true"></ha-icon></button>
@@ -20822,7 +23939,21 @@ var HomeMethods = class {
 };
 
 // src/panel/insights.js
-var FOOD_MAX = { g: 2e3, gram: 2e3, grams: 2e3, ml: 3e3, kg: 2, l: 3, oz: 70, "fl oz": 100, lb: 4, cup: 10, cups: 10, tbsp: 20, tsp: 30 };
+var FOOD_MAX = {
+  g: 2e3,
+  gram: 2e3,
+  grams: 2e3,
+  ml: 3e3,
+  kg: 2,
+  l: 3,
+  oz: 70,
+  "fl oz": 100,
+  lb: 4,
+  cup: 10,
+  cups: 10,
+  tbsp: 20,
+  tsp: 30
+};
 var FOOD_MAX_OTHER = 50;
 var TONE_COLOUR = { good: "mint", warn: "sun", bad: "tomato" };
 var InsightsMethods = class {
@@ -20849,7 +23980,10 @@ var InsightsMethods = class {
     this._gradesDay = target.slice(0, 7) === current.slice(0, 7) ? null : target;
     const picked = this._gradesDay;
     try {
-      const grades = await this._send({ type: "sol_habits/month_grades", ...picked ? { day: picked } : {} });
+      const grades = await this._send({
+        type: "sol_habits/month_grades",
+        ...picked ? { day: picked } : {}
+      });
       if (this._gradesDay === picked) this._grades = grades;
     } catch (error) {
       this._showToast(this._errorMessage(error));
@@ -20912,7 +24046,10 @@ var InsightsMethods = class {
     const field = form.querySelector("input");
     const q = Number(field?.value);
     const unit = form.dataset.unit || "";
-    const send = () => this._proposal(form.dataset.entry, Number(form.dataset.index), "apply", { quantity: q, ...unit ? { unit } : {} });
+    const send = () => this._proposal(form.dataset.entry, Number(form.dataset.index), "apply", {
+      quantity: q,
+      ...unit ? { unit } : {}
+    });
     const problem = this._foodAmountProblem(q, unit, field?.defaultValue);
     if (!problem) {
       field?.removeAttribute("aria-invalid");
@@ -20962,13 +24099,19 @@ var InsightsMethods = class {
     const shown = day ? /* @__PURE__ */ new Date(`${day}T12:00:00`) : /* @__PURE__ */ new Date();
     const view = this._progressView || "dash";
     const page = PROGRESS_PAGES.find((p) => p.id === view);
-    const html = this._progressTitle(shown.toLocaleDateString(void 0, { month: "short", day: "numeric" }), page?.label || "Progress");
+    const html = this._progressTitle(
+      shown.toLocaleDateString(void 0, { month: "short", day: "numeric" }),
+      page?.label || "Progress"
+    );
     const status = this._statusBanner();
     if (status) return html + this._sec("status") + status;
-    if (!String(this._secKeys || "").startsWith(`progress|head,p-${view}`)) this._growUntil = Date.now() + 1500;
+    if (!String(this._secKeys || "").startsWith(`progress|head,p-${view}`))
+      this._growUntil = Date.now() + 1500;
     if (Date.now() < (this._growUntil || 0)) queueMicrotask(() => this._growIn());
-    if (view === "grades") return html + this._sec("p-grades") + this._sec("grades") + this._psec("grape", this._renderGrades()) + this._sec("cat-trends") + this._psec("sky", this._lsCatTrends());
-    if (view === "food") return html + this._sec("p-food") + this._sec("food") + this._psec("sun", this._renderFood()) + this._sec("review") + this._psec("tomato", this._renderFoodReview()) + this._sec("meals") + this._psec("sky", this._renderMealsCard());
+    if (view === "grades")
+      return html + this._sec("p-grades") + this._sec("grades") + this._psec("grape", this._renderGrades()) + this._sec("cat-trends") + this._psec("sky", this._lsCatTrends());
+    if (view === "food")
+      return html + this._sec("p-food") + this._sec("food") + this._psec("sun", this._renderFood()) + this._sec("review") + this._psec("tomato", this._renderFoodReview()) + this._sec("meals") + this._psec("sky", this._renderMealsCard());
     if (view === "gym") return html + this._sec("p-gym") + this._renderGymPage();
     return html + this._sec("p-dash") + this._sec("glance") + this._renderGlance() + this._sec("p-dash-rows") + this._progressDashRows();
   }
@@ -20990,18 +24133,47 @@ var InsightsMethods = class {
     const row = (id, colour, icon, title, sub, spoken, pill = "") => `<button class="row pdrow" data-act="${id === "review" ? "jump" : "progress-sub"}" ${id === "review" ? 'data-target="review"' : `data-progress="${id}"`} aria-label="${esc(spoken)}"><span class="pbadge c-${colour}" aria-hidden="true"><ha-icon icon="${icon}"></ha-icon></span><span class="main"><span class="title">${esc(title)}</span><span class="sub">${esc(sub)}</span></span>${pill}<ha-icon class="trail" icon="mdi:chevron-right" aria-hidden="true"></ha-icon></button>`;
     const out = [];
     const foods = (d.food_review || []).length;
-    if (foods) out.push(row("review", "tomato", "mdi:food-apple-outline", "Foods to check", foods === 1 ? "One needs an amount or a match" : `${foods} need an amount or a match`, `${foods} food${foods === 1 ? "" : "s"} to check. Show them`, `<span class="count-pill">${foods}</span>`));
+    if (foods)
+      out.push(
+        row(
+          "review",
+          "tomato",
+          "mdi:food-apple-outline",
+          "Foods to check",
+          foods === 1 ? "One needs an amount or a match" : `${foods} need an amount or a match`,
+          `${foods} food${foods === 1 ? "" : "s"} to check. Show them`,
+          `<span class="count-pill">${foods}</span>`
+        )
+      );
     const m = this._glanceMonth?.day === d.habit_day?.current_day ? this._glanceMonth : null;
     const g = this._grades;
     const graded = g && Array.isArray(g.days) && !this._gradesDay ? g.days.filter((x) => x.letter && x.final).length : null;
     const gradeSub = m?.letter ? `${m.letter} average this month${graded ? ` · ${graded} graded` : ""}` : g ? "No graded days yet this month" : "Not available right now";
-    out.push(row("grades", "grape", "mdi:calendar-month-outline", "Grades", gradeSub, `Grades, ${gradeSub}. Open Grades`));
+    out.push(
+      row(
+        "grades",
+        "grape",
+        "mdi:calendar-month-outline",
+        "Grades",
+        gradeSub,
+        `Grades, ${gradeSub}. Open Grades`
+      )
+    );
     const n = d.nutrition;
     const cal = Math.round(num(n?.totals?.calories) || 0);
     const goal = Math.round(num(n?.goals?.calories) || 0);
     const items = n?.available && n.items || [];
     const foodSub = !n?.available ? "Not available right now" : `${cal}${goal ? ` of ${goal}` : ""} kcal · ${items.length ? `${items.length} food${items.length === 1 ? "" : "s"} logged` : "nothing logged yet"}`;
-    out.push(row("food", "sun", "mdi:silverware-fork-knife", "Food today", foodSub, `Food today, ${foodSub}. Open Food`));
+    out.push(
+      row(
+        "food",
+        "sun",
+        "mdi:silverware-fork-knife",
+        "Food today",
+        foodSub,
+        `Food today, ${foodSub}. Open Food`
+      )
+    );
     out.push(this._wrDashRow());
     out.push(this._lsHabRow());
     out.push(this._lsDeepRow());
@@ -21076,7 +24248,13 @@ var InsightsMethods = class {
     const day = d.habit_day?.current_day;
     const g = this._grades;
     const isCurrentMonth = g && String(g.month_start || "").slice(0, 7) === String(day || g.current_day || "").slice(0, 7);
-    if (isCurrentMonth) this._glanceMonth = { day, entry: (g.days || []).find((x) => x.day === day) || null, letter: g.average_letter, score: g.average_score };
+    if (isCurrentMonth)
+      this._glanceMonth = {
+        day,
+        entry: (g.days || []).find((x) => x.day === day) || null,
+        letter: g.average_letter,
+        score: g.average_score
+      };
     const m = this._glanceMonth?.day === day ? this._glanceMonth : null;
     const tiles = [];
     const grade = m?.entry?.letter ? m.entry : null;
@@ -21090,21 +24268,70 @@ var InsightsMethods = class {
       spoken: grade ? `Today's grade ${grade.letter}${grade.score != null ? `, ${solAppLogic.gradePoints(grade.score)} points` : ""}` : "No grade yet today"
     });
     const rate = this._weekRate();
-    tiles.push({ to: "week", k: "Week", c: "sky", v: rate != null ? `${Math.round(rate * 100)}` : "–", unit: rate != null ? "%" : "", s: "habits", bar: rate, spoken: rate != null ? `${Math.round(rate * 100)}% consistent this week` : "This week isn't loaded" });
+    tiles.push({
+      to: "week",
+      k: "Week",
+      c: "sky",
+      v: rate != null ? `${Math.round(rate * 100)}` : "–",
+      unit: rate != null ? "%" : "",
+      s: "habits",
+      bar: rate,
+      spoken: rate != null ? `${Math.round(rate * 100)}% consistent this week` : "This week isn't loaded"
+    });
     const n = d.nutrition;
     if (n?.available) {
       const cal = num(n.totals?.calories) || 0;
       const goal = num(n.goals?.calories) || 0;
-      tiles.push({ to: "food", k: "Food", c: "sun", v: `${Math.round(cal)}`, s: goal ? `/ ${Math.round(goal)}` : "kcal", bar: goal ? pct(cal, goal) : null, over: goal > 0 && cal > goal, spoken: `${Math.round(cal)}${goal ? ` of ${Math.round(goal)}` : ""} calories eaten` });
+      tiles.push({
+        to: "food",
+        k: "Food",
+        c: "sun",
+        v: `${Math.round(cal)}`,
+        s: goal ? `/ ${Math.round(goal)}` : "kcal",
+        bar: goal ? pct(cal, goal) : null,
+        over: goal > 0 && cal > goal,
+        spoken: `${Math.round(cal)}${goal ? ` of ${Math.round(goal)}` : ""} calories eaten`
+      });
     } else {
-      tiles.push({ to: "food", k: "Food", c: "sun", v: "–", s: "not reachable", spoken: "Food logging isn't reachable" });
+      tiles.push({
+        to: "food",
+        k: "Food",
+        c: "sun",
+        v: "–",
+        s: "not reachable",
+        spoken: "Food logging isn't reachable"
+      });
     }
     const streak = solAppLogic.bestStreak(d.today || [], this._streaks?.day === day ? this._streaks.map : {});
-    if (streak) tiles.push({ to: "week", k: "Streak", c: "pink", v: `${streak.days}`, s: streak.days === 1 ? "day" : "days", icon: "mdi:fire", spoken: `Longest streak: ${streak.name}, ${streak.days} days` });
-    else if (m?.letter) tiles.push({ to: "grades", k: "Month", v: m.letter, s: m.score != null ? `${Math.round(m.score)} average` : "average", tone: solAppLogic.gradeTone(m.letter), stamp: true, spoken: `Month average ${m.letter}` });
+    if (streak)
+      tiles.push({
+        to: "week",
+        k: "Streak",
+        c: "pink",
+        v: `${streak.days}`,
+        s: streak.days === 1 ? "day" : "days",
+        icon: "mdi:fire",
+        spoken: `Longest streak: ${streak.name}, ${streak.days} days`
+      });
+    else if (m?.letter)
+      tiles.push({
+        to: "grades",
+        k: "Month",
+        v: m.letter,
+        s: m.score != null ? `${Math.round(m.score)} average` : "average",
+        tone: solAppLogic.gradeTone(m.letter),
+        stamp: true,
+        spoken: `Month average ${m.letter}`
+      });
     const where = { grades: "grades", week: "Week in review", food: "food" };
     const big = (Number(this.style.getPropertyValue("--u")) || 1) > 1.05;
-    return `<div class="glance" style="--cols:${big ? Math.min(2, tiles.length) : tiles.length}">${tiles.map((t) => this._glanceTile({ ...t, attrs: `data-act="jump" data-target="${t.to}"`, spoken: `${t.spoken}. Show ${where[t.to]}` })).join("")}</div>`;
+    return `<div class="glance" style="--cols:${big ? Math.min(2, tiles.length) : tiles.length}">${tiles.map(
+      (t) => this._glanceTile({
+        ...t,
+        attrs: `data-act="jump" data-target="${t.to}"`,
+        spoken: `${t.spoken}. Show ${where[t.to]}`
+      })
+    ).join("")}</div>`;
   }
   // One glance sticker (also the Plan dashboard's tiles, panel/plan.js): `attrs` what a tap does,
   // k the label, v the value (a stamp when `stamp`; an icon alone when only `icon`), s the line
@@ -21119,7 +24346,8 @@ var InsightsMethods = class {
   // review when it shows the current week, otherwise the dashboard's analytics.
   _weekRate() {
     const w = this._week;
-    if (w && !w.error && w.is_current_week && w.habits_summary?.consistency_rate != null) return w.habits_summary.consistency_rate;
+    if (w && !w.error && w.is_current_week && w.habits_summary?.consistency_rate != null)
+      return w.habits_summary.consistency_rate;
     return this._data?.analytics?.weekly?.consistency_rate ?? null;
   }
   // Opens the Progress page for `target`: "grades", "food", "week", "gym", or "review"
@@ -21189,7 +24417,12 @@ var InsightsMethods = class {
   _toggleFold(key, def = true) {
     if (!key) return;
     const open = !this._foldOpen(key, def);
-    this._foldTo(this._foldId(key), open, () => this._setFold(key, open), `[data-act="fold"][data-fold="${CSS.escape(key)}"]`);
+    this._foldTo(
+      this._foldId(key),
+      open,
+      () => this._setFold(key, open),
+      `[data-act="fold"][data-fold="${CSS.escape(key)}"]`
+    );
   }
   // Opens or closes one collapsible body. The new state is stored and drawn at once, so a refresh
   // during the animation draws the same thing. Opening animates the new body from zero height;
@@ -21207,10 +24440,26 @@ var InsightsMethods = class {
     const btn = buttonSel ? root.querySelector(buttonSel) : null;
     btn?.focus({ preventScroll: true });
     if (still || !btn) return;
-    btn.querySelector(".chev")?.animate?.([{ transform: `rotate(${open ? -90 : 0}deg)` }, { transform: `rotate(${open ? 0 : -90}deg)` }], { duration: 220, easing: "ease-out" });
-    const refocus = () => queueMicrotask(() => !root.activeElement && root.querySelector(buttonSel)?.focus({ preventScroll: true }));
+    btn.querySelector(".chev")?.animate?.(
+      [{ transform: `rotate(${open ? -90 : 0}deg)` }, { transform: `rotate(${open ? 0 : -90}deg)` }],
+      { duration: 220, easing: "ease-out" }
+    );
+    const refocus = () => queueMicrotask(
+      () => !root.activeElement && root.querySelector(buttonSel)?.focus({ preventScroll: true })
+    );
     if (open) {
-      this._foldAnimate(id, () => root.getElementById(id), (el) => [{ height: "0px", opacity: 0 }, { height: `${el.scrollHeight}px`, opacity: 1 }], 260, "cubic-bezier(0.2, 0.8, 0.2, 1)", null, refocus);
+      this._foldAnimate(
+        id,
+        () => root.getElementById(id),
+        (el) => [
+          { height: "0px", opacity: 0 },
+          { height: `${el.scrollHeight}px`, opacity: 1 }
+        ],
+        260,
+        "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        null,
+        refocus
+      );
       return;
     }
     if (!old || old.isConnected || !fromH) return;
@@ -21226,7 +24475,17 @@ var InsightsMethods = class {
       refocus();
       return old;
     };
-    this._foldAnimate(id, place, () => [{ height: `${fromH}px`, opacity: 1 }, { height: "0px", opacity: 0 }], 190, "cubic-bezier(0.4, 0, 1, 1)", () => old.remove());
+    this._foldAnimate(
+      id,
+      place,
+      () => [
+        { height: `${fromH}px`, opacity: 1 },
+        { height: "0px", opacity: 0 }
+      ],
+      190,
+      "cubic-bezier(0.4, 0, 1, 1)",
+      () => old.remove()
+    );
   }
   // Runs one fold animation on whatever element `find` returns. A refresh can replace that element
   // mid-way (Home redraws a room on every state change); a watcher on #content then picks up the
@@ -21285,14 +24544,23 @@ var InsightsMethods = class {
   _renderFood() {
     const n = this._data.nutrition;
     const key = "p:food";
-    if (!n || !n.available) return this._foldBody(key, this._emptyLine("Food logging isn't available right now.", "retry", n?.reason));
+    if (!n || !n.available)
+      return this._foldBody(
+        key,
+        this._emptyLine("Food logging isn't available right now.", "retry", n?.reason)
+      );
     const cal = num(n.totals?.calories) || 0;
     const goal = num(n.goals?.calories) || 0;
     const left = Math.round(goal - cal);
     const items = n.items || [];
     const macro = (k, label, colour) => this._macroBar(label, num(n.totals?.[k]) || 0, num(n.goals?.[k]) || 0, colour);
     const fiber = n.totals?.fiber != null ? num(n.totals.fiber) || 0 : items.reduce((s, i) => s + (num(i.fiber) || 0), 0);
-    const fiberBar = this._macroBar("Fiber", fiber, num(n.goals?.fiber) || num(this._config.fiber_goal) || 0, "mint");
+    const fiberBar = this._macroBar(
+      "Fiber",
+      fiber,
+      num(n.goals?.fiber) || num(this._config.fiber_goal) || 0,
+      "mint"
+    );
     const over = goal > 0 && left < 0;
     const spoken = `${Math.round(cal)}${goal ? ` of ${Math.round(goal)}` : ""} calories eaten${goal ? `, ${Math.abs(left)} ${over ? "over goal" : "left"}` : ", no goal set"}`;
     const body = `<div class="card pfood">
@@ -21318,7 +24586,8 @@ var InsightsMethods = class {
     const items = n?.available && n.items || [];
     const kcal = Math.round(items.reduce((s, i) => s + (num(i.calories) || 0), 0));
     let body = `<h3 id="sheet-title">Meals today</h3>`;
-    if (items.length) body += `<p>${items.length} food${items.length === 1 ? "" : "s"} logged, ${kcal} kcal. Tap a meal for its foods.</p>`;
+    if (items.length)
+      body += `<p>${items.length} food${items.length === 1 ? "" : "s"} logged, ${kcal} kcal. Tap a meal for its foods.</p>`;
     return body + `<div class="mealsheet">${this._renderMeals(items)}</div><div class="actions"><button class="btn" data-act="close">Close</button></div>`;
   }
   // The one-line empty state Progress uses for food, grades and the week: what's missing, an
@@ -21334,7 +24603,10 @@ var InsightsMethods = class {
     this._queueRender(true);
     try {
       const picked = this._gradesDay;
-      const grades = await this._send({ type: "sol_habits/month_grades", ...picked ? { day: picked } : {} });
+      const grades = await this._send({
+        type: "sol_habits/month_grades",
+        ...picked ? { day: picked } : {}
+      });
       if (this._gradesDay === picked) this._grades = grades;
     } catch (error) {
       this._gradesFailed = true;
@@ -21346,8 +24618,11 @@ var InsightsMethods = class {
   }
   // One row per meal with its calories; tapping a meal lists what was in it.
   _renderMeals(items) {
-    if (!items.length) return `<div class="card empty">Nothing logged yet today. Tap + and say what you ate.</div>`;
-    const byMeal = MEALS.map((m) => [m, items.filter((i) => i.meal_type === m)]).filter(([, list]) => list.length);
+    if (!items.length)
+      return `<div class="card empty">Nothing logged yet today. Tap + and say what you ate.</div>`;
+    const byMeal = MEALS.map((m) => [m, items.filter((i) => i.meal_type === m)]).filter(
+      ([, list]) => list.length
+    );
     return `<div class="card list meals">${byMeal.map(([meal, list]) => {
       const key = `meal:${meal}`;
       const open = this._foldOpen(key, false);
@@ -21356,7 +24631,11 @@ var InsightsMethods = class {
       const head = `<button class="row mealhead" data-act="fold" data-fold="${key}" data-def="0" aria-expanded="${open}"${open ? ` aria-controls="${this._foldId(key)}"` : ""}><div class="main"><div class="title">${name}</div><div class="sub one">${esc(list.map((i) => i.name).join(", "))}</div></div><div class="trail">${kcal}<small>&nbsp;kcal</small><ha-icon class="chev" icon="mdi:chevron-down" aria-hidden="true"></ha-icon></div></button>`;
       if (!open) return `<div class="meal">${head}</div>`;
       const rows = list.map((i) => {
-        const macros = [["protein", "P"], ["carbs", "C"], ["fiber", "Fiber"]].map(([k, l]) => i[k] != null && num(i[k]) != null ? `${l} ${Math.round(num(i[k]))} g` : "").filter(Boolean).join(" · ");
+        const macros = [
+          ["protein", "P"],
+          ["carbs", "C"],
+          ["fiber", "Fiber"]
+        ].map(([k, l]) => i[k] != null && num(i[k]) != null ? `${l} ${Math.round(num(i[k]))} g` : "").filter(Boolean).join(" · ");
         return `<div class="row"><div class="main"><div class="title">${esc(i.name)}</div><div class="sub">${esc(`${num(i.quantity) ?? ""} ${i.unit || ""}`.trim())}${i.brand ? ` · ${esc(i.brand)}` : ""}${macros ? ` · ${esc(macros)}` : ""}</div></div><div class="trail">${Math.round(num(i.calories) || 0)}<small>&nbsp;kcal</small></div></div>`;
       }).join("");
       return `<div class="meal open">${head}<div class="fold mealitems list" id="${this._foldId(key)}">${rows}</div></div>`;
@@ -21375,7 +24654,10 @@ var InsightsMethods = class {
       const line = this._busy.has("grades") ? this._emptyLine("Loading grades…") : this._emptyLine("Grades aren't available right now.", "grades-retry");
       return this._foldBody(key, line);
     }
-    const month = (/* @__PURE__ */ new Date(`${g.month_start}T12:00:00`)).toLocaleDateString(void 0, { month: "long", year: "numeric" });
+    const month = (/* @__PURE__ */ new Date(`${g.month_start}T12:00:00`)).toLocaleDateString(void 0, {
+      month: "long",
+      year: "numeric"
+    });
     const first = (/* @__PURE__ */ new Date(`${g.month_start}T12:00:00`)).getDay();
     const lead = (first + 6) % 7;
     const current = this._data?.habit_day?.current_day || g.current_day;
@@ -21388,7 +24670,11 @@ var InsightsMethods = class {
       const tone = day.letter ? solAppLogic.gradeTone(day.letter) : "muted";
       const tappable = day.status !== "future" && (day.categories || []).length;
       const inner = day.status === "rest" ? `<span>${n}</span><b><ha-icon icon="mdi:sleep" style="--mdc-icon-size:14px" aria-hidden="true"></ha-icon></b>` : `<span>${n}</span><b>${esc(day.letter || "")}</b>`;
-      const spokenDay = (/* @__PURE__ */ new Date(`${day.day}T12:00:00`)).toLocaleDateString(void 0, { weekday: "long", month: "long", day: "numeric" });
+      const spokenDay = (/* @__PURE__ */ new Date(`${day.day}T12:00:00`)).toLocaleDateString(void 0, {
+        weekday: "long",
+        month: "long",
+        day: "numeric"
+      });
       cells.push(
         tappable ? `<button class="d tone-${tone} ${isToday ? "today" : ""}" data-act="grade-day" data-day="${esc(day.day)}" aria-label="${esc(spokenDay)}: ${esc(day.status === "rest" ? "rest day" : day.letter || "no grade")}">${inner}</button>` : `<div class="d tone-${tone} ${isToday ? "today" : ""} ${day.status === "future" ? "future" : ""}" role="img" aria-label="${esc(spokenDay)}: ${day.status === "future" ? "not yet" : day.status === "rest" ? "rest day" : esc(day.letter || "no grade")}">${inner}</div>`
       );
@@ -21426,10 +24712,14 @@ var InsightsMethods = class {
   // The month in a few facts (Gyroscope, Exist): letters, average, best and weakest weekday.
   _renderMonthReport() {
     const g = this._grades;
-    const month = g ? (/* @__PURE__ */ new Date(`${g.month_start}T12:00:00`)).toLocaleDateString(void 0, { month: "long", year: "numeric" }) : "";
+    const month = g ? (/* @__PURE__ */ new Date(`${g.month_start}T12:00:00`)).toLocaleDateString(void 0, {
+      month: "long",
+      year: "numeric"
+    }) : "";
     const r = g && solAppLogic.monthReport(g.days || []);
     let body = `<h3 id="sheet-title">${esc(month)} report</h3>`;
-    if (!r) return body + `<p>No graded days yet this month.</p><div class="actions"><button class="btn" data-act="close">Close</button></div>`;
+    if (!r)
+      return body + `<p>No graded days yet this month.</p><div class="actions"><button class="btn" data-act="close">Close</button></div>`;
     body += `<div class="row sheetgrade">${this._gradeStamp(g.average_letter, "big")}<div class="main"><div class="title">${r.average} points on average</div><div class="sub">${r.graded} graded day${r.graded === 1 ? "" : "s"}</div></div></div>`;
     body += this._monthFacts(r);
     return body + `<div class="actions"><button class="btn" data-act="close">Close</button></div>`;
@@ -21437,11 +24727,17 @@ var InsightsMethods = class {
   // The letter bars and the highlights of the month report: the sheet's body and, on desktop, the
   // right-hand column of the Grades page.
   _monthFacts(r) {
-    const fmtDay = (iso) => (/* @__PURE__ */ new Date(`${iso}T12:00:00`)).toLocaleDateString(void 0, { weekday: "short", month: "short", day: "numeric" });
+    const fmtDay = (iso) => (/* @__PURE__ */ new Date(`${iso}T12:00:00`)).toLocaleDateString(void 0, {
+      weekday: "short",
+      month: "short",
+      day: "numeric"
+    });
     const order = ["A", "B", "C", "D", "F"];
     const max = Math.max(...Object.values(r.letters));
     let body = "";
-    body += `<div class="eyebrow" style="margin:14px 4px 8px">Grades</div><div class="card list" role="list">${order.filter((l) => r.letters[l]).map((l) => `<div class="hbar c-${TONE_COLOUR[solAppLogic.gradeTone(l)]}" role="listitem" aria-label="${l}: ${r.letters[l]} day${r.letters[l] === 1 ? "" : "s"}"><div aria-hidden="true">${l}</div><div class="bar" aria-hidden="true"><i style="width:${r.letters[l] / max * 100}%"></i></div><div class="n" aria-hidden="true">${r.letters[l]}</div></div>`).join("")}</div>`;
+    body += `<div class="eyebrow" style="margin:14px 4px 8px">Grades</div><div class="card list" role="list">${order.filter((l) => r.letters[l]).map(
+      (l) => `<div class="hbar c-${TONE_COLOUR[solAppLogic.gradeTone(l)]}" role="listitem" aria-label="${l}: ${r.letters[l]} day${r.letters[l] === 1 ? "" : "s"}"><div aria-hidden="true">${l}</div><div class="bar" aria-hidden="true"><i style="width:${r.letters[l] / max * 100}%"></i></div><div class="n" aria-hidden="true">${r.letters[l]}</div></div>`
+    ).join("")}</div>`;
     const facts = [
       ["mdi:trophy-outline", `Best day: ${fmtDay(r.bestDay.day)}, ${r.bestDay.letter} (${r.bestDay.score})`],
       r.bestWeekday ? ["mdi:calendar-star", `Strongest weekday: ${r.bestWeekday.day}s, ${r.bestWeekday.score} on average`] : null,
@@ -21449,7 +24745,8 @@ var InsightsMethods = class {
       r.evenWeekdays ? ["mdi:calendar-check", "Every weekday about the same, within 3 points"] : null
     ].filter(Boolean);
     body += `<div class="eyebrow" style="margin:14px 4px 8px">Highlights</div><div class="card list">${facts.map(([icon, text], i) => `<div class="row"><span class="pbadge c-${["sun", "mint", "tomato", "sky"][i % 4]}" aria-hidden="true"><ha-icon icon="${icon}"></ha-icon></span><div class="main"><div class="title">${esc(text)}</div></div></div>`).join("")}</div>`;
-    if (!r.bestWeekday && !r.evenWeekdays) body += `<p class="sub" style="margin:8px 4px">Weekday patterns show once each weekday has two graded days.</p>`;
+    if (!r.bestWeekday && !r.evenWeekdays)
+      body += `<p class="sub" style="margin:8px 4px">Weekday patterns show once each weekday has two graded days.</p>`;
     return body;
   }
   _monthSide(g) {
@@ -21458,8 +24755,13 @@ var InsightsMethods = class {
   }
   _renderGradeSheet(dayIso) {
     const day = (this._grades?.days || []).find((x) => x.day === dayIso) || this._ygDay(dayIso);
-    const title = (/* @__PURE__ */ new Date(`${dayIso}T12:00:00`)).toLocaleDateString(void 0, { weekday: "long", month: "long", day: "numeric" });
-    if (!day) return `<h3 id="sheet-title">${esc(title)}</h3><p>No grade for this day.</p><div class="actions"><button class="btn" data-act="close">Close</button></div>`;
+    const title = (/* @__PURE__ */ new Date(`${dayIso}T12:00:00`)).toLocaleDateString(void 0, {
+      weekday: "long",
+      month: "long",
+      day: "numeric"
+    });
+    if (!day)
+      return `<h3 id="sheet-title">${esc(title)}</h3><p>No grade for this day.</p><div class="actions"><button class="btn" data-act="close">Close</button></div>`;
     const parts = day.travel ? "habits only" : day.formula === "deep_work" ? "deep work, habits, routines and wake time" : "habits, routines and wake time";
     const status = `${day.status === "in_progress" ? "So far today" : day.final ? "Final" : "Not final yet"} · ${parts}${day.travel ? "" : ", weighted as shown"}`;
     let body = `<h3 id="sheet-title">${esc(title)}</h3><div class="row sheetgrade">${this._gradeStamp(day.letter, "big")}<div class="main"><div class="title">${day.score != null ? `${solAppLogic.gradePoints(day.score)} points` : "Not graded"}</div><div class="sub">${esc(status)}</div></div></div>`;
@@ -21497,7 +24799,8 @@ var ManageMethods = class {
     const head = `${this._progressTitle(date, "Money")}${this._sec("mg-money")}`;
     const st = this._fnState();
     if (st === "off" || st === "missing") return head + this._fnConnect(st);
-    if (this._isDesktop()) return `${head}<div class="fa-top">${this._fnBalances()}${this._fnAccounts()}</div>${this._faPage()}`;
+    if (this._isDesktop())
+      return `${head}<div class="fa-top">${this._fnBalances()}${this._fnAccounts()}</div>${this._faPage()}`;
     return head + this._fnBalances() + this._faCard() + this._fnAccounts();
   }
 };
@@ -21595,7 +24898,12 @@ var TravelMethods = class {
     const d = st(door)?.state;
     const temp = this._bedroomTemp();
     const cells = [
-      door ? cell(door, d === "on" ? "mdi:door-open" : "mdi:door-closed", "Door", d === "on" ? "Open" : d === "off" ? "Closed" : "–") : "",
+      door ? cell(
+        door,
+        d === "on" ? "mdi:door-open" : "mdi:door-closed",
+        "Door",
+        d === "on" ? "Open" : d === "off" ? "Closed" : "–"
+      ) : "",
       temp ? cell(temp, "mdi:thermometer", "Bedroom", this._fmtState(st(temp))) : ""
     ].join("");
     return `${this._sec("travel")}${banner}${this._sec("travel-status")}${cells ? `<div class="card tvstat">${cells}</div>` : ""}`;
@@ -21614,14 +24922,17 @@ var TravelMethods = class {
     const habits = this._habitLibrary().filter((h) => h?.id && h.active !== false && !h.archived);
     if (!s.state) {
       if (t.reading) return `<div class="card empty" role="status">Loading…</div>`;
-      if (t.error || !t.data) return `<div class="card empty" role="alert">Couldn't load travel mode. ${esc(TV.sentence(t.error || ""))} <button class="link-inline" data-act="travel" data-do="retry">Try again</button></div>`;
+      if (t.error || !t.data)
+        return `<div class="card empty" role="alert">Couldn't load travel mode. ${esc(TV.sentence(t.error || ""))} <button class="link-inline" data-act="travel" data-do="retry">Try again</button></div>`;
       s.state = t.data;
       s.picks = new Set(TV.travelPicks(habits, t.data));
     }
     const on = s.state.active;
     const off = this._busy.has("travel") ? " disabled" : "";
     const since = TV.travelSince(s.state);
-    const rows = habits.map((h) => `<label class="field"><span>${esc(h.name)}</span><input type="checkbox" name="tv-${esc(h.id)}"${s.picks.has(String(h.id)) ? " checked" : ""}></label>`).join("");
+    const rows = habits.map(
+      (h) => `<label class="field"><span>${esc(h.name)}</span><input type="checkbox" name="tv-${esc(h.id)}"${s.picks.has(String(h.id)) ? " checked" : ""}></label>`
+    ).join("");
     return `<p>${on ? `On${since ? ` since ${esc(since)}` : ""}. ` : ""}For when you're away for a while. Only the habits you bring count, and each day is graded on them alone. There's no wake alarm, and the house stays quiet.</p>
       <form data-form="travel" novalidate><h2>Habits you bring</h2><div class="card list">${rows || `<p class="planempty">No active habits.</p>`}</div>
       <div class="actions"><button class="btn primary" type="submit"${off}>${on ? "Save" : "Turn on travel mode"}</button>${on ? `<button class="btn" type="button" data-act="travel" data-do="off"${off}>Turn off travel mode</button>` : ""}</div></form>`;
@@ -21632,7 +24943,11 @@ var TravelMethods = class {
       this._tvRead(true);
       return this._queueRender(true);
     }
-    if (d.do === "off") return this._tvWrite({ type: "sol_habits/travel_clear" }, { fail: "Couldn't turn travel mode off.", done: "Travel mode is off" });
+    if (d.do === "off")
+      return this._tvWrite(
+        { type: "sol_habits/travel_clear" },
+        { fail: "Couldn't turn travel mode off.", done: "Travel mode is off" }
+      );
     return this._tvOpen();
   }
   _tvSubmit(form) {
@@ -21640,7 +24955,13 @@ var TravelMethods = class {
     if (s?.kind !== "travel" || !s.state) return null;
     const picked = [...form.querySelectorAll('input[name^="tv-"]:checked')].map((f) => f.name.slice(3));
     const on = s.state.active;
-    return this._tvWrite({ type: "sol_habits/travel_set", habit_ids: TV.travelSaveIds(picked, this._habitLibrary(), s.state) }, { fail: on ? "Couldn't save travel mode." : "Couldn't turn travel mode on.", done: on ? "Travel mode saved" : "Travel mode is on" });
+    return this._tvWrite(
+      { type: "sol_habits/travel_set", habit_ids: TV.travelSaveIds(picked, this._habitLibrary(), s.state) },
+      {
+        fail: on ? "Couldn't save travel mode." : "Couldn't turn travel mode on.",
+        done: on ? "Travel mode saved" : "Travel mode is on"
+      }
+    );
   }
   // Every write: the page stays open with its switches until Sol confirms, then closes onto a
   // screen drawn afresh (a new visit) with the new state.
@@ -21814,7 +25135,11 @@ var FinanceAnalyticsMethods = class {
     if (s.missing && s.gen === this._connGen) return null;
     if (s.reading) return s.reading;
     if (!force && s.data && Date.now() - (s.at || 0) < FA_READ_EVERY_MS) return null;
-    s.reading = this._send({ type: "sol_habits/finance_analytics", months: FA_MONTHS, ...force ? { refresh: true } : {} }).then(
+    s.reading = this._send({
+      type: "sol_habits/finance_analytics",
+      months: FA_MONTHS,
+      ...force ? { refresh: true } : {}
+    }).then(
       (data) => {
         s.missing = false;
         s.error = null;
@@ -21890,12 +25215,22 @@ var FinanceAnalyticsMethods = class {
     if (st === "loading") foot = line("Spending", "Loading…");
     else if (st === "missing") foot = line("Spending", "Needs a newer Habit API");
     else if (st === "off") foot = line("Spending", "Sure isn't connected yet");
-    else if (st === "error") foot = `<div class="row mgstopen mgsterr" role="status"><span class="main"><span class="title">Couldn't load your spending.</span><span class="sub"><button class="link-inline" data-act="fa" data-action="retry">Try again</button></span></span></div>`;
+    else if (st === "error")
+      foot = `<div class="row mgstopen mgsterr" role="status"><span class="main"><span class="title">Couldn't load your spending.</span><span class="sub"><button class="link-inline" data-act="fa" data-action="retry">Try again</button></span></span></div>`;
     else if (d.recurring?.length) {
       const n = d.recurring.length;
       const title = `Recurring: ${FAL.fnDollars(d.totals.recurring_month_cents)} a month, ${n} charge${n === 1 ? "" : "s"}`;
-      foot = line(title, esc(d.stale ? `Sure didn't answer · numbers from ${FAL.fnAgo(d.fetched_at, Date.now()) || "earlier"}` : "Which ones, and every chart, on a computer"));
-    } else if (d.stale) foot = line("Every chart is on a computer", esc(`Sure didn't answer · numbers from ${FAL.fnAgo(d.fetched_at, Date.now()) || "earlier"}`));
+      foot = line(
+        title,
+        esc(
+          d.stale ? `Sure didn't answer · numbers from ${FAL.fnAgo(d.fetched_at, Date.now()) || "earlier"}` : "Which ones, and every chart, on a computer"
+        )
+      );
+    } else if (d.stale)
+      foot = line(
+        "Every chart is on a computer",
+        esc(`Sure didn't answer · numbers from ${FAL.fnAgo(d.fetched_at, Date.now()) || "earlier"}`)
+      );
     else foot = line("Every chart is on a computer", esc("Open Sol in a browser for the full breakdown"));
     return `<section class="psec card c-sky mgst facard">${this._pageHead("Spending")}${nums}${paceRow}<div class="falist" role="list">${rows}</div>${foot}</section>`;
   }
@@ -21909,9 +25244,11 @@ var FinanceAnalyticsMethods = class {
     if (st !== "ready") {
       let body2;
       if (st === "loading") body2 = `<p class="fa-msg" role="status">Loading your spending…</p>`;
-      else if (st === "missing") body2 = `<p class="fa-msg" role="status">Spending needs a newer Habit API.</p>`;
+      else if (st === "missing")
+        body2 = `<p class="fa-msg" role="status">Spending needs a newer Habit API.</p>`;
       else if (st === "off") body2 = `<p class="fa-msg" role="status">Sure isn't connected yet.</p>`;
-      else body2 = `<p class="fa-msg" role="status">Couldn't load your spending. <button class="link-inline" data-act="fa" data-action="retry">Try again</button></p>`;
+      else
+        body2 = `<p class="fa-msg" role="status">Couldn't load your spending. <button class="link-inline" data-act="fa" data-action="retry">Try again</button></p>`;
       return `<section class="fa card fa-wait">${head()}${body2}</section>`;
     }
     const ui = this._faUiState();
@@ -21973,7 +25310,9 @@ var FinanceAnalyticsMethods = class {
     const y = (v) => T + ph - v / scale.max * ph;
     const band = pw / Math.max(1, cols.length);
     const bw = Math.max(6, Math.min(56, band * 0.62));
-    const grid = scale.ticks.map((v) => `<line class="fa-gl" x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text class="fa-ax" x="${L - 10}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${esc(FAL.faShort(v))}</text>`).join("");
+    const grid = scale.ticks.map(
+      (v) => `<line class="fa-gl" x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text class="fa-ax" x="${L - 10}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${esc(FAL.faShort(v))}</text>`
+    ).join("");
     const names = Object.fromEntries(d.categories.map((c) => [c.key, c.name]));
     const every = cols.length > 14 ? Math.ceil(cols.length / 14) : 1;
     const bars = cols.map((c, i) => {
@@ -22036,11 +25375,15 @@ This month ${FAL.fnDollars(c.this_month_cents)}`)}"><span class="fa-bname"><span
     const B2 = 50;
     const pw = W - L - R;
     const ph = H - T - B2;
-    const scale = FAL.faNice(Math.max(1, ...rows.map((m) => Math.max(m.income_cents, m.spending_cents))) * 1.05);
+    const scale = FAL.faNice(
+      Math.max(1, ...rows.map((m) => Math.max(m.income_cents, m.spending_cents))) * 1.05
+    );
     const y = (v) => T + ph - Math.max(0, v) / scale.max * ph;
     const band = pw / Math.max(1, rows.length);
     const bw = Math.max(5, Math.min(26, band * 0.3));
-    const grid = scale.ticks.map((v) => `<line class="fa-gl" x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text class="fa-ax" x="${L - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${esc(FAL.faShort(v))}</text>`).join("");
+    const grid = scale.ticks.map(
+      (v) => `<line class="fa-gl" x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/><text class="fa-ax" x="${L - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${esc(FAL.faShort(v))}</text>`
+    ).join("");
     const bar = (x, v, cls) => {
       const yy = y(v);
       const h = T + ph - yy;
@@ -22087,14 +25430,18 @@ Not placed ${FAL.fnDollars(m.unplaced_in_cents)}` : ""}`;
     const slots = FAL.faSlots(d.categories);
     const list = d.payees.filter((p) => !cat || p.category === cat.key).slice(0, 8);
     const most = Math.max(1, ...list.map((p) => p.total_cents));
-    const rows = list.length ? list.map((p) => `<li class="fa-li"><span class="fadot ${faCls(slots[p.category] ?? 0)}" aria-hidden="true"></span><span class="fa-lname">${esc(p.name)}<small>${p.count} purchase${p.count === 1 ? "" : "s"}</small></span><span class="fa-lbar" aria-hidden="true"><i class="${faCls(slots[p.category] ?? 0)}" style="width:${(p.total_cents / most * 100).toFixed(1)}%"></i></span><b>${esc(FAL.fnDollars(p.total_cents))}</b></li>`).join("") : `<li class="fa-li fa-none">No payees in this category among the top ones.</li>`;
+    const rows = list.length ? list.map(
+      (p) => `<li class="fa-li"><span class="fadot ${faCls(slots[p.category] ?? 0)}" aria-hidden="true"></span><span class="fa-lname">${esc(p.name)}<small>${p.count} purchase${p.count === 1 ? "" : "s"}</small></span><span class="fa-lbar" aria-hidden="true"><i class="${faCls(slots[p.category] ?? 0)}" style="width:${(p.total_cents / most * 100).toFixed(1)}%"></i></span><b>${esc(FAL.fnDollars(p.total_cents))}</b></li>`
+    ).join("") : `<li class="fa-li fa-none">No payees in this category among the top ones.</li>`;
     return `<div class="fa-box"><h3>Where it goes most${cat ? `: ${esc(cat.name)}` : ""}</h3><ol class="fa-ol">${rows}</ol></div>`;
   }
   _faLargest(d, ui, cat) {
     const slots = FAL.faSlots(d.categories);
     const names = Object.fromEntries(d.categories.map((c) => [c.key, c.name]));
     const list = d.largest.filter((p) => !cat || p.category === cat.key);
-    const rows = list.length ? list.map((p) => `<li class="fa-li"><span class="fadot ${faCls(slots[p.category] ?? 0)}" aria-hidden="true"></span><span class="fa-lname">${esc(p.name)}<small>${esc(`${FAL.faWeek(p.date)} · ${names[p.category] || "Other"}${p.account ? ` · ${p.account}` : ""}`)}</small></span><b>${esc(FAL.fnDollars(p.amount_cents))}</b></li>`).join("") : `<li class="fa-li fa-none">None of the largest purchases are in this category.</li>`;
+    const rows = list.length ? list.map(
+      (p) => `<li class="fa-li"><span class="fadot ${faCls(slots[p.category] ?? 0)}" aria-hidden="true"></span><span class="fa-lname">${esc(p.name)}<small>${esc(`${FAL.faWeek(p.date)} · ${names[p.category] || "Other"}${p.account ? ` · ${p.account}` : ""}`)}</small></span><b>${esc(FAL.fnDollars(p.amount_cents))}</b></li>`
+    ).join("") : `<li class="fa-li fa-none">None of the largest purchases are in this category.</li>`;
     return `<div class="fa-box"><h3>Largest purchases${cat ? `: ${esc(cat.name)}` : ""}</h3><ol class="fa-ol">${rows}</ol></div>`;
   }
   // Recurring charges: the same payee at a steady amount on a steady schedule, still going (the
@@ -22104,7 +25451,9 @@ Not placed ${FAL.fnDollars(m.unplaced_in_cents)}` : ""}`;
     const all = d.recurring || [];
     const list = all.filter((r) => !cat || r.category === cat.key);
     const total = list.reduce((s, r) => s + r.monthly_cents, 0);
-    const rows = list.length ? list.map((r) => `<li class="fa-li"><span class="fadot ${faCls(slots[r.category] ?? 0)}" aria-hidden="true"></span><span class="fa-lname">${esc(r.name)}<small>${esc(`${FAL.fnMoney(r.amount_cents)} ${r.cadence} · ${r.count} charges since ${FAL.faWeek(r.first)} · next about ${FAL.faWeek(r.next)}`)}</small></span><b>${esc(`${FAL.fnDollars(r.monthly_cents)}/mo`)}</b></li>`).join("") : `<li class="fa-li fa-none">${all.length ? "None in this category." : "None found yet. A charge counts after 3 at a steady amount on a steady schedule."}</li>`;
+    const rows = list.length ? list.map(
+      (r) => `<li class="fa-li"><span class="fadot ${faCls(slots[r.category] ?? 0)}" aria-hidden="true"></span><span class="fa-lname">${esc(r.name)}<small>${esc(`${FAL.fnMoney(r.amount_cents)} ${r.cadence} · ${r.count} charges since ${FAL.faWeek(r.first)} · next about ${FAL.faWeek(r.next)}`)}</small></span><b>${esc(`${FAL.fnDollars(r.monthly_cents)}/mo`)}</b></li>`
+    ).join("") : `<li class="fa-li fa-none">${all.length ? "None in this category." : "None found yet. A charge counts after 3 at a steady amount on a steady schedule."}</li>`;
     const cap = list.length ? `${FAL.fnDollars(total)} a month in all, in an average month. Same payee, amount within 10%, weekly, every 2 weeks or monthly, and still going.` : "Same payee, amount within 10%, weekly, every 2 weeks or monthly, and still going.";
     return `<div class="fa-box"><h3>Recurring charges${cat ? `: ${esc(cat.name)}` : ""}</h3><p class="fa-cap">${esc(cap)}</p><ol class="fa-ol">${rows}</ol></div>`;
   }
@@ -22115,13 +25464,19 @@ Not placed ${FAL.fnDollars(m.unplaced_in_cents)}` : ""}`;
     const names = Object.fromEntries(d.categories.map((c) => [c.key, c.name]));
     const all = d.unusual || [];
     const list = all.filter((u) => !cat || u.category === cat.key);
-    const rows = list.length ? list.map((u) => `<li class="fa-li"><span class="fadot ${faCls(slots[u.category] ?? 0)}" aria-hidden="true"></span><span class="fa-lname">${esc(u.name)}<small>${esc(`${FAL.faWeek(u.date)} · ${FAL.faUnusualWhy(u, names[u.category])}`)}</small></span><b>${esc(FAL.fnDollars(u.amount_cents))}</b></li>`).join("") : `<li class="fa-li fa-none">${all.length ? "None in this category." : "None in the last 30 days."}</li>`;
+    const rows = list.length ? list.map(
+      (u) => `<li class="fa-li"><span class="fadot ${faCls(slots[u.category] ?? 0)}" aria-hidden="true"></span><span class="fa-lname">${esc(u.name)}<small>${esc(`${FAL.faWeek(u.date)} · ${FAL.faUnusualWhy(u, names[u.category])}`)}</small></span><b>${esc(FAL.fnDollars(u.amount_cents))}</b></li>`
+    ).join("") : `<li class="fa-li fa-none">${all.length ? "None in this category." : "None in the last 30 days."}</li>`;
     return `<div class="fa-box"><h3>Unusual purchases, last 30 days${cat ? `: ${esc(cat.name)}` : ""}</h3><p class="fa-cap">Over 3x what that payee usually costs (once it has 4 earlier charges), or over the top 5% of its category (once that has 20); $50 and up.</p><ol class="fa-ol">${rows}</ol></div>`;
   }
   _faUnplaced(d) {
     if (!d.unplaced.length && !d.income_sources.length) return "";
-    const inc = d.income_sources.map((s) => `<li class="fa-li"><span class="fadot fa-in-key" aria-hidden="true"></span><span class="fa-lname">${esc(s.name)}</span><b>${esc(FAL.fnDollars(s.total_cents))}</b></li>`).join("");
-    const un = d.unplaced.map((u) => `<li class="fa-li"><span class="fadot fa-s0" aria-hidden="true"></span><span class="fa-lname">${esc(u.name)}<small>${esc(`${FAL.faWeek(u.date)}${u.account ? ` · ${u.account}` : ""}`)}</small></span><b>${esc(FAL.fnDollars(u.amount_cents))}</b></li>`).join("");
+    const inc = d.income_sources.map(
+      (s) => `<li class="fa-li"><span class="fadot fa-in-key" aria-hidden="true"></span><span class="fa-lname">${esc(s.name)}</span><b>${esc(FAL.fnDollars(s.total_cents))}</b></li>`
+    ).join("");
+    const un = d.unplaced.map(
+      (u) => `<li class="fa-li"><span class="fadot fa-s0" aria-hidden="true"></span><span class="fa-lname">${esc(u.name)}<small>${esc(`${FAL.faWeek(u.date)}${u.account ? ` · ${u.account}` : ""}`)}</small></span><b>${esc(FAL.fnDollars(u.amount_cents))}</b></li>`
+    ).join("");
     const unBlock = un ? `<h4>Deposits Sol can't place</h4><p class="fa-cap">Not counted as income. Give them a category in Sure and they move.</p><ol class="fa-ol">${un}</ol>` : "";
     return `<div class="fa-box fa-wide fa-incbox"><div><h3>Income by source</h3><ol class="fa-ol">${inc || '<li class="fa-li fa-none">No income in these months.</li>'}</ol></div><div>${unBlock}</div></div>`;
   }
@@ -22161,12 +25516,16 @@ Not placed ${FAL.fnDollars(m.unplaced_in_cents)}` : ""}`;
       const el = event.target?.closest?.("[data-tip]");
       return el && el.closest(".fa") ? el : null;
     };
-    root.addEventListener("pointermove", (event) => {
-      if (event.pointerType === "touch") return;
-      const el = target(event);
-      if (el) show(el, event.clientX, event.clientY);
-      else this._faTipHide();
-    }, { passive: true });
+    root.addEventListener(
+      "pointermove",
+      (event) => {
+        if (event.pointerType === "touch") return;
+        const el = target(event);
+        if (el) show(el, event.clientX, event.clientY);
+        else this._faTipHide();
+      },
+      { passive: true }
+    );
     root.addEventListener("pointerleave", () => this._faTipHide(), { passive: true });
     root.addEventListener("focusin", (event) => {
       const el = target(event);
@@ -22203,7 +25562,8 @@ var SheetsMethods = class {
     const paged = this._pageHasHead();
     if (paged) this._sheet.page.sub = said;
     let body = paged ? "" : `<h3 id="sheet-title">Needs attention</h3>${said ? `<p>${said}</p>` : ""}`;
-    if (!a.count && !a.critical.length) body += `<div class="card empty pgstate"><ha-icon icon="mdi:check-circle-outline" aria-hidden="true"></ha-icon><b>All clear</b><span>Nothing needs attention right now.</span></div>`;
+    if (!a.count && !a.critical.length)
+      body += `<div class="card empty pgstate"><ha-icon icon="mdi:check-circle-outline" aria-hidden="true"></ha-icon><b>All clear</b><span>Nothing needs attention right now.</span></div>`;
     const crit = (this._config.critical || []).filter((c) => this._hass?.states[c.entity]?.state === c.bad);
     if (crit.length) {
       body += `<div class="card sticker c-tomato list attn-crit">${crit.map((c) => {
@@ -22231,7 +25591,8 @@ var SheetsMethods = class {
   _renderHabitEarlierSheet(s) {
     const item = (this._habitSource()?.today || []).find((x) => x.habit.id === s.habitId);
     const o = item?.occurrence;
-    if (!item || !o || o.id !== s.occurrenceId) return `<h3 id="sheet-title">Habit not found</h3><p>It may have changed. Close and try again.</p><div class="actions"><button class="btn" data-act="close">Close</button></div>`;
+    if (!item || !o || o.id !== s.occurrenceId)
+      return `<h3 id="sheet-title">Habit not found</h3><p>It may have changed. Close and try again.</p><div class="actions"><button class="btn" data-act="close">Close</button></div>`;
     const lead = s.pastDay ? "Any time that day, from 4 AM until 4 AM the next morning." : "Any time since 4 AM today.";
     return `<h3 id="sheet-title">When did you do ${esc(solAppLogic.shortName(item.habit.name))}?</h3><p>${lead}</p>
       <form data-form="habit-earlier"><div class="card"><label class="field"><span>Done at</span><input type="time" name="earlier-time" value="${esc(s.clock)}" required></label></div>
@@ -22245,7 +25606,8 @@ var SheetsMethods = class {
         body = `<h3 id="sheet-title">${esc(s.title)}</h3><p>${esc(s.body)}</p><div class="actions"><button class="btn primary" data-act="confirm-yes">${esc(s.confirm)}</button><button class="btn" data-act="confirm-no">${esc(s.cancel || "Cancel")}</button></div>`;
       } else if (s.kind === "habit") {
         const item = (this._habitSource()?.today || []).find((x) => x.habit.id === s.habitId);
-        if (!item || !item.occurrence) return `<h3 id="sheet-title">Habit not found</h3><p>It may have changed. Close and try again.</p><div class="actions"><button class="btn" data-act="close">Close</button></div>`;
+        if (!item || !item.occurrence)
+          return `<h3 id="sheet-title">Habit not found</h3><p>It may have changed. Close and try again.</p><div class="actions"><button class="btn" data-act="close">Close</button></div>`;
         const h = item.habit;
         const o = item.occurrence;
         const closed = CLOSED_STATUSES.has(o.status);
@@ -22347,26 +25709,47 @@ var PlayerMethods = class {
   // Opening a routine that hasn't started starts it, the same as the Start button.
   _openPlayer(routineId, { skipName = null } = {}) {
     clearTimeout(this._playerUndoTimer);
-    this._player = { routineId, later: [], skipName, marks: {}, inflight: {}, shown: null, nextFrom: null, enter: null, lastDone: null, celebrate: false };
-    this._openSheet({ kind: "player", page: { back: this._planBackLabel(), title: this._findRoutine(routineId)?.name || "Routine" } });
+    this._player = {
+      routineId,
+      later: [],
+      skipName,
+      marks: {},
+      inflight: {},
+      shown: null,
+      nextFrom: null,
+      enter: null,
+      lastDone: null,
+      celebrate: false
+    };
+    this._openSheet({
+      kind: "player",
+      page: { back: this._planBackLabel(), title: this._findRoutine(routineId)?.name || "Routine" }
+    });
     if (this._findRoutine(routineId)?.status === "pending") {
       this._applyPatch((src) => solAppLogic.patchRoutineStart(src, routineId));
-      this._routine(routineId, "start", {}, {
-        early: true,
-        onFail: () => {
-          const r = (this._habitSource()?.routines || []).find((x) => x.routine_id === routineId);
-          if (r && r.status === "in_progress" && !(r.completed_steps || 0)) {
-            r.status = "pending";
-            this._markPatched();
+      this._routine(
+        routineId,
+        "start",
+        {},
+        {
+          early: true,
+          onFail: () => {
+            const r = (this._habitSource()?.routines || []).find((x) => x.routine_id === routineId);
+            if (r && r.status === "in_progress" && !(r.completed_steps || 0)) {
+              r.status = "pending";
+              this._markPatched();
+            }
           }
         }
-      });
+      );
     }
   }
   // With the step taps still on their way drawn on top (rows.js _routineShown), so a refresh
   // after the first of several quick taps doesn't bring the later ones back for a moment.
   _findRoutine(routineId) {
-    return this._routineShown((this._habitSource()?.routines || []).find((r) => r.routine_id === routineId) || null);
+    return this._routineShown(
+      (this._habitSource()?.routines || []).find((r) => r.routine_id === routineId) || null
+    );
   }
   // Done on screen: done in the data, or marked here and still on its way.
   _playerDoneStep(s) {
@@ -22377,8 +25760,13 @@ var PlayerMethods = class {
   // (logic.js playerPick, V-3).
   _playerStep(r) {
     const dismiss = this._player?.skipName;
-    const undone = (r.steps || []).filter((s) => !this._playerDoneStep(s) && !s.skipped && s.name !== dismiss);
-    const id = solAppLogic.playerPick(undone.map((s) => s.step_id), this._player?.later || []);
+    const undone = (r.steps || []).filter(
+      (s) => !this._playerDoneStep(s) && !s.skipped && s.name !== dismiss
+    );
+    const id = solAppLogic.playerPick(
+      undone.map((s) => s.step_id),
+      this._player?.later || []
+    );
     return undone.find((s) => s.step_id === id) || null;
   }
   // done | short | later, from a button or the card's swipe (fromX: where the finger let go).
@@ -22388,7 +25776,9 @@ var PlayerMethods = class {
     const step = r && this._playerStep(r);
     if (!step) return false;
     if (kind === "later") {
-      const others = (r.steps || []).some((s) => !this._playerDoneStep(s) && s.step_id !== step.step_id && s.name !== this._player.skipName);
+      const others = (r.steps || []).some(
+        (s) => !this._playerDoneStep(s) && s.step_id !== step.step_id && s.name !== this._player.skipName
+      );
       if (!others) return false;
       this._playerThrow("left", fromX);
       this._player.nextFrom = "right";
@@ -22406,7 +25796,8 @@ var PlayerMethods = class {
     const sendDay = day || this._habitSource()?.habit_day?.day || null;
     const sameDay = () => (this._habitSource()?.habit_day?.day || null) === sendDay;
     if (!p || this._busy.has(`routine-step:${id}`) || p.marks[id]) return false;
-    if (this.shadowRoot?.querySelector("#sheet .player[data-step]")?.dataset.step === id) this._playerThrow("right", fromX);
+    if (this.shadowRoot?.querySelector("#sheet .player[data-step]")?.dataset.step === id)
+      this._playerThrow("right", fromX);
     p.marks[id] = completion || "full";
     p.nextFrom = "left";
     this._applyPatch((src) => solAppLogic.patchRoutineStep(src, routineId, id, true, completion));
@@ -22416,27 +25807,38 @@ var PlayerMethods = class {
     const last = Boolean(r) && !this._playerStep(r);
     if (last) p.celebrate = true;
     this._queueRender(true);
-    const run = this._routine(routineId, "done", { step_id: id, ...completion ? { completion } : {} }, {
-      busyKey: `routine-step:${id}`,
-      day: sendDay,
-      patch: null,
-      haptic: last ? null : "success",
-      // A Retry goes to the day of the first tap, even after the 4 AM rollover; only on
-      // that same day does it mark the player again.
-      retry: () => {
-        const again = this._findRoutine(routineId)?.steps?.find((s) => s.step_id === id);
-        if (again && this._player === p && sameDay()) return this._playerMark(routineId, again, completion, { day: sendDay });
-        return this._routine(routineId, "done", { step_id: id, ...completion ? { completion } : {} }, { day: sendDay, ...sameDay() ? {} : { patch: null } });
-      },
-      // Not saved: the step comes back (springing in from where it was thrown).
-      onFail: () => {
-        delete p.marks[id];
-        if (sameDay()) solAppLogic.patchRoutineStep(this._habitSource(), routineId, id, false);
-        if (p.lastDone?.stepId === id) p.lastDone = null;
-        p.celebrate = false;
-        if (this._player === p) this._playerReturn(id);
+    const run = this._routine(
+      routineId,
+      "done",
+      { step_id: id, ...completion ? { completion } : {} },
+      {
+        busyKey: `routine-step:${id}`,
+        day: sendDay,
+        patch: null,
+        haptic: last ? null : "success",
+        // A Retry goes to the day of the first tap, even after the 4 AM rollover; only on
+        // that same day does it mark the player again.
+        retry: () => {
+          const again = this._findRoutine(routineId)?.steps?.find((s) => s.step_id === id);
+          if (again && this._player === p && sameDay())
+            return this._playerMark(routineId, again, completion, { day: sendDay });
+          return this._routine(
+            routineId,
+            "done",
+            { step_id: id, ...completion ? { completion } : {} },
+            { day: sendDay, ...sameDay() ? {} : { patch: null } }
+          );
+        },
+        // Not saved: the step comes back (springing in from where it was thrown).
+        onFail: () => {
+          delete p.marks[id];
+          if (sameDay()) solAppLogic.patchRoutineStep(this._habitSource(), routineId, id, false);
+          if (p.lastDone?.stepId === id) p.lastDone = null;
+          p.celebrate = false;
+          if (this._player === p) this._playerReturn(id);
+        }
       }
-    });
+    );
     p.inflight[id] = run;
     run.finally(() => {
       if (p.inflight[id] === run) delete p.inflight[id];
@@ -22470,14 +25872,19 @@ var PlayerMethods = class {
     solAppLogic.patchRoutineStep(this._habitSource(), routineId, id, false);
     this._markPatched();
     this._playerReturn(id);
-    return this._routine(routineId, "undo", { step_id: id }, {
-      patch: null,
-      // Not reopened after all: it is done again on screen.
-      onFail: () => {
-        solAppLogic.patchRoutineStep(this._habitSource(), routineId, id, true);
-        if (this._player === p) this._queueRender(true);
+    return this._routine(
+      routineId,
+      "undo",
+      { step_id: id },
+      {
+        patch: null,
+        // Not reopened after all: it is done again on screen.
+        onFail: () => {
+          solAppLogic.patchRoutineStep(this._habitSource(), routineId, id, true);
+          if (this._player === p) this._queueRender(true);
+        }
       }
-    });
+    );
   }
   // What VoiceOver hears as the card changes: once per new step, and right after a Done it
   // leads with "Stretch done. Undo available." so the 8 s Undo is known before it goes. Said once
@@ -22533,12 +25940,32 @@ var PlayerMethods = class {
     ghost.removeAttribute("data-hswipe");
     ghost.setAttribute("aria-hidden", "true");
     ghost.inert = true;
-    Object.assign(ghost.style, { left: `${card.offsetLeft}px`, top: `${card.offsetTop}px`, width: `${card.offsetWidth}px`, height: `${card.offsetHeight}px`, transform: "" });
+    Object.assign(ghost.style, {
+      left: `${card.offsetLeft}px`,
+      top: `${card.offsetTop}px`,
+      width: `${card.offsetWidth}px`,
+      height: `${card.offsetHeight}px`,
+      transform: ""
+    });
     sheet.appendChild(ghost);
     card.style.visibility = "hidden";
     const from = `translateX(${fromX}px) rotate(${solCardTilt(fromX)}deg)`;
-    const frames = dir === "fade" ? [{ transform: from, opacity: 1 }, { transform: "translateY(16px) scale(0.94)", opacity: 0 }] : [{ transform: from }, { transform: `translateX(${dir === "left" ? -120 : 120}%) rotate(${dir === "left" ? -12 : 12}deg)` }];
-    const anim = solSlowAnim(ghost.animate?.(frames, { duration: dir === "fade" ? 200 : 220, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" }));
+    const frames = dir === "fade" ? [
+      { transform: from, opacity: 1 },
+      { transform: "translateY(16px) scale(0.94)", opacity: 0 }
+    ] : [
+      { transform: from },
+      {
+        transform: `translateX(${dir === "left" ? -120 : 120}%) rotate(${dir === "left" ? -12 : 12}deg)`
+      }
+    ];
+    const anim = solSlowAnim(
+      ghost.animate?.(frames, {
+        duration: dir === "fade" ? 200 : 220,
+        easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+        fill: "forwards"
+      })
+    );
     const gone = () => ghost.remove();
     if (anim?.finished) anim.finished.then(gone, gone);
     setTimeout(gone, solMs(400));
@@ -22556,7 +25983,8 @@ var PlayerMethods = class {
           const sc = body.closest(".sheet");
           if (sc) sc.scrollTop = 0;
         }
-        if (p.shown !== null || p.nextFrom === "back") p.enter = { stepId: id, from: p.nextFrom || "left", at: solNow() };
+        if (p.shown !== null || p.nextFrom === "back")
+          p.enter = { stepId: id, from: p.nextFrom || "left", at: solNow() };
         p.shown = id;
         p.nextFrom = null;
       }
@@ -22566,7 +25994,10 @@ var PlayerMethods = class {
         const elapsed = (solNow() - e.at) / (globalThis.SOL_SLOWMO || 1);
         if (elapsed >= ms) p.enter = null;
         else {
-          const frames = e.from === "back" ? [{ transform: "translateX(120%) rotate(12deg)" }, { transform: "none" }] : [{ transform: `translateX(${e.from === "right" ? 30 : -30}px) scale(0.94)`, opacity: 0 }, { transform: "none", opacity: 1 }];
+          const frames = e.from === "back" ? [{ transform: "translateX(120%) rotate(12deg)" }, { transform: "none" }] : [
+            { transform: `translateX(${e.from === "right" ? 30 : -30}px) scale(0.94)`, opacity: 0 },
+            { transform: "none", opacity: 1 }
+          ];
           const anim = solSlowAnim(card.animate?.(frames, { duration: ms, easing: SOL_EASE.spring }));
           if (anim) anim.currentTime = elapsed;
         }
@@ -22579,7 +26010,16 @@ var PlayerMethods = class {
     p.celebrate = false;
     this._haptic("success");
     if (solReduced()) return;
-    solSlowAnim(tick.animate?.([{ transform: "rotate(-6deg) scale(0.4)" }, { transform: "rotate(-6deg) scale(1.15)", offset: 0.6 }, { transform: "rotate(-6deg) scale(1)" }], { duration: 460, easing: SOL_EASE.out }));
+    solSlowAnim(
+      tick.animate?.(
+        [
+          { transform: "rotate(-6deg) scale(0.4)" },
+          { transform: "rotate(-6deg) scale(1.15)", offset: 0.6 },
+          { transform: "rotate(-6deg) scale(1)" }
+        ],
+        { duration: 460, easing: SOL_EASE.out }
+      )
+    );
     this._mascotHop(body.querySelector(".player-done > .mascot"), 700);
     const r = tick.getBoundingClientRect();
     solBurst(this.shadowRoot, r.left + r.width / 2, r.top + r.height / 2, { count: 12 });
@@ -22609,11 +26049,26 @@ var PlayerMethods = class {
       g = null;
       const card = event.target.closest?.('#sheet .player[data-hswipe="player"]');
       if (!card || event.button > 0 || event.clientX < 20 || this._gesture || this._backEdge(event)) return;
-      const s = g = { card, pid: event.pointerId, drag: new SolDrag(event.clientX, event.clientY, { slop: 10, ratio: 1.2 }), live: false, x: 0, shown: 0, dir: "", allowed: false, armed: false };
-      this._gestureStart("player", { el: card, pid: s.pid, held: true, reset: () => {
-        if (g === s) g = null;
-        reset(card);
-      } });
+      const s = g = {
+        card,
+        pid: event.pointerId,
+        drag: new SolDrag(event.clientX, event.clientY, { slop: 10, ratio: 1.2 }),
+        live: false,
+        x: 0,
+        shown: 0,
+        dir: "",
+        allowed: false,
+        armed: false
+      };
+      this._gestureStart("player", {
+        el: card,
+        pid: s.pid,
+        held: true,
+        reset: () => {
+          if (g === s) g = null;
+          reset(card);
+        }
+      });
     });
     root.addEventListener("pointermove", (event) => {
       if (!g || g.pid != null && event.pointerId != null && event.pointerId !== g.pid) return;
@@ -22636,7 +26091,10 @@ var PlayerMethods = class {
       g.x = x;
       g.shown = g.allowed ? x : solRubber(x, 40);
       card.dataset.dir = g.allowed ? g.dir : "";
-      card.style.setProperty("--p", g.allowed ? solProgress(Math.abs(g.shown), PLAYER_SWIPE_PX).toFixed(3) : "0");
+      card.style.setProperty(
+        "--p",
+        g.allowed ? solProgress(Math.abs(g.shown), PLAYER_SWIPE_PX).toFixed(3) : "0"
+      );
       card.style.transform = `translateX(${g.shown.toFixed(1)}px) rotate(${solCardTilt(g.shown).toFixed(2)}deg)`;
       const armed = g.allowed && Math.abs(x) >= PLAYER_SWIPE_PX;
       if (armed !== g.armed) {
@@ -22695,10 +26153,14 @@ var PlayerMethods = class {
     });
     const lastDone = steps.map((s) => s.done_at).filter(Boolean).sort().pop() || r.started_at;
     const since = lastDone ? Math.max(0, Math.floor((Date.now() - Date.parse(lastDone)) / 6e4)) : null;
-    const after = steps.filter((s) => !this._playerDoneStep(s) && s.step_id !== step.step_id && s.name !== this._player?.skipName);
+    const after = steps.filter(
+      (s) => !this._playerDoneStep(s) && s.step_id !== step.step_id && s.name !== this._player?.skipName
+    );
     const canLater = after.length > 0;
     const pair = `<div class="player-pair"${step.minimum_name || canLater ? "" : ' aria-hidden="true"'}>${step.minimum_name ? `<button class="btn player-short" data-act="player-short">Did the short version</button>` : ""}${canLater ? `<button class="btn player-later" data-act="player-later">Later</button>` : ""}</div>`;
-    const chips = after.map((s) => `<button class="chip player-chip" data-act="routine-step" data-routine="${esc(r.routine_id)}" data-step="${esc(s.step_id)}" data-done="0" aria-label="Mark ${esc(s.name)} done">${esc(s.name)}</button>`).join("");
+    const chips = after.map(
+      (s) => `<button class="chip player-chip" data-act="routine-step" data-routine="${esc(r.routine_id)}" data-step="${esc(s.step_id)}" data-done="0" aria-label="Mark ${esc(s.name)} done">${esc(s.name)}</button>`
+    ).join("");
     const next = `<div class="player-next"${after.length ? "" : ' aria-hidden="true"'}>${after.length ? `<b>Then:</b>${chips}` : ""}</div>`;
     requestAnimationFrame(() => this._playerChipsFade());
     return `<div class="playerflow">${paged ? "" : `<div class="player-head"><h3 id="sheet-title">${esc(r.name)}</h3>${speak}</div>`}${bar}${undo}
@@ -22735,7 +26197,11 @@ var PlayerMethods = class {
     this._spokenStep = step.step_id;
     try {
       speechSynthesis.cancel();
-      speechSynthesis.speak(new SpeechSynthesisUtterance(step.minimum_name ? `${step.name}. Short version: ${step.minimum_name}.` : step.name));
+      speechSynthesis.speak(
+        new SpeechSynthesisUtterance(
+          step.minimum_name ? `${step.name}. Short version: ${step.minimum_name}.` : step.name
+        )
+      );
     } catch (_) {
     }
   }
@@ -22813,12 +26279,14 @@ var NavMethods = class {
     h1.style.transformOrigin = "left center";
     h1.style.transform = v;
     const next = h1.nextElementSibling;
-    if (next?.classList.contains("mascot")) next.style.transform = s === 1 ? "" : `translateX(${(h1.offsetWidth * (s - 1)).toFixed(1)}px)`;
+    if (next?.classList.contains("mascot"))
+      next.style.transform = s === 1 ? "" : `translateX(${(h1.offsetWidth * (s - 1)).toFixed(1)}px)`;
   }
   // The scroller's top padding (the night sky strip adds 34 px); read once per theme.
   _scrollPad(scroller) {
     const dark = this.hasAttribute("dark");
-    if (this._padCache?.dark !== dark) this._padCache = { dark, pad: parseFloat(getComputedStyle(scroller).paddingTop) || 0 };
+    if (this._padCache?.dark !== dark)
+      this._padCache = { dark, pad: parseFloat(getComputedStyle(scroller).paddingTop) || 0 };
     return this._padCache.pad;
   }
   // Scroll memory: each tab (and each Plan page) keeps its place for the session,
@@ -22857,7 +26325,11 @@ var NavMethods = class {
     this._restoreScroll = null;
     if (!scroller) return;
     const entry = want.top == null ? this._scrollMemory()[want.key] : null;
-    const top = want.top ?? solAppLogic.scrollRestore(entry, { pad: this._scrollPad(scroller), maxAge: want.boot ? SCROLL_KEEP_MS : Infinity, max: scroller.scrollHeight - scroller.clientHeight }) ?? 0;
+    const top = want.top ?? solAppLogic.scrollRestore(entry, {
+      pad: this._scrollPad(scroller),
+      maxAge: want.boot ? SCROLL_KEEP_MS : Infinity,
+      max: scroller.scrollHeight - scroller.clientHeight
+    }) ?? 0;
     if (want.boot && !top) return;
     this._stopFling(scroller);
     scroller.scrollTop = top;
@@ -22925,7 +26397,12 @@ var NavMethods = class {
   }
   _pullEls() {
     const ptr = this.shadowRoot?.querySelector(".ptr");
-    return { ptr, inner: ptr?.querySelector(".ptr-in"), label: ptr?.querySelector(".ptr-label"), mascot: ptr?.querySelector(".mascot") };
+    return {
+      ptr,
+      inner: ptr?.querySelector(".ptr-in"),
+      label: ptr?.querySelector(".ptr-label"),
+      mascot: ptr?.querySelector(".mascot")
+    };
   }
   _pullTrack(top) {
     if (this._isDesktop()) return;
@@ -22949,7 +26426,8 @@ var NavMethods = class {
         const pad = this._scrollPad(this.shadowRoot.querySelector(".scroller"));
         inner.style.transform = `translate3d(0, ${solPullY(px, inset, pad).toFixed(1)}px, 0)`;
         inner.style.opacity = solClamp((px - 16) / 24, 0, 1).toFixed(2);
-        if (mascot) mascot.style.transform = solReduced() ? "" : `rotate(${Math.round(p * 220)}deg) scale(${(0.6 + 0.4 * Math.min(p, 1)).toFixed(3)})`;
+        if (mascot)
+          mascot.style.transform = solReduced() ? "" : `rotate(${Math.round(p * 220)}deg) scale(${(0.6 + 0.4 * Math.min(p, 1)).toFixed(3)})`;
       }
     }
     if (armed !== Boolean(this._pullArmed)) {
@@ -22982,7 +26460,10 @@ var NavMethods = class {
       if (label) label.textContent = "Refreshing…";
     }
     const refresh = Promise.resolve().then(() => this._refreshNow()).catch((e) => console.error("Sol app: refresh failed", e));
-    await Promise.all([Promise.race([refresh, new Promise((r) => setTimeout(r, 25e3))]), new Promise((r) => setTimeout(r, solMs(500)))]);
+    await Promise.all([
+      Promise.race([refresh, new Promise((r) => setTimeout(r, 25e3))]),
+      new Promise((r) => setTimeout(r, solMs(500)))
+    ]);
     const { ptr: p2, label: l2 } = this._pullEls();
     p2?.classList.add("done");
     if (!solReduced()) await new Promise((r) => setTimeout(r, solMs(180)));
@@ -23016,7 +26497,8 @@ var NavMethods = class {
     let g = null;
     const scrollsX = (el) => {
       for (let n = el; n && n !== content && n !== scroller; n = n.parentElement) {
-        if (n.scrollWidth > n.clientWidth + 1 && /^(auto|scroll)$/.test(getComputedStyle(n).overflowX)) return true;
+        if (n.scrollWidth > n.clientWidth + 1 && /^(auto|scroll)$/.test(getComputedStyle(n).overflowX))
+          return true;
       }
       return false;
     };
@@ -23024,7 +26506,8 @@ var NavMethods = class {
       "pointerdown",
       (event) => {
         g = null;
-        if (event.button > 0 || event.isPrimary === false || event.pointerType === "mouse" || this._isDesktop()) return;
+        if (event.button > 0 || event.isPrimary === false || event.pointerType === "mouse" || this._isDesktop())
+          return;
         const w = scroller.clientWidth || innerWidth;
         if (event.clientX < 24 || event.clientX > w - 24) return;
         if (this._sheet || this._gesture || this._tabSwitching) return;
@@ -23032,7 +26515,18 @@ var NavMethods = class {
         if (!content.contains(t)) return;
         const edge = this._backEdge(event);
         if (!edge && (t.closest?.(TAB_SWIPE_SKIP) || scrollsX(t))) return;
-        g = { edge, pid: event.pointerId, drag: new SolDrag(event.clientX, event.clientY, { slop: 12, ratio: 1.6 }), live: false, w, x: 0, shown: 0, target: null, peek: null, armed: false };
+        g = {
+          edge,
+          pid: event.pointerId,
+          drag: new SolDrag(event.clientX, event.clientY, { slop: 12, ratio: 1.6 }),
+          live: false,
+          w,
+          x: 0,
+          shown: 0,
+          target: null,
+          peek: null,
+          armed: false
+        };
       },
       { passive: true }
     );
@@ -23049,10 +26543,14 @@ var NavMethods = class {
           if (this._gesture || this._sheet) return void (g = null);
           g.live = true;
           const s = g;
-          this._gestureStart("tab", { el: content, pid: s.pid, reset: () => {
-            if (g === s) g = null;
-            this._tabSwipeBack(s, content);
-          } });
+          this._gestureStart("tab", {
+            el: content,
+            pid: s.pid,
+            reset: () => {
+              if (g === s) g = null;
+              this._tabSwipeBack(s, content);
+            }
+          });
           content.classList.remove("tab-enter", "from-l", "from-r", "far", "content-in");
           for (const a of content.getAnimations?.() || []) a.cancel();
         }
@@ -23083,7 +26581,8 @@ var NavMethods = class {
   // a sub-tab (as it always did on Plan and Progress); from one without (Plan's Today and wake
   // pages) it leads nowhere, as before.
   _tabSwipeTarget(dx) {
-    if (this._onBackPage()) return dx > 0 ? "back" : this._subPages().some((p) => p.id === this._subView()) ? solTabNeighbour(TAB_IDS, this._tab, dx) : null;
+    if (this._onBackPage())
+      return dx > 0 ? "back" : this._subPages().some((p) => p.id === this._subView()) ? solTabNeighbour(TAB_IDS, this._tab, dx) : null;
     return solTabNeighbour(TAB_IDS, this._tab, dx);
   }
   // A page under a tab's dashboard: every page of Plan and Progress but the dashboard. Each has
@@ -23107,7 +26606,9 @@ var NavMethods = class {
     let left;
     if (this._sheet) {
       if (!this._isPage()) return false;
-      const sheet = this.shadowRoot?.querySelector("#sheet .scrim:not(.closing):not(.flinging) > .sheet[data-page]");
+      const sheet = this.shadowRoot?.querySelector(
+        "#sheet .scrim:not(.closing):not(.flinging) > .sheet[data-page]"
+      );
       if (!sheet || !sheet.contains(t)) return false;
       left = sheet.getBoundingClientRect().left;
     } else {
@@ -23153,7 +26654,15 @@ var NavMethods = class {
     }
     const ret = this._tabReturnHere();
     if (ret) back = ret.label;
-    return { tab, view, back: ret ? back : own?.back || back, act, data, title: own?.title || title || name, action: own?.action || null };
+    return {
+      tab,
+      view,
+      back: ret ? back : own?.back || back,
+      act,
+      data,
+      title: own?.title || title || name,
+      action: own?.action || null
+    };
   }
   // The Back row of a tab page, drawn by _topbar above every header's title row: Back at the
   // left, which names where it goes, and the page's one action at the right. 44 px tall, always
@@ -23200,7 +26709,15 @@ var NavMethods = class {
     this._tabReturn = null;
     this._closeSheet();
     this._setTab(tab, view);
-    if (under) this._tabReturn = { tab: this._tab, view: this._subView(), seq: this._visitSeq, from, sheet: under, label: under.page?.title || "Back" };
+    if (under)
+      this._tabReturn = {
+        tab: this._tab,
+        view: this._subView(),
+        seq: this._visitSeq,
+        from,
+        sheet: under,
+        label: under.page?.title || "Back"
+      };
   }
   // The return above, when it applies to the page on screen now.
   _tabReturnHere() {
@@ -23291,7 +26808,15 @@ var NavMethods = class {
     content.style.transform = "";
     content.style.opacity = "";
     if (!from || solReduced()) return;
-    solSlowAnim(content.animate?.([{ transform: `translate3d(${from}px, 0, 0)`, opacity: op }, { transform: "translate3d(0, 0, 0)", opacity: 1 }], { duration: 320, easing: SOL_EASE.spring }));
+    solSlowAnim(
+      content.animate?.(
+        [
+          { transform: `translate3d(${from}px, 0, 0)`, opacity: op },
+          { transform: "translate3d(0, 0, 0)", opacity: 1 }
+        ],
+        { duration: 320, easing: SOL_EASE.spring }
+      )
+    );
   }
   // Far enough or a flick: the page carries on off the side and fades (about 120 ms, at the
   // finger's speed), then the next tab draws and slides in from that side (_playEnter, .far).
@@ -23313,7 +26838,15 @@ var NavMethods = class {
     if (solReduced() || !content.animate) return finish(null);
     const to = Math.sign(g.x) * Math.max(Math.abs(g.shown) + 40, g.w * 0.3);
     const ms = Math.round(solSettleMs(to - g.shown, v, 90, 160));
-    const anim = solSlowAnim(content.animate([{ transform: `translate3d(${g.shown}px, 0, 0)`, opacity: content.style.opacity || 1 }, { transform: `translate3d(${to}px, 0, 0)`, opacity: 0 }], { duration: ms, easing: SOL_EASE.in, fill: "forwards" }));
+    const anim = solSlowAnim(
+      content.animate(
+        [
+          { transform: `translate3d(${g.shown}px, 0, 0)`, opacity: content.style.opacity || 1 },
+          { transform: `translate3d(${to}px, 0, 0)`, opacity: 0 }
+        ],
+        { duration: ms, easing: SOL_EASE.in, fill: "forwards" }
+      )
+    );
     setTimeout(() => finish(anim), solMs(ms));
   }
   // ---- Page back swipe
@@ -23335,7 +26868,8 @@ var NavMethods = class {
     let g = null;
     const scrollsX = (el, stop) => {
       for (let n = el; n && n !== stop; n = n.parentElement) {
-        if (n.scrollWidth > n.clientWidth + 1 && /^(auto|scroll)$/.test(getComputedStyle(n).overflowX)) return true;
+        if (n.scrollWidth > n.clientWidth + 1 && /^(auto|scroll)$/.test(getComputedStyle(n).overflowX))
+          return true;
       }
       return false;
     };
@@ -23349,7 +26883,8 @@ var NavMethods = class {
       "pointerdown",
       (event) => {
         g = null;
-        if (event.button > 0 || event.isPrimary === false || event.pointerType === "mouse" || !this._isPage() || this._gesture) return;
+        if (event.button > 0 || event.isPrimary === false || event.pointerType === "mouse" || !this._isPage() || this._gesture)
+          return;
         if (performance.now() - (this._sheetShownAt || 0) < 360) return;
         const sheet = host.querySelector(".scrim:not(.closing):not(.flinging) > .sheet[data-page]");
         const t = event.target;
@@ -23357,7 +26892,18 @@ var NavMethods = class {
         const box = sheet.getBoundingClientRect();
         if (event.clientX < box.left + 24 || event.clientX > box.right - 24) return;
         if (!this._backEdge(event) && (t.closest?.(PAGE_SWIPE_SKIP) || scrollsX(t, sheet))) return;
-        g = { ref: this._sheet, sheet, scrim: sheet.parentElement, pid: event.pointerId, drag: new SolDrag(event.clientX, event.clientY, { slop: 12, ratio: 1.6 }), live: false, w: box.width || innerWidth, x: 0, shown: 0, armed: false };
+        g = {
+          ref: this._sheet,
+          sheet,
+          scrim: sheet.parentElement,
+          pid: event.pointerId,
+          drag: new SolDrag(event.clientX, event.clientY, { slop: 12, ratio: 1.6 }),
+          live: false,
+          w: box.width || innerWidth,
+          x: 0,
+          shown: 0,
+          armed: false
+        };
       },
       { passive: true }
     );
@@ -23370,13 +26916,18 @@ var NavMethods = class {
         if (axis !== "x") return void (g = null);
         if (!g.live) {
           if (this._gesture?.kind === "hold") this._cancelPress();
-          if (g.drag.dx < 0 || this._gesture || this._sheet !== g.ref || !this._isPage()) return void (g = null);
+          if (g.drag.dx < 0 || this._gesture || this._sheet !== g.ref || !this._isPage())
+            return void (g = null);
           g.live = true;
           const s = g;
-          this._gestureStart("page", { el: s.sheet, pid: s.pid, reset: () => {
-            if (g === s) g = null;
-            home(s, true);
-          } });
+          this._gestureStart("page", {
+            el: s.sheet,
+            pid: s.pid,
+            reset: () => {
+              if (g === s) g = null;
+              home(s, true);
+            }
+          });
           s.sheet.classList.add("dragging");
           if (typeof s.ref.page?.onBack === "function") s.scrim.classList.add("pg-solid");
         }
@@ -23404,7 +26955,12 @@ var NavMethods = class {
       const v = s.drag.vx();
       if (cancel || this._sheet !== s.ref || !solTabCommit(s.x, v, s.w)) return home(s, true);
       this._haptic("selection");
-      this._sheetFling = solReduced() ? null : { x: true, from: Math.round(s.shown), h: Math.round(s.w), ms: Math.round(solSettleMs(s.w - s.shown, v, 120, 240)) };
+      this._sheetFling = solReduced() ? null : {
+        x: true,
+        from: Math.round(s.shown),
+        h: Math.round(s.w),
+        ms: Math.round(solSettleMs(s.w - s.shown, v, 120, 240))
+      };
       const did = this._pageBack();
       if (!this._sheet) return void s.scrim.classList.remove("pg-solid");
       this._sheetFling = null;
@@ -23431,14 +26987,30 @@ var NavMethods = class {
       (event) => {
         g = null;
         const el = event.target.closest?.('[data-hswipe="month"], [data-hswipe="chatday"]');
-        if (!el || event.button > 0 || event.isPrimary === false || event.pointerType === "mouse" || this._gesture) return;
-        if (event.clientX < 24 || event.clientX > innerWidth - 24 || event.target.closest("input, textarea, select")) return;
+        if (!el || event.button > 0 || event.isPrimary === false || event.pointerType === "mouse" || this._gesture)
+          return;
+        if (event.clientX < 24 || event.clientX > innerWidth - 24 || event.target.closest("input, textarea, select"))
+          return;
         if (this._backEdge(event)) return;
-        const s = g = { el, kind: el.dataset.hswipe, pid: event.pointerId, drag: new SolDrag(event.clientX, event.clientY, { slop: 10, ratio: 1.2 }), live: false, x: 0, shown: 0, allowed: false };
-        this._gestureStart(s.kind, { el, pid: s.pid, held: true, reset: () => {
-          if (g === s) g = null;
-          s.el.style.transform = "";
-        } });
+        const s = g = {
+          el,
+          kind: el.dataset.hswipe,
+          pid: event.pointerId,
+          drag: new SolDrag(event.clientX, event.clientY, { slop: 10, ratio: 1.2 }),
+          live: false,
+          x: 0,
+          shown: 0,
+          allowed: false
+        };
+        this._gestureStart(s.kind, {
+          el,
+          pid: s.pid,
+          held: true,
+          reset: () => {
+            if (g === s) g = null;
+            s.el.style.transform = "";
+          }
+        });
       },
       { passive: true }
     );
@@ -23485,7 +27057,13 @@ var NavMethods = class {
       }
       const from = s.shown;
       s.el.style.transform = "";
-      if (from && !solReduced()) solSlowAnim(s.el.animate?.([{ transform: `translate3d(${from}px, 0, 0)` }, { transform: "translate3d(0, 0, 0)" }], { duration: 320, easing: SOL_EASE.spring }));
+      if (from && !solReduced())
+        solSlowAnim(
+          s.el.animate?.(
+            [{ transform: `translate3d(${from}px, 0, 0)` }, { transform: "translate3d(0, 0, 0)" }],
+            { duration: 320, easing: SOL_EASE.spring }
+          )
+        );
     };
     root.addEventListener("pointerup", up(false), { passive: true });
     root.addEventListener("pointercancel", up(true), { passive: true });
@@ -23500,7 +27078,15 @@ var NavMethods = class {
     const reduced = solReduced();
     const sign = -dir;
     if (!reduced && g.el.animate) {
-      solSlowAnim(g.el.animate([{ transform: `translate3d(${g.shown}px, 0, 0)`, opacity: 1 }, { transform: `translate3d(${sign * 48}px, 0, 0)`, opacity: 0.2 }], { duration: 140, easing: SOL_EASE.in, fill: "forwards" }));
+      solSlowAnim(
+        g.el.animate(
+          [
+            { transform: `translate3d(${g.shown}px, 0, 0)`, opacity: 1 },
+            { transform: `translate3d(${sign * 48}px, 0, 0)`, opacity: 0.2 }
+          ],
+          { duration: 140, easing: SOL_EASE.in, fill: "forwards" }
+        )
+      );
     }
     g.el.style.transform = "";
     await this._shiftMonth(dir);
@@ -23508,7 +27094,16 @@ var NavMethods = class {
     const cal = this.shadowRoot.querySelector('[data-hswipe="month"]');
     if (!cal) return;
     for (const a of cal.getAnimations?.() || []) a.cancel();
-    if (!reduced) solSlowAnim(cal.animate?.([{ transform: `translate3d(${-sign * 24}px, 0, 0)`, opacity: 0 }, { transform: "translate3d(0, 0, 0)", opacity: 1 }], { duration: 200, easing: SOL_EASE.out }));
+    if (!reduced)
+      solSlowAnim(
+        cal.animate?.(
+          [
+            { transform: `translate3d(${-sign * 24}px, 0, 0)`, opacity: 0 },
+            { transform: "translate3d(0, 0, 0)", opacity: 1 }
+          ],
+          { duration: 200, easing: SOL_EASE.out }
+        )
+      );
   }
   // ---- Tab bar pill and the sub-bar (Progress too)
   //
@@ -23547,7 +27142,9 @@ var NavMethods = class {
     const t = SUB_PAGES[tab] ? tab : "plan";
     const label = TABS.find((x) => x.id === t)?.label || "Plan";
     const pages = this._subPages(t);
-    const tabs = pages.map((p) => `<button class="subtab" role="tab" data-act="${t}-sub" data-${t}="${p.id}" data-sub="${p.id}" aria-selected="false"><span class="sl">${p.label}</span></button>`).join("");
+    const tabs = pages.map(
+      (p) => `<button class="subtab" role="tab" data-act="${t}-sub" data-${t}="${p.id}" data-sub="${p.id}" aria-selected="false"><span class="sl">${p.label}</span></button>`
+    ).join("");
     return `<div class="seg" role="tablist" aria-label="${label} pages" data-for="${t}" data-pages="${pages.map((p) => p.id).join(" ")}"><span class="subpill" aria-hidden="true"></span>${tabs}</div>`;
   }
   // After every render: the sub-bar shown or hidden (host attribute sub-bar), built for the tab
@@ -23628,7 +27225,12 @@ var NavMethods = class {
       return out;
     }
     if (!d || this._viewDay) return out;
-    const c = solAppLogic.planCounts({ routines: d.routines, today: d.today, tasks: d.tasks, rest: this._isRest(d.habit_day?.current_day) });
+    const c = solAppLogic.planCounts({
+      routines: d.routines,
+      today: d.today,
+      tasks: d.tasks,
+      rest: this._isRest(d.habit_day?.current_day)
+    });
     if (c.routines.total && out.routines) out.routines += `, ${c.routines.done} of ${c.routines.total} done`;
     if (c.habits.rest) out.habits += ", rest day";
     else if (c.habits.total) out.habits += c.habits.left ? `, ${c.habits.left} left` : ", all done";
@@ -23640,7 +27242,10 @@ var NavMethods = class {
     const tab = this.shadowRoot?.querySelector(`#tabs .tab[data-tab="${id}"]`);
     const icon = tab?.querySelector(".tabicon");
     if (!icon || !tab.offsetWidth) return null;
-    return { x: tab.offsetLeft + icon.offsetLeft + icon.offsetWidth / 2, y: tab.offsetTop + icon.offsetTop + icon.offsetHeight / 2 };
+    return {
+      x: tab.offsetLeft + icon.offsetLeft + icon.offsetWidth / 2,
+      y: tab.offsetTop + icon.offsetTop + icon.offsetHeight / 2
+    };
   }
   // Sets a pill's transform; `still` places it without its transition (forced style flush).
   _setPill(pill, transform, still) {
@@ -23763,7 +27368,8 @@ var NavMethods = class {
     };
     this._barsReplace = replace;
     this._barsRO = typeof ResizeObserver === "function" ? new ResizeObserver(replace) : null;
-    for (const el of this.shadowRoot.querySelectorAll(".tabbar, #tabs, #subbar .seg")) this._barsRO?.observe(el);
+    for (const el of this.shadowRoot.querySelectorAll(".tabbar, #tabs, #subbar .seg"))
+      this._barsRO?.observe(el);
     addEventListener("resize", replace, { passive: true });
   }
 };
@@ -23776,7 +27382,10 @@ function registerSolFonts() {
   const fonts = globalThis.document?.fonts;
   if (!fonts || typeof globalThis.FontFace !== "function") return;
   const has = (family) => [...fonts].some((f) => f.family.replace(/["']/g, "") === family);
-  for (const [family, url, weight] of [["Fredoka", FONT_FREDOKA_URL, "500 700"], ["Nunito", FONT_NUNITO_URL, "600 800"]]) {
+  for (const [family, url, weight] of [
+    ["Fredoka", FONT_FREDOKA_URL, "500 700"],
+    ["Nunito", FONT_NUNITO_URL, "600 800"]
+  ]) {
     if (has(family)) continue;
     try {
       const face = new FontFace(family, `url(${url}) format('woff2')`, { weight, display: "swap" });
@@ -23813,7 +27422,11 @@ var SolAppPanel = class extends HTMLElement {
       for (const k of ["plan-view", "plan-folded"]) localStorage.removeItem(`sol-app:${k}`);
     } catch (_) {
     }
-    this._restoreScroll = { key: solAppLogic.scrollKey(this._tab, this._subView(this._tab)), top: null, boot: true };
+    this._restoreScroll = {
+      key: solAppLogic.scrollKey(this._tab, this._subView(this._tab)),
+      top: null,
+      boot: true
+    };
     this._data = null;
     this._grades = null;
     this._week = null;
@@ -23862,7 +27475,11 @@ var SolAppPanel = class extends HTMLElement {
   _applyTheme() {
     const hass = this._hass;
     if (!hass) return;
-    const { dark, nextChange } = solAppLogic.themeFromSun(/* @__PURE__ */ new Date(), hass.states?.["sun.sun"], hass.themes?.darkMode);
+    const { dark, nextChange } = solAppLogic.themeFromSun(
+      /* @__PURE__ */ new Date(),
+      hass.states?.["sun.sun"],
+      hass.themes?.darkMode
+    );
     if (this.hasAttribute("dark") !== dark) {
       const scroller = this.shadowRoot?.querySelector(".scroller");
       const padBefore = scroller && scroller.scrollTop > 0 ? parseFloat(getComputedStyle(scroller).paddingTop) || 0 : null;
@@ -23911,7 +27528,8 @@ var SolAppPanel = class extends HTMLElement {
     }
     this._themeMetas ||= /* @__PURE__ */ new Map();
     for (const meta of metas) {
-      if (!this._themeMetas.has(meta)) this._themeMetas.set(meta, meta.hasAttribute("data-sol-app") ? null : meta.getAttribute("content"));
+      if (!this._themeMetas.has(meta))
+        this._themeMetas.set(meta, meta.hasAttribute("data-sol-app") ? null : meta.getAttribute("content"));
       if (meta.getAttribute("content") !== want) meta.setAttribute("content", want);
     }
     this._themeColor = want;
@@ -23927,7 +27545,8 @@ var SolAppPanel = class extends HTMLElement {
       });
     }
     this._themeMetaObs?.disconnect();
-    for (const meta of metas) this._themeMetaObs?.observe(meta, { attributes: true, attributeFilter: ["content"] });
+    for (const meta of metas)
+      this._themeMetaObs?.observe(meta, { attributes: true, attributeFilter: ["content"] });
   }
   _restoreThemeColor() {
     this._themeMetaObs?.disconnect();
@@ -23974,7 +27593,10 @@ var SolAppPanel = class extends HTMLElement {
     await this._load();
     if (!this.isConnected) return;
     if (this._error && /unknown command|not loaded|connection|didn't answer|unavailable/i.test(this._error) && attempt < 5) {
-      this._retryTimer = setTimeout(() => this._retryLoad(attempt + 1), [2e3, 5e3, 1e4, 2e4, 3e4][attempt]);
+      this._retryTimer = setTimeout(
+        () => this._retryLoad(attempt + 1),
+        [2e3, 5e3, 1e4, 2e4, 3e4][attempt]
+      );
     }
   }
   get hass() {
@@ -24025,7 +27647,8 @@ var SolAppPanel = class extends HTMLElement {
       }, { passive: true });
       this.shadowRoot.addEventListener("focusin", (event) => {
         const t = event.target;
-        if (t.closest?.(".sheet") && !t.closest(".chat-composer") && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) this._fieldIntoView(t);
+        if (t.closest?.(".sheet") && !t.closest(".chat-composer") && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))
+          this._fieldIntoView(t);
         this._selectNumber(t);
       });
       for (const type of ["click", "mousedown", "mouseup"]) toast.addEventListener(type, () => {
@@ -24033,14 +27656,38 @@ var SolAppPanel = class extends HTMLElement {
       const dockEl = this.shadowRoot.querySelector("#statusdock");
       for (const type of ["click", "mousedown", "mouseup"]) dockEl.addEventListener(type, () => {
       });
-      for (const type of ["pointerdown", "pointermove", "pointerup", "touchstart", "touchmove", "touchend", "mousedown", "mouseup", "click", "dblclick", "auxclick", "contextmenu"]) {
-        this.shadowRoot.addEventListener(type, (event) => this._dockSwallow(event), { capture: true, passive: !/^(click|dblclick|auxclick|contextmenu)$/.test(type) });
+      for (const type of [
+        "pointerdown",
+        "pointermove",
+        "pointerup",
+        "touchstart",
+        "touchmove",
+        "touchend",
+        "mousedown",
+        "mouseup",
+        "click",
+        "dblclick",
+        "auxclick",
+        "contextmenu"
+      ]) {
+        this.shadowRoot.addEventListener(type, (event) => this._dockSwallow(event), {
+          capture: true,
+          passive: !/^(click|dblclick|auxclick|contextmenu)$/.test(type)
+        });
       }
       this.shadowRoot.addEventListener("click", (event) => this._ghostClick(event), true);
-      this.shadowRoot.addEventListener("pointerdown", () => this._tapAt = this._userAt = performance.now(), true);
-      this.shadowRoot.addEventListener("keydown", (event) => {
-        if (event.key === "Enter" || event.key === " ") this._userAt = performance.now();
-      }, true);
+      this.shadowRoot.addEventListener(
+        "pointerdown",
+        () => this._tapAt = this._userAt = performance.now(),
+        true
+      );
+      this.shadowRoot.addEventListener(
+        "keydown",
+        (event) => {
+          if (event.key === "Enter" || event.key === " ") this._userAt = performance.now();
+        },
+        true
+      );
       this.shadowRoot.addEventListener("click", (event) => this._onClick(event));
       this.shadowRoot.addEventListener("input", (event) => this._onInput(event));
       this.shadowRoot.addEventListener("change", (event) => this._onInput(event));
@@ -24074,7 +27721,8 @@ var SolAppPanel = class extends HTMLElement {
           event.preventDefault();
           return this._sendChat();
         }
-        if (event.key === "Escape" && this._chatListOpen && this._isChatSheet()) return this._chatToggleList();
+        if (event.key === "Escape" && this._chatListOpen && this._isChatSheet())
+          return this._chatToggleList();
         if (event.key === "Escape" && this._sheet) {
           if (this._sheet.page) this._pageBack();
           else if (this._leaveDirty()) this._askDiscard();
@@ -24082,7 +27730,11 @@ var SolAppPanel = class extends HTMLElement {
         }
         if (event.key === "Tab" && this._sheet) {
           const sheet = this.shadowRoot.querySelector("#sheet .sheet");
-          const items = [...sheet?.querySelectorAll('button:not([disabled]), input:not([disabled]), select, textarea, a[href], [tabindex]:not([tabindex="-1"])') || []].filter((el) => el.tabIndex >= 0 && !el.closest("[hidden]"));
+          const items = [
+            ...sheet?.querySelectorAll(
+              'button:not([disabled]), input:not([disabled]), select, textarea, a[href], [tabindex]:not([tabindex="-1"])'
+            ) || []
+          ].filter((el) => el.tabIndex >= 0 && !el.closest("[hidden]"));
           if (!items.length) return;
           const first = items[0];
           const last = items[items.length - 1];
@@ -24214,7 +27866,18 @@ var SolAppPanel = class extends HTMLElement {
     }
     clearInterval(this._gymTick);
     this._gymTick = null;
-    for (const t of ["_playerUndoTimer", "_nudgeTimer", "_scrollSaveTimer", "_contentInTimer", "_toastOutTimer", "_enterTimer", "_toastTimer", "_sheetCloseTimer", "_gymRestTimer", "_taskHideTimer"]) {
+    for (const t of [
+      "_playerUndoTimer",
+      "_nudgeTimer",
+      "_scrollSaveTimer",
+      "_contentInTimer",
+      "_toastOutTimer",
+      "_enterTimer",
+      "_toastTimer",
+      "_sheetCloseTimer",
+      "_gymRestTimer",
+      "_taskHideTimer"
+    ]) {
       clearTimeout(this[t]);
       clearInterval(this[t]);
       this[t] = null;
@@ -24329,7 +27992,9 @@ var SolAppPanel = class extends HTMLElement {
       timer = setTimeout(() => reject(new Error("Home Assistant didn't answer. Check your connection.")), ms);
     });
     this._wrote();
-    return Promise.race([this._hass.callService(domain, service, data), timeout]).finally(() => clearTimeout(timer));
+    return Promise.race([this._hass.callService(domain, service, data), timeout]).finally(
+      () => clearTimeout(timer)
+    );
   }
   // ONE UNDO, ONE ACTION. If an Undo toast stayed up for its 8 s whatever the user did next, then with a slow connection "All to today", then a task ticked, then Undo
   // would take the move back, not the tick. Every write goes through _send or _service, and tells this:
@@ -24412,12 +28077,14 @@ var SolAppPanel = class extends HTMLElement {
   _restoreCache() {
     try {
       const cached = JSON.parse(localStorage.getItem("sol-app:cache") || "null");
-      if (!cached || cached.v !== 1 || !Number.isFinite(cached.at) || Date.now() - cached.at > 18 * 36e5 || !cached.data) return;
+      if (!cached || cached.v !== 1 || !Number.isFinite(cached.at) || Date.now() - cached.at > 18 * 36e5 || !cached.data)
+        return;
       if (cached.data?.habit_day?.current_day !== solAppLogic.habitDay()) return;
       this._data = cached.data;
       this._dataVersion = typeof cached.ver === "string" ? cached.ver : null;
       this._grades = cached.grades || null;
-      if (cached.dw?.day === cached.data.habit_day.current_day && Array.isArray(cached.dw.sessions)) this._dwS = { data: cached.dw, at: cached.at, cached: true };
+      if (cached.dw?.day === cached.data.habit_day.current_day && Array.isArray(cached.dw.sessions))
+        this._dwS = { data: cached.dw, at: cached.at, cached: true };
       this._loadedAt = cached.at;
       this._fromCache = true;
     } catch (_) {
@@ -24430,7 +28097,14 @@ var SolAppPanel = class extends HTMLElement {
     if (!force && this._cacheWrittenAt && Date.now() - this._cacheWrittenAt < 6e5) return;
     try {
       const dw = this._dwS?.data?.day === this._data?.habit_day?.current_day ? this._dwS.data : null;
-      const text = JSON.stringify({ v: 1, at: this._loadedAt, data: this._data, grades: this._grades, ...this._dataVersion ? { ver: this._dataVersion } : {}, ...dw ? { dw } : {} });
+      const text = JSON.stringify({
+        v: 1,
+        at: this._loadedAt,
+        data: this._data,
+        grades: this._grades,
+        ...this._dataVersion ? { ver: this._dataVersion } : {},
+        ...dw ? { dw } : {}
+      });
       if (text !== this._lastCache) localStorage.setItem("sol-app:cache", text);
       this._lastCache = text;
       this._cacheWrittenAt = Date.now();
@@ -24452,7 +28126,9 @@ var SolAppPanel = class extends HTMLElement {
       if (this._tab === "manage") this._manageReads();
       const gen = this._gradesGen || 0;
       const monthDay = this._gradesDay;
-      const fetchGrades = () => this._send({ type: "sol_habits/month_grades", ...monthDay ? { day: monthDay } : {} }).catch(() => null);
+      const fetchGrades = () => this._send({ type: "sol_habits/month_grades", ...monthDay ? { day: monthDay } : {} }).catch(
+        () => null
+      );
       let gradesReq = this._gradesDue || !this._grades ? fetchGrades() : null;
       let got;
       try {
@@ -24518,13 +28194,23 @@ var SolAppPanel = class extends HTMLElement {
   // answer. "Ready" is the first moment after that draw when the page is free to take a tap.
   _perfPainted(content) {
     if (SOL_PERF.ready != null || !content?.children.length) return;
-    solPerfMark("paint", { paintFrom: !this._data ? "placeholders" : this._fromCache ? "saved day" : "live" });
+    solPerfMark("paint", {
+      paintFrom: !this._data ? "placeholders" : this._fromCache ? "saved day" : "live"
+    });
     if (!this._data || this._fromCache || !solPerfMark("live")) return;
     requestAnimationFrame(
       () => setTimeout(() => {
         solPerfMark("ready");
         try {
-          localStorage.setItem("sol-app:perf-last", JSON.stringify({ at: Date.now(), marks: SOL_PERF, bundle: this._perfBundle(), line: this._perfText() }));
+          localStorage.setItem(
+            "sol-app:perf-last",
+            JSON.stringify({
+              at: Date.now(),
+              marks: SOL_PERF,
+              bundle: this._perfBundle(),
+              line: this._perfText()
+            })
+          );
         } catch (_) {
         }
         if (this._perfOn) this._queueRender();
@@ -24535,7 +28221,13 @@ var SolAppPanel = class extends HTMLElement {
   _perfBundle() {
     try {
       const e = performance.getEntriesByType("resource").filter((x) => /\/sol-app\.js(\?|$)/.test(x.name)).pop();
-      return e ? { start: e.startTime, duration: e.duration, transfer: e.transferSize, encoded: e.encodedBodySize, decoded: e.decodedBodySize } : null;
+      return e ? {
+        start: e.startTime,
+        duration: e.duration,
+        transfer: e.transferSize,
+        encoded: e.encodedBodySize,
+        decoded: e.decodedBodySize
+      } : null;
     } catch (_) {
       return null;
     }
@@ -24552,7 +28244,8 @@ var SolAppPanel = class extends HTMLElement {
     if (lean) {
       try {
         const answer = await this._send(solAppLogic.dashMessage(true, known));
-        if (answer?.unchanged === true && !(known && this._data)) return await this._send(solAppLogic.dashMessage(true));
+        if (answer?.unchanged === true && !(known && this._data))
+          return await this._send(solAppLogic.dashMessage(true));
         return answer;
       } catch (error) {
         if (!solAppLogic.refusedKeys(error)) throw error;
@@ -24602,8 +28295,10 @@ var SolAppPanel = class extends HTMLElement {
   }
   _errorMessage(error) {
     const message = error?.message || error?.body?.message || String(error || "Unknown error");
-    if (/unauthori[sz]ed|admin/i.test(message)) return "Sol data needs a Home Assistant administrator account.";
-    if (/unknown command/i.test(message)) return "The Sol Habits integration is not loaded in Home Assistant.";
+    if (/unauthori[sz]ed|admin/i.test(message))
+      return "Sol data needs a Home Assistant administrator account.";
+    if (/unknown command/i.test(message))
+      return "The Sol Habits integration is not loaded in Home Assistant.";
     return message.replace(/^Error:\s*/, "");
   }
   _key(prefix, id) {
@@ -24614,7 +28309,9 @@ var SolAppPanel = class extends HTMLElement {
   // change, wait for today's. Stale means saved data, or a 4 AM rollover on the phone's clock since
   // the last load; comparing the phone's day with the server's would misfire across timezones.
   _isStale() {
-    return Boolean(this._fromCache || this._loadedPhoneDay && this._loadedPhoneDay !== solAppLogic.habitDay());
+    return Boolean(
+      this._fromCache || this._loadedPhoneDay && this._loadedPhoneDay !== solAppLogic.habitDay()
+    );
   }
   async _ensureFresh(busyKey = "fresh") {
     if (!this._isStale()) return true;
@@ -24625,7 +28322,9 @@ var SolAppPanel = class extends HTMLElement {
       this._busy.delete(busyKey);
     }
     if (this._isStale()) {
-      this._showToast(this._error ? `Can't reach Sol: ${this._error}` : "Still loading today. Try again in a moment.");
+      this._showToast(
+        this._error ? `Can't reach Sol: ${this._error}` : "Still loading today. Try again in a moment."
+      );
       return false;
     }
     return true;
@@ -24656,7 +28355,22 @@ var SolAppPanel = class extends HTMLElement {
   // `sameDay`: the write belongs to the day on screen (a habit's occurrence). If waiting for
   // fresh data brought a new Sol day (the list was drawn before 4 AM), nothing is sent: the list
   // is today's now and a toast says so. Routine steps send their drawn day instead (actions.js).
-  async _run(busyKey, message, successText, { grades = true, needsFresh = true, onResult = null, after = null, haptic = "success", patch = null, wait = false, early = false, failText = null, retry = null, onFail = null, okError = null, sameDay = false, pastDay = false } = {}) {
+  async _run(busyKey, message, successText, {
+    grades = true,
+    needsFresh = true,
+    onResult = null,
+    after = null,
+    haptic = "success",
+    patch = null,
+    wait = false,
+    early = false,
+    failText = null,
+    retry = null,
+    onFail = null,
+    okError = null,
+    sameDay = false,
+    pastDay = false
+  } = {}) {
     this._lastRunError = null;
     this._runNewer = false;
     if (this._busy.has(busyKey)) return false;
@@ -24673,7 +28387,11 @@ var SolAppPanel = class extends HTMLElement {
     }
     if (this._offline()) {
       this._lastRunError = "You're offline.";
-      this._runFailed(busyKey, `You're offline. ${failText || "Nothing was changed."}`, { retry, onFail, raw: true });
+      this._runFailed(busyKey, `You're offline. ${failText || "Nothing was changed."}`, {
+        retry,
+        onFail,
+        raw: true
+      });
       return false;
     }
     this._busy.add(busyKey);
@@ -24800,7 +28518,10 @@ var SolAppPanel = class extends HTMLElement {
         this._pastData = null;
         this._queueRender(true);
       }
-      scroller?.scrollTo?.({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      scroller?.scrollTo?.({
+        top: 0,
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+      });
       return;
     }
     const fromTab = this._tab;
@@ -24822,9 +28543,16 @@ var SolAppPanel = class extends HTMLElement {
       this._load({ grades: true });
     }
     this._tabEnter = true;
-    this._enterDir = dir ?? solTabDir(TABS.map((t) => t.id), fromTab, tab);
+    this._enterDir = dir ?? solTabDir(
+      TABS.map((t) => t.id),
+      fromTab,
+      tab
+    );
     this._enterFar = far;
-    this._restoreScroll = { key: solAppLogic.scrollKey(tab, this._subView(tab)), top: page && page !== "dash" ? 0 : null };
+    this._restoreScroll = {
+      key: solAppLogic.scrollKey(tab, this._subView(tab)),
+      top: page && page !== "dash" ? 0 : null
+    };
     this._scrollToSec = toDw ? "dw" : null;
     this._lastUpNext = null;
     this._lateReset?.();
@@ -24837,7 +28565,9 @@ var SolAppPanel = class extends HTMLElement {
     if (!entityId) return;
     this._writePref("home-hint-seen", "1");
     this._queueRender();
-    this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId }, bubbles: true, composed: true }));
+    this.dispatchEvent(
+      new CustomEvent("hass-more-info", { detail: { entityId }, bubbles: true, composed: true })
+    );
   }
   _openSheet(sheet, { sync = false } = {}) {
     if (!this._sheet) this._sheetFocusReturn = this.shadowRoot.activeElement;
@@ -24862,7 +28592,8 @@ var SolAppPanel = class extends HTMLElement {
     return [...body.querySelectorAll("input, textarea, select")].some((f) => {
       if (own.has(f.name)) return false;
       if (f.type === "checkbox" || f.type === "radio") return f.checked !== f.defaultChecked;
-      if (f.tagName === "SELECT") return f.value !== ([...f.options].find((o) => o.defaultSelected)?.value ?? f.options[0]?.value ?? "");
+      if (f.tagName === "SELECT")
+        return f.value !== ([...f.options].find((o) => o.defaultSelected)?.value ?? f.options[0]?.value ?? "");
       return f.value !== f.defaultValue;
     });
   }
@@ -24891,7 +28622,9 @@ var SolAppPanel = class extends HTMLElement {
       if (!sc || this.shadowRoot.activeElement !== t) return;
       const box = sc.getBoundingClientRect();
       let top = box.top;
-      for (const h of sc.querySelectorAll(":scope > .pg-head, .gy-pghead")) if (getComputedStyle(h).position === "sticky" || getComputedStyle(h).position === "fixed") top = Math.max(top, h.getBoundingClientRect().bottom);
+      for (const h of sc.querySelectorAll(":scope > .pg-head, .gy-pghead"))
+        if (getComputedStyle(h).position === "sticky" || getComputedStyle(h).position === "fixed")
+          top = Math.max(top, h.getBoundingClientRect().bottom);
       top += 8;
       const bottom = Math.min(box.bottom, vv ? vv.offsetTop + vv.height : globalThis.innerHeight) - 12;
       const r = t.getBoundingClientRect();
@@ -25030,8 +28763,10 @@ var SolAppPanel = class extends HTMLElement {
     if (!btn || !a) return;
     set(btn.querySelector("span"), String(a.label || ""));
     attr(btn, "aria-label", a.aria || null);
-    if (btn.classList.contains("primary") !== (a.primary !== false && !a.danger)) btn.classList.toggle("primary", a.primary !== false && !a.danger);
-    if (btn.classList.contains("danger") !== Boolean(a.danger)) btn.classList.toggle("danger", Boolean(a.danger));
+    if (btn.classList.contains("primary") !== (a.primary !== false && !a.danger))
+      btn.classList.toggle("primary", a.primary !== false && !a.danger);
+    if (btn.classList.contains("danger") !== Boolean(a.danger))
+      btn.classList.toggle("danger", Boolean(a.danger));
     if (btn.disabled !== Boolean(a.disabled)) btn.disabled = Boolean(a.disabled);
   }
   // A page kept under the sheet opened over it (_pageUnder): its shell moves, as it is, from
@@ -25094,7 +28829,8 @@ var SolAppPanel = class extends HTMLElement {
     const NO_DRAG = "input, textarea, select, .chat-thread, .chat-daylist, [data-nodrag], .grab, .chat-head";
     const scrollsX = (el, stop) => {
       for (let n = el; n && n !== stop; n = n.parentElement) {
-        if (n.scrollWidth > n.clientWidth + 1 && /^(auto|scroll)$/.test(getComputedStyle(n).overflowX)) return true;
+        if (n.scrollWidth > n.clientWidth + 1 && /^(auto|scroll)$/.test(getComputedStyle(n).overflowX))
+          return true;
       }
       return false;
     };
@@ -25108,14 +28844,28 @@ var SolAppPanel = class extends HTMLElement {
     const never = () => !this._sheet || this._isDesktop() || this._isPage();
     const begin = (sheet, y0, extra = {}) => {
       const scrim = sheet.parentElement;
-      const d = drag = { sheet, scrim, y0, dy: 0, vel: new SolVelocity().add(0), h: sheet.offsetHeight || 1, live: true, past: false, ...extra };
-      this._gestureStart("sheet", { el: sheet, pid: extra.pid ?? null, reset: () => {
-        if (drag === d) drag = null;
-        d.sheet.classList.remove("dragging");
-        d.scrim?.classList.remove("dragging");
-        d.sheet.style.transform = "";
-        d.scrim?.style.removeProperty("--drag");
-      } });
+      const d = drag = {
+        sheet,
+        scrim,
+        y0,
+        dy: 0,
+        vel: new SolVelocity().add(0),
+        h: sheet.offsetHeight || 1,
+        live: true,
+        past: false,
+        ...extra
+      };
+      this._gestureStart("sheet", {
+        el: sheet,
+        pid: extra.pid ?? null,
+        reset: () => {
+          if (drag === d) drag = null;
+          d.sheet.classList.remove("dragging");
+          d.scrim?.classList.remove("dragging");
+          d.sheet.style.transform = "";
+          d.scrim?.style.removeProperty("--drag");
+        }
+      });
       sheet.classList.add("dragging");
       scrim?.classList.add("dragging");
     };
@@ -25142,7 +28892,11 @@ var SolAppPanel = class extends HTMLElement {
       d.scrim?.classList.remove("dragging");
       const dismiss = !cancel && solSheetDismiss(d.dy, v, d.h);
       if (dismiss && !this._leaveDirty()) {
-        this._sheetFling = { from: Math.max(0, d.dy), h: d.h, ms: Math.round(solSettleMs(d.h + 24 - d.dy, v, 160, 320)) };
+        this._sheetFling = {
+          from: Math.max(0, d.dy),
+          h: d.h,
+          ms: Math.round(solSettleMs(d.h + 24 - d.dy, v, 160, 320))
+        };
         return this._closeSheet({ dismissed: true });
       }
       d.sheet.style.transform = "";
@@ -25160,7 +28914,8 @@ var SolAppPanel = class extends HTMLElement {
       } else drag = { sheet, grab, pid: event.pointerId, y0: event.clientY, live: false };
     });
     root.addEventListener("pointermove", (event) => {
-      if (!drag || drag.touch || drag.pid != null && event.pointerId != null && event.pointerId !== drag.pid) return;
+      if (!drag || drag.touch || drag.pid != null && event.pointerId != null && event.pointerId !== drag.pid)
+        return;
       if (!drag.live) {
         if (event.clientY - drag.y0 < 8) return;
         const { sheet, grab, pid, y0 } = drag;
@@ -25186,7 +28941,8 @@ var SolAppPanel = class extends HTMLElement {
         if (drag || never() || event.touches.length !== 1 || fresh() || this._isChatSheet()) return;
         const sheet = host.querySelector(".scrim:not(.closing):not(.flinging) > .sheet");
         const t = event.touches[0];
-        if (!sheet || !sheet.contains(event.target) || event.target.closest?.(NO_DRAG) || scrollsX(event.target, sheet)) return;
+        if (!sheet || !sheet.contains(event.target) || event.target.closest?.(NO_DRAG) || scrollsX(event.target, sheet))
+          return;
         touch = { sheet, id: t.identifier, x0: t.clientX, y0: t.clientY };
       },
       { passive: true }
@@ -25205,7 +28961,8 @@ var SolAppPanel = class extends HTMLElement {
         if (!t) return;
         const dx = t.clientX - touch.x0;
         const dy = t.clientY - touch.y0;
-        if (touch.sheet.scrollTop > 0 || dy < -2 || this._gesture && !this._gesture.held || event.touches.length > 1) return void (touch = null);
+        if (touch.sheet.scrollTop > 0 || dy < -2 || this._gesture && !this._gesture.held || event.touches.length > 1)
+          return void (touch = null);
         const axis = solAxisLock(dx, dy, 6, 1, "y");
         if (axis === "x") return void (touch = null);
         if (axis !== "y" || dy <= 0) return;
@@ -25252,7 +29009,8 @@ var SolAppPanel = class extends HTMLElement {
         if (event.touches.length !== 1 || !this._sheet || this._isDesktop()) return;
         const el = event.target;
         const field = el?.closest?.("input, textarea, select, [contenteditable]");
-        if (field && (field === this.shadowRoot.activeElement || !/^(TEXTAREA|INPUT)$/.test(field.tagName) || /^(range|checkbox|radio|color|file)$/.test(field.type))) return;
+        if (field && (field === this.shadowRoot.activeElement || !/^(TEXTAREA|INPUT)$/.test(field.tagName) || /^(range|checkbox|radio|color|file)$/.test(field.type)))
+          return;
         if (scrolls(el)) return;
         hold = event.touches[0].identifier;
       },
@@ -25263,7 +29021,8 @@ var SolAppPanel = class extends HTMLElement {
       (event) => {
         if (hold == null) return;
         if (event.touches.length > 1) return void (hold = null);
-        if (event.cancelable && [...event.changedTouches].some((t) => t.identifier === hold)) event.preventDefault();
+        if (event.cancelable && [...event.changedTouches].some((t) => t.identifier === hold))
+          event.preventDefault();
       },
       { passive: false }
     );
@@ -25275,7 +29034,10 @@ var SolAppPanel = class extends HTMLElement {
   _askDiscard(run = null) {
     if (this._gymDaysAskDiscard?.()) return;
     this._haptic("warning");
-    this._showToast("You have unsaved changes", { label: "Discard", run: run || (() => this._closeSheet({ dismissed: true })) });
+    this._showToast("You have unsaved changes", {
+      label: "Discard",
+      run: run || (() => this._closeSheet({ dismissed: true }))
+    });
   }
   // `dismissed`: the person left the sheet without finishing it (the X, a tap on the scrim, a
   // close or Cancel button with data-act="close", a drag down, Escape, Discard). Only then does
@@ -25341,7 +29103,8 @@ var SolAppPanel = class extends HTMLElement {
       }
       done = true;
       const host = this.shadowRoot.querySelector("#sheet");
-      if (!this._sheet && host?.firstElementChild && !host.firstElementChild.matches(".closing, .flinging")) this._patchSheet(host);
+      if (!this._sheet && host?.firstElementChild && !host.firstElementChild.matches(".closing, .flinging"))
+        this._patchSheet(host);
       this._sheetHook = true;
       try {
         fn();
@@ -25370,11 +29133,13 @@ var SolAppPanel = class extends HTMLElement {
     const left = this._dockLeft;
     if (left) {
       if (performance.now() - left.at > DOCK_GHOST_MS) this._dockLeft = null;
-      else drop = event.clientX >= left.left && event.clientX <= left.right && event.clientY >= left.top && event.clientY <= left.bottom && !event.target?.closest?.("#toast");
+      else
+        drop = event.clientX >= left.left && event.clientX <= left.right && event.clientY >= left.top && event.clientY <= left.bottom && !event.target?.closest?.("#toast");
     }
     if (this._sheetShutAt) {
       if (performance.now() - this._sheetShutAt > SHEET_GHOST_MS) this._sheetShutAt = 0;
-      else drop = !(this._sheet && !this._sheetSwap && event.target?.closest?.("#sheet .scrim:not(.closing)"));
+      else
+        drop = !(this._sheet && !this._sheetSwap && event.target?.closest?.("#sheet .scrim:not(.closing)"));
     }
     if (!drop) drop = this._swapClick(event);
     if (!drop) return;
@@ -25394,7 +29159,9 @@ var SolAppPanel = class extends HTMLElement {
     const fam = type.startsWith("pointer") ? "p" : type.startsWith("touch") ? "t" : type.startsWith("mouse") ? "m" : "";
     const down = /down$|start$/.test(type);
     const own = this._dockOwn || (this._dockOwn = {});
-    let on = Boolean(tg?.closest?.("#statusdock") || tg?.closest?.("#toast.solid") && !tg.closest(".toast-act"));
+    let on = Boolean(
+      tg?.closest?.("#statusdock") || tg?.closest?.("#toast.solid") && !tg.closest(".toast-act")
+    );
     if (!on && down && fam !== "m") on = this._inDock(event);
     if (!on && (!fam || fam === "m") && own.click && performance.now() - own.click < 1e3) on = true;
     if (!fam && type === "click") own.click = 0;
@@ -25439,7 +29206,9 @@ var SolAppPanel = class extends HTMLElement {
     const now = performance.now();
     const x = event.clientX;
     const y = event.clientY;
-    const el = t.closest("[data-act], button, a[href], [role='button'], [role='tab'], [role='radio'], [data-entity]");
+    const el = t.closest(
+      "[data-act], button, a[href], [role='button'], [role='tab'], [role='radio'], [data-entity]"
+    );
     const up = t.closest("#content .upnext");
     if (up) {
       const check = t.closest('.hit[data-act="habit-done"], .hit[data-act="task-done"]');
@@ -25478,11 +29247,14 @@ var SolAppPanel = class extends HTMLElement {
   }
   _armToast() {
     clearTimeout(this._toastTimer);
-    this._toastTimer = setTimeout(() => {
-      this._toast = null;
-      this._toastAction = null;
-      this._renderToast();
-    }, this._toastAction && !this._toastAction.retired ? UNDO_MS : 2400);
+    this._toastTimer = setTimeout(
+      () => {
+        this._toast = null;
+        this._toastAction = null;
+        this._renderToast();
+      },
+      this._toastAction && !this._toastAction.retired ? UNDO_MS : 2400
+    );
   }
   // SAFETY: on Home the toast is solid. It takes every tap on its box (its Undo still
   // works; the rest does nothing: _dockSwallow), because what it covers there is a device tile
@@ -25496,7 +29268,8 @@ var SolAppPanel = class extends HTMLElement {
   _toastLeft(el) {
     if (!el.classList.contains("solid") || el.hidden) return;
     const r = el.getBoundingClientRect();
-    if (r.height) this._dockLeft = { top: r.top, bottom: r.bottom, left: r.left, right: r.right, at: performance.now() };
+    if (r.height)
+      this._dockLeft = { top: r.top, bottom: r.bottom, left: r.left, right: r.right, at: performance.now() };
   }
   // Short messages for VoiceOver that aren't toasts (for example the next routine step).
   _announce(text) {
@@ -25548,7 +29321,11 @@ var SolAppPanel = class extends HTMLElement {
   // clear of it. 62 = the toast's 150px from the bottom less the page's own 96px, plus 8px.
   _toastPad(el) {
     const up = !el.hidden && !this._sheet && !this._isDesktop();
-    if (up) this.style.setProperty("--toast-pad", `${Math.ceil(el.offsetHeight) + (el.classList.contains("solid") ? 8 : 62)}px`);
+    if (up)
+      this.style.setProperty(
+        "--toast-pad",
+        `${Math.ceil(el.offsetHeight) + (el.classList.contains("solid") ? 8 : 62)}px`
+      );
     else this.style.removeProperty("--toast-pad");
   }
   // With a sheet open the toast sits at the top, or under the sheet's title and close button when
@@ -25557,7 +29334,8 @@ var SolAppPanel = class extends HTMLElement {
   _placeToast(el) {
     const sheet = this._sheet ? this.shadowRoot.querySelector("#sheet .sheet") : null;
     el.style.removeProperty("--toast-top");
-    if (!sheet && !el.hidden && el.classList.contains("solid") && !this._isDesktop()) el.style.setProperty("--toast-bottom", `${this._barsTop()}px`);
+    if (!sheet && !el.hidden && el.classList.contains("solid") && !this._isDesktop())
+      el.style.setProperty("--toast-bottom", `${this._barsTop()}px`);
     else el.style.removeProperty("--toast-bottom");
     if (!sheet || el.hidden) return;
     const box = sheet.getBoundingClientRect();
@@ -25565,9 +29343,20 @@ var SolAppPanel = class extends HTMLElement {
       const node = sheet.querySelector(sel);
       return node ? node.getBoundingClientRect().bottom - box.top : -Infinity;
     };
-    const head = Math.max(rel(".sheet-x"), rel("#sheet-title"), rel("[data-toast-under]"), rel(".gy-pghead"), rel(".pg-head"));
+    const head = Math.max(
+      rel(".sheet-x"),
+      rel("#sheet-title"),
+      rel("[data-toast-under]"),
+      rel(".gy-pghead"),
+      rel(".pg-head")
+    );
     const sheetTop = sheet.offsetTop;
-    const top = solAppLogic.toastTopInSheet({ defTop: el.offsetTop, toastH: el.offsetHeight, sheetTop, headBottom: head > 0 ? sheetTop + head : sheetTop });
+    const top = solAppLogic.toastTopInSheet({
+      defTop: el.offsetTop,
+      toastH: el.offsetHeight,
+      sheetTop,
+      headBottom: head > 0 ? sheetTop + head : sheetTop
+    });
     if (top !== null) el.style.setProperty("--toast-top", `${top}px`);
   }
   // Haptics: success | warning | failure | light | medium | heavy | selection (motion.js
@@ -25646,7 +29435,11 @@ var SolAppPanel = class extends HTMLElement {
   _gestureCheckStale(event) {
     const g = this._gesture;
     if (!g) return;
-    if (solGestureStale({ pid: g.pid, connected: g.el ? g.el.isConnected : true }, { pointerId: event.pointerId, isPrimary: event.isPrimary })) this._gestureEnd();
+    if (solGestureStale(
+      { pid: g.pid, connected: g.el ? g.el.isConnected : true },
+      { pointerId: event.pointerId, isPrimary: event.isPrimary }
+    ))
+      this._gestureEnd();
   }
   _readPref(key, fallback) {
     try {
@@ -25827,7 +29620,9 @@ var SolAppPanel = class extends HTMLElement {
     } catch (error) {
       console.error(`Sol app: ${region} failed to render`, error);
       if (region === "tabs") {
-        const tabs = TABS.map((t) => `<button class="tab ${t.id === this._tab ? "sel" : ""}" data-act="tab" data-tab="${t.id}">${t.label}</button>`).join("");
+        const tabs = TABS.map(
+          (t) => `<button class="tab ${t.id === this._tab ? "sel" : ""}" data-act="tab" data-tab="${t.id}">${t.label}</button>`
+        ).join("");
         this._patch(this.shadowRoot.querySelector("#tabs"), "_lastTabs", tabs);
       }
       if (region === "content") {
@@ -25927,13 +29722,24 @@ var SolAppPanel = class extends HTMLElement {
             last.style.setProperty("--fling-ms", `${ms}ms`);
             last.classList.add("flinging");
             const at = (px) => fling.x ? `translate3d(${px}px, 0, 0)` : `translateY(${px}px)`;
-            solSlowAnim(sheet.animate?.([{ transform: at(fling.from) }, { transform: at(Math.round(fling.x ? fling.h : fling.h + 24)) }], { duration: ms, easing: SOL_EASE.out, fill: "forwards" }));
+            solSlowAnim(
+              sheet.animate?.(
+                [
+                  { transform: at(fling.from) },
+                  { transform: at(Math.round(fling.x ? fling.h : fling.h + 24)) }
+                ],
+                { duration: ms, easing: SOL_EASE.out, fill: "forwards" }
+              )
+            );
           } else last.classList.add("closing");
           last.inert = true;
           clearTimeout(this._sheetCloseTimer);
-          this._sheetCloseTimer = setTimeout(() => {
-            if (!this._sheet && host.firstElementChild === last) host.innerHTML = "";
-          }, solMs(ms + 20));
+          this._sheetCloseTimer = setTimeout(
+            () => {
+              if (!this._sheet && host.firstElementChild === last) host.innerHTML = "";
+            },
+            solMs(ms + 20)
+          );
         }
       }
       this._lastSheetBody = null;
@@ -25959,7 +29765,8 @@ var SolAppPanel = class extends HTMLElement {
     const focusTitle = () => requestAnimationFrame(() => {
       const title = host.querySelector("#sheet-title");
       const active = this.shadowRoot.activeElement;
-      if (!title || !this._sheet || active && host.contains(active) && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return;
+      if (!title || !this._sheet || active && host.contains(active) && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName))
+        return;
       title.setAttribute("tabindex", "-1");
       title.focus({ preventScroll: true });
     });
@@ -25995,7 +29802,8 @@ var SolAppPanel = class extends HTMLElement {
     if (page) {
       const view = String(page.view ?? "");
       const seen = this._pageSeen;
-      if (!seen || seen.sheet !== this._sheet) this._pageSeen = { sheet: this._sheet, view, stack: [{ view, top: 0 }] };
+      if (!seen || seen.sheet !== this._sheet)
+        this._pageSeen = { sheet: this._sheet, view, stack: [{ view, top: 0 }] };
       else if (seen.view !== view) {
         seen.stack[seen.stack.length - 1].top = leftTop;
         const at = seen.stack.findIndex((e) => e.view === view);
@@ -26012,10 +29820,32 @@ var SolAppPanel = class extends HTMLElement {
       const focusName = focused?.getAttribute?.("name");
       let caret = null;
       try {
-        if (focusName && typeof focused.selectionStart === "number") caret = [focused.selectionStart, focused.selectionEnd, focused.selectionDirection];
+        if (focusName && typeof focused.selectionStart === "number")
+          caret = [focused.selectionStart, focused.selectionEnd, focused.selectionDirection];
       } catch (_) {
       }
-      const ident = focused && focusAct ? ["act", "action", "occ", "task", "habit", "entity", "to", "step", "date", "ex", "set", "day", "i", "j", "d", "m", "range", "scale", "value", "id"].filter((k) => focused.dataset[k] != null).map((k) => `[data-${k}="${CSS.escape(focused.dataset[k])}"]`).join("") : "";
+      const ident = focused && focusAct ? [
+        "act",
+        "action",
+        "occ",
+        "task",
+        "habit",
+        "entity",
+        "to",
+        "step",
+        "date",
+        "ex",
+        "set",
+        "day",
+        "i",
+        "j",
+        "d",
+        "m",
+        "range",
+        "scale",
+        "value",
+        "id"
+      ].filter((k) => focused.dataset[k] != null).map((k) => `[data-${k}="${CSS.escape(focused.dataset[k])}"]`).join("") : "";
       this._lastSheetBody = html;
       const bars = this._lastSheetRef === this._sheet && document.visibilityState === "visible" ? solBarCapture(body, SOL_BAR_SEL) : null;
       body.innerHTML = html;
@@ -26030,7 +29860,11 @@ var SolAppPanel = class extends HTMLElement {
           again.focus({ preventScroll: true });
           if (caret && again.getAttribute("name") === focusName) {
             try {
-              again.setSelectionRange(Math.min(caret[0], again.value.length), Math.min(caret[1], again.value.length), caret[2] || "none");
+              again.setSelectionRange(
+                Math.min(caret[0], again.value.length),
+                Math.min(caret[1], again.value.length),
+                caret[2] || "none"
+              );
             } catch (_) {
             }
           }
@@ -26164,7 +29998,8 @@ var SolAppPanel = class extends HTMLElement {
       }, OFFLINE_LINE_MS + 50);
     }
     if (lost && Date.now() - this._offSince < OFFLINE_LINE_MS) return "";
-    if (off) return `<div class="banner slim offline"><ha-icon icon="mdi:cloud-off-outline" aria-hidden="true"></ha-icon><b>Offline · changes won't save yet</b></div>`;
+    if (off)
+      return `<div class="banner slim offline"><ha-icon icon="mdi:cloud-off-outline" aria-hidden="true"></ha-icon><b>Offline · changes won't save yet</b></div>`;
     if (!this._error || !this._data) return "";
     const at = this._loadedAt ? new Date(this._loadedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "earlier";
     return `<div class="banner slim error stale"><ha-icon icon="mdi:cloud-off-outline" aria-hidden="true"></ha-icon><b>Can't reach Sol · showing data from ${esc(at)}</b></div>`;
@@ -26220,7 +30055,8 @@ var SolAppPanel = class extends HTMLElement {
     const prev = this._dockBox;
     const r = on ? dock.getBoundingClientRect() : null;
     const box = r && r.height ? { top: r.top, bottom: r.bottom, left: r.left, right: r.right } : null;
-    if (prev && (!box || prev.top < box.top - 0.5 || prev.bottom > box.bottom + 0.5 || prev.left < box.left - 0.5 || prev.right > box.right + 0.5)) this._dockLeft = { ...prev, at: performance.now() };
+    if (prev && (!box || prev.top < box.top - 0.5 || prev.bottom > box.bottom + 0.5 || prev.left < box.left - 0.5 || prev.right > box.right + 0.5))
+      this._dockLeft = { ...prev, at: performance.now() };
     this._dockBox = box;
   }
   // 8 px above the highest of the tab bar, its raised + button and the sub-bar, measured up from
@@ -26311,7 +30147,10 @@ var SolAppPanel = class extends HTMLElement {
       content.classList.add("tab-enter");
     }
     clearTimeout(this._enterTimer);
-    this._enterTimer = setTimeout(() => content?.classList.remove("tab-enter", "from-r", "from-l", "far"), solMs(400));
+    this._enterTimer = setTimeout(
+      () => content?.classList.remove("tab-enter", "from-r", "from-l", "far"),
+      solMs(400)
+    );
     if (this._onTodayPage()) this._swipeNudge();
   }
   // Until the first swipe (pref swipe-hint-seen), the first Up next row nudges right once per app
@@ -26320,7 +30159,8 @@ var SolAppPanel = class extends HTMLElement {
     if (this._nudged || this._readPref("swipe-hint-seen", "") === "1") return;
     clearTimeout(this._nudgeTimer);
     this._nudgeTimer = setTimeout(() => {
-      if (!this._onTodayPage() || this._gesture || this._sheet || solReduced() || document.visibilityState !== "visible") return;
+      if (!this._onTodayPage() || this._gesture || this._sheet || solReduced() || document.visibilityState !== "visible")
+        return;
       const el = this.shadowRoot.querySelector("#content .upnext .swipe:not(.swiped):not(.back)");
       if (!el) return;
       this._nudged = true;
@@ -26333,7 +30173,9 @@ var SolAppPanel = class extends HTMLElement {
     const d = this._data;
     if (!d) return 0;
     if (tab === "plan") {
-      const overdueHabits = solAppLogic.openHabits(d.today).filter((h) => h.occurrence.status === "missed" || solAppLogic.habitTiming(h.habit) === "overdue").length;
+      const overdueHabits = solAppLogic.openHabits(d.today).filter(
+        (h) => h.occurrence.status === "missed" || solAppLogic.habitTiming(h.habit) === "overdue"
+      ).length;
       const overdueTasks = solAppLogic.tasksProblem(d.tasks) ? 0 : (d.tasks.groups.overdue || []).length;
       return overdueHabits + overdueTasks;
     }
@@ -26348,12 +30190,41 @@ function mix(target, ...parts) {
   for (const part2 of parts) {
     for (const name of Object.getOwnPropertyNames(part2.prototype)) {
       if (name === "constructor") continue;
-      if (Object.prototype.hasOwnProperty.call(target.prototype, name)) throw new Error(`Sol app: ${name} is defined twice`);
+      if (Object.prototype.hasOwnProperty.call(target.prototype, name))
+        throw new Error(`Sol app: ${name} is defined twice`);
       Object.defineProperty(target.prototype, name, Object.getOwnPropertyDescriptor(part2.prototype, name));
     }
   }
 }
-mix(SolAppPanel, EventsMethods, ActionsMethods, TodayMethods, RowsMethods, HabitsMethods, VoiceMethods, ChatMethods, CalendarMethods, TasksMethods, PlanMethods, GymMethods, GymWorkoutMethods, GymDaysMethods, GymLogMethods, GymExplorerMethods, GymLiftMethods, DeepWorkMethods, HomeMethods, InsightsMethods, FinanceMethods, FinanceAnalyticsMethods, TravelMethods, ManageMethods, SheetsMethods, PlayerMethods, NavMethods);
+mix(
+  SolAppPanel,
+  EventsMethods,
+  ActionsMethods,
+  TodayMethods,
+  RowsMethods,
+  HabitsMethods,
+  VoiceMethods,
+  ChatMethods,
+  CalendarMethods,
+  TasksMethods,
+  PlanMethods,
+  GymMethods,
+  GymWorkoutMethods,
+  GymDaysMethods,
+  GymLogMethods,
+  GymExplorerMethods,
+  GymLiftMethods,
+  DeepWorkMethods,
+  HomeMethods,
+  InsightsMethods,
+  FinanceMethods,
+  FinanceAnalyticsMethods,
+  TravelMethods,
+  ManageMethods,
+  SheetsMethods,
+  PlayerMethods,
+  NavMethods
+);
 
 // src/styles-year-grades.js
 var STYLES_YEAR = `
@@ -26445,10 +30316,28 @@ var STYLES_YEAR = `
 
 // src/year-grades.js
 var YG_HARDER_FROM = "2000-01-01";
-var YG_LETTERS = [[90, "A"], [80, "B"], [70, "C"], [60, "D"]];
+var YG_LETTERS = [
+  [90, "A"],
+  [80, "B"],
+  [70, "C"],
+  [60, "D"]
+];
 var YG_BUCKETS = ["A", "B", "C", "D", "F"];
 var YG_MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-var YG_MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+var YG_MONTH = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December"
+];
 var YG_WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 var ygPad = (n) => String(n).padStart(2, "0");
 var solYearGrades = {
@@ -26472,7 +30361,15 @@ var solYearGrades = {
     return YG_MON.map((short, m) => {
       const len = new Date(year, m + 1, 0).getDate();
       const lead = (new Date(year, m, 1).getDay() + 6) % 7;
-      return { m, key: this.monthKey(year, m), start: `${this.monthKey(year, m)}-01`, len, lead, short, name: YG_MONTH[m] };
+      return {
+        m,
+        key: this.monthKey(year, m),
+        start: `${this.monthKey(year, m)}-01`,
+        len,
+        lead,
+        short,
+        name: YG_MONTH[m]
+      };
     });
   },
   // The months of `year` worth reading: from the first graded month to the current one, newest
@@ -26583,13 +30480,25 @@ var solYearGrades = {
           if (run > best.len) best = { len: run, start: runStart, end: iso };
         } else run = 0;
       }
-      if (monthScores.length >= 3) perMonth.push({ key: mo.key, name: mo.name, graded: monthScores.length, score: monthScores.reduce((a, b) => a + b, 0) / monthScores.length });
+      if (monthScores.length >= 3)
+        perMonth.push({
+          key: mo.key,
+          name: mo.name,
+          graded: monthScores.length,
+          score: monthScores.reduce((a, b) => a + b, 0) / monthScores.length
+        });
     }
     const mean = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length * 10) / 10 : null;
     let bestMonth = null;
     if (perMonth.length >= 2) {
       const top = perMonth.reduce((a, b) => b.score > a.score ? b : a);
-      bestMonth = { key: top.key, name: top.name, graded: top.graded, score: Math.round(top.score * 10) / 10, letter: this.letterFor(top.score) };
+      bestMonth = {
+        key: top.key,
+        name: top.name,
+        graded: top.graded,
+        score: Math.round(top.score * 10) / 10,
+        letter: this.letterFor(top.score)
+      };
     }
     return {
       counts,
@@ -26653,9 +30562,14 @@ var YearGradesMethods = class {
     const y = years.includes(Number(year)) ? Number(year) : Number(today.slice(0, 4));
     this._yg = { data: {}, state: {}, run: null };
     this._ygSeed();
-    const sheet = { kind: "year-grades", year: y, onClose: () => {
-      if (this._sheet?.kind !== "year-grades") this._yg = null;
-    }, page: { back: "Grades", title: String(y), view: String(y) } };
+    const sheet = {
+      kind: "year-grades",
+      year: y,
+      onClose: () => {
+        if (this._sheet?.kind !== "year-grades") this._yg = null;
+      },
+      page: { back: "Grades", title: String(y), view: String(y) }
+    };
     this._ygPick(sheet);
     this._openSheet(sheet);
     this._ygLoad();
@@ -26693,7 +30607,10 @@ var YearGradesMethods = class {
         this._queueRender(true);
         const current = key === today.slice(0, 7);
         try {
-          const g = await this._send({ type: "sol_habits/month_grades", ...current ? {} : { day: `${key}-01` } });
+          const g = await this._send({
+            type: "sol_habits/month_grades",
+            ...current ? {} : { day: `${key}-01` }
+          });
           if (this._yg !== yg) return;
           if (!g || !Array.isArray(g.days)) throw new Error("no days");
           yg.data[key] = g;
@@ -26735,7 +30652,12 @@ var YearGradesMethods = class {
         const el = this.shadowRoot?.querySelector("#sheet .sheet");
         if (el && this._sheet === s) el.scrollTop = y;
       };
-      return this._openSheet({ kind: "grade", day: s.day, prev: s, page: { back: "Year", title: this._gradeShortDay(s.day), sub: "Grade", onBack: back } });
+      return this._openSheet({
+        kind: "grade",
+        day: s.day,
+        prev: s,
+        page: { back: "Year", title: this._gradeShortDay(s.day), sub: "Grade", onBack: back }
+      });
     }
     if (action === "retry") {
       const yg = this._yg;
@@ -26785,13 +30707,20 @@ var YearGradesMethods = class {
     if (c.kind === "rest") return none(label, "Rest day", "Not graded");
     if (c.kind === "none") {
       const first = Y.firstGraded(yg.data);
-      return { ...none(label, "No grade", first && s.day < first ? "Before grading began" : "Nothing measured"), open: this._ygDayOpenable(s.day) };
+      return {
+        ...none(label, "No grade", first && s.day < first ? "Before grading began" : "Nothing measured"),
+        open: this._ygDayOpenable(s.day)
+      };
     }
     const pts = solAppLogic.gradePoints(day.score);
     return {
       bucket: c.bucket,
       mark: day.letter,
-      lines: [label, `${day.letter}${pts ? ` · ${pts} points` : ""}`, c.kind === "today" ? "So far today" : Y.habitsLine(day)],
+      lines: [
+        label,
+        `${day.letter}${pts ? ` · ${pts} points` : ""}`,
+        c.kind === "today" ? "So far today" : Y.habitsLine(day)
+      ],
       open: this._ygDayOpenable(s.day)
     };
   }
@@ -26802,7 +30731,14 @@ var YearGradesMethods = class {
     const yg = this._yg || { data: {}, state: {} };
     const today = this._ygToday();
     const years = Y.years(today, this._ygFirst());
-    Object.assign(s.page, { back: "Grades", title: String(s.year), sub: "", view: String(s.year), action: null, onBack: null });
+    Object.assign(s.page, {
+      back: "Grades",
+      title: String(s.year),
+      sub: "",
+      view: String(s.year),
+      action: null,
+      onBack: null
+    });
     const order = Y.fetchOrder(s.year, today, this._ygFirst());
     const months = Y.months(s.year);
     const sum = Y.summary(s.year, yg.data, today);
@@ -26814,8 +30750,10 @@ var YearGradesMethods = class {
     const monthName = (k) => Y.MONTH[Number(k.slice(5, 7)) - 1];
     let status;
     if (loading) status = `<span class="yg-stt">Loading ${esc(monthName(loading))}…</span>`;
-    else if (failed.length) status = `<span class="yg-stt bad">Couldn't load ${esc(failed.length === 1 ? monthName(failed[0]) : `${failed.length} months`)}</span><button class="btn small yg-retry" data-act="yg" data-action="retry">Retry</button>`;
-    else status = `<span class="yg-stt">${order.length ? "Tap a month to see its days" : "No graded months this year"}</span>`;
+    else if (failed.length)
+      status = `<span class="yg-stt bad">Couldn't load ${esc(failed.length === 1 ? monthName(failed[0]) : `${failed.length} months`)}</span><button class="btn small yg-retry" data-act="yg" data-action="retry">Retry</button>`;
+    else
+      status = `<span class="yg-stt">${order.length ? "Tap a month to see its days" : "No graded months this year"}</span>`;
     const rows = months.map((mo2) => {
       const ms2 = monthState(mo2.key);
       const data = yg.data[mo2.key];
@@ -26875,7 +30813,9 @@ var YearGradesMethods = class {
       } else if (ms === "none" || first && iso < first) spoken = "before grading began";
       const inner = c.kind === "rest" ? `<span>${n}</span><b><ha-icon icon="mdi:sleep" aria-hidden="true"></ha-icon></b>` : `<span>${n}</span><b>${esc(letter)}</b>`;
       const sel = iso === s.day;
-      cells.push(`<button class="yg-d ${cls}${sel ? " sel" : ""}" data-act="yg" data-action="day" data-day="${iso}" aria-pressed="${sel}" aria-label="${esc(`${Y.dayLabel(iso)}: ${spoken}`)}">${inner}</button>`);
+      cells.push(
+        `<button class="yg-d ${cls}${sel ? " sel" : ""}" data-act="yg" data-action="day" data-day="${iso}" aria-pressed="${sel}" aria-label="${esc(`${Y.dayLabel(iso)}: ${spoken}`)}">${inner}</button>`
+      );
     }
     const det = this._ygDetail(s);
     const detail = `<div class="yg-detail" aria-live="polite"><span class="yg-dot ${det.bucket ? `b-${det.bucket}` : "none"}" aria-hidden="true">${esc(det.mark)}</span><div class="yg-dt"><b>${esc(det.lines[0])}</b><span>${esc(det.lines[1])}</span><span>${esc(det.lines[2] || "")}&nbsp;</span></div><button class="btn small yg-open" data-act="yg" data-action="openday" ${det.open ? "" : "disabled"}>Open day</button></div>`;
@@ -26953,7 +30893,8 @@ var solLifeStats = {
     if (!mine.length) return { thin: "No graded day this week yet.", graded: 0 };
     const avg = (list) => {
       const sums = {};
-      for (const d of list) for (const [k, v] of Object.entries(this.dayPointsLost(d))) sums[k] = (sums[k] || 0) + v;
+      for (const d of list)
+        for (const [k, v] of Object.entries(this.dayPointsLost(d))) sums[k] = (sums[k] || 0) + v;
       return Object.fromEntries(Object.entries(sums).map(([k, v]) => [k, v / list.length]));
     };
     const a = avg(mine);
@@ -26977,10 +30918,12 @@ var solLifeStats = {
   pointsLine(p) {
     if (!p || p.thin) return p?.thin || "";
     const top = p.rows.find((r) => r.key === p.top);
-    if (!top) return `Nothing cost points on the ${p.graded === 1 ? "graded day" : `${p.graded} graded days`}.`;
+    if (!top)
+      return `Nothing cost points on the ${p.graded === 1 ? "graded day" : `${p.graded} graded days`}.`;
     const pts = (x) => `${x} point${x === 1 ? "" : "s"}`;
     let line = `${top.label} cost the most: ${pts(top.lost)} a day`;
-    if (top.change == null) line += `, over ${p.graded === 1 ? "1 graded day" : `${p.graded} graded days`}. Last week had too few graded days to compare.`;
+    if (top.change == null)
+      line += `, over ${p.graded === 1 ? "1 graded day" : `${p.graded} graded days`}. Last week had too few graded days to compare.`;
     else if (Math.abs(top.change) < 1) line += ", about the same as last week.";
     else line += `, ${pts(Math.abs(top.change))} ${top.change < 0 ? "fewer" : "more"} than last week.`;
     return line;
@@ -27009,7 +30952,11 @@ var solLifeStats = {
     }
     const MIN = 3;
     const r0 = (x) => Math.round(x);
-    const rows = grade.map((xs, i) => ({ wd: NAMES[i], mean: xs.length >= MIN ? r0(lsMean(xs)) : null, n: xs.length }));
+    const rows = grade.map((xs, i) => ({
+      wd: NAMES[i],
+      mean: xs.length >= MIN ? r0(lsMean(xs)) : null,
+      n: xs.length
+    }));
     const counted = rows.filter((r) => r.mean != null);
     const ends = (list) => {
       if (list.length < 2) return null;
@@ -27021,7 +30968,13 @@ var solLifeStats = {
       const list = cats[c.key].map((xs, i) => ({ wd: NAMES[i], mean: xs.length >= MIN ? r0(lsMean(xs)) : null, n: xs.length })).filter((x) => x.mean != null);
       return { key: c.key, label: c.label, ...ends(list) || { thin: true } };
     });
-    return { from, rows, grade: ends(counted), cats: catRows, thin: counted.length < 2 ? `Needs ${MIN} graded days on at least two weekdays in these ${weeks} weeks.` : null };
+    return {
+      from,
+      rows,
+      grade: ends(counted),
+      cats: catRows,
+      thin: counted.length < 2 ? `Needs ${MIN} graded days on at least two weekdays in these ${weeks} weeks.` : null
+    };
   },
   // "Deep work runs highest on Tuesday (78, 5 days) and lowest on Saturday (41, 6 days)."
   weekdayLine(label, e) {
@@ -27038,7 +30991,8 @@ var solLifeStats = {
   habitStrip(occurrences, today, weeks = 8) {
     const DONE = { completed: "done", minimum_completed: "min" };
     const byDay = /* @__PURE__ */ new Map();
-    for (const o of occurrences || []) if (o?.local_date && o.status !== "canceled") byDay.set(o.local_date, o.status);
+    for (const o of occurrences || [])
+      if (o?.local_date && o.status !== "canceled") byDay.set(o.local_date, o.status);
     const first = lsAdd(this.weekStart(today), -7 * (weeks - 1));
     const cells = [];
     const wk = [];
@@ -27078,12 +31032,23 @@ var solLifeStats = {
       else if (st === "skipped" || d === today && st !== "missed") continue;
       else break;
     }
-    return { cells, weeks: wk, kept, due, rate: due ? Math.round(kept / due * 100) : null, current, best, since: rows.length ? rows[0][0] : null };
+    return {
+      cells,
+      weeks: wk,
+      kept,
+      due,
+      rate: due ? Math.round(kept / due * 100) : null,
+      current,
+      best,
+      since: rows.length ? rows[0][0] : null
+    };
   },
   // Habits sorted for the page: the most due first, ties by name; habits with nothing due in the
   // strip last. `list`: [{ id, name, strip }].
   habitOrder(list) {
-    return [...list].sort((a, b) => (b.strip.due > 0) - (a.strip.due > 0) || (a.strip.rate ?? 101) - (b.strip.rate ?? 101) || a.name.localeCompare(b.name));
+    return [...list].sort(
+      (a, b) => (b.strip.due > 0) - (a.strip.due > 0) || (a.strip.rate ?? 101) - (b.strip.rate ?? 101) || a.name.localeCompare(b.name)
+    );
   },
   // ---- Month so far against the same days of last month (Progress → Grades) ----
   // The mean score of final graded days from the 1st to yesterday this month, against the 1st to
@@ -27099,7 +31064,8 @@ var solLifeStats = {
     const pick = (key) => {
       const seen = /* @__PURE__ */ new Set();
       return (days || []).filter((x) => {
-        if (!lsFinal(x) || x.day.slice(0, 7) !== key || Number(x.day.slice(8, 10)) >= dayNo || seen.has(x.day)) return false;
+        if (!lsFinal(x) || x.day.slice(0, 7) !== key || Number(x.day.slice(8, 10)) >= dayNo || seen.has(x.day))
+          return false;
         seen.add(x.day);
         return true;
       });
@@ -27110,7 +31076,16 @@ var solLifeStats = {
     const mean = (xs) => Math.round(lsMean(xs.map((x) => Number(x.score))));
     const now = mean(a);
     const then = mean(b);
-    return { now, then, diff: now - then, n: a.length, prevN: b.length, through: dayNo - 1, prevMonth: d.toLocaleDateString("en-US", { month: "short" }), month: (/* @__PURE__ */ new Date(`${curKey}-01T12:00:00`)).toLocaleDateString("en-US", { month: "short" }) };
+    return {
+      now,
+      then,
+      diff: now - then,
+      n: a.length,
+      prevN: b.length,
+      through: dayNo - 1,
+      prevMonth: d.toLocaleDateString("en-US", { month: "short" }),
+      month: (/* @__PURE__ */ new Date(`${curKey}-01T12:00:00`)).toLocaleDateString("en-US", { month: "short" })
+    };
   },
   monthToDateLine(m) {
     if (!m) return "";
@@ -27151,7 +31126,8 @@ var solLifeStats = {
       const cur = ws[weeks - 1];
       const latest = cur.value != null ? cur : ws[weeks - 2]?.value != null ? ws[weeks - 2] : null;
       const row = { key: c.key, label: c.label, weeks: ws, median, medianWeeks: past.length, latest };
-      if (median == null) row.thin = past.length ? `usual after 3 weeks (${past.length} so far)` : "Not graded in these weeks";
+      if (median == null)
+        row.thin = past.length ? `usual after 3 weeks (${past.length} so far)` : "Not graded in these weeks";
       else if (latest) row.diff = latest.value - median;
       return row;
     });
@@ -27202,11 +31178,28 @@ var solLifeStats = {
     const today = range?.current_day || range?.end || "";
     const days = (range?.days || []).filter((d) => d.day <= today);
     const minLen = Number(range?.minimum_session_minutes) || 15;
-    const sessions = (range?.sessions || []).filter((x) => !x.running && !x.needs_end_time && Number(x.minutes) >= minLen);
+    const sessions = (range?.sessions || []).filter(
+      (x) => !x.running && !x.needs_end_time && Number(x.minutes) >= minLen
+    );
     const weeks = /* @__PURE__ */ new Map();
     const wk = (iso) => {
       const k = this.weekStart(iso);
-      if (!weeks.has(k)) weeks.set(k, { start: k, counted: 0, raw: 0, target: 0, days: 0, onTarget: 0, sessions: 0, qMin: 0, focus: 0, prod: 0, met: 0, reflected: 0, current: k === this.weekStart(today) });
+      if (!weeks.has(k))
+        weeks.set(k, {
+          start: k,
+          counted: 0,
+          raw: 0,
+          target: 0,
+          days: 0,
+          onTarget: 0,
+          sessions: 0,
+          qMin: 0,
+          focus: 0,
+          prod: 0,
+          met: 0,
+          reflected: 0,
+          current: k === this.weekStart(today)
+        });
       return weeks.get(k);
     };
     for (const d of days) {
@@ -27215,7 +31208,8 @@ var solLifeStats = {
       w.raw += Number(d.minutes) || 0;
       w.target += Number(d.target_minutes) || 0;
       w.days += 1;
-      if (Number(d.target_minutes) > 0 && Number(d.counted_minutes) >= Number(d.target_minutes)) w.onTarget += 1;
+      if (Number(d.target_minutes) > 0 && Number(d.counted_minutes) >= Number(d.target_minutes))
+        w.onTarget += 1;
     }
     const MET = { yes: 1, partly: 0.5, no: 0 };
     let oldRule = false;
@@ -27283,7 +31277,8 @@ var solLifeStats = {
       longest: longest ? { minutes: Number(longest.minutes), day: longest.local_date, intention: longest.intention || null } : null,
       best: best && best.counted > 0 ? { start: best.start, counted: best.counted, current: best.current } : null
     };
-    if (sessions.length < 3) out.thin = `Trends need 3 sessions of ${minLen} minutes or more in these weeks; ${sessions.length === 0 ? "there are none yet" : `there ${sessions.length === 1 ? "is 1" : `are ${sessions.length}`} so far`}.`;
+    if (sessions.length < 3)
+      out.thin = `Trends need 3 sessions of ${minLen} minutes or more in these weeks; ${sessions.length === 0 ? "there are none yet" : `there ${sessions.length === 1 ? "is 1" : `are ${sessions.length}`} so far`}.`;
     return out;
   },
   // Quality over the last 4 full or partial weeks against the 4 before, minute-weighted means of
@@ -27296,7 +31291,14 @@ var solLifeStats = {
     const before = all.slice(-8, -4).filter((w) => w.focus != null);
     if (!ws.length || !recent.length || !before.length) return null;
     const avg = (xs, k) => Math.round(xs.reduce((s, w) => s + w[k] * w.qMin, 0) / xs.reduce((s, w) => s + w.qMin, 0) * 10) / 10;
-    return { focus: avg(recent, "focus"), focusBefore: avg(before, "focus"), prod: avg(recent, "prod"), prodBefore: avg(before, "prod"), n: recent.reduce((s, w) => s + w.reflected, 0), nBefore: before.reduce((s, w) => s + w.reflected, 0) };
+    return {
+      focus: avg(recent, "focus"),
+      focusBefore: avg(before, "focus"),
+      prod: avg(recent, "prod"),
+      prodBefore: avg(before, "prod"),
+      n: recent.reduce((s, w) => s + w.reflected, 0),
+      nBefore: before.reduce((s, w) => s + w.reflected, 0)
+    };
   },
   // ---- Getting up (Progress → Week) ----
   // The Week page's wake numbers from weekly_review's `wake`. Only measured mornings (the grade's
@@ -27309,15 +31311,42 @@ var solLifeStats = {
     const isMeasured = (x) => x.measured != null ? Boolean(x.measured) : x.got_up_at != null && x.minutes_after_planned != null && (live.has(x.got_up_source) || x.minutes_after_planned <= 120);
     const rows = days.map((x) => {
       const after = x.minutes_after_planned;
-      if (x.got_up_at == null || after == null) return { day: x.wake_date, planned: x.planned_time, kind: "none", label: !x.planned_time ? "no alarm" : x.wake_date === today ? "not yet" : "not recorded" };
-      if (!isMeasured(x)) return { day: x.wake_date, planned: x.planned_time, kind: "later", label: "logged later", at: x.got_up_at };
+      if (x.got_up_at == null || after == null)
+        return {
+          day: x.wake_date,
+          planned: x.planned_time,
+          kind: "none",
+          label: !x.planned_time ? "no alarm" : x.wake_date === today ? "not yet" : "not recorded"
+        };
+      if (!isMeasured(x))
+        return {
+          day: x.wake_date,
+          planned: x.planned_time,
+          kind: "later",
+          label: "logged later",
+          at: x.got_up_at
+        };
       const label = after < -grace ? `${-after} min early` : after <= grace ? "on time" : after >= 60 ? `${Math.floor(after / 60)} h ${after % 60} min late` : `${after} min late`;
-      return { day: x.wake_date, planned: x.planned_time, kind: after <= grace ? "on" : "late", label, at: x.got_up_at, after };
+      return {
+        day: x.wake_date,
+        planned: x.planned_time,
+        kind: after <= grace ? "on" : "late",
+        label,
+        at: x.got_up_at,
+        after
+      };
     });
     const measured = wake?.measured_mornings != null ? Number(wake.measured_mornings) : rows.filter((r) => r.kind === "on" || r.kind === "late").length;
     const planned = wake?.planned_mornings != null ? Number(wake.planned_mornings) : days.filter((x) => x.planned_time).length;
     const average = measured > 0 && wake?.measured_mornings != null ? wake.average_got_up || null : null;
-    return { rows, measured, planned, average, grace, coverage: planned ? `${measured} of ${planned} morning${planned === 1 ? "" : "s"} measured` : "no alarm mornings yet" };
+    return {
+      rows,
+      measured,
+      planned,
+      average,
+      grace,
+      coverage: planned ? `${measured} of ${planned} morning${planned === 1 ? "" : "s"} measured` : "no alarm mornings yet"
+    };
   }
 };
 
@@ -27430,8 +31459,10 @@ var LifeMethods = class {
   // month_grades for `key`, or null while it loads (a read is started) or after a failure.
   _lsMonth(key) {
     const today = this._lsToday();
-    if (this._grades?.month_start?.slice(0, 7) === key && this._grades.current_day === today) return this._grades;
-    if (!this._ls || this._ls.day !== today) this._ls = { day: today, months: {}, failed: {}, queue: Promise.resolve() };
+    if (this._grades?.month_start?.slice(0, 7) === key && this._grades.current_day === today)
+      return this._grades;
+    if (!this._ls || this._ls.day !== today)
+      this._ls = { day: today, months: {}, failed: {}, queue: Promise.resolve() };
     const ls = this._ls;
     if (ls.months[key]) return ls.months[key];
     if (ls.months[key] === void 0 && !(ls.failed[key] && Date.now() - ls.failed[key] < LS_RETRY_MS)) {
@@ -27460,14 +31491,17 @@ var LifeMethods = class {
     const t = complete ? LS.categoryTrends(days, today) : null;
     const rows = LS.CATS.map((c) => {
       const r = t?.rows.find((x) => x.key === c.key);
-      if (!r) return `<div class="row ls-tr"><div class="main"><div class="title">${esc(c.label)}</div><div class="sub">${complete ? "Not available" : "Reading 8 weeks…"}</div></div><span class="ls-spark ph" aria-hidden="true"></span></div>`;
+      if (!r)
+        return `<div class="row ls-tr"><div class="main"><div class="title">${esc(c.label)}</div><div class="sub">${complete ? "Not available" : "Reading 8 weeks…"}</div></div><span class="ls-spark ph" aria-hidden="true"></span></div>`;
       const line = LS.categoryLine(r);
       return `<div class="row ls-tr" role="img" aria-label="${esc(`${c.label}: ${line}. Weekly scores, oldest first: ${r.weeks.map((w) => w.value == null ? "none" : w.value).join(", ")}`)}"><div class="main" aria-hidden="true"><div class="title">${esc(c.label)}</div><div class="sub">${esc(line)}</div></div>${this._lsSpark(r)}</div>`;
     });
     const from = t ? (/* @__PURE__ */ new Date(`${t.start}T12:00:00`)).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
     const m = complete ? LS.monthToDate(days, today) : null;
     const mSub = !complete ? "Reading last month…" : m ? LS.monthToDateLine(m) : Number(today.slice(8, 10)) > 1 ? "Needs 3 graded days in both months so far" : "Compares from the 2nd of the month";
-    rows.unshift(`<div class="row ls-tr ls-mtd"><span class="pbadge c-${m && m.diff >= 2 ? "mint" : m && m.diff <= -2 ? "pink" : "sky"}" aria-hidden="true"><ha-icon icon="mdi:calendar-month-outline"></ha-icon></span><div class="main"><div class="title">Month so far</div><div class="sub">${esc(mSub)}</div></div></div>`);
+    rows.unshift(
+      `<div class="row ls-tr ls-mtd"><span class="pbadge c-${m && m.diff >= 2 ? "mint" : m && m.diff <= -2 ? "pink" : "sky"}" aria-hidden="true"><ha-icon icon="mdi:calendar-month-outline"></ha-icon></span><div class="main"><div class="title">Month so far</div><div class="sub">${esc(mSub)}</div></div></div>`
+    );
     return `<div class="strip"><h2>Trends</h2><span class="count">${t ? `8 weeks from ${esc(from)}` : "8 weeks"}</span></div><div class="list">${rows.join("")}</div>${this._lsWeekdays(complete ? days : null, today)}<p class="ls-trnote">Month so far: finished days only. By weekday: the mean score of each weekday, with its graded days (d); a weekday needs 3. Categories: each week's average category score out of 100 (a week needs 2 graded days; this week counts its days so far). The dashed line is your usual: the median of the past weeks, once there are 3.</p>`;
   }
   // By weekday: the mean day score per weekday over the last 8 weeks with the days
@@ -27478,8 +31512,13 @@ var LifeMethods = class {
     if (!days) return `${head}<div class="ls-wd ph" aria-hidden="true"></div>`;
     const p = LS.weekdayPattern(days, today);
     if (p.thin) return `${head}<p class="ls-trnote">${esc(p.thin)}</p>`;
-    const bars = p.rows.map((r) => `<div class="hbar c-grape${r.mean == null ? " none" : ""}" role="listitem" aria-label="${esc(`${r.wd}: ${r.mean == null ? `${r.n} graded days, too few` : `${r.mean} points on average, ${r.n} graded days`}`)}"><div aria-hidden="true">${r.wd.slice(0, 3)}</div><div class="bar" aria-hidden="true"><i style="width:${r.mean ?? 0}%"></i></div><div class="n" aria-hidden="true">${r.mean ?? "–"} <small>${r.n}d</small></div></div>`).join("");
-    const lines = [LS.weekdayLine("Your grade", p.grade || { thin: true }), ...p.cats.map((c) => LS.weekdayLine(c.label, c))];
+    const bars = p.rows.map(
+      (r) => `<div class="hbar c-grape${r.mean == null ? " none" : ""}" role="listitem" aria-label="${esc(`${r.wd}: ${r.mean == null ? `${r.n} graded days, too few` : `${r.mean} points on average, ${r.n} graded days`}`)}"><div aria-hidden="true">${r.wd.slice(0, 3)}</div><div class="bar" aria-hidden="true"><i style="width:${r.mean ?? 0}%"></i></div><div class="n" aria-hidden="true">${r.mean ?? "–"} <small>${r.n}d</small></div></div>`
+    ).join("");
+    const lines = [
+      LS.weekdayLine("Your grade", p.grade || { thin: true }),
+      ...p.cats.map((c) => LS.weekdayLine(c.label, c))
+    ];
     return `${head}<div class="list ls-wd" role="list">${bars}</div><ul class="ls-wdl">${lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>`;
   }
   // An 8-point sparkline, 0-100 on a fixed scale, the median dashed, this week's dot filled.
@@ -27499,7 +31538,9 @@ var LifeMethods = class {
     });
     if (cur.length) segs.push(cur);
     const lines = segs.map((pts) => pts.length > 1 ? `<polyline points="${pts.join(" ")}" />` : "").join("");
-    const dots = r.weeks.map((w, i) => w.value == null ? "" : `<circle cx="${x(i).toFixed(1)}" cy="${y(w.value).toFixed(1)}" r="${w.current ? 3.4 : 2.2}" class="${w.current ? "cur" : ""}" />`).join("");
+    const dots = r.weeks.map(
+      (w, i) => w.value == null ? "" : `<circle cx="${x(i).toFixed(1)}" cy="${y(w.value).toFixed(1)}" r="${w.current ? 3.4 : 2.2}" class="${w.current ? "cur" : ""}" />`
+    ).join("");
     const med = r.median != null ? `<line class="med" x1="2" x2="${W - 2}" y1="${y(r.median).toFixed(1)}" y2="${y(r.median).toFixed(1)}" />` : "";
     return `<svg class="ls-spark" viewBox="0 0 ${W} ${H}" aria-hidden="true">${med}${lines}${dots}</svg>`;
   }
@@ -27529,7 +31570,12 @@ var LifeDeepMethods = class {
     const held = this._lsDw;
     const fresh = held?.end === span.end && held.st !== "error";
     if (held?.busy || fresh && !force || held?.st === "missing") return held?.busy || null;
-    const next = { ...held?.end === span.end ? held : {}, end: span.end, st: held?.data && held.end === span.end ? "ready" : "loading", err: "" };
+    const next = {
+      ...held?.end === span.end ? held : {},
+      end: span.end,
+      st: held?.data && held.end === span.end ? "ready" : "loading",
+      err: ""
+    };
     this._lsDw = next;
     next.busy = this._send({ type: "sol_habits/deep_work_range", start: span.start, end: span.end }).then(
       (data) => Object.assign(next, { st: "ready", data, err: "" }),
@@ -27546,7 +31592,12 @@ var LifeDeepMethods = class {
   _lsOpenDeep(from = "Progress") {
     this._lsStyle();
     const prev = this._sheet?.kind === "week-review" ? this._sheet : null;
-    this._openSheet({ kind: "life-dw", view: "time", ...prev ? { prev } : {}, page: { back: prev ? "Week in review" : from, title: "Deep work", view: "trends" } });
+    this._openSheet({
+      kind: "life-dw",
+      view: "time",
+      ...prev ? { prev } : {},
+      page: { back: prev ? "Week in review" : from, title: "Deep work", view: "trends" }
+    });
     this._lsDwRead(true);
   }
   // Progress's dashboard row: this week against the usual week once the read is held.
@@ -27575,19 +31626,37 @@ var LifeDeepMethods = class {
     this._lsStyle();
     const s = this._sheet;
     const held = this._lsDw || { st: "loading" };
-    const seg = `<div class="gy-seg ls-seg" role="group" aria-label="View">${[["time", "Time"], ["quality", "Quality"], ["when", "When"]].map(([id, name]) => `<button class="gy-segb${s.view === id ? " on" : ""}" type="button" aria-pressed="${s.view === id}" data-act="ls" data-action="view" data-view="${id}">${name}</button>`).join("")}</div>`;
-    if (held.st === "missing") return `${seg}<div class="card ls-card"><div class="ls-thin">Deep work trends need a Sol update (the range read), so they can't be drawn yet.</div></div>`;
+    const seg = `<div class="gy-seg ls-seg" role="group" aria-label="View">${[
+      ["time", "Time"],
+      ["quality", "Quality"],
+      ["when", "When"]
+    ].map(
+      ([id, name]) => `<button class="gy-segb${s.view === id ? " on" : ""}" type="button" aria-pressed="${s.view === id}" data-act="ls" data-action="view" data-view="${id}">${name}</button>`
+    ).join("")}</div>`;
+    if (held.st === "missing")
+      return `${seg}<div class="card ls-card"><div class="ls-thin">Deep work trends need a Sol update (the range read), so they can't be drawn yet.</div></div>`;
     if (!held.data) {
-      if (held.st === "error") return `${seg}<div class="card ls-card"><div class="ls-thin">Deep work history isn't available right now.</div><div class="wr-retry"><button class="btn" data-act="ls" data-action="retry">Try again</button></div></div>`;
+      if (held.st === "error")
+        return `${seg}<div class="card ls-card"><div class="ls-thin">Deep work history isn't available right now.</div><div class="wr-retry"><button class="btn" data-act="ls" data-action="retry">Try again</button></div></div>`;
       return `${seg}<div class="ls-stats" aria-hidden="true"><div class="ls-stat none"></div><div class="ls-stat none"></div><div class="ls-stat none"></div></div><div class="card ls-card"><div class="ls-ph" role="status" aria-label="Loading deep work"></div></div>`;
     }
     const t = LS.deepTrends(held.data);
     const cur = t.current;
     const stat = (k, v, sub, c) => `<div class="ls-stat ${c}"><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span><span class="s">${esc(sub)}</span></div>`;
     const stats = `<div class="ls-stats">${[
-      cur ? stat("This week", LS.hm(cur.counted, true), `of ${LS.hm(cur.target, true)} target so far`, "c-grape") : stat("This week", "–", "nothing yet", "none"),
+      cur ? stat(
+        "This week",
+        LS.hm(cur.counted, true),
+        `of ${LS.hm(cur.target, true)} target so far`,
+        "c-grape"
+      ) : stat("This week", "–", "nothing yet", "none"),
       t.usual != null ? stat("Usual week", LS.hm(t.usual, true), `median of ${t.usualWeeks} full weeks`, "c-sky") : stat("Usual week", "–", "needs 2 full weeks", "none"),
-      stat(`Since ${lsShort(t.start || t.end)}`, LS.hm(t.totalCounted, true), `on ${t.daysWorked} of ${t.daysTotal} days`, t.totalCounted ? "c-mint" : "none")
+      stat(
+        `Since ${lsShort(t.start || t.end)}`,
+        LS.hm(t.totalCounted, true),
+        `on ${t.daysWorked} of ${t.daysTotal} days`,
+        t.totalCounted ? "c-mint" : "none"
+      )
     ].join("")}</div>`;
     const stale = held.err ? `<p class="ls-note">Showing the last copy: ${esc(held.err)}</p>` : "";
     let body;
@@ -27613,7 +31682,8 @@ var LifeDeepMethods = class {
     if (cur && t.usual != null) {
       const diff = cur.counted - t.usual;
       lead = cur.days < 7 ? `${LS.hm(cur.counted)} so far this week (${cur.days} of 7 days); your usual full week is ${LS.hm(t.usual)}.` : `${LS.hm(cur.counted)} this week, ${LS.hm(Math.abs(diff))} ${diff >= 0 ? "above" : "below"} your usual ${LS.hm(t.usual)}.`;
-    } else if (cur) lead = `${LS.hm(cur.counted)} so far this week. A usual week shows once there are two full weeks.`;
+    } else if (cur)
+      lead = `${LS.hm(cur.counted)} so far this week. A usual week shows once there are two full weeks.`;
     return `<div class="card ls-card"><div class="ls-h">Hours a week</div><p class="ls-lead">${esc(lead)}</p><div class="ls-chart" role="list" aria-label="Counted hours each week">${cols}</div><div class="ls-days" aria-hidden="true">${days}</div><p class="ls-note">Counted hours a week (the number over each bar), as the grade counts them; the dashed line is the week's target (this week: its days so far). Filled: target reached. Under each week: days on target.</p></div>`;
   }
   _lsDeepQuality(t) {
@@ -27621,7 +31691,8 @@ var LifeDeepMethods = class {
     const lead = ch ? `Focus ${ch.focus} and productivity ${ch.prod} out of 5 in the last 4 weeks (${ch.n} reflection${ch.n === 1 ? "" : "s"}), against ${ch.focusBefore} and ${ch.prodBefore} in the 4 before (${ch.nBefore}).` : "A comparison with the 4 weeks before shows once both halves have a reflection.";
     const rows = t.weeks.map((w) => {
       const wk = `${lsShort(w.start)}`;
-      if (w.focus == null) return `<div class="ls-q none" role="listitem" aria-label="${esc(`Week of ${wk}: no reflections`)}"><span class="wk" aria-hidden="true">${esc(wk)}</span><span aria-hidden="true">No reflections</span><span></span><span class="n" aria-hidden="true">${w.sessions ? `0/${w.sessions}` : ""}</span></div>`;
+      if (w.focus == null)
+        return `<div class="ls-q none" role="listitem" aria-label="${esc(`Week of ${wk}: no reflections`)}"><span class="wk" aria-hidden="true">${esc(wk)}</span><span aria-hidden="true">No reflections</span><span></span><span class="n" aria-hidden="true">${w.sessions ? `0/${w.sessions}` : ""}</span></div>`;
       const bar = (v, c) => `<span class="qb c-${c}"><i style="--w:${Math.round(v / 5 * 100)}%"></i><span>${v.toFixed(1)}</span></span>`;
       return `<div class="ls-q" role="listitem" aria-label="${esc(`Week of ${wk}: focus ${w.focus}, productivity ${w.prod} out of 5, intention met ${w.met}%, ${w.reflected} of ${w.sessions} sessions reflected`)}"><span class="wk" aria-hidden="true">${esc(wk)}</span>${bar(w.focus, "sky")}${bar(w.prod, "mint")}<span class="n" aria-hidden="true">${w.reflected}/${w.sessions}</span></div>`;
     }).join("");
@@ -27637,15 +31708,27 @@ var LifeDeepMethods = class {
     const slots = t.bins.filter((b) => b.from >= first && b.from <= last);
     const max = Math.max(1, ...slots.map((b) => b.n));
     const clock = (h) => solAppLogic.formatClock(`${h % 24}:00`).replace(":00", "");
-    const rows = slots.map((b) => `<div class="hbar c-grape" role="listitem" aria-label="${esc(`${clock(b.from)} to ${clock(b.from + 2)}: ${b.n} session${b.n === 1 ? "" : "s"}`)}"><div aria-hidden="true">${esc(`${clock(b.from)}–${clock(b.from + 2)}`)}</div><div class="bar" aria-hidden="true"><i style="width:${Math.round(b.n / max * 100)}%"></i></div><div class="n" aria-hidden="true">${b.n}</div></div>`).join("");
+    const rows = slots.map(
+      (b) => `<div class="hbar c-grape" role="listitem" aria-label="${esc(`${clock(b.from)} to ${clock(b.from + 2)}: ${b.n} session${b.n === 1 ? "" : "s"}`)}"><div aria-hidden="true">${esc(`${clock(b.from)}–${clock(b.from + 2)}`)}</div><div class="bar" aria-hidden="true"><i style="width:${Math.round(b.n / max * 100)}%"></i></div><div class="n" aria-hidden="true">${b.n}</div></div>`
+    ).join("");
     const p = t.peak;
     const lead = p ? `Most sessions start between ${clock(p.from)} and ${clock(p.from + 2)}: ${p.n} of ${t.sessions} in 8 weeks. A typical session runs ${LS.hm(t.medianSession)}.` : "";
     return `<div class="card ls-card"><div class="ls-h">When you start</div><p class="ls-lead">${esc(lead)}</p><div class="list" role="list">${rows}</div><p class="ls-note">Sessions of 15 minutes or more by the hour they started, over the last 8 weeks. A typical session is the middle one by length.</p></div>`;
   }
   _lsDeepRecords(t) {
     const rows = [];
-    if (t.longest) rows.push(["mdi:timer-sand", "Longest session, 8 weeks", `${LS.hm(t.longest.minutes)} on ${lsShort(t.longest.day)}${t.longest.intention ? ` · ${t.longest.intention}` : ""}`]);
-    if (t.best) rows.push(["mdi:trophy-outline", "Best week, 8 weeks", `${LS.hm(t.best.counted)} counted, week of ${lsShort(t.best.start)}${t.best.current ? " (this week)" : ""}`]);
+    if (t.longest)
+      rows.push([
+        "mdi:timer-sand",
+        "Longest session, 8 weeks",
+        `${LS.hm(t.longest.minutes)} on ${lsShort(t.longest.day)}${t.longest.intention ? ` · ${t.longest.intention}` : ""}`
+      ]);
+    if (t.best)
+      rows.push([
+        "mdi:trophy-outline",
+        "Best week, 8 weeks",
+        `${LS.hm(t.best.counted)} counted, week of ${lsShort(t.best.start)}${t.best.current ? " (this week)" : ""}`
+      ]);
     if (!rows.length) return "";
     return `<div class="card list ls-records">${rows.map(([icon, k, v], i) => `<div class="row"><span class="pbadge c-${["sun", "mint"][i]}" aria-hidden="true"><ha-icon icon="${icon}"></ha-icon></span><div class="main"><div class="sub">${esc(k)}</div><div class="title">${esc(v)}</div></div></div>`).join("")}</div>`;
   }
@@ -27656,7 +31739,8 @@ var LifeHabitMethods = class {
   }
   _lsHabRead() {
     const today = this._lsToday();
-    if (!this._lsHab || this._lsHab.day !== today) this._lsHab = { day: today, by: {}, failed: {}, busy: false };
+    if (!this._lsHab || this._lsHab.day !== today)
+      this._lsHab = { day: today, by: {}, failed: {}, busy: false };
     const st = this._lsHab;
     if (st.busy) return;
     const next = this._lsHabits().find((h) => !(h.id in st.by) && !st.failed[h.id]);
@@ -27692,7 +31776,8 @@ var LifeHabitMethods = class {
     const today = this._lsToday();
     const st = this._lsHab || { by: {}, failed: {} };
     const habits = this._lsHabits();
-    if (!habits.length) return `<div class="card ls-card"><div class="ls-thin">No active habits yet.</div></div>`;
+    if (!habits.length)
+      return `<div class="card ls-card"><div class="ls-thin">No active habits yet.</div></div>`;
     const read = habits.map((h) => ({ id: h.id, name: h.name, occ: st.by[h.id], failed: st.failed[h.id] }));
     const done = read.filter((x) => x.occ);
     const list = LS.habitOrder(done.map((x) => ({ ...x, strip: LS.habitStrip(x.occ, today) })));
@@ -27706,8 +31791,17 @@ var LifeHabitMethods = class {
       const spoken = `${name}: ${kept}. ${streak}. Weeks oldest first: ${x.weeks.map((w) => w.due ? `${w.kept} of ${w.due}` : "none due").join(", ")}`;
       return `<div class="row ls-hab" role="listitem" aria-label="${esc(spoken)}"><div class="main" aria-hidden="true"><div class="title">${esc(name)}</div><div class="sub">${esc(kept)}</div><div class="sub">${esc(streak)}</div></div><div class="ls-hgrid" aria-hidden="true">${grid}</div></div>`;
     });
-    for (const x of waiting) rows.push(`<div class="row ls-hab"><div class="main"><div class="title">${esc(x.name)}</div><div class="sub">${x.failed ? "History didn't load" : "Reading its history…"}</div><div class="sub">&nbsp;</div></div><div class="ls-hgrid ph" aria-hidden="true"></div></div>`);
-    const key = [["done", "done"], ["min", "minimum"], ["missed", "missed"], ["skip", "skipped"], ["off", "not due"]].map(([c, t]) => `<span><i class="hs-${c}"></i>${t}</span>`).join("");
+    for (const x of waiting)
+      rows.push(
+        `<div class="row ls-hab"><div class="main"><div class="title">${esc(x.name)}</div><div class="sub">${x.failed ? "History didn't load" : "Reading its history…"}</div><div class="sub">&nbsp;</div></div><div class="ls-hgrid ph" aria-hidden="true"></div></div>`
+      );
+    const key = [
+      ["done", "done"],
+      ["min", "minimum"],
+      ["missed", "missed"],
+      ["skip", "skipped"],
+      ["off", "not due"]
+    ].map(([c, t]) => `<span><i class="hs-${c}"></i>${t}</span>`).join("");
     return `<p class="ls-lead">Each habit from ${esc(from)} to today, a column a week (Monday at the top). Least kept first.</p><div class="ls-key" aria-hidden="true">${key}</div><div class="card list" role="list">${rows.join("")}</div><p class="ls-note">Kept counts done and minimum versions of the days it was due; skips are left out, as in the grade. A streak counts days it was due in a row; a skip neither breaks nor adds. Best is over the history read (about 120 due days).</p>`;
   }
 };
@@ -27772,7 +31866,10 @@ var solWeekReview = {
   rangeLabel(start, today = "") {
     const end = wrAdd(start, 6);
     const year = today && start.slice(0, 4) !== today.slice(0, 4);
-    const f = (iso) => wrDate(iso).toLocaleDateString("en-US", year ? { month: "short", day: "numeric", year: "numeric" } : { month: "short", day: "numeric" });
+    const f = (iso) => wrDate(iso).toLocaleDateString(
+      "en-US",
+      year ? { month: "short", day: "numeric", year: "numeric" } : { month: "short", day: "numeric" }
+    );
     return `${f(start)} to ${f(end)}`;
   },
   // "This week", "Last week", "2 weeks ago".
@@ -27857,11 +31954,16 @@ var solWeekReview = {
       graded: mine.length,
       average: a == null ? null : Math.round(a),
       letter: solWeekReview.letterFor(a),
-      prev: { graded: prev.length, average: p == null ? null : Math.round(p), letter: solWeekReview.letterFor(p) },
+      prev: {
+        graded: prev.length,
+        average: p == null ? null : Math.round(p),
+        letter: solWeekReview.letterFor(p)
+      },
       best,
       worst
     };
-    if (!mine.length && !days.some((d) => d.soFar)) out.none = start > today ? "This week hasn't started." : wrAdd(start, 6) >= today ? "No day this week has a final grade yet." : "No day this week was graded.";
+    if (!mine.length && !days.some((d) => d.soFar))
+      out.none = start > today ? "This week hasn't started." : wrAdd(start, 6) >= today ? "No day this week has a final grade yet." : "No day this week was graded.";
     return out;
   },
   gradesLead(g) {
@@ -27878,8 +31980,19 @@ var solWeekReview = {
     const p = review?.previous_summary || {};
     const eligible = wrNum(s.eligible);
     const kept = wrNum(s.completed) + wrNum(s.minimum_completed);
-    const list = (review?.habits || []).filter((h) => wrNum(h.eligible) > 0).map((h) => ({ id: h.habit_id || h.name, name: h.name, kept: wrNum(h.completed) + wrNum(h.minimum_completed), eligible: wrNum(h.eligible), rate: wrNum(h.consistency_rate) })).sort((a, b) => b.rate - a.rate || a.name.localeCompare(b.name));
-    const routines = (review?.routines || []).filter((r) => wrNum(r.days) > 0).map((r) => ({ name: r.name, completed: wrNum(r.completed), partial: wrNum(r.partial), days: wrNum(r.days) }));
+    const list = (review?.habits || []).filter((h) => wrNum(h.eligible) > 0).map((h) => ({
+      id: h.habit_id || h.name,
+      name: h.name,
+      kept: wrNum(h.completed) + wrNum(h.minimum_completed),
+      eligible: wrNum(h.eligible),
+      rate: wrNum(h.consistency_rate)
+    })).sort((a, b) => b.rate - a.rate || a.name.localeCompare(b.name));
+    const routines = (review?.routines || []).filter((r) => wrNum(r.days) > 0).map((r) => ({
+      name: r.name,
+      completed: wrNum(r.completed),
+      partial: wrNum(r.partial),
+      days: wrNum(r.days)
+    }));
     const hasPrev = wrNum(p.eligible) > 0;
     const out = {
       rate: eligible ? Math.round(wrNum(s.consistency_rate) * 100) : null,
@@ -27913,7 +32026,9 @@ var solWeekReview = {
     }
     if (h.prevRate != null && h.rate != null) {
       const d = h.rate - h.prevRate;
-      parts.push(d === 0 ? `Same as last week (${h.prevRate}%).` : `${d > 0 ? "Up" : "Down"} ${Math.abs(d)} points on last week (${h.prevRate}%).`);
+      parts.push(
+        d === 0 ? `Same as last week (${h.prevRate}%).` : `${d > 0 ? "Up" : "Down"} ${Math.abs(d)} points on last week (${h.prevRate}%).`
+      );
     } else if (h.eligible) parts.push("Nothing to compare with the week before.");
     return parts.join(" ");
   },
@@ -27935,7 +32050,15 @@ var solWeekReview = {
       const raw = d ? Math.max(0, Math.round(wrNum(d.minutes))) : 0;
       const minutes = d ? Math.min(raw, counted(d)) : 0;
       const target = d ? wrNum(d.target_minutes) : 0;
-      return { day, wd: solWeekReview.weekday(day), future, minutes, waiting: Math.max(0, raw - minutes), target, reached: Boolean(d && target > 0 && wrNum(d.counted_minutes) >= target) };
+      return {
+        day,
+        wd: solWeekReview.weekday(day),
+        future,
+        minutes,
+        waiting: Math.max(0, raw - minutes),
+        target,
+        reached: Boolean(d && target > 0 && wrNum(d.counted_minutes) >= target)
+      };
     });
     const total = bars.reduce((t, b) => t + b.minutes, 0);
     const waiting = bars.reduce((t, b) => t + b.waiting, 0);
@@ -27954,13 +32077,15 @@ var solWeekReview = {
       top: Math.max(60, ...bars.map((b) => Math.max(b.minutes + b.waiting, b.target)))
     };
     if (start > today) out.none = "This week hasn't started.";
-    else if (!total && !waiting) out.none = wrAdd(start, 6) >= today ? "No deep work logged this week yet." : "No deep work was logged this week.";
+    else if (!total && !waiting)
+      out.none = wrAdd(start, 6) >= today ? "No deep work logged this week yet." : "No deep work was logged this week.";
     return out;
   },
   deepLead(d) {
     const parts = [`Target reached on ${d.reached} of ${wrPlural(d.days, "day")}.`];
     if (d.waiting) parts.push(`${solWeekReview.minutes(d.waiting)} more once you reflect.`);
-    if (d.prevTotal != null) parts.push(d.prevTotal ? `Last week: ${solWeekReview.minutes(d.prevTotal)}.` : "None the week before.");
+    if (d.prevTotal != null)
+      parts.push(d.prevTotal ? `Last week: ${solWeekReview.minutes(d.prevTotal)}.` : "None the week before.");
     return parts.join(" ");
   },
   // ---- Gym (gym_set_log answer) ---------------------------------------------------------------
@@ -27970,13 +32095,17 @@ var solWeekReview = {
     const mine = inWeek(start);
     const prev = inWeek(wrAdd(start, -7));
     const names = [];
-    for (const w of [...mine].sort((a, b) => String(a.started_at || a.habit_day).localeCompare(String(b.started_at || b.habit_day)))) if (w.name && !names.includes(w.name)) names.push(w.name);
+    for (const w of [...mine].sort(
+      (a, b) => String(a.started_at || a.habit_day).localeCompare(String(b.started_at || b.habit_day))
+    ))
+      if (w.name && !names.includes(w.name)) names.push(w.name);
     const best = /* @__PURE__ */ new Map();
     for (const w of mine) {
       for (const r of w.records || []) {
         if (!WR_RECORD_KINDS.includes(r.kind) || !r.exercise_id) continue;
         const had = best.get(r.exercise_id);
-        if (!had || wrNum(r.weight) > wrNum(had.weight) || wrNum(r.weight) === wrNum(had.weight) && wrNum(r.reps) > wrNum(had.reps)) best.set(r.exercise_id, r);
+        if (!had || wrNum(r.weight) > wrNum(had.weight) || wrNum(r.weight) === wrNum(had.weight) && wrNum(r.reps) > wrNum(had.reps))
+          best.set(r.exercise_id, r);
       }
     }
     const records = [...best.values()].map((r) => {
@@ -27985,22 +32114,36 @@ var solWeekReview = {
       return { id: r.exercise_id, name, set: `${wrNum(r.weight) > 0 ? wrNum(r.weight) : "BW"} × ${reps}` };
     });
     records.sort((a, b) => a.name.localeCompare(b.name));
-    const out = { workouts: mine.length, sets: sets(mine), names, records, prev: { workouts: prev.length, sets: sets(prev) } };
-    if (!mine.length) out.none = prev.length ? `No workout this week. Last week: ${wrPlural(prev.length, "workout")}.` : "No workout this week.";
+    const out = {
+      workouts: mine.length,
+      sets: sets(mine),
+      names,
+      records,
+      prev: { workouts: prev.length, sets: sets(prev) }
+    };
+    if (!mine.length)
+      out.none = prev.length ? `No workout this week. Last week: ${wrPlural(prev.length, "workout")}.` : "No workout this week.";
     return out;
   },
   gymLead(g) {
     const parts = [];
     if (g.names.length) parts.push(`${solWeekReview.joinNames(g.names)}.`);
-    parts.push(g.records.length ? `New records on ${wrPlural(g.records.length, "lift")}.` : "No new records.");
-    parts.push(g.prev.workouts ? `Last week: ${wrPlural(g.prev.workouts, "workout")}, ${wrPlural(g.prev.sets, "set")}.` : "No workout the week before.");
+    parts.push(
+      g.records.length ? `New records on ${wrPlural(g.records.length, "lift")}.` : "No new records."
+    );
+    parts.push(
+      g.prev.workouts ? `Last week: ${wrPlural(g.prev.workouts, "workout")}, ${wrPlural(g.prev.sets, "set")}.` : "No workout the week before."
+    );
     return parts.join(" ");
   },
   // ---- Food (the food_week answer, app/services/meals.py food_week) ---------------------------
   // Counts only days that are logged and over: an unlogged day is a gap, never a miss. Every
   // figure carries the logged-day count it is out of.
   foodWeek(data, isCurrent) {
-    if (!data?.available) return { none: data?.reason ? `${data.reason}, so food can't be read.` : "Food isn't available right now." };
+    if (!data?.available)
+      return {
+        none: data?.reason ? `${data.reason}, so food can't be read.` : "Food isn't available right now."
+      };
     const s = data.summary || {};
     const p = data.previous?.summary || null;
     const days = wrNum(s.days);
@@ -28010,7 +32153,10 @@ var solWeekReview = {
     const of = (n) => `${n} of ${wrPlural(logged, "day")}`;
     const prev = p && wrNum(p.logged_days) ? p.protein_met_days != null ? `Last week: protein met on ${p.protein_met_days} of ${wrPlural(wrNum(p.logged_days), "logged day")}.` : `Last week: food logged on ${wrPlural(wrNum(p.logged_days), "day")}.` : "Nothing logged the week before.";
     if (!days) return { none: `No full day yet this week; a day counts once it ends. ${prev}` };
-    if (!logged) return { none: `No food logged on the ${wrPlural(days, "day")} ${isCurrent ? "so far" : "of the week"}. ${prev}` };
+    if (!logged)
+      return {
+        none: `No food logged on the ${wrPlural(days, "day")} ${isCurrent ? "so far" : "of the week"}. ${prev}`
+      };
     const per = (data.days || []).map((d) => ({
       day: d.day,
       wd: solWeekReview.weekday(d.day),
@@ -28027,9 +32173,21 @@ var solWeekReview = {
       big: s.protein_met_days != null ? `Protein met ${of(s.protein_met_days)}` : `${Math.round(wrNum(s.average_protein))} g protein a day`,
       lead,
       tiles: [
-        { label: "Protein goal met", value: s.protein_met_days != null ? of(s.protein_met_days) : "No goal", c: "sky" },
-        { label: `Calories within ${band}%`, value: s.calories_in_band_days != null ? of(s.calories_in_band_days) : "No goal", c: "sun" },
-        { label: `Avg protein, ${wrPlural(logged, "day")}`, value: `${Math.round(wrNum(s.average_protein))} g`, c: "mint" }
+        {
+          label: "Protein goal met",
+          value: s.protein_met_days != null ? of(s.protein_met_days) : "No goal",
+          c: "sky"
+        },
+        {
+          label: `Calories within ${band}%`,
+          value: s.calories_in_band_days != null ? of(s.calories_in_band_days) : "No goal",
+          c: "sun"
+        },
+        {
+          label: `Avg protein, ${wrPlural(logged, "day")}`,
+          value: `${Math.round(wrNum(s.average_protein))} g`,
+          c: "mint"
+        }
       ],
       per,
       note: goals ? `Goals from SparkyFitness: ${Math.round(wrNum(goals.protein))} g protein, ${Math.round(wrNum(goals.calories)).toLocaleString("en-US")} cal; calories count within ${band}% either way. Today counts once it ends.` : "No goals are set in SparkyFitness, so only the averages show."
@@ -28064,9 +32222,21 @@ var solWeekReview = {
     }
     const weak = solWeekReview.weakest(review?.habits || []);
     const shown = carry.slice(0, 4);
-    if (weak) shown.push({ kind: "habit", name: weak.name, where: `Habit, ${wrNum(weak.completed) + wrNum(weak.minimum_completed)} of ${wrNum(weak.eligible)}` });
+    if (weak)
+      shown.push({
+        kind: "habit",
+        name: weak.name,
+        where: `Habit, ${wrNum(weak.completed) + wrNum(weak.minimum_completed)} of ${wrNum(weak.eligible)}`
+      });
     const focus = (tasks?.focus || []).filter((f) => !f.done).length;
-    return { tasks: carry.length, habit: Boolean(weak), rows: shown, more: Math.max(0, carry.length - 4), focus, tasksOk: Boolean(groups) };
+    return {
+      tasks: carry.length,
+      habit: Boolean(weak),
+      rows: shown,
+      more: Math.max(0, carry.length - 4),
+      focus,
+      tasksOk: Boolean(groups)
+    };
   },
   nextBig(n) {
     const count = n.tasks + (n.habit ? 1 : 0);
@@ -28075,7 +32245,8 @@ var solWeekReview = {
   nextLead(n) {
     const parts = [];
     if (!n.tasksOk) parts.push("Tasks didn't load, so they aren't counted.");
-    else if (n.tasks) parts.push(`${wrPlural(n.tasks, "open task")} ${n.tasks === 1 ? "rolls" : "roll"} into next week.`);
+    else if (n.tasks)
+      parts.push(`${wrPlural(n.tasks, "open task")} ${n.tasks === 1 ? "rolls" : "roll"} into next week.`);
     else parts.push("No open task rolls over.");
     if (n.habit) parts.push("One habit needs a smaller version.");
     parts.push("Plan the week picks its focus.");
@@ -28246,7 +32417,8 @@ var WeekReviewMethods = class {
     const today = this._wrToday();
     if (id === "grades") return WR.gradeMonths(s.week).map((m) => `gm:${m}`);
     if (id === "habits" || id === "next") return [`rv:${s.week}`];
-    if (id === "deep") return this._dwRangeMissing ? WR.deepDays(s.week, today).map((d) => `dw:${d}`) : [`dr:${s.week}`];
+    if (id === "deep")
+      return this._dwRangeMissing ? WR.deepDays(s.week, today).map((d) => `dw:${d}`) : [`dr:${s.week}`];
     if (id === "gym") return ["gym"];
     if (id === "food") return [`fw:${s.week}`];
     return [];
@@ -28315,14 +32487,23 @@ var WeekReviewMethods = class {
     if (kind === "dr") {
       const today = this._wrToday();
       const end = WR.deepDays(day, today).pop() || today;
-      return this._send({ type: "sol_habits/deep_work_range", start: solAppLogic.addDays(day, -7), end }).then(take, (error) => {
+      return this._send({
+        type: "sol_habits/deep_work_range",
+        start: solAppLogic.addDays(day, -7),
+        end
+      }).then(take, (error) => {
         if (this._chatUnknown(error)) {
           this._dwRangeMissing = true;
           delete s.c[k];
         } else Object.assign(entry, { st: "error", err: this._errorMessage(error) });
       });
     }
-    const type = { rv: "sol_habits/weekly_review", gm: "sol_habits/month_grades", dw: "sol_habits/deep_work", fw: "sol_habits/food_week" }[kind];
+    const type = {
+      rv: "sol_habits/weekly_review",
+      gm: "sol_habits/month_grades",
+      dw: "sol_habits/deep_work",
+      fw: "sol_habits/food_week"
+    }[kind];
     return this._send({ type, day }).then(take, (error) => {
       if (this._chatUnknown(error)) Object.assign(entry, { st: "missing" });
       else Object.assign(entry, { st: "error", err: this._errorMessage(error) });
@@ -28388,14 +32569,17 @@ var WeekReviewMethods = class {
     for (const k of this._wrKeys(s, area.id)) if (!s.c[k] && /^(gm|dw):/.test(k)) this._wrHeldTake(s, k);
     queueMicrotask(() => this._wrPump(s));
     const at = `${s.week}|${s.i}`;
-    if (s.drawn && s.drawn !== at) requestAnimationFrame(() => {
-      const sc = this.shadowRoot?.querySelector("#sheet .sheet");
-      if (sc && this._sheet === s) sc.scrollTop = 0;
-    });
+    if (s.drawn && s.drawn !== at)
+      requestAnimationFrame(() => {
+        const sc = this.shadowRoot?.querySelector("#sheet .sheet");
+        if (sc && this._sheet === s) sc.scrollTop = 0;
+      });
     s.drawn = at;
     const isCurrent = s.week >= current;
     const oldest = WR.addDays(current, -7 * WR_BACK_WEEKS);
-    const dots = WR.AREAS.map((a, i) => `<i class="${i === s.i ? "on" : i < s.i ? "past" : ""}"></i>`).join("");
+    const dots = WR.AREAS.map((a, i) => `<i class="${i === s.i ? "on" : i < s.i ? "past" : ""}"></i>`).join(
+      ""
+    );
     const top = `<div class="wr-top">
       <button class="iconbtn wr-wk" data-act="wr" data-action="week" data-d="-1" aria-label="Earlier week"${s.week <= oldest ? " disabled" : ""}><ha-icon icon="mdi:chevron-left"></ha-icon></button>
       <div class="wr-mid"><div class="wr-wkname">${esc(WR.weekName(s.week, current))}</div><div class="wr-dots" aria-hidden="true">${dots}</div></div>
@@ -28414,18 +32598,26 @@ var WeekReviewMethods = class {
     const st = this._wrAreaState(s, area.id);
     const foodToday = area.id === "food" && st === "missing";
     if (area.id !== "next" && !foodToday) {
-      if (st === "loading") return `<div class="wr-big wr-ph" aria-hidden="true"></div><p class="wr-lead" role="status">Loading ${esc(area.name.toLowerCase())}…</p><div class="wr-ph wr-phbody" aria-hidden="true"></div>`;
+      if (st === "loading")
+        return `<div class="wr-big wr-ph" aria-hidden="true"></div><p class="wr-lead" role="status">Loading ${esc(area.name.toLowerCase())}…</p><div class="wr-ph wr-phbody" aria-hidden="true"></div>`;
       if (st === "error") {
         const why = this._wrKeys(s, area.id).map((k) => this._wrError(s, k)).find(Boolean) || "Something went wrong.";
         return `<p class="wr-lead wr-none">${esc(area.name)} didn't load: ${esc(solAppLogic.sentence(why))}</p><div class="wr-retry"><button class="btn" data-act="wr" data-action="retry">Try again</button></div>`;
       }
-      if (st === "missing") return this._wrNone(area.id === "gym" ? "Gym history needs a Sol update, so the week's workouts can't be read." : `${area.name} isn't set up on this Sol yet.`);
+      if (st === "missing")
+        return this._wrNone(
+          area.id === "gym" ? "Gym history needs a Sol update, so the week's workouts can't be read." : `${area.name} isn't set up on this Sol yet.`
+        );
     }
     const get = (k) => s.c[k]?.data || null;
     const big = (t) => `<div class="wr-big">${esc(t)}</div>`;
     const lead = (t) => `<p class="wr-lead">${esc(t)}</p>`;
     if (area.id === "grades") {
-      const g = WR.grades(WR.gradeMonths(s.week).map((m) => get(`gm:${m}`)), s.week, today);
+      const g = WR.grades(
+        WR.gradeMonths(s.week).map((m) => get(`gm:${m}`)),
+        s.week,
+        today
+      );
       if (g.none) return this._wrNone(g.none) + this._wrGradeRow(g);
       const heading = g.letter ? `${g.letter} average` : "Grades so far";
       const tiles = g.best ? `<div class="wr-tiles two"><div class="wr-tile c-mint"><span>Best day</span><b>${esc(`${g.best.wd} · ${g.best.letter}`)}</b></div><div class="wr-tile c-sun"><span>Weakest day</span><b>${esc(`${g.worst.wd} · ${g.worst.letter}`)}</b></div></div>` : "";
@@ -28434,8 +32626,12 @@ var WeekReviewMethods = class {
     if (area.id === "habits") {
       const h = WR.habits(get(`rv:${s.week}`));
       if (h.none) return this._wrNone(h.none);
-      const bars = h.habits.map((x) => `<div class="hbar c-mint" role="listitem"><div>${esc(x.name)}</div><div class="bar"><i style="width:${Math.round(x.rate * 100)}%"></i></div><div class="n">${x.kept} of ${x.eligible}</div></div>`).join("");
-      const routines = h.routines.map((r) => `<div class="hbar c-sky" role="listitem"><div>${esc(r.name)}</div><div class="bar"><i style="width:${Math.round(r.completed / r.days * 100)}%"></i></div><div class="n">${r.completed} of ${r.days}</div></div>`).join("");
+      const bars = h.habits.map(
+        (x) => `<div class="hbar c-mint" role="listitem"><div>${esc(x.name)}</div><div class="bar"><i style="width:${Math.round(x.rate * 100)}%"></i></div><div class="n">${x.kept} of ${x.eligible}</div></div>`
+      ).join("");
+      const routines = h.routines.map(
+        (r) => `<div class="hbar c-sky" role="listitem"><div>${esc(r.name)}</div><div class="bar"><i style="width:${Math.round(r.completed / r.days * 100)}%"></i></div><div class="n">${r.completed} of ${r.days}</div></div>`
+      ).join("");
       return (h.rate != null ? big(`${h.rate}% kept`) : big("Routines")) + lead(WR.habitsLead(h)) + (bars ? `<div class="wr-label">Habits</div><div class="list wr-bars" role="list">${bars}</div>` : "") + (routines ? `<div class="wr-label">Routines, days done</div><div class="list wr-bars" role="list">${routines}</div>` : "") + this._wrSteps(get(`rv:${s.week}`)) + this._wrWake(get(`rv:${s.week}`));
     }
     if (area.id === "deep") {
@@ -28451,7 +32647,9 @@ var WeekReviewMethods = class {
     if (area.id === "gym") {
       const g = WR.gym(this._gymLogHeld().log, s.week);
       if (g.none) return this._wrNone(g.none);
-      const rows2 = g.records.map((r) => `<div class="wr-row"><span class="wr-rn">${esc(r.name)}</span><span class="wr-chip c-mint">${esc(r.set)}</span></div>`).join("");
+      const rows2 = g.records.map(
+        (r) => `<div class="wr-row"><span class="wr-rn">${esc(r.name)}</span><span class="wr-chip c-mint">${esc(r.set)}</span></div>`
+      ).join("");
       return big(g.workouts === 1 ? "1 workout" : `${g.workouts} workouts`) + lead(WR.gymLead(g)) + `<div class="wr-tiles"><div class="wr-tile c-pink"><span>Workouts</span><b>${g.workouts}</b></div><div class="wr-tile c-sky"><span>Sets</span><b>${g.sets}</b></div><div class="wr-tile c-mint"><span>Records</span><b>${g.records.length}</b></div></div>` + (rows2 ? `<div class="wr-label">New records</div><div class="wr-list">${rows2}</div>` : "");
     }
     if (area.id === "food" && !foodToday) {
@@ -28470,10 +32668,14 @@ var WeekReviewMethods = class {
       const f = WR.food(this._data?.nutrition, isCurrent);
       if (f.none) return this._wrNone(f.none);
       const pct2 = f.goal ? Math.min(100, Math.round(f.protein / f.goal * 100)) : 0;
-      return big(`${f.protein} g protein`) + lead(`Today so far${f.goal ? `, of a ${f.goal} g goal` : ""}, from ${f.items === 1 ? "1 food" : `${f.items} foods`} logged.`) + (f.goal ? `<div class="hbar c-sky wr-food"><div>Protein today</div><div class="bar"><i style="width:${pct2}%"></i></div><div class="n">${f.protein} of ${f.goal} g</div></div>` : "") + `<p class="wr-note">${esc(f.gap)}</p>`;
+      return big(`${f.protein} g protein`) + lead(
+        `Today so far${f.goal ? `, of a ${f.goal} g goal` : ""}, from ${f.items === 1 ? "1 food" : `${f.items} foods`} logged.`
+      ) + (f.goal ? `<div class="hbar c-sky wr-food"><div>Protein today</div><div class="bar"><i style="width:${pct2}%"></i></div><div class="n">${f.protein} of ${f.goal} g</div></div>` : "") + `<p class="wr-note">${esc(f.gap)}</p>`;
     }
     const nx = WR.next(this._data?.tasks, get(`rv:${s.week}`));
-    const rows = nx.rows.map((r) => `<div class="wr-row"><span class="wr-dot c-${r.kind === "habit" ? "mint" : "sun"}" aria-hidden="true"></span><span class="wr-rn">${esc(r.name)}</span><span class="wr-where">${esc(r.where)}</span></div>`).join("");
+    const rows = nx.rows.map(
+      (r) => `<div class="wr-row"><span class="wr-dot c-${r.kind === "habit" ? "mint" : "sun"}" aria-hidden="true"></span><span class="wr-rn">${esc(r.name)}</span><span class="wr-where">${esc(r.where)}</span></div>`
+    ).join("");
     const more = nx.more ? `<p class="wr-note">And ${nx.more} more in Tasks.</p>` : "";
     return big(WR.nextBig(nx)) + lead(WR.nextLead(nx)) + (rows ? `<div class="wr-label">Carries over</div><div class="wr-list">${rows}</div>` : "") + more;
   }
@@ -28486,14 +32688,21 @@ var WeekReviewMethods = class {
   // Each
   // routine's steps, least done first, then Getting up with only measured mornings averaged.
   _wrSteps(review) {
-    return WR.routineSteps(review).map((r) => `<div class="wr-label">${esc(r.name)} steps · ${r.completed} done, ${r.partial} partly</div><div class="list wr-bars" role="list">${r.steps.map((st) => `<div class="hbar c-sky" role="listitem"><div>${esc(st.name)}</div><div class="bar"><i style="width:${st.days ? Math.round(st.done / st.days * 100) : 0}%"></i></div><div class="n">${st.done} of ${st.days}</div></div>`).join("")}</div>`).join("");
+    return WR.routineSteps(review).map(
+      (r) => `<div class="wr-label">${esc(r.name)} steps · ${r.completed} done, ${r.partial} partly</div><div class="list wr-bars" role="list">${r.steps.map((st) => `<div class="hbar c-sky" role="listitem"><div>${esc(st.name)}</div><div class="bar"><i style="width:${st.days ? Math.round(st.done / st.days * 100) : 0}%"></i></div><div class="n">${st.done} of ${st.days}</div></div>`).join("")}</div>`
+    ).join("");
   }
   _wrWake(review) {
     const wk = solLifeStats.wakeWeek(review?.wake, review?.current_day);
     if (!wk.rows.length) return "";
     const avg = wk.average ? `avg. ${solAppLogic.formatClock(wk.average)} · ` : "";
     const clock = (iso) => iso ? new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "–";
-    const colour = { on: "var(--sol-good)", late: "var(--sol-warn)", later: "var(--sol-muted)", none: "var(--sol-muted)" };
+    const colour = {
+      on: "var(--sol-good)",
+      late: "var(--sol-warn)",
+      later: "var(--sol-muted)",
+      none: "var(--sol-muted)"
+    };
     const rows = wk.rows.map((r) => {
       const up = r.kind === "later" ? ` · checked off ${clock(r.at)}` : r.kind === "none" ? "" : ` · up ${clock(r.at)}`;
       return `<div class="row wr-wake"><div class="main"><div class="title">${esc((/* @__PURE__ */ new Date(`${r.day}T12:00:00`)).toLocaleDateString(void 0, { weekday: "short", month: "short", day: "numeric" }))}</div><div class="sub">${r.planned ? `Alarm ${esc(solAppLogic.formatClock(r.planned))}` : "No alarm"}${esc(up)}</div></div><div class="trail" style="color:${colour[r.kind]}">${esc(r.label)}</div></div>`;
@@ -28527,7 +32736,9 @@ var WeekReviewMethods = class {
       const wh = b.future ? 0 : Math.round(b.waiting / d.top * 100);
       const word = b.future ? "to come" : `${WR.minutes(b.minutes)} counted${b.waiting ? `, ${WR.minutes(b.waiting)} more after a reflection` : ""}${b.reached ? ", target reached" : ""}`;
       return `<div class="wr-col" role="listitem" aria-label="${esc(`${b.wd}: ${word}`)}"><span class="wr-cm" aria-hidden="true">${b.future ? "" : b.minutes}</span><span class="wr-cw" aria-hidden="true"><span class="wr-cb${b.reached ? " hit" : ""}${b.minutes ? "" : " zero"}" style="height:${h}%"></span>${wh ? `<span class="wr-cb wait" style="bottom:${h}%;height:${wh}%"></span>` : ""}</span></div>`;
-    }).join("")}</div><div class="wr-chartdays" aria-hidden="true">${d.bars.map((b) => `<span class="wr-dk">${esc(b.wd.charAt(0))}</span>`).join("")}</div><p class="wr-note">Counted minutes a day, as the grade counts them. Filled: the day's target reached.${d.waiting ? " Dashed: the other half of a session not reflected on yet." : ""}</p>`;
+    }).join(
+      ""
+    )}</div><div class="wr-chartdays" aria-hidden="true">${d.bars.map((b) => `<span class="wr-dk">${esc(b.wd.charAt(0))}</span>`).join("")}</div><p class="wr-note">Counted minutes a day, as the grade counts them. Filled: the day's target reached.${d.waiting ? " Dashed: the other half of a session not reflected on yet." : ""}</p>`;
   }
   // ---- Taps and moves ---------------------------------------------------------------------------
   _wrAct(d, el) {
@@ -28581,13 +32792,20 @@ var WeekReviewMethods = class {
       (event) => {
         g = null;
         const s = this._sheet;
-        if (s?.kind !== "week-review" || event.button > 0 || event.isPrimary === false || event.pointerType === "mouse" || this._gesture) return;
+        if (s?.kind !== "week-review" || event.button > 0 || event.isPrimary === false || event.pointerType === "mouse" || this._gesture)
+          return;
         const sheet = host.querySelector(".sheet[data-kind='week-review']");
         const t = event.target;
         if (!sheet || !sheet.contains(t) || !t.closest?.(".wr-body") || t.closest(WR_SWIPE_SKIP)) return;
         const box = sheet.getBoundingClientRect();
         if (event.clientX < box.left + 24 || event.clientX > box.right - 24) return;
-        g = { s, pid: event.pointerId, drag: new SolDrag(event.clientX, event.clientY, { slop: 12, ratio: 1.6 }), live: false, w: box.width || innerWidth };
+        g = {
+          s,
+          pid: event.pointerId,
+          drag: new SolDrag(event.clientX, event.clientY, { slop: 12, ratio: 1.6 }),
+          live: false,
+          w: box.width || innerWidth
+        };
       },
       { passive: true }
     );
@@ -28599,13 +32817,18 @@ var WeekReviewMethods = class {
         if (!axis) return;
         if (axis !== "x") return void (g = null);
         if (!g.live) {
-          if (g.drag.dx > 0 || this._gesture || this._sheet !== g.s || g.s.i >= WR.AREAS.length - 1) return void (g = null);
+          if (g.drag.dx > 0 || this._gesture || this._sheet !== g.s || g.s.i >= WR.AREAS.length - 1)
+            return void (g = null);
           g.live = true;
           const mine = g;
-          this._gestureStart("wr-swipe", { el: card(), pid: g.pid, reset: () => {
-            if (g === mine) g = null;
-            home();
-          } });
+          this._gestureStart("wr-swipe", {
+            el: card(),
+            pid: g.pid,
+            reset: () => {
+              if (g === mine) g = null;
+              home();
+            }
+          });
         }
         this._gestureAlive();
         const x = Math.min(0, g.drag.tx);
@@ -28677,9 +32900,11 @@ var solFindMatch = {
     const inside = text.indexOf(q);
     if (inside >= 0) return { tier: 3, ...span(inside, q.length) };
     const parts = q.split(" ");
-    if (parts.length > 1 && parts.every((p) => text.includes(p))) return { tier: 4, ...span(text.indexOf(parts[0]), parts[0].length) };
+    if (parts.length > 1 && parts.every((p) => text.includes(p)))
+      return { tier: 4, ...span(text.indexOf(parts[0]), parts[0].length) };
     const extra = solFindMatch.fold(words).text;
-    if (extra && (extra.includes(q) || parts.length > 1 && parts.every((p) => extra.includes(p)))) return { tier: 5, at: 0, len: 0 };
+    if (extra && (extra.includes(q) || parts.length > 1 && parts.every((p) => extra.includes(p))))
+      return { tier: 5, at: 0, len: 0 };
     return null;
   },
   parts(label, hit) {
@@ -28711,44 +32936,304 @@ var solFindMatch = {
 
 // src/find-links.js
 var SOL_DESTS = [
-  { id: "plan", label: "Plan", path: "Tab", colour: "sun", tab: "plan", view: "dash", alias: ["plan:dash", "dash", "dashboard"], words: "dashboard" },
-  { id: "plan:today", label: "Today", path: "Plan › Today", colour: "sun", tab: "plan", view: "today", alias: ["today"], tile: 0 },
-  { id: "plan:routines", label: "Routines", path: "Plan › Routines", colour: "sky", tab: "plan", view: "routines", alias: ["routines"], tile: 1 },
-  { id: "plan:habits", label: "Habits", path: "Plan › Habits", colour: "mint", tab: "plan", view: "habits", alias: ["habits"], tile: 2 },
-  { id: "plan:tasks", label: "Tasks", path: "Plan › Tasks", colour: "sun", tab: "plan", view: "tasks", alias: ["tasks"], words: "to do todo", tile: 3 },
-  { id: "plan:gym", label: "Gym", path: "Plan › Gym", colour: "pink", tab: "plan", view: "gym", alias: ["gym"], words: "workout lifts", tile: 4 },
-  { id: "plan:wake", label: "Wake", path: "Plan › Wake", colour: "grape", tab: "plan", view: "wake", alias: ["wake", "alarm"], words: "alarm wake light sunrise", tile: 5 },
-  { id: "plan:deep-work", label: "Deep work", path: "Plan › Today › Deep work", colour: "grape", under: "plan:today", open: "deep-work", alias: ["deep-work", "deepwork", "plan:dw", "dw"], words: "focus sessions", tile: 6 },
-  { id: "plan:calendar", label: "Calendar", path: "Plan › Today › Calendar", colour: "sky", under: "plan:today", open: "calendar", alias: ["calendar"], words: "events week" },
-  { id: "plan:shutdown", label: "Shut down the day", path: "Plan › Today", colour: "grape", under: "plan:today", open: "shutdown", alias: ["shutdown", "shut-down"], find: false },
-  { id: "plan:your-habits", label: "Your habits", path: "Plan › Habits", colour: "mint", under: "plan:habits", open: "your-habits", words: "habit list edit" },
-  { id: "plan:your-routines", label: "Your routines", path: "Plan › Routines", colour: "sky", under: "plan:routines", open: "your-routines", words: "routine list edit" },
-  { id: "plan:wake-times", label: "Usual wake times", path: "Plan › Wake", colour: "grape", under: "plan:wake", open: "wake-week", words: "alarm schedule" },
-  { id: "plan:workouts", label: "All workouts", path: "Plan › Gym", colour: "pink", under: "plan:gym", open: "workouts", words: "gym history past workouts" },
+  {
+    id: "plan",
+    label: "Plan",
+    path: "Tab",
+    colour: "sun",
+    tab: "plan",
+    view: "dash",
+    alias: ["plan:dash", "dash", "dashboard"],
+    words: "dashboard"
+  },
+  {
+    id: "plan:today",
+    label: "Today",
+    path: "Plan › Today",
+    colour: "sun",
+    tab: "plan",
+    view: "today",
+    alias: ["today"],
+    tile: 0
+  },
+  {
+    id: "plan:routines",
+    label: "Routines",
+    path: "Plan › Routines",
+    colour: "sky",
+    tab: "plan",
+    view: "routines",
+    alias: ["routines"],
+    tile: 1
+  },
+  {
+    id: "plan:habits",
+    label: "Habits",
+    path: "Plan › Habits",
+    colour: "mint",
+    tab: "plan",
+    view: "habits",
+    alias: ["habits"],
+    tile: 2
+  },
+  {
+    id: "plan:tasks",
+    label: "Tasks",
+    path: "Plan › Tasks",
+    colour: "sun",
+    tab: "plan",
+    view: "tasks",
+    alias: ["tasks"],
+    words: "to do todo",
+    tile: 3
+  },
+  {
+    id: "plan:gym",
+    label: "Gym",
+    path: "Plan › Gym",
+    colour: "pink",
+    tab: "plan",
+    view: "gym",
+    alias: ["gym"],
+    words: "workout lifts",
+    tile: 4
+  },
+  {
+    id: "plan:wake",
+    label: "Wake",
+    path: "Plan › Wake",
+    colour: "grape",
+    tab: "plan",
+    view: "wake",
+    alias: ["wake", "alarm"],
+    words: "alarm wake light sunrise",
+    tile: 5
+  },
+  {
+    id: "plan:deep-work",
+    label: "Deep work",
+    path: "Plan › Today › Deep work",
+    colour: "grape",
+    under: "plan:today",
+    open: "deep-work",
+    alias: ["deep-work", "deepwork", "plan:dw", "dw"],
+    words: "focus sessions",
+    tile: 6
+  },
+  {
+    id: "plan:calendar",
+    label: "Calendar",
+    path: "Plan › Today › Calendar",
+    colour: "sky",
+    under: "plan:today",
+    open: "calendar",
+    alias: ["calendar"],
+    words: "events week"
+  },
+  {
+    id: "plan:shutdown",
+    label: "Shut down the day",
+    path: "Plan › Today",
+    colour: "grape",
+    under: "plan:today",
+    open: "shutdown",
+    alias: ["shutdown", "shut-down"],
+    find: false
+  },
+  {
+    id: "plan:your-habits",
+    label: "Your habits",
+    path: "Plan › Habits",
+    colour: "mint",
+    under: "plan:habits",
+    open: "your-habits",
+    words: "habit list edit"
+  },
+  {
+    id: "plan:your-routines",
+    label: "Your routines",
+    path: "Plan › Routines",
+    colour: "sky",
+    under: "plan:routines",
+    open: "your-routines",
+    words: "routine list edit"
+  },
+  {
+    id: "plan:wake-times",
+    label: "Usual wake times",
+    path: "Plan › Wake",
+    colour: "grape",
+    under: "plan:wake",
+    open: "wake-week",
+    words: "alarm schedule"
+  },
+  {
+    id: "plan:workouts",
+    label: "All workouts",
+    path: "Plan › Gym",
+    colour: "pink",
+    under: "plan:gym",
+    open: "workouts",
+    words: "gym history past workouts"
+  },
   // The Manage tab is one page, Money: every spelling of its address lands there.
-  { id: "manage:money", label: "Money", path: "Manage", colour: "mint", tab: "manage", alias: ["manage", "manage:dash", "money", "balances", "net-worth"], words: "manage net worth balances accounts bank sure finance spending", tile: 7 },
-  { id: "progress", label: "Progress", path: "Tab", colour: "sky", tab: "progress", view: "dash", alias: ["progress:dash", "insights"] },
-  { id: "progress:grades", label: "Grades", path: "Progress › Grades", colour: "mint", tab: "progress", view: "grades", alias: ["grades"], words: "grade month calendar", tile: 8 },
+  {
+    id: "manage:money",
+    label: "Money",
+    path: "Manage",
+    colour: "mint",
+    tab: "manage",
+    alias: ["manage", "manage:dash", "money", "balances", "net-worth"],
+    words: "manage net worth balances accounts bank sure finance spending",
+    tile: 7
+  },
+  {
+    id: "progress",
+    label: "Progress",
+    path: "Tab",
+    colour: "sky",
+    tab: "progress",
+    view: "dash",
+    alias: ["progress:dash", "insights"]
+  },
+  {
+    id: "progress:grades",
+    label: "Grades",
+    path: "Progress › Grades",
+    colour: "mint",
+    tab: "progress",
+    view: "grades",
+    alias: ["grades"],
+    words: "grade month calendar",
+    tile: 8
+  },
   // Week was merged into Week in review; the address and tile open that page.
-  { id: "progress:week", label: "Week", path: "Progress › Week in review", colour: "sky", under: "progress", open: "week-review", words: "weekly", tile: 9 },
-  { id: "progress:food", label: "Food", path: "Progress › Food", colour: "sun", tab: "progress", view: "food", alias: ["food", "progress:review"], words: "calories protein meals nutrition", tile: 10 },
-  { id: "progress:gym", label: "Gym history", path: "Progress › Gym", colour: "pink", tab: "progress", view: "gym", alias: ["gym-history"], words: "explorer muscles records", tile: 11 },
+  {
+    id: "progress:week",
+    label: "Week",
+    path: "Progress › Week in review",
+    colour: "sky",
+    under: "progress",
+    open: "week-review",
+    words: "weekly",
+    tile: 9
+  },
+  {
+    id: "progress:food",
+    label: "Food",
+    path: "Progress › Food",
+    colour: "sun",
+    tab: "progress",
+    view: "food",
+    alias: ["food", "progress:review"],
+    words: "calories protein meals nutrition",
+    tile: 10
+  },
+  {
+    id: "progress:gym",
+    label: "Gym history",
+    path: "Progress › Gym",
+    colour: "pink",
+    tab: "progress",
+    view: "gym",
+    alias: ["gym-history"],
+    words: "explorer muscles records",
+    tile: 11
+  },
   // Opened when their builders' openers exist (panel/find.js _findOpeners), else Progress.
-  { id: "progress:week-review", label: "Week in review", path: "Progress", colour: "mint", under: "progress", open: "week-review", alias: ["week-review", "review"], words: "sunday weekly recap" },
-  { id: "progress:year", label: "Year in grades", path: "Progress", colour: "grape", under: "progress:grades", open: "year-grades", alias: ["year", "year-grades", "progress:year-grades"], words: "pixels" },
-  { id: "home", label: "Home", path: "Tab", colour: "tomato", tab: "home", alias: ["home:dash"], words: "devices lights rooms scenes", tile: 12 },
-  { id: "home:travel", label: "Travel mode", path: "Home", colour: "sky", under: "home", open: "travel", alias: ["travel"], words: "trip away vacation", gate: "travel" },
-  { id: "chat", label: "Sol chat", path: "Capture", colour: "sky", open: "chat", alias: ["sol-chat", "capture"], words: "voice inbox message" },
+  {
+    id: "progress:week-review",
+    label: "Week in review",
+    path: "Progress",
+    colour: "mint",
+    under: "progress",
+    open: "week-review",
+    alias: ["week-review", "review"],
+    words: "sunday weekly recap"
+  },
+  {
+    id: "progress:year",
+    label: "Year in grades",
+    path: "Progress",
+    colour: "grape",
+    under: "progress:grades",
+    open: "year-grades",
+    alias: ["year", "year-grades", "progress:year-grades"],
+    words: "pixels"
+  },
+  {
+    id: "home",
+    label: "Home",
+    path: "Tab",
+    colour: "tomato",
+    tab: "home",
+    alias: ["home:dash"],
+    words: "devices lights rooms scenes",
+    tile: 12
+  },
+  {
+    id: "home:travel",
+    label: "Travel mode",
+    path: "Home",
+    colour: "sky",
+    under: "home",
+    open: "travel",
+    alias: ["travel"],
+    words: "trip away vacation",
+    gate: "travel"
+  },
+  {
+    id: "chat",
+    label: "Sol chat",
+    path: "Capture",
+    colour: "sky",
+    open: "chat",
+    alias: ["sol-chat", "capture"],
+    words: "voice inbox message"
+  },
   { id: "find", label: "Find", path: "Find", colour: "sun", open: "find", alias: ["search"], find: false },
-  { id: "workout", label: "Workout", path: "Plan › Gym", colour: "pink", under: "plan:gym", open: "workout", alias: ["plan:workout", "gym:workout"], find: false }
+  {
+    id: "workout",
+    label: "Workout",
+    path: "Plan › Gym",
+    colour: "pink",
+    under: "plan:gym",
+    open: "workout",
+    alias: ["plan:workout", "gym:workout"],
+    find: false
+  }
 ];
 var SOL_VERBS = [
   { id: "new-task", label: "New task", path: "Plan › Tasks", words: "add a task todo", open: "new-task" },
-  { id: "start-deep-work", label: "Start deep work", path: "Plan › Today › Deep work", words: "focus session", open: "start-deep-work" },
+  {
+    id: "start-deep-work",
+    label: "Start deep work",
+    path: "Plan › Today › Deep work",
+    words: "focus session",
+    open: "start-deep-work"
+  },
   { id: "log-food", label: "Log food", path: "Sol chat", words: "meal eat sol chat", open: "chat" },
-  { id: "start-workout", label: "Start a workout", path: "Plan › Gym", words: "gym lift", open: "start-workout" },
-  { id: "shut-down", label: "Shut down the day", path: "Plan › Today", words: "shutdown evening end", open: "shutdown" },
-  { id: "plan-week", label: "Plan the week", path: "Plan › Today", words: "weekly reset sunday", open: "plan-week" },
+  {
+    id: "start-workout",
+    label: "Start a workout",
+    path: "Plan › Gym",
+    words: "gym lift",
+    open: "start-workout"
+  },
+  {
+    id: "shut-down",
+    label: "Shut down the day",
+    path: "Plan › Today",
+    words: "shutdown evening end",
+    open: "shutdown"
+  },
+  {
+    id: "plan-week",
+    label: "Plan the week",
+    path: "Plan › Today",
+    words: "weekly reset sunday",
+    open: "plan-week"
+  },
   { id: "new-habit", label: "New habit", path: "Plan › Habits", words: "add a habit", open: "new-habit" }
 ];
 var BY_ID = /* @__PURE__ */ new Map();
@@ -28880,7 +33365,19 @@ var FIND_GROUPS = [
 var FIND_GROUP_IDS = FIND_GROUPS.map((g) => g[0]);
 var FIND_LAZY = { gym: "your lifts" };
 var FIND_CAP = 6;
-var FIND_DOMAIN = { light: "Light", switch: "Switch", cover: "Cover", fan: "Fan", climate: "Heating", media_player: "Media", input_boolean: "Mode", script: "Scene", scene: "Scene", button: "Button", lock: "Lock" };
+var FIND_DOMAIN = {
+  light: "Light",
+  switch: "Switch",
+  cover: "Cover",
+  fan: "Fan",
+  climate: "Heating",
+  media_player: "Media",
+  input_boolean: "Mode",
+  script: "Scene",
+  scene: "Scene",
+  button: "Button",
+  lock: "Lock"
+};
 var findIsHeld = (e) => Boolean(e?.no_undo);
 var FindMethods = class {
   // ---- The header button and the shortcuts ------------------------------------------------
@@ -28916,10 +33413,14 @@ var FindMethods = class {
         const s = this._sheet;
         if (s?.kind === "find" && s.first) this._findChoose(s.first);
       });
-      root.addEventListener("pointerdown", (event) => {
-        const s = this._sheet;
-        if (s?.kind === "find" && event.target.closest?.("#sheet .fd-res")) s.held = true;
-      }, true);
+      root.addEventListener(
+        "pointerdown",
+        (event) => {
+          const s = this._sheet;
+          if (s?.kind === "find" && event.target.closest?.("#sheet .fd-res")) s.held = true;
+        },
+        true
+      );
       const lift = () => {
         const s = this._sheet;
         if (s?.kind !== "find" || !s.held) return;
@@ -28931,9 +33432,12 @@ var FindMethods = class {
     }
     if (!this._findKeys) {
       this._findKeys = (event) => {
-        if (!this.isConnected || !this.getClientRects().length || document.visibilityState !== "visible") return;
+        if (!this.isConnected || !this.getClientRects().length || document.visibilityState !== "visible")
+          return;
         const t = event.composedPath?.()[0] || event.target;
-        const typing = Boolean(t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || "") || t.isContentEditable));
+        const typing = Boolean(
+          t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || "") || t.isContentEditable)
+        );
         const k = String(event.key || "").toLowerCase();
         if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && k === "k") {
           event.preventDefault();
@@ -28963,7 +33467,22 @@ var FindMethods = class {
       this._showToast("Finish this first, then open Find.");
       return null;
     }
-    const s = { kind: "find", q: String(query || ""), res: null, map: {}, first: null, more: {}, say: "", scroll: 0, page: { back: this._backLabel(), title: "Find", sub: "Everything in Sol, one field", dirty: () => false } };
+    const s = {
+      kind: "find",
+      q: String(query || ""),
+      res: null,
+      map: {},
+      first: null,
+      more: {},
+      say: "",
+      scroll: 0,
+      page: {
+        back: this._backLabel(),
+        title: "Find",
+        sub: "Everything in Sol, one field",
+        dirty: () => false
+      }
+    };
     this._findLoad(s);
     this._findCompute(s);
     this._openSheet(s, { sync: true });
@@ -28972,7 +33491,10 @@ var FindMethods = class {
   }
   _findFocus() {
     const f = this.shadowRoot?.querySelector('#sheet input[name="find-q"]');
-    if (!f) return requestAnimationFrame(() => this.shadowRoot?.querySelector('#sheet input[name="find-q"]')?.focus({ preventScroll: true }));
+    if (!f)
+      return requestAnimationFrame(
+        () => this.shadowRoot?.querySelector('#sheet input[name="find-q"]')?.focus({ preventScroll: true })
+      );
     f.focus({ preventScroll: true });
     try {
       f.setSelectionRange(f.value.length, f.value.length);
@@ -29096,10 +33618,18 @@ var FindMethods = class {
       } catch (error) {
         console.error("Sol app: a Find read failed", error);
       }
-      if (p && typeof p.then === "function") p.then(() => this._findLate(s), () => this._findLate(s));
+      if (p && typeof p.then === "function")
+        p.then(
+          () => this._findLate(s),
+          () => this._findLate(s)
+        );
     }
     const g = this._gymS?.promise;
-    if (g && typeof g.then === "function") g.then(() => this._findLate(s), () => this._findLate(s));
+    if (g && typeof g.then === "function")
+      g.then(
+        () => this._findLate(s),
+        () => this._findLate(s)
+      );
   }
   // A lazy list arrived: drawn into the list now, or when the finger lifts, or when Find is back.
   _findLate(s) {
@@ -29140,7 +33670,14 @@ var FindMethods = class {
         for (const t of g.list) {
           if (t.done || seen.has(t.id)) continue;
           seen.add(t.id);
-          add({ group: "tasks", key: `t:${t.id}`, label: t.title || "Task", sub: [g.name, t.project_title].filter(Boolean).join(" · "), colour: "sun", run: { k: "task", id: t.id } });
+          add({
+            group: "tasks",
+            key: `t:${t.id}`,
+            label: t.title || "Task",
+            sub: [g.name, t.project_title].filter(Boolean).join(" · "),
+            colour: "sun",
+            run: { k: "task", id: t.id }
+          });
         }
       }
     }
@@ -29154,17 +33691,40 @@ var FindMethods = class {
       const st = it.occurrence?.status || "pending";
       const state = st === "completed" ? "Done" : st === "minimum" ? "Minimum done" : st === "skipped" ? "Skipped" : st === "missed" ? "Missed" : "To do";
       const time = h.preferred_time ? L.formatClock(h.preferred_time) : "";
-      add({ group: "habits", key: `h:${h.id}`, label: h.name, words: h.category || "", sub: [`${state} ${src?.habit_day?.is_current === false ? "that day" : "today"}`, h.category, time].filter(Boolean).join(" · "), colour: "mint", run: { k: "habit", id: h.id, today: Boolean(it.occurrence) } });
+      add({
+        group: "habits",
+        key: `h:${h.id}`,
+        label: h.name,
+        words: h.category || "",
+        sub: [`${state} ${src?.habit_day?.is_current === false ? "that day" : "today"}`, h.category, time].filter(Boolean).join(" · "),
+        colour: "mint",
+        run: { k: "habit", id: h.id, today: Boolean(it.occurrence) }
+      });
     }
     const travel = this._tvOn?.() ? this._tvNow() : null;
     for (const h of this._habitLibrary?.() || []) {
       if (!h?.id || seenH.has(h.id) || travel && !travel.habit_ids.includes(String(h.id))) continue;
       seenH.add(h.id);
-      add({ group: "habits", key: `h:${h.id}`, label: h.name, words: h.category || "", sub: [h.active ? "Not today" : "Paused", h.category].filter(Boolean).join(" · "), colour: "mint", run: { k: "habit", id: h.id, today: false } });
+      add({
+        group: "habits",
+        key: `h:${h.id}`,
+        label: h.name,
+        words: h.category || "",
+        sub: [h.active ? "Not today" : "Paused", h.category].filter(Boolean).join(" · "),
+        colour: "mint",
+        run: { k: "habit", id: h.id, today: false }
+      });
     }
     (src?.routines || []).forEach((r, i) => {
       const sub = r.status === "completed" ? "Done" : r.status === "in_progress" ? `${r.completed_steps || 0} of ${r.total_steps || 0} steps` : `Not started · ${r.total_steps || 0} steps`;
-      add({ group: "routines", key: `r:${r.routine_id}`, label: r.name, sub, colour: "sky", run: { k: "routine", i } });
+      add({
+        group: "routines",
+        key: `r:${r.routine_id}`,
+        label: r.name,
+        sub,
+        colour: "sky",
+        run: { k: "routine", i }
+      });
     });
     const conf = travel ? {} : this._config || {};
     (conf.rooms || []).forEach((room, ri) => {
@@ -29173,31 +33733,90 @@ var FindMethods = class {
         const st = e.entity ? this._hass?.states?.[e.entity] : null;
         const name = e.name || st?.attributes?.friendly_name || e.entity || "Device";
         const kind = e.sheet === "remote" ? "Remote" : FIND_DOMAIN[String(e.entity || "").split(".")[0]] || "Device";
-        add({ group: "home", key: `e:${ri}:${ei}`, label: name, words: room.name || "", sub: `${kind} · ${room.name || "Home"}`, colour: "tomato", end: "Open Home", run: e.sheet === "remote" ? { k: "remote" } : { k: "room", ri } });
+        add({
+          group: "home",
+          key: `e:${ri}:${ei}`,
+          label: name,
+          words: room.name || "",
+          sub: `${kind} · ${room.name || "Home"}`,
+          colour: "tomato",
+          end: "Open Home",
+          run: e.sheet === "remote" ? { k: "remote" } : { k: "room", ri }
+        });
       });
     });
     for (const qa of conf.quick_actions || []) {
       if (!qa.entity || findIsHeld(qa)) continue;
-      add({ group: "home", key: `q:${qa.entity}`, label: qa.name || qa.entity, sub: "Scene", colour: "tomato", end: "Open Home", run: { k: "home", sec: "scenes" } });
+      add({
+        group: "home",
+        key: `q:${qa.entity}`,
+        label: qa.name || qa.entity,
+        sub: "Scene",
+        colour: "tomato",
+        end: "Open Home",
+        run: { k: "home", sec: "scenes" }
+      });
     }
     for (const m of conf.modes || []) {
       if (!m.entity || findIsHeld(m)) continue;
       const st = this._hass?.states?.[m.entity];
-      add({ group: "home", key: `m:${m.entity}`, label: m.name || st?.attributes?.friendly_name || m.entity, sub: "Mode", colour: "grape", end: "Open Home", run: { k: "home", sec: "modes", fold: "modes" } });
+      add({
+        group: "home",
+        key: `m:${m.entity}`,
+        label: m.name || st?.attributes?.friendly_name || m.entity,
+        sub: "Mode",
+        colour: "grape",
+        end: "Open Home",
+        run: { k: "home", sec: "modes", fold: "modes" }
+      });
     }
     for (const dest of solFindLinks.dests) {
       if (dest.find === false || !this._findHas(dest)) continue;
-      add({ group: "pages", key: `d:${dest.id}`, label: dest.label, words: dest.words || "", sub: dest.path, colour: dest.colour, run: { k: "dest", id: dest.id } });
+      add({
+        group: "pages",
+        key: `d:${dest.id}`,
+        label: dest.label,
+        words: dest.words || "",
+        sub: dest.path,
+        colour: dest.colour,
+        run: { k: "dest", id: dest.id }
+      });
     }
-    for (const v of solFindLinks.verbs) add({ group: "verbs", key: `v:${v.id}`, label: v.label, words: v.words || "", sub: v.path, colour: "sun", verb: true, run: { k: "verb", id: v.id } });
+    for (const v of solFindLinks.verbs)
+      add({
+        group: "verbs",
+        key: `v:${v.id}`,
+        label: v.label,
+        words: v.words || "",
+        sub: v.path,
+        colour: "sun",
+        verb: true,
+        run: { k: "verb", id: v.id }
+      });
     if (this._findState("gym") === "ready") {
-      for (const t of this._gymS?.data?.day_types || []) add({ group: "gym", key: `g:${t.id}`, label: t.name, sub: "Gym day", colour: "pink", run: { k: "gymday" } });
+      for (const t of this._gymS?.data?.day_types || [])
+        add({
+          group: "gym",
+          key: `g:${t.id}`,
+          label: t.name,
+          sub: "Gym day",
+          colour: "pink",
+          run: { k: "gymday" }
+        });
       const lifts = (this._gymCatalog?.() || []).filter((x) => x && !x.archived && x.name);
       const done = lifts.filter((x) => x.last);
       for (const x of [...done, ...lifts.filter((y) => !y.last)]) {
         const muscles = (x.primary || []).slice(0, 2).map((m) => solGymStats.muscleName?.(m) || m).join(" · ");
         const last = x.last ? `last ${x.last.weight > 0 ? `${x.last.weight} × ${x.last.reps}` : `${x.last.reps} reps`}` : "";
-        add({ group: "gym", key: `l:${x.id}`, label: x.name, words: muscles, sub: [muscles, last].filter(Boolean).join(" · ") || "Lift", colour: "pink", run: { k: "lift", id: x.id } });
+        add({
+          group: "gym",
+          key: `l:${x.id}`,
+          label: x.name,
+          words: muscles,
+          sub: [muscles, last].filter(Boolean).join(" · ") || "Lift",
+          colour: "pink",
+          run: { k: "lift", id: x.id }
+        });
       }
     }
     return items;
@@ -29245,7 +33864,15 @@ var FindMethods = class {
       const add = !String(this._taskDraft || "").trim();
       const verbs = solFindLinks.verbs.map((v) => s.map[`v:${v.id}`]).filter(Boolean);
       if (add) {
-        const item = { group: "verbs", key: "v:add-as-task", label: `Add “${s.q.trim()}” as a task`, sub: "Plan › Tasks", colour: "sun", verb: true, run: { k: "verb", id: "add-as-task", text: s.q.trim() } };
+        const item = {
+          group: "verbs",
+          key: "v:add-as-task",
+          label: `Add “${s.q.trim()}” as a task`,
+          sub: "Plan › Tasks",
+          colour: "sun",
+          verb: true,
+          run: { k: "verb", id: "add-as-task", text: s.q.trim() }
+        };
         s.map[item.key] = item;
         verbs.unshift(item);
       }
@@ -29259,7 +33886,9 @@ var FindMethods = class {
   }
   // The screen before anything is typed: the Jump to tiles and the Do verbs.
   _findDefault(s) {
-    const tiles = solFindLinks.tiles().filter((d) => this._findHas(d)).map((dest) => `<button class="fd-tile sticker c-${esc(dest.colour)}" data-act="find" data-do="go" data-k="d:${esc(dest.id)}" aria-label="${esc(`${dest.label}, ${dest.path}`)}">${esc(dest.label)}</button>`).join("");
+    const tiles = solFindLinks.tiles().filter((d) => this._findHas(d)).map(
+      (dest) => `<button class="fd-tile sticker c-${esc(dest.colour)}" data-act="find" data-do="go" data-k="d:${esc(dest.id)}" aria-label="${esc(`${dest.label}, ${dest.path}`)}">${esc(dest.label)}</button>`
+    ).join("");
     const verbs = solFindLinks.verbs.map((v) => s.map[`v:${v.id}`]).filter(Boolean);
     return `<div class="fd-g" data-g="default"><h2 class="fd-gh"><span class="eyebrow">Jump to</span></h2><div class="fd-tiles">${tiles}</div><h2 class="fd-gh"><span class="eyebrow">Do</span></h2><div class="card list fd-list">${verbs.map((v) => this._findRow(v, null)).join("")}</div></div>`;
   }
@@ -29370,7 +33999,8 @@ var FindMethods = class {
   }
   // The live workout when one runs, else Plan → Gym (where Start is).
   _findWorkout(s = null) {
-    if (this._gymActive?.() || this._data?.gym?.active) return this._findOver(() => this._gymOpenWorkout(), s);
+    if (this._gymActive?.() || this._data?.gym?.active)
+      return this._findOver(() => this._gymOpenWorkout(), s);
     return this._findNav("plan", "gym", null, s);
   }
   // Week in review and Year in grades (panel/week-review.js, panel/year-grades.js): their pages
@@ -29383,7 +34013,8 @@ var FindMethods = class {
   }
   // Whether a destination can be shown in Find's Pages group.
   _findHas(dest) {
-    if (dest.open === "week-review" || dest.open === "year-grades") return Boolean(this._findOpeners()[dest.open]);
+    if (dest.open === "week-review" || dest.open === "year-grades")
+      return Boolean(this._findOpeners()[dest.open]);
     if (dest.gate === "travel") return Boolean(this._tvFeature?.());
     if (this._tvOn?.() && solFindLinks.away(dest)) return false;
     return true;
@@ -29437,8 +34068,12 @@ var FindMethods = class {
   _findOver(fn, s) {
     const out = fn();
     if (s) this._findAdopt(s);
-    if (s && out && typeof out.then === "function") out.then(() => this._findAdopt(s), () => {
-    });
+    if (s && out && typeof out.then === "function")
+      out.then(
+        () => this._findAdopt(s),
+        () => {
+        }
+      );
     return out;
   }
   // Makes the sheet or page now open come back to Find `s`: a sheet when it is dismissed (X, a
@@ -29465,12 +34100,22 @@ var FindMethods = class {
       this._findReturn(s);
       if (oc) this._sheetAfterClose(oc);
     };
-    Object.defineProperty(p, "onBack", { configurable: true, enumerable: true, get: () => typeof own === "function" ? own : toFind, set: (v) => {
-      own = v;
-    } });
-    Object.defineProperty(p, "back", { configurable: true, enumerable: true, get: () => typeof own === "function" ? label : "Find", set: (v) => {
-      label = v;
-    } });
+    Object.defineProperty(p, "onBack", {
+      configurable: true,
+      enumerable: true,
+      get: () => typeof own === "function" ? own : toFind,
+      set: (v) => {
+        own = v;
+      }
+    });
+    Object.defineProperty(p, "back", {
+      configurable: true,
+      enumerable: true,
+      get: () => typeof own === "function" ? label : "Find",
+      set: (v) => {
+        label = v;
+      }
+    });
     this._queueRender(true);
   }
   // Back to Find, as it was: the query, the results, the scroll; focus on its title (the keyboard
@@ -29556,7 +34201,9 @@ var GymLiveMethods = class {
       active: Boolean(w),
       stale: w ? this._gymStaleOf(w) : false,
       sheet: this._sheet ? this._sheet.kind || "sheet" : null,
-      typing: Boolean(focus && (focus.matches?.("input, textarea, select, [contenteditable]") || focus.isContentEditable)),
+      typing: Boolean(
+        focus && (focus.matches?.("input, textarea, select, [contenteditable]") || focus.isContentEditable)
+      ),
       gesture: Boolean(this._gesture),
       touched: (this._userAt || 0) > v.at,
       ageMs: Date.now() - v.wall,
@@ -29585,7 +34232,15 @@ var GymLiveMethods = class {
     const timeout = new Promise((_, reject) => {
       timer = setTimeout(() => reject(new Error("timeout")), 2e4);
     });
-    Promise.race([this._hass.callWS({ type: "call_service", domain: "script", service: GYM_LIVE_SCRIPT, service_data: fields }), timeout]).catch(() => {
+    Promise.race([
+      this._hass.callWS({
+        type: "call_service",
+        domain: "script",
+        service: GYM_LIVE_SCRIPT,
+        service_data: fields
+      }),
+      timeout
+    ]).catch(() => {
     }).finally(() => clearTimeout(timer));
   }
   // A set was logged and its rest started (gym-workout.js _gymAddSet).
@@ -29600,7 +34255,13 @@ var GymLiveMethods = class {
       exercise: entry?.exercise?.name || this._gymExercise?.(exId)?.name || "Exercise",
       detail: solAppLogic.gymLiveDetail({ setNo, weight, reps, sides, drop })
     };
-    this._gymLive("set", { rest: { start: r.start, target: this._gymRestTargetFor(exId) }, exercise: this._gymLiveLast.exercise, detail: this._gymLiveLast.detail, setsDone: w.set_count, workoutId: w.id });
+    this._gymLive("set", {
+      rest: { start: r.start, target: this._gymRestTargetFor(exId) },
+      exercise: this._gymLiveLast.exercise,
+      detail: this._gymLiveLast.detail,
+      setsDone: w.set_count,
+      workoutId: w.id
+    });
   }
   // The rest target changed (−30 s / +30 s) while that lift's rest is running.
   _gymLiveRest(exId) {
@@ -29613,7 +34274,13 @@ var GymLiveMethods = class {
     const entry = (w.exercises || []).find((e) => e.exercise?.id === exId);
     const exercise = last?.ex === exId ? last.exercise : entry?.exercise?.name || "Exercise";
     const detail = last?.ex === exId ? last.detail : "";
-    this._gymLive("rest", { rest: { start: r.start, target }, exercise, detail, setsDone: w.set_count, workoutId: w.id });
+    this._gymLive("rest", {
+      rest: { start: r.start, target },
+      exercise,
+      detail,
+      setsDone: w.set_count,
+      workoutId: w.id
+    });
   }
 };
 mix(SolAppPanel, GymLiveMethods);

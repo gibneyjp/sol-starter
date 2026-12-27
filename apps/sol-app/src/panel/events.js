@@ -3,7 +3,15 @@
 
 import { solAppLogic } from "../logic.js";
 import { LONG_PRESS_MS, SWIPE_PX } from "../constants.js";
-import { SolDrag, solMs, solProgress, solReduced, solRowCommit, solRowOffset, solSettleMs } from "../motion.js";
+import {
+  SolDrag,
+  solMs,
+  solProgress,
+  solReduced,
+  solRowCommit,
+  solRowOffset,
+  solSettleMs,
+} from "../motion.js";
 
 export class EventsMethods {
   // Row gestures. A `.swipe` row follows the finger from the first pixel past a 10 px slop
@@ -33,13 +41,31 @@ export class EventsMethods {
     this._settleRow(swipe);
     // In the Back edge zone of a page with a Back, a sideways drag is Back (nav.js _backEdge):
     // the row does not take it (a long-press still works).
-    const free = swipe && !this._backEdge(event) && !this._busyRow(swipe) && !swipe.classList.contains("swiped") && !swipe.classList.contains("back");
-    const sw = free ? { el: swipe, pid: event.pointerId, drag: new SolDrag(event.clientX, event.clientY, { slop: 10, ratio: 1.5 }), active: false, x: 0, shown: 0, dir: "", allowed: null, armed: false } : null;
+    const free =
+      swipe &&
+      !this._backEdge(event) &&
+      !this._busyRow(swipe) &&
+      !swipe.classList.contains("swiped") &&
+      !swipe.classList.contains("back");
+    const sw = free
+      ? {
+          el: swipe,
+          pid: event.pointerId,
+          drag: new SolDrag(event.clientX, event.clientY, { slop: 10, ratio: 1.5 }),
+          active: false,
+          x: 0,
+          shown: 0,
+          dir: "",
+          allowed: null,
+          armed: false,
+        }
+      : null;
     this._swipe = sw;
     // The row is the finger's from the moment it lands: no render replaces it before the
     // drag is decided either, or the moves that follow would go to a detached copy. A scroll gives
     // it up at once (_onPointerMove), a long-press at LONG_PRESS_MS, a lift at pointerup.
-    if (sw) this._gestureStart("row", { reset: () => this._resetRow(sw), el: swipe, pid: sw.pid, held: true });
+    if (sw)
+      this._gestureStart("row", { reset: () => this._resetRow(sw), el: swipe, pid: sw.pid, held: true });
     const el = event.target.closest?.("[data-entity][data-press], .swipe[data-hold]");
     if (!el || (el.classList.contains("swipe") && !free)) return;
     const row = el.classList.contains("swipe");
@@ -70,13 +96,21 @@ export class EventsMethods {
       this._haptic(row ? "medium" : "light");
       // data-hold names an action to run instead (a mode chip's focus sheet, a row's options);
       // data-info the entity whose controls open, when data-entity is the script the tap runs.
-      if (el.dataset.hold) this._perform(el.dataset.hold, el.dataset, el, null).catch((e) => console.error("Sol app: action failed", e));
+      if (el.dataset.hold)
+        this._perform(el.dataset.hold, el.dataset, el, null).catch((e) =>
+          console.error("Sol app: action failed", e),
+        );
       else this._moreInfo(el.dataset.info || el.dataset.entity);
     }, solMs(LONG_PRESS_MS));
   }
 
   _onPointerMove(event) {
-    if (this._pressTimer && this._pressStart && Math.hypot(event.clientX - this._pressStart.x, event.clientY - this._pressStart.y) > 10) this._cancelPress();
+    if (
+      this._pressTimer &&
+      this._pressStart &&
+      Math.hypot(event.clientX - this._pressStart.x, event.clientY - this._pressStart.y) > 10
+    )
+      this._cancelPress();
     const sw = this._swipe;
     if (!sw || (sw.pid != null && event.pointerId != null && event.pointerId !== sw.pid)) return;
     const axis = sw.drag.move(event.clientX, event.clientY);
@@ -92,13 +126,15 @@ export class EventsMethods {
       sw.el.classList.add("dragging");
       // The lock taken at pointerdown holds renders while the row is under the finger (panel/
       // index.js _gestureStart); ended from outside (cancel, hidden page, watchdog), it springs home.
-      if (this._gesture?.kind !== "row") this._gestureStart("row", { reset: () => this._resetRow(sw), el: sw.el, pid: sw.pid });
+      if (this._gesture?.kind !== "row")
+        this._gestureStart("row", { reset: () => this._resetRow(sw), el: sw.el, pid: sw.pid });
       else this._gestureLive("row");
     }
     this._gestureAlive();
     const x = sw.drag.tx;
     if (x) sw.dir = x > 0 ? "right" : "left";
-    sw.allowed = (sw.dir === "right" ? sw.el.dataset.swr : sw.dir === "left" ? sw.el.dataset.swl : null) || null;
+    sw.allowed =
+      (sw.dir === "right" ? sw.el.dataset.swr : sw.dir === "left" ? sw.el.dataset.swl : null) || null;
     sw.x = x;
     sw.shown = solRowOffset(x, Boolean(sw.allowed));
     sw.el.dataset.dir = sw.allowed ? sw.dir : "";
@@ -123,7 +159,16 @@ export class EventsMethods {
     if (sw?.active) {
       sw.el.classList.remove("dragging", "armed");
       const v = sw.drag.vx();
-      const act = !cancel && solRowCommit(sw.x, v, Boolean(sw.allowed), { flickMin: 48, dx: sw.drag.dx, dy: sw.drag.dy, flickRatio: 2 }) ? sw.allowed : null;
+      const act =
+        !cancel &&
+        solRowCommit(sw.x, v, Boolean(sw.allowed), {
+          flickMin: 48,
+          dx: sw.drag.dx,
+          dy: sw.drag.dy,
+          flickRatio: 2,
+        })
+          ? sw.allowed
+          : null;
       // The click that follows a drag must not also tap whatever was under the finger.
       this._swallowClick = true;
       setTimeout(() => (this._swallowClick = false), 400);
@@ -132,12 +177,18 @@ export class EventsMethods {
         // Stays where the finger let go; the next render (rows.js) carries it off from there.
         const key = act === "habit-done" ? `habit:${sw.el.dataset.occ}` : `task:${sw.el.dataset.task}`;
         const width = sw.el.getBoundingClientRect().width || 360;
-        (this._swipedOut ||= new Map()).set(key, { from: Math.round(sw.shown), at: Date.now(), ms: Math.round(solSettleMs(width - sw.shown, v, 160, 260)) });
+        (this._swipedOut ||= new Map()).set(key, {
+          from: Math.round(sw.shown),
+          at: Date.now(),
+          ms: Math.round(solSettleMs(width - sw.shown, v, 160, 260)),
+        });
       } else this._springRow(sw.el);
       if (act) {
         this._haptic("light");
         this._writePref("swipe-hint-seen", "1");
-        this._perform(act, sw.el.dataset, sw.el, null).catch((e) => console.error("Sol app: action failed", e));
+        this._perform(act, sw.el.dataset, sw.el, null).catch((e) =>
+          console.error("Sol app: action failed", e),
+        );
       }
     }
     this._cancelPress();
@@ -210,7 +261,10 @@ export class EventsMethods {
       this._saveTaskDraft();
     }
     // The task sheet's "Date…" chip moves the task once a day is picked.
-    if (t.name === "task-move-date" && event.type === "change" && t.value) this._perform("task-move-date", t.dataset, t, event).catch((e) => console.error("Sol app: action failed", e));
+    if (t.name === "task-move-date" && event.type === "change" && t.value)
+      this._perform("task-move-date", t.dataset, t, event).catch((e) =>
+        console.error("Sol app: action failed", e),
+      );
     if (t.name === "chat-text") this._chatInput(t);
     if (t.name === "find-q" && event.type === "input") this._findInput(t);
     if (t.name?.startsWith("draft:")) (this._drafts ||= {})[t.name] = t.value;
@@ -220,10 +274,13 @@ export class EventsMethods {
       if (label) label.textContent = `${t.value} ${t.dataset.unit || ""}`;
       if (event.type === "change") this._saveSetting(id, t.value);
     }
-    if (t.name === "e-allday") for (const f of t.form?.querySelectorAll("[data-timed]") || []) f.hidden = t.checked;
+    if (t.name === "e-allday")
+      for (const f of t.form?.querySelectorAll("[data-timed]") || []) f.hidden = t.checked;
     // Habit form: days only for "Some days", amounts only for kinds that measure something.
-    if (t.name === "h-sched") for (const f of t.form?.querySelectorAll("[data-days]") || []) f.hidden = t.value !== "weekly";
-    if (t.name === "h-type") for (const f of t.form?.querySelectorAll("[data-amounts]") || []) f.hidden = t.value === "boolean";
+    if (t.name === "h-sched")
+      for (const f of t.form?.querySelectorAll("[data-days]") || []) f.hidden = t.value !== "weekly";
+    if (t.name === "h-type")
+      for (const f of t.form?.querySelectorAll("[data-amounts]") || []) f.hidden = t.value === "boolean";
     if (/^off-\d$/.test(t.name || "")) {
       const time = t.form?.querySelector(`[name="time-${t.name.slice(4)}"]`);
       if (time) time.disabled = t.checked;
@@ -255,7 +312,17 @@ export class EventsMethods {
       const field = form.querySelector("textarea");
       const text = field?.value.trim() || "";
       if (text.length < 3) return this._showToast("Paste the label or macros first.");
-      return this._run(`voice:${form.dataset.entry}`, { type: "sol_habits/food_label", entry_id: form.dataset.entry, index: Number(form.dataset.index), text }, "Sent to the PC to read", { grades: false, failText: "Couldn't send the label." }).then((ok) => {
+      return this._run(
+        `voice:${form.dataset.entry}`,
+        {
+          type: "sol_habits/food_label",
+          entry_id: form.dataset.entry,
+          index: Number(form.dataset.index),
+          text,
+        },
+        "Sent to the PC to read",
+        { grades: false, failText: "Couldn't send the label." },
+      ).then((ok) => {
         if (ok && this._drafts) delete this._drafts[field.name];
         if (ok) this._closeReview(form.dataset.entry);
       });
@@ -283,7 +350,9 @@ export class EventsMethods {
       this._swallowClick = false;
       return;
     }
-    this._perform(el.dataset.act, el.dataset, el, event).catch((e) => console.error("Sol app: action failed", e));
+    this._perform(el.dataset.act, el.dataset, el, event).catch((e) =>
+      console.error("Sol app: action failed", e),
+    );
   }
 
   // Runs one named action. Taps call it with the tapped element; swipes call it with the row.
@@ -321,7 +390,8 @@ export class EventsMethods {
       case "habit-action":
         if (d.stay !== "1") this._closeSheet();
         // Done or minimum from the sheet draws the same check and slide as tapping the row.
-        if ((d.action === "complete" || d.action === "minimum") && !this._busy.has(`habit:${d.occ}`)) this._markCompleting(`habit:${d.occ}`);
+        if ((d.action === "complete" || d.action === "minimum") && !this._busy.has(`habit:${d.occ}`))
+          this._markCompleting(`habit:${d.occ}`);
         return this._habitAction(d.habit, d.occ, d.action);
       case "routine-step":
         // One write per step, queued per routine in tap order (rows.js _routineStepTap).
@@ -366,10 +436,20 @@ export class EventsMethods {
       case "task-move": {
         if (!(await this._ensureFresh(`task-move:${d.task}`))) return;
         const today = this._data?.tasks?.today || solAppLogic.localIso();
-        const to = { today, tomorrow: solAppLogic.addDays(today, 1), week: solAppLogic.addDays(today, 7), none: null }[d.to];
+        const to = {
+          today,
+          tomorrow: solAppLogic.addDays(today, 1),
+          week: solAppLogic.addDays(today, 7),
+          none: null,
+        }[d.to];
         if (to === undefined) return;
         if (this._sheet?.kind === "task" && d.stay !== "1") this._closeSheet();
-        const label = { today: "Moved to today", tomorrow: "Moved to tomorrow", week: "Moved to next week", none: "Date removed" }[d.to];
+        const label = {
+          today: "Moved to today",
+          tomorrow: "Moved to tomorrow",
+          week: "Moved to next week",
+          none: "Date removed",
+        }[d.to];
         return this._moveTasks([{ id: Number(d.task), to, from: d.from || null }], label);
       }
       case "task-move-date": {
@@ -390,9 +470,15 @@ export class EventsMethods {
         // Repeating tasks keep their own schedule; moving one would break its rhythm.
         // Exactly the rows listed under Overdue: focused ones sit under Focus instead.
         const focusIds = new Set((tasks?.focus || []).map((f) => f.task_id));
-        const list = (tasks?.groups?.overdue || []).filter((t) => !t.repeats && !t.focused && !focusIds.has(t.id));
+        const list = (tasks?.groups?.overdue || []).filter(
+          (t) => !t.repeats && !t.focused && !focusIds.has(t.id),
+        );
         if (!list.length) return this._showToast("Repeating tasks keep their own dates.");
-        return this._moveTasks(list.map((t) => ({ id: t.id, to: today, from: t.due_date || null })), (n) => `${n} task${n === 1 ? "" : "s"} moved to today`, "to today");
+        return this._moveTasks(
+          list.map((t) => ({ id: t.id, to: today, from: t.due_date || null })),
+          (n) => `${n} task${n === 1 ? "" : "s"} moved to today`,
+          "to today",
+        );
       }
       // The same move, one day on, for a late-night catch-up when today is nearly over.
       case "overdue-tomorrow": {
@@ -400,9 +486,15 @@ export class EventsMethods {
         const tasks = this._data?.tasks;
         const to = solAppLogic.addDays(tasks?.today || solAppLogic.localIso(), 1);
         const focusIds = new Set((tasks?.focus || []).map((f) => f.task_id));
-        const list = (tasks?.groups?.overdue || []).filter((t) => !t.repeats && !t.focused && !focusIds.has(t.id));
+        const list = (tasks?.groups?.overdue || []).filter(
+          (t) => !t.repeats && !t.focused && !focusIds.has(t.id),
+        );
         if (!list.length) return this._showToast("Repeating tasks keep their own dates.");
-        return this._moveTasks(list.map((t) => ({ id: t.id, to, from: t.due_date || null })), (n) => `${n} task${n === 1 ? "" : "s"} moved to tomorrow`, "to tomorrow");
+        return this._moveTasks(
+          list.map((t) => ({ id: t.id, to, from: t.due_date || null })),
+          (n) => `${n} task${n === 1 ? "" : "s"} moved to tomorrow`,
+          "to tomorrow",
+        );
       }
       case "task-focus": {
         const tasks = this._data?.tasks;
@@ -423,7 +515,12 @@ export class EventsMethods {
         return this._swipeBack({ focus: true });
       case "rest-ask": {
         const tomorrow = solAppLogic.addDays(this._data?.habit_day?.current_day || solAppLogic.localIso(), 1);
-        const label = d.day === tomorrow ? "tomorrow" : d.day === this._data?.habit_day?.current_day ? "today" : solAppLogic.relativeDay(d.day, this._data?.habit_day?.current_day || solAppLogic.localIso());
+        const label =
+          d.day === tomorrow
+            ? "tomorrow"
+            : d.day === this._data?.habit_day?.current_day
+              ? "today"
+              : solAppLogic.relativeDay(d.day, this._data?.habit_day?.current_day || solAppLogic.localIso());
         return this._openSheet({
           kind: "confirm",
           title: `Take ${label} off?`,
@@ -446,7 +543,9 @@ export class EventsMethods {
         const on = this._hass.states[this._config.focus?.mode]?.state === "on";
         if ((act === "focus-stop") !== on) return;
         // The same toggle as the tile's icon (script.sol_focus_toggle).
-        return this._callEntity((this._config.modes || []).find((m) => m.sheet === "focus")?.action || "script.sol_focus_toggle");
+        return this._callEntity(
+          (this._config.modes || []).find((m) => m.sheet === "focus")?.action || "script.sol_focus_toggle",
+        );
       }
       case "month-report":
         return this._openSheet({ kind: "month-report" });
@@ -463,7 +562,15 @@ export class EventsMethods {
         if (el?.closest?.("#sheet")) this._finishSheet();
         return this._queueRender(true);
       case "activity":
-        if (this._sheet?.kind !== "activity") this._openSheet({ kind: "activity", page: { back: "Home", title: "Today's activity", action: { label: "", icon: "mdi:refresh", aria: "Refresh today's activity", act: "activity" } } });
+        if (this._sheet?.kind !== "activity")
+          this._openSheet({
+            kind: "activity",
+            page: {
+              back: "Home",
+              title: "Today's activity",
+              action: { label: "", icon: "mdi:refresh", aria: "Refresh today's activity", act: "activity" },
+            },
+          });
         return this._loadActivity();
       case "shutdown":
         // A page (today.js _openShutdown).
@@ -474,18 +581,28 @@ export class EventsMethods {
       case "shutdown-done":
         // For the day the sheet was opened for (today.js _shutdownFrozen keeps frozen.day
         // past the 4 AM rollover), so a sheet left open overnight never marks the new day done.
-        this._writePref("shutdown", (this._sheet?.kind === "shutdown" && this._sheet.frozen?.day) || this._data?.habit_day?.current_day || "");
+        this._writePref(
+          "shutdown",
+          (this._sheet?.kind === "shutdown" && this._sheet.frozen?.day) ||
+            this._data?.habit_day?.current_day ||
+            "",
+        );
         // Bedtime for the morning's Last night card and the habit lamp (quietly skipped if the
         // helper doesn't exist yet).
         if (this._hass.states[this._config.bedtime]) {
-          this._service("input_datetime", "set_datetime", { entity_id: this._config.bedtime, timestamp: Math.floor(Date.now() / 1000) }).catch(() => {});
+          this._service("input_datetime", "set_datetime", {
+            entity_id: this._config.bedtime,
+            timestamp: Math.floor(Date.now() / 1000),
+          }).catch(() => {});
         }
         // The card that opened the sheet goes away, so focus lands on the next section instead.
         this._sheetFocusReturn = null;
         this._closeSheet();
         this._showToast("Good night");
         return requestAnimationFrame(() => {
-          const next = this.shadowRoot.querySelector('[data-sec="t-slot"] button, [data-sec="hero"] button, [data-sec="side"] button, #content button');
+          const next = this.shadowRoot.querySelector(
+            '[data-sec="t-slot"] button, [data-sec="hero"] button, [data-sec="side"] button, #content button',
+          );
           if (!next) return;
           next.setAttribute("tabindex", "-1");
           next.focus({ preventScroll: true });
@@ -498,7 +615,12 @@ export class EventsMethods {
         return this._openWakeSheet(d.date);
       case "wake-clear":
         this._finishSheet();
-        return this._run(`wake:${d.date}`, { type: "sol_habits/wake_override", wake_date: d.date, clear: true }, "Back to your usual time", { needsFresh: false, grades: false, failText: "Couldn't change the alarm." });
+        return this._run(
+          `wake:${d.date}`,
+          { type: "sol_habits/wake_override", wake_date: d.date, clear: true },
+          "Back to your usual time",
+          { needsFresh: false, grades: false, failText: "Couldn't change the alarm." },
+        );
       case "capture":
         return this._openCaptureSheet();
       case "confirm-no": {
@@ -537,7 +659,9 @@ export class EventsMethods {
         this._upNextOpen = !this._upNextOpen;
         this._queueRender(true);
         // The list is redrawn; keep focus on the toggle so VoiceOver doesn't jump to the top.
-        return requestAnimationFrame(() => this.shadowRoot.querySelector('[data-act="upnext-more"]')?.focus({ preventScroll: true }));
+        return requestAnimationFrame(() =>
+          this.shadowRoot.querySelector('[data-act="upnext-more"]')?.focus({ preventScroll: true }),
+        );
       case "remote":
         return this._openSheet({ kind: "remote" });
       case "room-expand":
@@ -546,23 +670,21 @@ export class EventsMethods {
         return this._queueRender(true);
       case "room-off":
         return this._roomOff(Number(d.room));
-      case "plan-sub":
-        // A Plan sub-tab, a dashboard card's header or a Wake schedule row (panel/plan.js).
-        // From inside the page (not the sub-bar), focus moves to the new page's title.
-        {
-          const focus = !el?.closest?.("#subbar");
-          // A link inside a page opens the next page at its top, as links from another tab
-          // do; only the sub-bar goes back to where a page was left.
-          const top = focus ? 0 : null;
-          return d.plan === "wake" ? this._planGo("wake", { focus, top }) : this._planSubTap(d.plan, { focus, top });
-        }
-      case "progress-sub":
-        // A Progress sub-tab or a dashboard row (panel/insights.js); from the page, focus
-        // moves to the new page's title, as Plan's.
-        {
-          const focus = !el?.closest?.("#subbar");
-          return this._progressSubTap(d.progress, { focus, top: focus ? 0 : null });
-        }
+      case "plan-sub": // From inside the page (not the sub-bar), focus moves to the new page's title. // A Plan sub-tab, a dashboard card's header or a Wake schedule row (panel/plan.js).
+      {
+        const focus = !el?.closest?.("#subbar");
+        // A link inside a page opens the next page at its top, as links from another tab
+        // do; only the sub-bar goes back to where a page was left.
+        const top = focus ? 0 : null;
+        return d.plan === "wake"
+          ? this._planGo("wake", { focus, top })
+          : this._planSubTap(d.plan, { focus, top });
+      }
+      case "progress-sub": // moves to the new page's title, as Plan's. // A Progress sub-tab or a dashboard row (panel/insights.js); from the page, focus
+      {
+        const focus = !el?.closest?.("#subbar");
+        return this._progressSubTap(d.progress, { focus, top: focus ? 0 : null });
+      }
       case "gym":
         // Gym (panel/gym*.js): every tap on the Gym page, its sheets and the reports.
         return this._gymAct(d, el, event);
@@ -591,7 +713,9 @@ export class EventsMethods {
       case "task-history":
         return this._taskHistToggle();
       case "task-history-more":
-        return this._taskHistLoad(this._taskHist?.error ? Math.max(1, this._taskHist.page || 1) : (this._taskHist?.page || 0) + 1);
+        return this._taskHistLoad(
+          this._taskHist?.error ? Math.max(1, this._taskHist.page || 1) : (this._taskHist?.page || 0) + 1,
+        );
       case "task-hist-reopen":
         return this._taskHistReopen(Number(d.task));
       case "task-compose":
@@ -599,7 +723,9 @@ export class EventsMethods {
       case "part-toggle":
         return this._planPartToggle(d.part);
       case "cover-stop":
-        return this._service("cover", "stop_cover", { entity_id: d.entity }).catch((error) => this._showToast(this._errorMessage(error)));
+        return this._service("cover", "stop_cover", { entity_id: d.entity }).catch((error) =>
+          this._showToast(this._errorMessage(error)),
+        );
       case "cover-preset":
         // Home's blinds presets (panel/home.js _coverPreset).
         return this._coverPreset(d.entity, d.preset);
@@ -621,7 +747,11 @@ export class EventsMethods {
         // The Calendar page (calendar.js _openCalendar); an event opens over it and returns to it.
         return this._openCalendar();
       case "event-open":
-        return this._openSheet({ kind: "event", key: d.key, ...(this._sheet?.calPage ? { prev: this._sheet } : {}) });
+        return this._openSheet({
+          kind: "event",
+          key: d.key,
+          ...(this._sheet?.calPage ? { prev: this._sheet } : {}),
+        });
       case "event-new":
         return this._openEventNew();
       case "habit-undo":
@@ -636,7 +766,12 @@ export class EventsMethods {
       case "routine-pause": {
         const x = (this._routineList?.items || []).find((r) => r.id === d.routine);
         if (!x) return;
-        return this._run(`routine-edit:${x.id}`, { type: "sol_habits/routine_update", routine_id: x.id, changes: { active: !x.active } }, x.active ? `${x.name} paused` : `${x.name} resumed`, { grades: false, failText: `Couldn't ${x.active ? "pause" : "resume"} ${x.name}.` }).then((ok) => ok && this._loadRoutines());
+        return this._run(
+          `routine-edit:${x.id}`,
+          { type: "sol_habits/routine_update", routine_id: x.id, changes: { active: !x.active } },
+          x.active ? `${x.name} paused` : `${x.name} resumed`,
+          { grades: false, failText: `Couldn't ${x.active ? "pause" : "resume"} ${x.name}.` },
+        ).then((ok) => ok && this._loadRoutines());
       }
       case "step-edit":
         return this._editRoutineSteps(d.op, Number(d.index));
@@ -644,7 +779,12 @@ export class EventsMethods {
         return this._shiftDay(Number(d.dir));
       case "wake-off":
         this._finishSheet();
-        return this._run(`wake:${d.date}`, { type: "sol_habits/wake_override", wake_date: d.date, wake_time: null }, "No alarm that morning", { needsFresh: false, grades: false, failText: "Couldn't turn the alarm off." });
+        return this._run(
+          `wake:${d.date}`,
+          { type: "sol_habits/wake_override", wake_date: d.date, wake_time: null },
+          "No alarm that morning",
+          { needsFresh: false, grades: false, failText: "Couldn't turn the alarm off." },
+        );
       case "wake-week":
         return this._openWakeWeek();
       case "voice-start":
@@ -676,12 +816,17 @@ export class EventsMethods {
       case "chat-task":
         return this._chatEntryAsTask(d.entry);
       case "voice-retry":
-        return this._run(`voice:${d.entry}`, { type: "sol_habits/voice_retry", entry_id: d.entry }, "Sent back to the PC", {
-          grades: false,
-          failText: "Couldn't send it back to the PC.",
-          onResult: (entry) => this._chatPut(entry),
-          after: this._isChatSheet() ? () => this._chatRefresh() : null,
-        });
+        return this._run(
+          `voice:${d.entry}`,
+          { type: "sol_habits/voice_retry", entry_id: d.entry },
+          "Sent back to the PC",
+          {
+            grades: false,
+            failText: "Couldn't send it back to the PC.",
+            onResult: (entry) => this._chatPut(entry),
+            after: this._isChatSheet() ? () => this._chatRefresh() : null,
+          },
+        );
       case "habit-library":
         // Your habits, the editor and a habit's history are one page (panel/habits.js _openHabitPage).
         return this._openHabitPage("list");
@@ -690,7 +835,12 @@ export class EventsMethods {
       case "habit-pause": {
         const h = this._habitLibrary().find((x) => x.id === d.habit);
         if (!h) return;
-        return this._run(`habit-edit:${h.id}`, { type: "sol_habits/update", habit_id: h.id, changes: { active: !h.active } }, h.active ? `${h.name} paused` : `${h.name} resumed`, { failText: `Couldn't ${h.active ? "pause" : "resume"} ${h.name}.` });
+        return this._run(
+          `habit-edit:${h.id}`,
+          { type: "sol_habits/update", habit_id: h.id, changes: { active: !h.active } },
+          h.active ? `${h.name} paused` : `${h.name} resumed`,
+          { failText: `Couldn't ${h.active ? "pause" : "resume"} ${h.name}.` },
+        );
       }
       case "habit-delete": {
         const h = this._habitLibrary().find((x) => x.id === d.habit);
@@ -705,7 +855,12 @@ export class EventsMethods {
             // The habits page goes back to its list at once (the row shows busy until it goes),
             // or closes when the editor was opened on its own.
             this._habitDeletePage(page);
-            await this._run(`habit-edit:${h.id}`, { type: "sol_habits/delete", habit_id: h.id }, `${h.name} deleted`, { wait: true, failText: `Couldn't delete ${h.name}.` });
+            await this._run(
+              `habit-edit:${h.id}`,
+              { type: "sol_habits/delete", habit_id: h.id },
+              `${h.name} deleted`,
+              { wait: true, failText: `Couldn't delete ${h.name}.` },
+            );
           },
         });
       }

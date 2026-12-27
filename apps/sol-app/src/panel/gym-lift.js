@@ -25,16 +25,28 @@ import { GY } from "./gym.js";
 
 // A logged set's mark in words, beside its icon on the lift page's set rows.
 const GYL_MARK_WORD = { trophy: "Best", up: "Beat", same: "Same", down: "Below" };
-const GYL_MARK_SAY = { trophy: "new best", up: "beat last time", same: "same as last time", down: "below last time" };
+const GYL_MARK_SAY = {
+  trophy: "new best",
+  up: "beat last time",
+  same: "same as last time",
+  down: "below last time",
+};
 // A set row's spoken mark with the set it was compared with (as the set chips say it).
-const GYL_MARK_VS = { trophy: "new best, beat last time's", up: "beat last time's", same: "same as last time's", down: "below last time's" };
+const GYL_MARK_VS = {
+  trophy: "new best, beat last time's",
+  up: "beat last time's",
+  same: "same as last time's",
+  down: "below last time's",
+};
 
 export class GymLiftMethods {
   // The lifts in the order they are drawn (filled slots, then the extras), as entries.
   _gymLiftList(w) {
     const entries = this._gymEntries(w);
     const byId = new Map(entries.map((e) => [e.exercise.id, e]));
-    return this._gymDrawnOrder(w).map((id) => byId.get(id)).filter(Boolean);
+    return this._gymDrawnOrder(w)
+      .map((id) => byId.get(id))
+      .filter(Boolean);
   }
 
   // The lift the overview marks as the one the user is on: the logger's lift when it is not done, else
@@ -86,10 +98,39 @@ export class GymLiftMethods {
     const rows = [];
     for (const slot of slots) {
       const label = `${L.gymName(slot.area)} ${slot.index} of ${slot.of}`;
-      if (slot.entry) rows.push(this._gymLiftRow(s, w, slot.entry, { label, done, now, order, groups, n: pos(slot.entry.exercise.id) }));
-      else rows.push(`<button class="gy-lrow gy-lslot" type="button" data-act="gym" data-action="pick" data-area="${esc(slot.area)}"><span class="gy-lic gy-licadd" aria-hidden="true">${GY.icon("mdi:plus")}</span><span class="gy-ltx"><small class="gy-lk">${esc(label)}</small><b>Add a ${esc(L.gymName(slot.area).toLowerCase())} exercise</b></span></button>`);
+      if (slot.entry)
+        rows.push(
+          this._gymLiftRow(s, w, slot.entry, {
+            label,
+            done,
+            now,
+            order,
+            groups,
+            n: pos(slot.entry.exercise.id),
+          }),
+        );
+      else
+        rows.push(
+          `<button class="gy-lrow gy-lslot" type="button" data-act="gym" data-action="pick" data-area="${esc(slot.area)}"><span class="gy-lic gy-licadd" aria-hidden="true">${GY.icon("mdi:plus")}</span><span class="gy-ltx"><small class="gy-lk">${esc(label)}</small><b>Add a ${esc(L.gymName(slot.area).toLowerCase())} exercise</b></span></button>`,
+        );
     }
-    for (const e of extra) rows.push(this._gymLiftRow(s, w, e, { label: focus.length ? "Extra" : L.gymName(L.gymExerciseArea(e.exercise, Object.keys(areas), areas) || e.exercise.primary?.[0] || "exercise"), done, now, order, groups, n: pos(e.exercise.id) }));
+    for (const e of extra)
+      rows.push(
+        this._gymLiftRow(s, w, e, {
+          label: focus.length
+            ? "Extra"
+            : L.gymName(
+                L.gymExerciseArea(e.exercise, Object.keys(areas), areas) ||
+                  e.exercise.primary?.[0] ||
+                  "exercise",
+              ),
+          done,
+          now,
+          order,
+          groups,
+          n: pos(e.exercise.id),
+        }),
+      );
     const nDone = list.filter((e) => done.has(e.exercise.id)).length;
     const head = `<div class="gy-wotop gy-pghead"><button class="gy-pgback" type="button" data-act="gym" data-action="w-leave" aria-label="Gym. The workout keeps going">${GY.icon("mdi:chevron-left")}<span>Gym</span></button><div class="gy-pgt"><h3 id="sheet-title">${esc(w.name || "Workout")}</h3><span class="gy-pgtime">${GY.icon("mdi:timer-outline")}<span data-gy-since="${esc(this._gymClockFrom(w))}">${GY.dur(min)}</span></span></div>${this._gymLiftFinishBtn(w, true)}</div>`;
     const stats = `<div class="gy-wohead" role="group" aria-label="${esc(`${w.set_count || 0} set${w.set_count === 1 ? "" : "s"}, ${GY.fmt(w.volume)} pounds`)}"><span class="gy-wostat"><span class="gy-wov n">${w.set_count || 0} set${w.set_count === 1 ? "" : "s"}</span></span><span class="gy-wostat"><span class="gy-wov v">${GY.fmt(w.volume)} lb</span></span><button class="chip gy-daychip" data-act="gym" data-action="w-day" aria-label="Change day, now ${esc(dayName)}">${GY.icon("mdi:swap-horizontal")}${esc(dayName)}</button></div>${this._gymBeatTally(w, entries)}`;
@@ -109,12 +150,12 @@ export class GymLiftMethods {
     const sync = saving
       ? `<p class="gy-sync" role="status">${GY.icon("mdi:cloud-upload-outline")}Saving ${plural(pend.sending)}…</p>`
       : offlineHold
-      ? `<p class="gy-sync wait" role="status">${GY.icon("mdi:cloud-off-outline")}Waiting for a connection: your ${plural(pend.unsent)} ${pend.unsent === 1 ? "is" : "are"} saved on this phone.</p>`
-      : pend.waiting
-      ? `<p class="gy-sync wait" role="status">${GY.icon("mdi:cloud-off-outline")}${plural(pend.waiting)} waiting to send.</p>`
-      : pend.failed
-      ? `<p class="gy-sync wait" role="status">${GY.icon("mdi:alert-circle-outline")}${plural(pend.failed)} couldn't be sent. Open the lift to retry or discard.</p>`
-      : "";
+        ? `<p class="gy-sync wait" role="status">${GY.icon("mdi:cloud-off-outline")}Waiting for a connection: your ${plural(pend.unsent)} ${pend.unsent === 1 ? "is" : "are"} saved on this phone.</p>`
+        : pend.waiting
+          ? `<p class="gy-sync wait" role="status">${GY.icon("mdi:cloud-off-outline")}${plural(pend.waiting)} waiting to send.</p>`
+          : pend.failed
+            ? `<p class="gy-sync wait" role="status">${GY.icon("mdi:alert-circle-outline")}${plural(pend.failed)} couldn't be sent. Open the lift to retry or discard.</p>`
+            : "";
     const fin = `<div class="actions gy-lfin">${sync}${this._gymLiftFinishBtn(w, false)}</div>`;
     const discard = `<div class="actions gy-ldisc"><button class="btn danger" data-act="gym" data-action="discard"${busy || saving ? " disabled" : ""}>Discard workout</button></div>`;
     const anim = this._gymLiftAnimCls(s);
@@ -127,9 +168,16 @@ export class GymLiftMethods {
     const busy = this._busy.has("gym-finish") || this._busy.has("gym-discard");
     const saving = pend.sending > 0;
     const offlineHold = !saving && pend.unsent > 0 && this._offline();
-    const label = saving ? `Saving ${pend.sending} set${pend.sending === 1 ? "" : "s"}…` : offlineHold ? "Waiting for a connection" : pend.unsent ? `Finish without the ${pend.unsent} unsent set${pend.unsent === 1 ? "" : "s"}` : "Finish workout";
+    const label = saving
+      ? `Saving ${pend.sending} set${pend.sending === 1 ? "" : "s"}…`
+      : offlineHold
+        ? "Waiting for a connection"
+        : pend.unsent
+          ? `Finish without the ${pend.unsent} unsent set${pend.unsent === 1 ? "" : "s"}`
+          : "Finish workout";
     const off = busy || saving || offlineHold ? " disabled" : "";
-    if (top) return `<button class="btn small gy-topfin" data-act="gym" data-action="finish" aria-label="${esc(label)}"${off}>${GY.icon("mdi:flag-checkered")}Finish</button>`;
+    if (top)
+      return `<button class="btn small gy-topfin" data-act="gym" data-action="finish" aria-label="${esc(label)}"${off}>${GY.icon("mdi:flag-checkered")}Finish</button>`;
     // One Finish on the page, the header's; this one under the lifts is plain.
     return `<button class="btn gy-finq" data-act="gym" data-action="finish"${off}>${saving || offlineHold ? "" : GY.icon("mdi:flag-checkered")}${esc(label)}</button>`;
   }
@@ -167,10 +215,18 @@ export class GymLiftMethods {
       said = mains.length ? sets : "first time";
     } else {
       const prev = this._gymPrevSets(this._gymExercise(ex.id) || ex);
-      line = mains.length ? esc(sets) : prev.length ? `Last time <b>${esc(GY.setOf(prev[0]))}</b>` : "First time";
+      line = mains.length
+        ? esc(sets)
+        : prev.length
+          ? `Last time <b>${esc(GY.setOf(prev[0]))}</b>`
+          : "First time";
       said = mains.length ? sets : prev.length ? `last time ${GY.setSpokenOf(prev[0])}` : "first time";
     }
-    const warn = failed ? `<span class="gy-donew failed">${GY.icon("mdi:alert-circle-outline")}${failed} not sent</span>` : waiting ? `<span class="gy-donew">${GY.icon("mdi:cloud-off-outline")}${waiting} waiting</span>` : "";
+    const warn = failed
+      ? `<span class="gy-donew failed">${GY.icon("mdi:alert-circle-outline")}${failed} not sent</span>`
+      : waiting
+        ? `<span class="gy-donew">${GY.icon("mdi:cloud-off-outline")}${waiting} waiting</span>`
+        : "";
     const kind = isDone ? " done" : isNow ? " now" : "";
     const key = `${esc(label)}${isNow ? ` · <span class="gy-lnow">Now</span>` : isDone ? " · Done" : ""}`;
     const icon = `<span class="gy-lic" aria-hidden="true">${bodyIcon(ex.primary?.[0] || null, { size: 46 })}${isDone ? `<span class="gy-licok">${GY.icon("mdi:check-bold")}</span>` : ""}</span>`;
@@ -179,16 +235,20 @@ export class GymLiftMethods {
       const g = groups.find((x) => x.ids.includes(ex.id));
       const at = g ? g.ids.indexOf(ex.id) : -1;
       const confirmed = e.sets.filter((x) => !(x.pending || String(x.id).startsWith("tmp-")));
-      const mv = g && g.ids.length > 1
-        ? `<button class="gy-ob" type="button" data-act="gym" data-action="ex-move" data-ex="${esc(ex.id)}" data-d="-1" aria-label="${esc(`Move ${ex.name} up`)}"${at === 0 ? " disabled" : ""}>${GY.icon("mdi:chevron-up")}</button><button class="gy-ob" type="button" data-act="gym" data-action="ex-move" data-ex="${esc(ex.id)}" data-d="1" aria-label="${esc(`Move ${ex.name} down`)}"${at === g.ids.length - 1 ? " disabled" : ""}>${GY.icon("mdi:chevron-down")}</button>`
-        : "";
+      const mv =
+        g && g.ids.length > 1
+          ? `<button class="gy-ob" type="button" data-act="gym" data-action="ex-move" data-ex="${esc(ex.id)}" data-d="-1" aria-label="${esc(`Move ${ex.name} up`)}"${at === 0 ? " disabled" : ""}>${GY.icon("mdi:chevron-up")}</button><button class="gy-ob" type="button" data-act="gym" data-action="ex-move" data-ex="${esc(ex.id)}" data-d="1" aria-label="${esc(`Move ${ex.name} down`)}"${at === g.ids.length - 1 ? " disabled" : ""}>${GY.icon("mdi:chevron-down")}</button>`
+          : "";
       const rm = `<button class="gy-ob gy-lrm" type="button" data-act="gym" data-action="remove-ex" data-ex="${esc(ex.id)}" aria-label="${esc(`Remove ${ex.name}`)}"${confirmed.length < e.sets.length ? " disabled" : ""}>${GY.icon("mdi:trash-can-outline")}</button>`;
-      const ask = s.askRm === ex.id
-        ? `<div class="gy-ask gy-lask" role="group" aria-label="${esc(`Remove ${ex.name}?`)}"><span>Remove ${esc(ex.name)}${confirmed.length ? ` and its ${solAppLogic.gymMainSets(confirmed).length} set${solAppLogic.gymMainSets(confirmed).length === 1 ? "" : "s"}` : ""}?</span><button type="button" class="btn small danger" data-act="gym" data-action="rm-yes" data-ex="${esc(ex.id)}">Remove</button><button type="button" class="btn small" data-act="gym" data-action="rm-no">Keep</button></div>`
-        : "";
+      const ask =
+        s.askRm === ex.id
+          ? `<div class="gy-ask gy-lask" role="group" aria-label="${esc(`Remove ${ex.name}?`)}"><span>Remove ${esc(ex.name)}${confirmed.length ? ` and its ${solAppLogic.gymMainSets(confirmed).length} set${solAppLogic.gymMainSets(confirmed).length === 1 ? "" : "s"}` : ""}?</span><button type="button" class="btn small danger" data-act="gym" data-action="rm-yes" data-ex="${esc(ex.id)}">Remove</button><button type="button" class="btn small" data-act="gym" data-action="rm-no">Keep</button></div>`
+          : "";
       return `<div class="gy-litem" role="listitem"><div class="gy-lrow edit${kind}">${icon}${text}<span class="gy-lords">${mv}${rm}</span></div>${ask}</div>`;
     }
-    const go = isNow ? `<span class="gy-lgo" aria-hidden="true">${GY.icon("mdi:play")}Continue<span class="gy-lgon">set ${mains.length + 1}</span>${GY.icon("mdi:chevron-right")}</span>` : `<span class="gy-lchev" aria-hidden="true">${GY.icon("mdi:chevron-right")}</span>`;
+    const go = isNow
+      ? `<span class="gy-lgo" aria-hidden="true">${GY.icon("mdi:play")}Continue<span class="gy-lgon">set ${mains.length + 1}</span>${GY.icon("mdi:chevron-right")}</span>`
+      : `<span class="gy-lchev" aria-hidden="true">${GY.icon("mdi:chevron-right")}</span>`;
     const spoken = `${n} of ${this._gymLiftList(w).length}, ${label}: ${ex.name}${isDone ? ", done" : isNow ? ", now" : ""}. ${said}${mark ? `, ${GYL_MARK_SAY[mark.kind]}` : ""}${failed ? `, ${failed} couldn't be sent` : waiting ? `, ${waiting} waiting to send` : ""}. ${isNow ? "Continue" : "Open"}`;
     return `<div class="gy-litem" role="listitem"><button class="gy-lrow${kind}" type="button" data-act="gym" data-action="l-open" data-ex="${esc(ex.id)}" aria-label="${esc(spoken)}">${icon}${text}${go}</button></div>`;
   }
@@ -198,7 +258,8 @@ export class GymLiftMethods {
   _gymLiftView(s, w) {
     this._gymXSprite?.();
     const list = this._gymLiftList(w);
-    const e = list.find((x) => x.exercise.id === s.cur) || this._gymEntries(w).find((x) => x.exercise.id === s.cur);
+    const e =
+      list.find((x) => x.exercise.id === s.cur) || this._gymEntries(w).find((x) => x.exercise.id === s.cur);
     if (!e) {
       // The lift went (removed on another phone): back to the overview.
       s.view = "log";
@@ -215,7 +276,10 @@ export class GymLiftMethods {
     // never unclear which lift Log set is for) over "3 of 5", the workout and its time; a dot per
     // lift.
     const nDone = list.filter((x) => done.has(x.exercise.id)).length;
-    const dots = list.length <= 12 ? `<span class="gy-ldots" role="img" aria-label="${esc(`${nDone} of ${list.length} lifts done`)}">${list.map((x) => `<i class="${done.has(x.exercise.id) ? "d" : ""}${x.exercise.id === ex.id ? " c" : ""}"></i>`).join("")}</span>` : "";
+    const dots =
+      list.length <= 12
+        ? `<span class="gy-ldots" role="img" aria-label="${esc(`${nDone} of ${list.length} lifts done`)}">${list.map((x) => `<i class="${done.has(x.exercise.id) ? "d" : ""}${x.exercise.id === ex.id ? " c" : ""}"></i>`).join("")}</span>`
+        : "";
     const head = `<div class="gy-wotop gy-pghead gy-lhead"><button class="gy-pgback" type="button" data-act="gym" data-action="l-back" data-ex="${esc(ex.id)}" aria-label="All lifts">${GY.icon("mdi:chevron-left")}<span>Lifts</span></button><div class="gy-pgt"><span class="gy-lof" aria-hidden="true">${esc(ex.name)}</span><span class="gy-pgtime"><span class="gy-lpos" aria-label="${esc(at ? `Lift ${at} of ${list.length}` : "Lift")}">${at ? `${at} of ${list.length}` : "Lift"}</span> · ${esc(w.name || "Workout")} · <span data-gy-since="${esc(this._gymClockFrom(w))}">${GY.dur(min)}</span></span></div>${dots}</div>`;
     // The lift: where it sits in the day, its name, its best, and its muscles.
     const L = solAppLogic;
@@ -231,19 +295,24 @@ export class GymLiftMethods {
     const cat = this._gymLiftCatVisit(s, ex.id, beat);
     const lines = cat ? this._gymPrevLines(ex, beat) : [];
     const eyebrow = `<div class="gy-lkick"><span class="eyebrow">${esc(where)}${equip ? ` · ${esc(L.gymName(equip))}` : ""}</span>${isDone ? `<span class="gy-ldonetag">${GY.icon("mdi:check-bold")}Done</span>` : ""}</div>`;
-    const best = cat ? lines.map((x) => esc(x)).join(" · ") : esc(cat === false ? "Last time is loading" : "Open the lift again to see last time");
+    const best = cat
+      ? lines.map((x) => esc(x)).join(" · ")
+      : esc(cat === false ? "Last time is loading" : "Open the lift again to see last time");
     // With the numbers to beat, the name stands alone (its best now lives in the To beat
     // section below); without them, a line under it.
     const name = `<div class="gy-lnameb" data-toast-under><h3 id="sheet-title" class="gy-lname" tabindex="-1">${esc(ex.name)}</h3>${beat ? "" : `<p class="gy-lbest">${best || "&nbsp;"}</p>`}</div>`;
     const prim = (ex.primary || []).slice(0, 3);
     const sec = (ex.secondary || []).filter((m) => !prim.includes(m));
     const secShown = sec.slice(0, prim.length > 1 ? 3 : 4);
-    const tile = (m, size, cls) => `<span class="gy-lmt ${cls}">${bodyIcon(m, { size })}<span>${esc(L.gymName(m))}</span></span>`;
-    const more = sec.length > secShown.length ? `<span class="gy-lmore">+${sec.length - secShown.length}</span>` : "";
+    const tile = (m, size, cls) =>
+      `<span class="gy-lmt ${cls}">${bodyIcon(m, { size })}<span>${esc(L.gymName(m))}</span></span>`;
+    const more =
+      sec.length > secShown.length ? `<span class="gy-lmore">+${sec.length - secShown.length}</span>` : "";
     const musSaid = `Works ${prim.map((m) => L.gymName(m).toLowerCase()).join(", ") || "no muscle set"}${sec.length ? `; helped by ${sec.map((m) => L.gymName(m).toLowerCase()).join(", ")}` : ""}`;
-    const mus = prim.length || sec.length
-      ? `<div class="gy-lmus" role="img" aria-label="${esc(musSaid)}"><div class="gy-lmg main">${prim.map((m) => tile(m, prim.length > 2 ? 60 : 72, "main")).join("")}</div>${secShown.length ? `<div class="gy-lmg help"><span class="gy-lmcap">Helping</span><div class="gy-lmtw">${secShown.map((m) => tile(m, 40, "help")).join("")}${more}</div></div>` : ""}</div>`
-      : "";
+    const mus =
+      prim.length || sec.length
+        ? `<div class="gy-lmus" role="img" aria-label="${esc(musSaid)}"><div class="gy-lmg main">${prim.map((m) => tile(m, prim.length > 2 ? 60 : 72, "main")).join("")}</div>${secShown.length ? `<div class="gy-lmg help"><span class="gy-lmcap">Helping</span><div class="gy-lmtw">${secShown.map((m) => tile(m, 40, "help")).join("")}${more}</div></div>` : ""}</div>`
+        : "";
     // To beat, with the target on the set the user is about to log (or is editing). With the numbers
     // to beat, one section with last time's chips and the user's two records (_gymLiftRecords).
     const prev = beat ? this._gymLiftRecords(s, w, e, beat) : cat ? this._gymPrevRow(ex, null) : "";
@@ -275,9 +344,17 @@ export class GymLiftMethods {
     const ex = e.exercise;
     const v = this._gymBeatVisit(w);
     const x = this._gymBeatLast(v, ex.id);
-    const say = (iso) => (iso ? new Date(`${String(iso).slice(0, 10)}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric" }) : "");
-    const setVal = (t) => `<b>${Number(t.weight) > 0 ? esc(solAppLogic.gymW(t.weight)) : "BW"}</b><i>×</i><b>${esc(String(Number(t.reps) || 0))}</b>`;
-    const tile = (kind, icon, lab, val, iso, spoken) => `<div class="gy-lrt ${kind}" role="img" aria-label="${esc(spoken)}"><span class="gy-lrk"><span class="gy-lri">${GY.icon(icon)}</span><span class="gy-lrkt">${lab}</span></span><span class="gy-lrvl"><span class="gy-lrv">${val}</span><span class="gy-lrd">${esc(iso ? this._gymShort(iso) : "")}</span></span></div>`;
+    const say = (iso) =>
+      iso
+        ? new Date(`${String(iso).slice(0, 10)}T12:00:00`).toLocaleDateString("en-US", {
+            month: "long",
+            day: "numeric",
+          })
+        : "";
+    const setVal = (t) =>
+      `<b>${Number(t.weight) > 0 ? esc(solAppLogic.gymW(t.weight)) : "BW"}</b><i>×</i><b>${esc(String(Number(t.reps) || 0))}</b>`;
+    const tile = (kind, icon, lab, val, iso, spoken) =>
+      `<div class="gy-lrt ${kind}" role="img" aria-label="${esc(spoken)}"><span class="gy-lrk"><span class="gy-lri">${GY.icon(icon)}</span><span class="gy-lrkt">${lab}</span></span><span class="gy-lrvl"><span class="gy-lrv">${val}</span><span class="gy-lrd">${esc(iso ? this._gymShort(iso) : "")}</span></span></div>`;
     if (!beat.info.has || !x.last?.sets?.length) {
       s.liftRec = { id: ex.id, weight: null };
       return `<div class="gy-lrec first" role="group" aria-label="${esc(`${ex.name}: first time, nothing to beat yet`)}"><div class="gy-lrfirst" role="img" aria-label="First time. Today's sets become the numbers to beat"><span class="gy-lri">${GY.icon("mdi:star-four-points-outline")}</span><span class="gy-lrft"><b>First time</b><small>Today's sets become the numbers to beat</small></span></div></div>`;
@@ -295,17 +372,36 @@ export class GymLiftMethods {
     const h = x.heaviest;
     const bw = h ? !(Number(h.weight) > 0) : !(Number(x.last.best?.weight) > 0) && !(wt > 0);
     const hLab = bw ? "Most reps" : "Heaviest";
-    tiles.push(h
-      ? tile("heavy", bw ? "mdi:arm-flex-outline" : "mdi:weight", hLab, setVal(h), h.date, `${hLab}, ${GY.setSpokenOf(h)}${h.date ? `, ${say(h.date)}` : ""}`)
-      : tile("heavy", "mdi:weight", hLab, "<b>–</b>", null, `${hLab}: not known yet`));
+    tiles.push(
+      h
+        ? tile(
+            "heavy",
+            bw ? "mdi:arm-flex-outline" : "mdi:weight",
+            hLab,
+            setVal(h),
+            h.date,
+            `${hLab}, ${GY.setSpokenOf(h)}${h.date ? `, ${say(h.date)}` : ""}`,
+          )
+        : tile("heavy", "mdi:weight", hLab, "<b>–</b>", null, `${hLab}: not known yet`),
+    );
     if (!bw) {
-      if (!x.repsAt.has(wt)) x.repsAt.set(wt, solGymStats.mostRepsAt(v.log, ex.id, wt, { before: v.started, exclude: v.wid }));
+      if (!x.repsAt.has(wt))
+        x.repsAt.set(wt, solGymStats.mostRepsAt(v.log, ex.id, wt, { before: v.started, exclude: v.wid }));
       const m = x.repsAt.get(wt);
       const at = wt > 0 ? esc(solAppLogic.gymW(wt)) : "BW";
       const atSaid = wt > 0 ? `${solAppLogic.gymW(wt)} pounds` : "bodyweight";
-      tiles.push(m
-        ? tile("reps", "mdi:repeat", `Most at ${at}`, `<b>${esc(String(m.reps))}</b><small>${m.reps === 1 ? "rep" : "reps"}</small>`, m.date, `Most reps at ${atSaid}, ${m.reps}${m.reps_left != null && m.reps_right != null ? ` (${m.reps_left} left, ${m.reps_right} right)` : ""}, ${say(m.date)}`)
-        : tile("reps", "mdi:repeat", `Most at ${at}`, "<b>–</b>", null, `Most reps at ${atSaid}: none yet`));
+      tiles.push(
+        m
+          ? tile(
+              "reps",
+              "mdi:repeat",
+              `Most at ${at}`,
+              `<b>${esc(String(m.reps))}</b><small>${m.reps === 1 ? "rep" : "reps"}</small>`,
+              m.date,
+              `Most reps at ${atSaid}, ${m.reps}${m.reps_left != null && m.reps_right != null ? ` (${m.reps_left} left, ${m.reps_right} right)` : ""}, ${say(m.date)}`,
+            )
+          : tile("reps", "mdi:repeat", `Most at ${at}`, "<b>–</b>", null, `Most reps at ${atSaid}: none yet`),
+      );
     }
     this._gymLiftChipsX(s, ex.id);
     return `<div class="gy-lrec gy-tobeat" role="group" aria-label="${esc(`To beat, last time${x.last.date ? ` on ${say(x.last.date)}` : ""}, and your records`)}">${head}<div class="gy-lrrow n${tiles.length}">${tiles.join("")}</div></div>`;
@@ -347,18 +443,37 @@ export class GymLiftMethods {
         const pend = x.pending || String(x.id).startsWith("tmp-");
         const held = x.waiting || x.failed;
         const mark = beat?.info.marks.get(String(x.id)) || null;
-        const state = x.failed ? ", couldn't be sent" : x.waiting ? ", waiting to send" : pend ? ", saving" : "";
+        const state = x.failed
+          ? ", couldn't be sent"
+          : x.waiting
+            ? ", waiting to send"
+            : pend
+              ? ", saving"
+              : "";
         const where = GY.setNo(no);
-        const vs = mark ? (mark.target ? `, ${GYL_MARK_VS[mark.kind]} ${GY.setSpokenOf(mark.target)}` : `, ${GYL_MARK_SAY[mark.kind]}`) : "";
+        const vs = mark
+          ? mark.target
+            ? `, ${GYL_MARK_VS[mark.kind]} ${GY.setSpokenOf(mark.target)}`
+            : `, ${GYL_MARK_SAY[mark.kind]}`
+          : "";
         const said = `${where[0].toUpperCase()}${where.slice(1)}: ${GY.setSpokenOf(x)}${vs}${state}. ${held ? "Change or don't send" : on ? "Editing" : "Edit"}`;
         const wt = Number(x.weight) > 0 ? `${esc(solAppLogic.gymW(x.weight))}<small>lb</small>` : "BW";
         const sides = solAppLogic.gymSides(x);
         const reps = sides ? `L${sides[0]} R${sides[1]}` : esc(String(x.reps));
         // The mark and its word; a set not on Sol yet says so instead of the word ("Waiting", "Not
         // sent"), so its state is never hidden behind the mark.
-        const icon = mark ? this._gymBeatMark(mark.kind) : x.failed ? GY.icon("mdi:alert-circle-outline") : x.waiting ? GY.icon("mdi:cloud-off-outline") : "";
+        const icon = mark
+          ? this._gymBeatMark(mark.kind)
+          : x.failed
+            ? GY.icon("mdi:alert-circle-outline")
+            : x.waiting
+              ? GY.icon("mdi:cloud-off-outline")
+              : "";
         const word = x.failed ? "Not sent" : x.waiting ? "Waiting" : mark ? GYL_MARK_WORD[mark.kind] : "";
-        const tail = icon || word ? `<span class="gy-lsm${mark ? ` ${mark.kind}` : ""}${x.failed ? " bad" : ""}">${icon}<span>${word}</span></span>` : "";
+        const tail =
+          icon || word
+            ? `<span class="gy-lsm${mark ? ` ${mark.kind}` : ""}${x.failed ? " bad" : ""}">${icon}<span>${word}</span></span>`
+            : "";
         return `<button class="gy-lset${no.drop ? " drop" : ""}${on ? " on" : ""}${pend ? " pending" : ""}${x.waiting ? " waiting" : ""}${x.failed ? " failed" : ""}" type="button" data-act="gym" data-action="set-edit" data-ex="${esc(ex.id)}" data-set="${esc(x.id)}" aria-pressed="${on}" aria-label="${esc(said)}"${pend && !held ? " disabled" : ""}><span class="gy-lsn">${no.drop ? "↘" : no.n}</span><span class="gy-lsv">${wt}<i>×</i>${reps}</span>${tail}</button>`;
       })
       .join("");
@@ -373,8 +488,14 @@ export class GymLiftMethods {
   _gymLiftControls(s, w, e, isDone) {
     const p = this._gymDockParts(s, w, e, null);
     const ex = p.ex;
-    const line = p.beatLine || (p.qerr ? `<div class="gy-beatln gy-dockline gy-dockerr" role="status">${GY.icon("mdi:alert-circle-outline")}<span>${esc(p.qerr)}</span></div>` : `<div class="gy-beatln gy-dockline">${GY.icon("mdi:weight-lifter")}<span>${esc(p.state || `Set ${p.n}`)}</span></div>`);
-    const tag = p.editing ? `<span class="gy-ledit">${esc(p.queued ? (p.queued.failed ? "Not sent" : "Waiting") : "Editing")}</span>` : "";
+    const line =
+      p.beatLine ||
+      (p.qerr
+        ? `<div class="gy-beatln gy-dockline gy-dockerr" role="status">${GY.icon("mdi:alert-circle-outline")}<span>${esc(p.qerr)}</span></div>`
+        : `<div class="gy-beatln gy-dockline">${GY.icon("mdi:weight-lifter")}<span>${esc(p.state || `Set ${p.n}`)}</span></div>`);
+    const tag = p.editing
+      ? `<span class="gy-ledit">${esc(p.queued ? (p.queued.failed ? "Not sent" : "Waiting") : "Editing")}</span>`
+      : "";
     const head = `<div class="gy-lctlh">${tag}${line}${p.pill}</div>`;
     const done = this._gymDoneIds(w.id);
     const L = solAppLogic;
@@ -382,8 +503,16 @@ export class GymLiftMethods {
     // after the last, the day's first empty slot; else All lifts (the overview).
     const nextE = this._gymLiftNextAfter(w, ex.id, done);
     const empty = nextE ? null : this._gymLiftEmptyArea(w);
-    const nextSub = nextE ? nextE.exercise.name : empty ? `Add a ${L.gymName(empty).toLowerCase()} exercise` : "Back to the overview";
-    const nextSaid = nextE ? `Next lift: ${nextE.exercise.name}` : empty ? `Next lift: add a ${L.gymName(empty).toLowerCase()} exercise` : "All lifts: back to the overview";
+    const nextSub = nextE
+      ? nextE.exercise.name
+      : empty
+        ? `Add a ${L.gymName(empty).toLowerCase()} exercise`
+        : "Back to the overview";
+    const nextSaid = nextE
+      ? `Next lift: ${nextE.exercise.name}`
+      : empty
+        ? `Next lift: add a ${L.gymName(empty).toLowerCase()} exercise`
+        : "All lifts: back to the overview";
     const nextBtn = `<button class="btn gy-lnext" type="button" data-act="gym" data-action="l-next" data-ex="${esc(ex.id)}" aria-label="${esc(nextSaid)}"><span class="gy-lnt"><b>${nextE || empty ? "Next lift" : "All lifts"}</b><small>${esc(nextSub)}</small></span>${GY.icon(nextE || empty ? "mdi:chevron-right" : "mdi:format-list-bulleted")}</button>`;
     // Done goes on to the next lift not done, from the top again when it is the last; it says
     // where it goes.
@@ -410,7 +539,11 @@ export class GymLiftMethods {
   // The day's first empty slot's area, or null.
   _gymLiftEmptyArea(w) {
     const day = this._gymDay(w.day_type_id);
-    return solAppLogic.gymSlots(day?.focus || [], this._gymEntries(w), this._gymAreas()).slots.find((x) => !x.entry)?.area || null;
+    return (
+      solAppLogic
+        .gymSlots(day?.focus || [], this._gymEntries(w), this._gymAreas())
+        .slots.find((x) => !x.entry)?.area || null
+    );
   }
 
   // Without the numbers to beat (an older Sol, or the set log not in yet), the lift page's last
@@ -491,7 +624,13 @@ export class GymLiftMethods {
         const edge = this._gymLiftEdge(last);
         if (!last || edge == null) return;
         const dy = last.getBoundingClientRect().bottom - (edge - 10);
-        if (dy > 1) sc.scrollBy({ top: dy, behavior: globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "auto" : "smooth" });
+        if (dy > 1)
+          sc.scrollBy({
+            top: dy,
+            behavior: globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
+              ? "auto"
+              : "smooth",
+          });
       });
     }
   }
@@ -503,7 +642,8 @@ export class GymLiftMethods {
     const root = this.shadowRoot;
     const ctl = root?.querySelector("#sheet .gy-lift .gy-lctl");
     if (!el || !ctl || getComputedStyle(ctl).position !== "sticky") return null;
-    if (ctl.getBoundingClientRect().left < el.getBoundingClientRect().right) return ctl.getBoundingClientRect().top;
+    if (ctl.getBoundingClientRect().left < el.getBoundingClientRect().right)
+      return ctl.getBoundingClientRect().top;
     const foot = root.querySelector("#sheet .gy-lfoot-side");
     return foot && getComputedStyle(foot).display !== "none" ? foot.getBoundingClientRect().top : null;
   }
@@ -525,10 +665,13 @@ export class GymLiftMethods {
         seen.h = h;
         if (was == null || h <= was + 0.5) return;
         const sc = this.shadowRoot?.querySelector("#sheet .sheet");
-        const last = [...(this.shadowRoot?.querySelectorAll("#sheet .gy-lset, #sheet .gy-lnone") || [])].pop();
+        const last = [
+          ...(this.shadowRoot?.querySelectorAll("#sheet .gy-lset, #sheet .gy-lnone") || []),
+        ].pop();
         if (!sc || !last || getComputedStyle(e.target).position !== "sticky") return;
         const dy = last.getBoundingClientRect().bottom - (e.target.getBoundingClientRect().top - 8);
-        if (dy > 1 && e.target.getBoundingClientRect().left <= last.getBoundingClientRect().left) sc.scrollTop += dy;
+        if (dy > 1 && e.target.getBoundingClientRect().left <= last.getBoundingClientRect().left)
+          sc.scrollTop += dy;
       });
       this._gymBandObs.disconnect();
       this._gymBandSeen = { el: band, h: null };
@@ -562,7 +705,8 @@ export class GymLiftMethods {
       else {
         wo.w = solAppLogic.gymStep(this._gymField("gym-w", wo.w), 0);
         const sides = this._gymDockSides(wo);
-        if (!sides) wo.r = Math.max(1, Math.min(200, Math.round(Number(this._gymField("gym-r", wo.r)) || wo.r)));
+        if (!sides)
+          wo.r = Math.max(1, Math.min(200, Math.round(Number(this._gymField("gym-r", wo.r)) || wo.r)));
       }
       wo.view = "log";
       this._gymLiftAnim(wo, "back");

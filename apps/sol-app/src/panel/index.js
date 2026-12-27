@@ -1,7 +1,24 @@
 // The panel element. Core lifecycle, data loading and region rendering live here; the other
 // panel modules add their methods to this class through mix().
 
-import { REFRESH_MS, TABS, TAB_ALIASES, FONT_FREDOKA_URL, FONT_NUNITO_URL, SOL_DESKTOP_MIN, SHEET_GHOST_MS, TAP_SWAP_MS, TAP_SWAP_PX, OFFLINE_LINE_MS, DOCK_GHOST_MS, UNDO_MS, SOL_PERF, solPerfMark, DEFAULT_CONFIG, esc } from "../constants.js";
+import {
+  REFRESH_MS,
+  TABS,
+  TAB_ALIASES,
+  FONT_FREDOKA_URL,
+  FONT_NUNITO_URL,
+  SOL_DESKTOP_MIN,
+  SHEET_GHOST_MS,
+  TAP_SWAP_MS,
+  TAP_SWAP_PX,
+  OFFLINE_LINE_MS,
+  DOCK_GHOST_MS,
+  UNDO_MS,
+  SOL_PERF,
+  solPerfMark,
+  DEFAULT_CONFIG,
+  esc,
+} from "../constants.js";
 import { solAppLogic } from "../logic.js";
 import { STYLES, STYLES_PRESS, scaleFonts } from "../styles.js";
 import { STYLES_PLAN } from "../styles-plan.js";
@@ -15,7 +32,26 @@ import { STYLES_GYM_X } from "../styles-gym-explorer.js";
 import { STYLES_DEEP } from "../styles-deep.js";
 import { STYLES_MANAGE } from "../styles-manage.js";
 import { solMascot } from "../art.js";
-import { solHaptic, solReduced, solFlipCapture, solFlipPlay, solBarCapture, solGrowBars, solMs, solSlowAnim, solClamp, solSettleMs, solAxisLock, solSheetOffset, solSheetDismiss, SolVelocity, SOL_BAR_SEL, SOL_EASE, solTabDir, solGestureStale } from "../motion.js";
+import {
+  solHaptic,
+  solReduced,
+  solFlipCapture,
+  solFlipPlay,
+  solBarCapture,
+  solGrowBars,
+  solMs,
+  solSlowAnim,
+  solClamp,
+  solSettleMs,
+  solAxisLock,
+  solSheetOffset,
+  solSheetDismiss,
+  SolVelocity,
+  SOL_BAR_SEL,
+  SOL_EASE,
+  solTabDir,
+  solGestureStale,
+} from "../motion.js";
 
 // @font-face inside a shadow root is ignored, so the two fonts are added to the document, once.
 // A family the page already declares is left alone; a file that fails to load only means the
@@ -27,7 +63,10 @@ function registerSolFonts() {
   const fonts = globalThis.document?.fonts;
   if (!fonts || typeof globalThis.FontFace !== "function") return;
   const has = (family) => [...fonts].some((f) => f.family.replace(/["']/g, "") === family);
-  for (const [family, url, weight] of [["Fredoka", FONT_FREDOKA_URL, "500 700"], ["Nunito", FONT_NUNITO_URL, "600 800"]]) {
+  for (const [family, url, weight] of [
+    ["Fredoka", FONT_FREDOKA_URL, "500 700"],
+    ["Nunito", FONT_NUNITO_URL, "600 800"],
+  ]) {
     if (has(family)) continue;
     try {
       const face = new FontFace(family, `url(${url}) format('woff2')`, { weight, display: "swap" });
@@ -85,12 +124,16 @@ const SOL_PHONE_SCREEN_MAX = 700;
 const solIsPhone = () => {
   const s = globalThis.screen;
   const short = Math.min(Number(s?.width) || Infinity, Number(s?.height) || Infinity);
-  return short < SOL_PHONE_SCREEN_MAX && Boolean(globalThis.matchMedia?.("(pointer: coarse) and (hover: none)")?.matches);
+  return (
+    short < SOL_PHONE_SCREEN_MAX &&
+    Boolean(globalThis.matchMedia?.("(pointer: coarse) and (hover: none)")?.matches)
+  );
 };
 
 // A list's check buttons, which the general tap guard never drops (_swapClick): a habit's
 // and a task's round check, a routine step row on Plan → Routines and in the shutdown sheet.
-const SOL_LIST_CHECKS = '#content .hit[data-act="habit-done"], #content .hit[data-act="task-done"], #content .steprow > .row[data-act="routine-step"], #sheet .sd-step[data-act="routine-step"]';
+const SOL_LIST_CHECKS =
+  '#content .hit[data-act="habit-done"], #content .hit[data-act="task-done"], #content .steprow > .row[data-act="routine-step"], #sheet .sd-step[data-act="routine-step"]';
 
 export class SolAppPanel extends HTMLElement {
   constructor() {
@@ -116,7 +159,11 @@ export class SolAppPanel extends HTMLElement {
       /* private mode */
     }
     // A reload of the web view comes back where the page was (panel/nav.js scroll memory).
-    this._restoreScroll = { key: solAppLogic.scrollKey(this._tab, this._subView(this._tab)), top: null, boot: true };
+    this._restoreScroll = {
+      key: solAppLogic.scrollKey(this._tab, this._subView(this._tab)),
+      top: null,
+      boot: true,
+    };
     this._data = null;
     this._grades = null;
     this._week = null;
@@ -174,13 +221,18 @@ export class SolAppPanel extends HTMLElement {
   _applyTheme() {
     const hass = this._hass;
     if (!hass) return;
-    const { dark, nextChange } = solAppLogic.themeFromSun(new Date(), hass.states?.["sun.sun"], hass.themes?.darkMode);
+    const { dark, nextChange } = solAppLogic.themeFromSun(
+      new Date(),
+      hass.states?.["sun.sun"],
+      hass.themes?.darkMode,
+    );
     if (this.hasAttribute("dark") !== dark) {
       // Night adds a strip of sky above the content (the scroller's top padding). When the page
       // is scrolled, move scrollTop by the change so what is on screen stays put; at the top the
       // strip simply appears or goes.
       const scroller = this.shadowRoot?.querySelector(".scroller");
-      const padBefore = scroller && scroller.scrollTop > 0 ? parseFloat(getComputedStyle(scroller).paddingTop) || 0 : null;
+      const padBefore =
+        scroller && scroller.scrollTop > 0 ? parseFloat(getComputedStyle(scroller).paddingTop) || 0 : null;
       this.toggleAttribute("dark", dark);
       if (padBefore !== null) {
         const delta = (parseFloat(getComputedStyle(scroller).paddingTop) || 0) - padBefore;
@@ -232,7 +284,8 @@ export class SolAppPanel extends HTMLElement {
     }
     this._themeMetas ||= new Map();
     for (const meta of metas) {
-      if (!this._themeMetas.has(meta)) this._themeMetas.set(meta, meta.hasAttribute("data-sol-app") ? null : meta.getAttribute("content"));
+      if (!this._themeMetas.has(meta))
+        this._themeMetas.set(meta, meta.hasAttribute("data-sol-app") ? null : meta.getAttribute("content"));
       if (meta.getAttribute("content") !== want) meta.setAttribute("content", want);
     }
     this._themeColor = want;
@@ -248,7 +301,8 @@ export class SolAppPanel extends HTMLElement {
       });
     }
     this._themeMetaObs?.disconnect();
-    for (const meta of metas) this._themeMetaObs?.observe(meta, { attributes: true, attributeFilter: ["content"] });
+    for (const meta of metas)
+      this._themeMetaObs?.observe(meta, { attributes: true, attributeFilter: ["content"] });
   }
 
   _restoreThemeColor() {
@@ -302,8 +356,15 @@ export class SolAppPanel extends HTMLElement {
     clearTimeout(this._retryTimer);
     await this._load();
     if (!this.isConnected) return;
-    if (this._error && /unknown command|not loaded|connection|didn't answer|unavailable/i.test(this._error) && attempt < 5) {
-      this._retryTimer = setTimeout(() => this._retryLoad(attempt + 1), [2_000, 5_000, 10_000, 20_000, 30_000][attempt]);
+    if (
+      this._error &&
+      /unknown command|not loaded|connection|didn't answer|unavailable/i.test(this._error) &&
+      attempt < 5
+    ) {
+      this._retryTimer = setTimeout(
+        () => this._retryLoad(attempt + 1),
+        [2_000, 5_000, 10_000, 20_000, 30_000][attempt],
+      );
     }
   }
 
@@ -367,7 +428,12 @@ export class SolAppPanel extends HTMLElement {
       this.shadowRoot.addEventListener("focusin", (event) => {
         const t = event.target;
         // Not the chat's composer: it is pinned to the bottom of its sheet already (panel/voice.js).
-        if (t.closest?.(".sheet") && !t.closest(".chat-composer") && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) this._fieldIntoView(t);
+        if (
+          t.closest?.(".sheet") &&
+          !t.closest(".chat-composer") &&
+          /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)
+        )
+          this._fieldIntoView(t);
         this._selectNumber(t);
       });
       // The toast as a tap target of its own, like the dock below (a solid toast, _toastSolid).
@@ -377,14 +443,40 @@ export class SolAppPanel extends HTMLElement {
       // touch near the dock's edge was moved to the nearest control under it (a tile's icon).
       const dockEl = this.shadowRoot.querySelector("#statusdock");
       for (const type of ["click", "mousedown", "mouseup"]) dockEl.addEventListener(type, () => {});
-      for (const type of ["pointerdown", "pointermove", "pointerup", "touchstart", "touchmove", "touchend", "mousedown", "mouseup", "click", "dblclick", "auxclick", "contextmenu"]) {
-        this.shadowRoot.addEventListener(type, (event) => this._dockSwallow(event), { capture: true, passive: !/^(click|dblclick|auxclick|contextmenu)$/.test(type) });
+      for (const type of [
+        "pointerdown",
+        "pointermove",
+        "pointerup",
+        "touchstart",
+        "touchmove",
+        "touchend",
+        "mousedown",
+        "mouseup",
+        "click",
+        "dblclick",
+        "auxclick",
+        "contextmenu",
+      ]) {
+        this.shadowRoot.addEventListener(type, (event) => this._dockSwallow(event), {
+          capture: true,
+          passive: !/^(click|dblclick|auxclick|contextmenu)$/.test(type),
+        });
       }
       // Before any handler: the second tap of a double tap on a sheet's button.
       this.shadowRoot.addEventListener("click", (event) => this._ghostClick(event), true);
-      this.shadowRoot.addEventListener("pointerdown", () => (this._tapAt = this._userAt = performance.now()), true);
+      this.shadowRoot.addEventListener(
+        "pointerdown",
+        () => (this._tapAt = this._userAt = performance.now()),
+        true,
+      );
       // The last thing the user did, a key included (_wrote: a write after it retires an older Undo).
-      this.shadowRoot.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") this._userAt = performance.now(); }, true);
+      this.shadowRoot.addEventListener(
+        "keydown",
+        (event) => {
+          if (event.key === "Enter" || event.key === " ") this._userAt = performance.now();
+        },
+        true,
+      );
       this.shadowRoot.addEventListener("click", (event) => this._onClick(event));
       this.shadowRoot.addEventListener("input", (event) => this._onInput(event));
       this.shadowRoot.addEventListener("change", (event) => this._onInput(event));
@@ -427,7 +519,8 @@ export class SolAppPanel extends HTMLElement {
           return this._sendChat();
         }
         // Escape closes the chat's day list before the sheet.
-        if (event.key === "Escape" && this._chatListOpen && this._isChatSheet()) return this._chatToggleList();
+        if (event.key === "Escape" && this._chatListOpen && this._isChatSheet())
+          return this._chatToggleList();
         if (event.key === "Escape" && this._sheet) {
           // On a page Escape is Back, one level (_pageBack); a sheet closes.
           if (this._sheet.page) this._pageBack();
@@ -437,7 +530,11 @@ export class SolAppPanel extends HTMLElement {
         // Tab stays inside an open sheet.
         if (event.key === "Tab" && this._sheet) {
           const sheet = this.shadowRoot.querySelector("#sheet .sheet");
-          const items = [...(sheet?.querySelectorAll('button:not([disabled]), input:not([disabled]), select, textarea, a[href], [tabindex]:not([tabindex="-1"])') || [])].filter((el) => el.tabIndex >= 0 && !el.closest("[hidden]"));
+          const items = [
+            ...(sheet?.querySelectorAll(
+              'button:not([disabled]), input:not([disabled]), select, textarea, a[href], [tabindex]:not([tabindex="-1"])',
+            ) || []),
+          ].filter((el) => el.tabIndex >= 0 && !el.closest("[hidden]"));
           if (!items.length) return;
           const first = items[0];
           const last = items[items.length - 1];
@@ -603,7 +700,18 @@ export class SolAppPanel extends HTMLElement {
     // "storage" listener (panel/gym.js _gymQueueListen, on window) and the lift page's band
     // observer (panel/gym-lift.js). Each is set up again by the code that needs it. Plan → Tasks'
     // hide timer for done rows is armed again by the next Tasks render (tasks.js).
-    for (const t of ["_playerUndoTimer", "_nudgeTimer", "_scrollSaveTimer", "_contentInTimer", "_toastOutTimer", "_enterTimer", "_toastTimer", "_sheetCloseTimer", "_gymRestTimer", "_taskHideTimer"]) {
+    for (const t of [
+      "_playerUndoTimer",
+      "_nudgeTimer",
+      "_scrollSaveTimer",
+      "_contentInTimer",
+      "_toastOutTimer",
+      "_enterTimer",
+      "_toastTimer",
+      "_sheetCloseTimer",
+      "_gymRestTimer",
+      "_taskHideTimer",
+    ]) {
       clearTimeout(this[t]);
       clearInterval(this[t]);
       this[t] = null;
@@ -628,7 +736,9 @@ export class SolAppPanel extends HTMLElement {
     // A sheet caught sliding away is taken out now (its timer went with the others above).
     const sheetEl = this.shadowRoot?.querySelector("#sheet");
     if (!this._sheet && sheetEl?.firstElementChild?.matches?.(".closing, .flinging")) sheetEl.innerHTML = "";
-    this.shadowRoot?.querySelector("#content")?.classList.remove("content-in", "tab-enter", "from-r", "from-l", "far");
+    this.shadowRoot
+      ?.querySelector("#content")
+      ?.classList.remove("content-in", "tab-enter", "from-r", "from-l", "far");
     clearTimeout(this._rowSettle?.timer);
     this._rowSettle = null;
     this._titleIO?.disconnect();
@@ -734,7 +844,9 @@ export class SolAppPanel extends HTMLElement {
       timer = setTimeout(() => reject(new Error("Home Assistant didn't answer. Check your connection.")), ms);
     });
     this._wrote();
-    return Promise.race([this._hass.callService(domain, service, data), timeout]).finally(() => clearTimeout(timer));
+    return Promise.race([this._hass.callService(domain, service, data), timeout]).finally(() =>
+      clearTimeout(timer),
+    );
   }
 
   // ONE UNDO, ONE ACTION. If an Undo toast stayed up for its 8 s whatever the user did next, then with a slow connection "All to today", then a task ticked, then Undo
@@ -823,7 +935,14 @@ export class SolAppPanel extends HTMLElement {
     try {
       const cached = JSON.parse(localStorage.getItem("sol-app:cache") || "null");
       // Versioned, so a saved copy from an older app build is ignored rather than misread.
-      if (!cached || cached.v !== 1 || !Number.isFinite(cached.at) || Date.now() - cached.at > 18 * 3_600_000 || !cached.data) return;
+      if (
+        !cached ||
+        cached.v !== 1 ||
+        !Number.isFinite(cached.at) ||
+        Date.now() - cached.at > 18 * 3_600_000 ||
+        !cached.data
+      )
+        return;
       // Only the current habit day (which rolls over at 4 AM): yesterday's list would let a
       // tap complete yesterday's habits before fresh data arrives.
       if (cached.data?.habit_day?.current_day !== solAppLogic.habitDay()) return;
@@ -833,7 +952,8 @@ export class SolAppPanel extends HTMLElement {
       this._dataVersion = typeof cached.ver === "string" ? cached.ver : null;
       this._grades = cached.grades || null;
       // Deep work's day, shown until Sol's own answer replaces it; a deep link waits for that.
-      if (cached.dw?.day === cached.data.habit_day.current_day && Array.isArray(cached.dw.sessions)) this._dwS = { data: cached.dw, at: cached.at, cached: true };
+      if (cached.dw?.day === cached.data.habit_day.current_day && Array.isArray(cached.dw.sessions))
+        this._dwS = { data: cached.dw, at: cached.at, cached: true };
       this._loadedAt = cached.at;
       this._fromCache = true;
     } catch (_) {
@@ -848,7 +968,14 @@ export class SolAppPanel extends HTMLElement {
     if (!force && this._cacheWrittenAt && Date.now() - this._cacheWrittenAt < 600_000) return;
     try {
       const dw = this._dwS?.data?.day === this._data?.habit_day?.current_day ? this._dwS.data : null;
-      const text = JSON.stringify({ v: 1, at: this._loadedAt, data: this._data, grades: this._grades, ...(this._dataVersion ? { ver: this._dataVersion } : {}), ...(dw ? { dw } : {}) });
+      const text = JSON.stringify({
+        v: 1,
+        at: this._loadedAt,
+        data: this._data,
+        grades: this._grades,
+        ...(this._dataVersion ? { ver: this._dataVersion } : {}),
+        ...(dw ? { dw } : {}),
+      });
       if (text !== this._lastCache) localStorage.setItem("sol-app:cache", text);
       this._lastCache = text;
       this._cacheWrittenAt = Date.now();
@@ -856,7 +983,6 @@ export class SolAppPanel extends HTMLElement {
       /* storage full or blocked; the app still works without it */
     }
   }
-
 
   // The dashboard and, when due, the month's grades are fetched side by side. A dashboard that
   // left before an optimistic patch (_run) and lands after it is older than what is on screen: it
@@ -882,7 +1008,10 @@ export class SolAppPanel extends HTMLElement {
       // Grades change only after an action or when the habit day rolls over.
       const gen = this._gradesGen || 0;
       const monthDay = this._gradesDay;
-      const fetchGrades = () => this._send({ type: "sol_habits/month_grades", ...(monthDay ? { day: monthDay } : {}) }).catch(() => null);
+      const fetchGrades = () =>
+        this._send({ type: "sol_habits/month_grades", ...(monthDay ? { day: monthDay } : {}) }).catch(
+          () => null,
+        );
       let gradesReq = this._gradesDue || !this._grades ? fetchGrades() : null;
       let got;
       try {
@@ -961,13 +1090,23 @@ export class SolAppPanel extends HTMLElement {
   // answer. "Ready" is the first moment after that draw when the page is free to take a tap.
   _perfPainted(content) {
     if (SOL_PERF.ready != null || !content?.children.length) return;
-    solPerfMark("paint", { paintFrom: !this._data ? "placeholders" : this._fromCache ? "saved day" : "live" });
+    solPerfMark("paint", {
+      paintFrom: !this._data ? "placeholders" : this._fromCache ? "saved day" : "live",
+    });
     if (!this._data || this._fromCache || !solPerfMark("live")) return;
     requestAnimationFrame(() =>
       setTimeout(() => {
         solPerfMark("ready");
         try {
-          localStorage.setItem("sol-app:perf-last", JSON.stringify({ at: Date.now(), marks: SOL_PERF, bundle: this._perfBundle(), line: this._perfText() }));
+          localStorage.setItem(
+            "sol-app:perf-last",
+            JSON.stringify({
+              at: Date.now(),
+              marks: SOL_PERF,
+              bundle: this._perfBundle(),
+              line: this._perfText(),
+            }),
+          );
         } catch (_) {
           /* storage blocked: the line still shows */
         }
@@ -979,8 +1118,19 @@ export class SolAppPanel extends HTMLElement {
   // The browser's own record of the bundle's download (null where it keeps none).
   _perfBundle() {
     try {
-      const e = performance.getEntriesByType("resource").filter((x) => /\/sol-app\.js(\?|$)/.test(x.name)).pop();
-      return e ? { start: e.startTime, duration: e.duration, transfer: e.transferSize, encoded: e.encodedBodySize, decoded: e.decodedBodySize } : null;
+      const e = performance
+        .getEntriesByType("resource")
+        .filter((x) => /\/sol-app\.js(\?|$)/.test(x.name))
+        .pop();
+      return e
+        ? {
+            start: e.startTime,
+            duration: e.duration,
+            transfer: e.transferSize,
+            encoded: e.encodedBodySize,
+            decoded: e.decodedBodySize,
+          }
+        : null;
     } catch (_) {
       return null;
     }
@@ -999,7 +1149,8 @@ export class SolAppPanel extends HTMLElement {
     if (lean) {
       try {
         const answer = await this._send(solAppLogic.dashMessage(true, known));
-        if (answer?.unchanged === true && !(known && this._data)) return await this._send(solAppLogic.dashMessage(true));
+        if (answer?.unchanged === true && !(known && this._data))
+          return await this._send(solAppLogic.dashMessage(true));
         return answer;
       } catch (error) {
         if (!solAppLogic.refusedKeys(error)) throw error;
@@ -1019,7 +1170,8 @@ export class SolAppPanel extends HTMLElement {
   // dashboard sends it again; and with nothing usable in the answer, deep work is read by itself.
   _dwFromDash(got, seq) {
     const s = (this._dwS ||= {});
-    const forget = () => (this._dataVersion = this._dataVersion ? `${this._dataVersion.split(".")[0]}.` : null);
+    const forget = () =>
+      (this._dataVersion = this._dataVersion ? `${this._dataVersion.split(".")[0]}.` : null);
     if ((this._dwSeq || 0) !== seq || this._busy.has("dw") || s.reading) return forget();
     if (got.deepWork && Array.isArray(got.deepWork.sessions)) {
       s.error = null;
@@ -1054,8 +1206,10 @@ export class SolAppPanel extends HTMLElement {
 
   _errorMessage(error) {
     const message = error?.message || error?.body?.message || String(error || "Unknown error");
-    if (/unauthori[sz]ed|admin/i.test(message)) return "Sol data needs a Home Assistant administrator account.";
-    if (/unknown command/i.test(message)) return "The Sol Habits integration is not loaded in Home Assistant.";
+    if (/unauthori[sz]ed|admin/i.test(message))
+      return "Sol data needs a Home Assistant administrator account.";
+    if (/unknown command/i.test(message))
+      return "The Sol Habits integration is not loaded in Home Assistant.";
     return message.replace(/^Error:\s*/, "");
   }
 
@@ -1068,7 +1222,9 @@ export class SolAppPanel extends HTMLElement {
   // change, wait for today's. Stale means saved data, or a 4 AM rollover on the phone's clock since
   // the last load; comparing the phone's day with the server's would misfire across timezones.
   _isStale() {
-    return Boolean(this._fromCache || (this._loadedPhoneDay && this._loadedPhoneDay !== solAppLogic.habitDay()));
+    return Boolean(
+      this._fromCache || (this._loadedPhoneDay && this._loadedPhoneDay !== solAppLogic.habitDay()),
+    );
   }
 
   async _ensureFresh(busyKey = "fresh") {
@@ -1080,7 +1236,9 @@ export class SolAppPanel extends HTMLElement {
       this._busy.delete(busyKey);
     }
     if (this._isStale()) {
-      this._showToast(this._error ? `Can't reach Sol: ${this._error}` : "Still loading today. Try again in a moment.");
+      this._showToast(
+        this._error ? `Can't reach Sol: ${this._error}` : "Still loading today. Try again in a moment.",
+      );
       return false;
     }
     return true;
@@ -1113,7 +1271,27 @@ export class SolAppPanel extends HTMLElement {
   // `sameDay`: the write belongs to the day on screen (a habit's occurrence). If waiting for
   // fresh data brought a new Sol day (the list was drawn before 4 AM), nothing is sent: the list
   // is today's now and a toast says so. Routine steps send their drawn day instead (actions.js).
-  async _run(busyKey, message, successText, { grades = true, needsFresh = true, onResult = null, after = null, haptic = "success", patch = null, wait = false, early = false, failText = null, retry = null, onFail = null, okError = null, sameDay = false, pastDay = false } = {}) {
+  async _run(
+    busyKey,
+    message,
+    successText,
+    {
+      grades = true,
+      needsFresh = true,
+      onResult = null,
+      after = null,
+      haptic = "success",
+      patch = null,
+      wait = false,
+      early = false,
+      failText = null,
+      retry = null,
+      onFail = null,
+      okError = null,
+      sameDay = false,
+      pastDay = false,
+    } = {},
+  ) {
     this._lastRunError = null;
     this._runNewer = false;
     if (this._busy.has(busyKey)) return false;
@@ -1134,7 +1312,11 @@ export class SolAppPanel extends HTMLElement {
     }
     if (this._offline()) {
       this._lastRunError = "You're offline.";
-      this._runFailed(busyKey, `You're offline. ${failText || "Nothing was changed."}`, { retry, onFail, raw: true });
+      this._runFailed(busyKey, `You're offline. ${failText || "Nothing was changed."}`, {
+        retry,
+        onFail,
+        raw: true,
+      });
       return false;
     }
     this._busy.add(busyKey);
@@ -1187,7 +1369,9 @@ export class SolAppPanel extends HTMLElement {
       // Sol accepts, and the refresh and `after` run behind it.
       this._busy.delete(busyKey);
       this._queueRender();
-      refresh.then(() => after?.()).catch((error) => console.error("Sol app: refresh after a change failed", error));
+      refresh
+        .then(() => after?.())
+        .catch((error) => console.error("Sol app: refresh after a change failed", error));
     } else if (after || wait) await settle();
     else if (patched) {
       this._busy.delete(busyKey);
@@ -1265,7 +1449,11 @@ export class SolAppPanel extends HTMLElement {
     // The header's deep work chip (_headDate) and the reminder's link land on the Today
     // page's deep work card (Today is a page of Plan).
     const toDw = tab === "plan" && view === "dw";
-    if (!changed && this._subView(tab) != null && (page ? page !== this._subView(tab) : this._subView(tab) !== "dash")) {
+    if (
+      !changed &&
+      this._subView(tab) != null &&
+      (page ? page !== this._subView(tab) : this._subView(tab) !== "dash")
+    ) {
       // Within Plan or Progress: a link moves to its page (from its top); the tab itself
       // goes to the dashboard.
       this._scrollToSec = toDw ? "dw" : null;
@@ -1279,7 +1467,10 @@ export class SolAppPanel extends HTMLElement {
         this._pastData = null;
         this._queueRender(true);
       }
-      scroller?.scrollTo?.({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      scroller?.scrollTo?.({
+        top: 0,
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      });
       return;
     }
     const fromTab = this._tab;
@@ -1304,9 +1495,18 @@ export class SolAppPanel extends HTMLElement {
       this._load({ grades: true });
     }
     this._tabEnter = true;
-    this._enterDir = dir ?? solTabDir(TABS.map((t) => t.id), fromTab, tab);
+    this._enterDir =
+      dir ??
+      solTabDir(
+        TABS.map((t) => t.id),
+        fromTab,
+        tab,
+      );
     this._enterFar = far;
-    this._restoreScroll = { key: solAppLogic.scrollKey(tab, this._subView(tab)), top: page && page !== "dash" ? 0 : null };
+    this._restoreScroll = {
+      key: solAppLogic.scrollKey(tab, this._subView(tab)),
+      top: page && page !== "dash" ? 0 : null,
+    };
     this._scrollToSec = toDw ? "dw" : null;
     // Up next's last list belongs to this visit; rows completed elsewhere never replay leaving.
     this._lastUpNext = null;
@@ -1324,7 +1524,9 @@ export class SolAppPanel extends HTMLElement {
     if (!entityId) return;
     this._writePref("home-hint-seen", "1");
     this._queueRender(); // Home's how-to line goes away now, not on the next device change
-    this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId }, bubbles: true, composed: true }));
+    this.dispatchEvent(
+      new CustomEvent("hass-more-info", { detail: { entityId }, bubbles: true, composed: true }),
+    );
   }
 
   _openSheet(sheet, { sync = false } = {}) {
@@ -1337,7 +1539,10 @@ export class SolAppPanel extends HTMLElement {
     // Also a sheet opened while a finger-closed one's guard still runs (a
     // confirm's Yes whose action opens the next question at once): without this the new sheet
     // was exempt, and its button at the same spot, the same control, took the second tap.
-    const swap = (this._sheet && this._sheet !== sheet) || this._sheetHook || (!this._sheet && this._sheetShutAt && performance.now() - this._sheetShutAt < SHEET_GHOST_MS);
+    const swap =
+      (this._sheet && this._sheet !== sheet) ||
+      this._sheetHook ||
+      (!this._sheet && this._sheetShutAt && performance.now() - this._sheetShutAt < SHEET_GHOST_MS);
     if (swap && performance.now() - (this._tapAt || -1e9) < 1000) {
       this._sheetShutAt = performance.now();
       this._sheetSwap = true;
@@ -1362,7 +1567,10 @@ export class SolAppPanel extends HTMLElement {
       if (own.has(f.name)) return false;
       if (f.type === "checkbox" || f.type === "radio") return f.checked !== f.defaultChecked;
       // A select with no `selected` attribute starts on its first option.
-      if (f.tagName === "SELECT") return f.value !== ([...f.options].find((o) => o.defaultSelected)?.value ?? f.options[0]?.value ?? "");
+      if (f.tagName === "SELECT")
+        return (
+          f.value !== ([...f.options].find((o) => o.defaultSelected)?.value ?? f.options[0]?.value ?? "")
+        );
       return f.value !== f.defaultValue;
     });
   }
@@ -1394,7 +1602,9 @@ export class SolAppPanel extends HTMLElement {
       const box = sc.getBoundingClientRect();
       // The page's header, or the Gym workout's own (gy-pghead), stays over the top of the scroll.
       let top = box.top;
-      for (const h of sc.querySelectorAll(":scope > .pg-head, .gy-pghead")) if (getComputedStyle(h).position === "sticky" || getComputedStyle(h).position === "fixed") top = Math.max(top, h.getBoundingClientRect().bottom);
+      for (const h of sc.querySelectorAll(":scope > .pg-head, .gy-pghead"))
+        if (getComputedStyle(h).position === "sticky" || getComputedStyle(h).position === "fixed")
+          top = Math.max(top, h.getBoundingClientRect().bottom);
       top += 8;
       const bottom = Math.min(box.bottom, vv ? vv.offsetTop + vv.height : globalThis.innerHeight) - 12;
       const r = t.getBoundingClientRect();
@@ -1537,16 +1747,24 @@ export class SolAppPanel extends HTMLElement {
     const key = a ? JSON.stringify([a.act || "", a.data || null, a.submit || "", a.icon || ""]) : "";
     if ((slot._key || "") !== key) {
       slot._key = key;
-      const hook = a?.submit ? `type="submit" form="${esc(a.submit)}"` : `type="button" data-act="${esc(a?.act || "")}"`;
-      const data = Object.entries(a?.data || {}).map(([k, v]) => ` data-${esc(k)}="${esc(String(v))}"`).join("");
-      slot.innerHTML = a ? `<button class="btn small pg-act" ${hook}${data}>${a.icon ? `<ha-icon icon="${esc(a.icon)}"></ha-icon>` : ""}<span></span></button>` : "";
+      const hook = a?.submit
+        ? `type="submit" form="${esc(a.submit)}"`
+        : `type="button" data-act="${esc(a?.act || "")}"`;
+      const data = Object.entries(a?.data || {})
+        .map(([k, v]) => ` data-${esc(k)}="${esc(String(v))}"`)
+        .join("");
+      slot.innerHTML = a
+        ? `<button class="btn small pg-act" ${hook}${data}>${a.icon ? `<ha-icon icon="${esc(a.icon)}"></ha-icon>` : ""}<span></span></button>`
+        : "";
     }
     const btn = slot.firstElementChild;
     if (!btn || !a) return;
     set(btn.querySelector("span"), String(a.label || ""));
     attr(btn, "aria-label", a.aria || null);
-    if (btn.classList.contains("primary") !== (a.primary !== false && !a.danger)) btn.classList.toggle("primary", a.primary !== false && !a.danger);
-    if (btn.classList.contains("danger") !== Boolean(a.danger)) btn.classList.toggle("danger", Boolean(a.danger));
+    if (btn.classList.contains("primary") !== (a.primary !== false && !a.danger))
+      btn.classList.toggle("primary", a.primary !== false && !a.danger);
+    if (btn.classList.contains("danger") !== Boolean(a.danger))
+      btn.classList.toggle("danger", Boolean(a.danger));
     if (btn.disabled !== Boolean(a.disabled)) btn.disabled = Boolean(a.disabled);
   }
 
@@ -1615,7 +1833,8 @@ export class SolAppPanel extends HTMLElement {
     // touch that starts in one is never taken over.
     const scrollsX = (el, stop) => {
       for (let n = el; n && n !== stop; n = n.parentElement) {
-        if (n.scrollWidth > n.clientWidth + 1 && /^(auto|scroll)$/.test(getComputedStyle(n).overflowX)) return true;
+        if (n.scrollWidth > n.clientWidth + 1 && /^(auto|scroll)$/.test(getComputedStyle(n).overflowX))
+          return true;
       }
       return false;
     };
@@ -1632,15 +1851,29 @@ export class SolAppPanel extends HTMLElement {
     const never = () => !this._sheet || this._isDesktop() || this._isPage();
     const begin = (sheet, y0, extra = {}) => {
       const scrim = sheet.parentElement;
-      const d = (drag = { sheet, scrim, y0, dy: 0, vel: new SolVelocity().add(0), h: sheet.offsetHeight || 1, live: true, past: false, ...extra });
+      const d = (drag = {
+        sheet,
+        scrim,
+        y0,
+        dy: 0,
+        vel: new SolVelocity().add(0),
+        h: sheet.offsetHeight || 1,
+        live: true,
+        past: false,
+        ...extra,
+      });
       // Ended from outside (cancel, hidden page, watchdog): the sheet goes back up, nothing closes.
-      this._gestureStart("sheet", { el: sheet, pid: extra.pid ?? null, reset: () => {
-        if (drag === d) drag = null;
-        d.sheet.classList.remove("dragging");
-        d.scrim?.classList.remove("dragging");
-        d.sheet.style.transform = "";
-        d.scrim?.style.removeProperty("--drag");
-      } });
+      this._gestureStart("sheet", {
+        el: sheet,
+        pid: extra.pid ?? null,
+        reset: () => {
+          if (drag === d) drag = null;
+          d.sheet.classList.remove("dragging");
+          d.scrim?.classList.remove("dragging");
+          d.sheet.style.transform = "";
+          d.scrim?.style.removeProperty("--drag");
+        },
+      });
       sheet.classList.add("dragging");
       scrim?.classList.add("dragging");
     };
@@ -1668,7 +1901,11 @@ export class SolAppPanel extends HTMLElement {
       const dismiss = !cancel && solSheetDismiss(d.dy, v, d.h);
       if (dismiss && !this._leaveDirty()) {
         // Carried off from where it is, as fast as the finger was going (_patchSheet).
-        this._sheetFling = { from: Math.max(0, d.dy), h: d.h, ms: Math.round(solSettleMs(d.h + 24 - d.dy, v, 160, 320)) };
+        this._sheetFling = {
+          from: Math.max(0, d.dy),
+          h: d.h,
+          ms: Math.round(solSettleMs(d.h + 24 - d.dy, v, 160, 320)),
+        };
         return this._closeSheet({ dismissed: true });
       }
       d.sheet.style.transform = "";
@@ -1687,7 +1924,12 @@ export class SolAppPanel extends HTMLElement {
       } else drag = { sheet, grab, pid: event.pointerId, y0: event.clientY, live: false };
     });
     root.addEventListener("pointermove", (event) => {
-      if (!drag || drag.touch || (drag.pid != null && event.pointerId != null && event.pointerId !== drag.pid)) return;
+      if (
+        !drag ||
+        drag.touch ||
+        (drag.pid != null && event.pointerId != null && event.pointerId !== drag.pid)
+      )
+        return;
       if (!drag.live) {
         if (event.clientY - drag.y0 < 8) return;
         const { sheet, grab, pid, y0 } = drag;
@@ -1716,7 +1958,13 @@ export class SolAppPanel extends HTMLElement {
         if (drag || never() || event.touches.length !== 1 || fresh() || this._isChatSheet()) return;
         const sheet = host.querySelector(".scrim:not(.closing):not(.flinging) > .sheet");
         const t = event.touches[0];
-        if (!sheet || !sheet.contains(event.target) || event.target.closest?.(NO_DRAG) || scrollsX(event.target, sheet)) return;
+        if (
+          !sheet ||
+          !sheet.contains(event.target) ||
+          event.target.closest?.(NO_DRAG) ||
+          scrollsX(event.target, sheet)
+        )
+          return;
         touch = { sheet, id: t.identifier, x0: t.clientX, y0: t.clientY };
       },
       { passive: true },
@@ -1739,7 +1987,13 @@ export class SolAppPanel extends HTMLElement {
         // a second finger: native behaviour, for the rest of this touch.
         // (A lock only held at pointerdown, not yet a drag, doesn't count: the step card holds
         // one from the moment it is touched, and a downward drag on it still pulls the sheet.)
-        if (touch.sheet.scrollTop > 0 || dy < -2 || (this._gesture && !this._gesture.held) || event.touches.length > 1) return void (touch = null);
+        if (
+          touch.sheet.scrollTop > 0 ||
+          dy < -2 ||
+          (this._gesture && !this._gesture.held) ||
+          event.touches.length > 1
+        )
+          return void (touch = null);
         const axis = solAxisLock(dx, dy, 6, 1, "y");
         if (axis === "x") return void (touch = null);
         // Undecided: leave the touchmove to the browser. Cancelling a touch's first moves stops
@@ -1793,7 +2047,13 @@ export class SolAppPanel extends HTMLElement {
         // A field being typed in keeps its touches (caret, selection); one that is not is just
         // somewhere a drag starts (the chat's message field before it is tapped). Sliders, pickers
         // and switches always keep theirs.
-        if (field && (field === this.shadowRoot.activeElement || !/^(TEXTAREA|INPUT)$/.test(field.tagName) || /^(range|checkbox|radio|color|file)$/.test(field.type))) return;
+        if (
+          field &&
+          (field === this.shadowRoot.activeElement ||
+            !/^(TEXTAREA|INPUT)$/.test(field.tagName) ||
+            /^(range|checkbox|radio|color|file)$/.test(field.type))
+        )
+          return;
         if (scrolls(el)) return;
         hold = event.touches[0].identifier;
       },
@@ -1804,7 +2064,8 @@ export class SolAppPanel extends HTMLElement {
       (event) => {
         if (hold == null) return;
         if (event.touches.length > 1) return void (hold = null);
-        if (event.cancelable && [...event.changedTouches].some((t) => t.identifier === hold)) event.preventDefault();
+        if (event.cancelable && [...event.changedTouches].some((t) => t.identifier === hold))
+          event.preventDefault();
       },
       { passive: false },
     );
@@ -1817,7 +2078,10 @@ export class SolAppPanel extends HTMLElement {
   _askDiscard(run = null) {
     if (this._gymDaysAskDiscard?.()) return;
     this._haptic("warning");
-    this._showToast("You have unsaved changes", { label: "Discard", run: run || (() => this._closeSheet({ dismissed: true })) });
+    this._showToast("You have unsaved changes", {
+      label: "Discard",
+      run: run || (() => this._closeSheet({ dismissed: true })),
+    });
   }
 
   // `dismissed`: the person left the sheet without finishing it (the X, a tap on the scrim, a
@@ -1892,7 +2156,8 @@ export class SolAppPanel extends HTMLElement {
       // The close drawn first when no frame has run yet (a hidden page): no new sheet takes over
       // the old one in place.
       const host = this.shadowRoot.querySelector("#sheet");
-      if (!this._sheet && host?.firstElementChild && !host.firstElementChild.matches(".closing, .flinging")) this._patchSheet(host);
+      if (!this._sheet && host?.firstElementChild && !host.firstElementChild.matches(".closing, .flinging"))
+        this._patchSheet(host);
       this._sheetHook = true;
       try {
         fn();
@@ -1924,11 +2189,18 @@ export class SolAppPanel extends HTMLElement {
     if (left) {
       if (performance.now() - left.at > DOCK_GHOST_MS) this._dockLeft = null;
       // Not a tap on the toast that is up now (a solid toast replaced by another, _toastLeft).
-      else drop = event.clientX >= left.left && event.clientX <= left.right && event.clientY >= left.top && event.clientY <= left.bottom && !event.target?.closest?.("#toast");
+      else
+        drop =
+          event.clientX >= left.left &&
+          event.clientX <= left.right &&
+          event.clientY >= left.top &&
+          event.clientY <= left.bottom &&
+          !event.target?.closest?.("#toast");
     }
     if (this._sheetShutAt) {
       if (performance.now() - this._sheetShutAt > SHEET_GHOST_MS) this._sheetShutAt = 0;
-      else drop = !(this._sheet && !this._sheetSwap && event.target?.closest?.("#sheet .scrim:not(.closing)"));
+      else
+        drop = !(this._sheet && !this._sheetSwap && event.target?.closest?.("#sheet .scrim:not(.closing)"));
     }
     if (!drop) drop = this._swapClick(event);
     if (!drop) return;
@@ -1947,13 +2219,21 @@ export class SolAppPanel extends HTMLElement {
     // And a solid toast (Home, _toastSolid), all of it but its button.
     const tg = event.target;
     const type = event.type;
-    const fam = type.startsWith("pointer") ? "p" : type.startsWith("touch") ? "t" : type.startsWith("mouse") ? "m" : "";
+    const fam = type.startsWith("pointer")
+      ? "p"
+      : type.startsWith("touch")
+        ? "t"
+        : type.startsWith("mouse")
+          ? "m"
+          : "";
     const down = /down$|start$/.test(type);
     // A finger's press is the dock's when it starts inside the dock's box, whatever the browser's
     // touch adjustment made its target (a tile just above the dock's edge took taps at its top
     // line); its click then stops too, wherever it was moved.
     const own = this._dockOwn || (this._dockOwn = {});
-    let on = Boolean(tg?.closest?.("#statusdock") || (tg?.closest?.("#toast.solid") && !tg.closest(".toast-act")));
+    let on = Boolean(
+      tg?.closest?.("#statusdock") || (tg?.closest?.("#toast.solid") && !tg.closest(".toast-act")),
+    );
     if (!on && down && fam !== "m") on = this._inDock(event);
     // The click, and the mouse events a touch is followed by, of a press the dock took.
     if (!on && (!fam || fam === "m") && own.click && performance.now() - own.click < 1000) on = true;
@@ -1962,8 +2242,7 @@ export class SolAppPanel extends HTMLElement {
     if (down) {
       own[fam] = on;
       if (fam !== "m") own.click = on ? performance.now() : 0;
-    }
-    else if (fam) {
+    } else if (fam) {
       stop = on || Boolean(own[fam]);
       if (/up$|end$/.test(type)) own[fam] = false;
     }
@@ -2007,7 +2286,9 @@ export class SolAppPanel extends HTMLElement {
     const now = performance.now();
     const x = event.clientX;
     const y = event.clientY;
-    const el = t.closest("[data-act], button, a[href], [role='button'], [role='tab'], [role='radio'], [data-entity]");
+    const el = t.closest(
+      "[data-act], button, a[href], [role='button'], [role='tab'], [role='radio'], [data-entity]",
+    );
     // Fix 5: inside Today's Up next only a CHECK skips the guard. A tap on a check is
     // remembered (so a row body, event row, "…" or link that slides under the next tap is
     // dropped like anywhere else); a tap on the card's blank space (a leaving row's ghost takes
@@ -2018,7 +2299,9 @@ export class SolAppPanel extends HTMLElement {
     if (up) {
       const check = t.closest('.hit[data-act="habit-done"], .hit[data-act="task-done"]');
       if (check || !el || !up.contains(el)) {
-        this._lastTap = this._swallowClick ? null : { t: now, x, y, id: check ? this._tapIdentity(check) : "upnext|blank" };
+        this._lastTap = this._swallowClick
+          ? null
+          : { t: now, x, y, id: check ? this._tapIdentity(check) : "upnext|blank" };
         return false;
       }
     } else if (t.closest(SOL_LIST_CHECKS)) {
@@ -2027,7 +2310,12 @@ export class SolAppPanel extends HTMLElement {
     }
     const id = el ? this._tapIdentity(el) : null;
     const last = this._lastTap;
-    if (last && id !== last.id && now - last.t < TAP_SWAP_MS && Math.hypot(x - last.x, y - last.y) <= TAP_SWAP_PX) {
+    if (
+      last &&
+      id !== last.id &&
+      now - last.t < TAP_SWAP_MS &&
+      Math.hypot(x - last.x, y - last.y) <= TAP_SWAP_PX
+    ) {
       // On Up next a thumb still tapping at the spot keeps the guard up: the dropped tap
       // counts as the previous tap, so the event row that slid under it can't take the next one.
       if (up) last.t = now;
@@ -2048,7 +2336,9 @@ export class SolAppPanel extends HTMLElement {
       .sort()
       .map((k) => `${k}=${el.dataset[k]}`)
       .join("&");
-    const text = data ? "" : (el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 60);
+    const text = data
+      ? ""
+      : (el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 60);
     return `${el.closest("#sheet") ? "sheet" : "page"}|${el.tagName}|${data}|${text}`;
   }
 
@@ -2063,11 +2353,14 @@ export class SolAppPanel extends HTMLElement {
 
   _armToast() {
     clearTimeout(this._toastTimer);
-    this._toastTimer = setTimeout(() => {
-      this._toast = null;
-      this._toastAction = null;
-      this._renderToast();
-    }, this._toastAction && !this._toastAction.retired ? UNDO_MS : 2400);
+    this._toastTimer = setTimeout(
+      () => {
+        this._toast = null;
+        this._toastAction = null;
+        this._renderToast();
+      },
+      this._toastAction && !this._toastAction.retired ? UNDO_MS : 2400,
+    );
   }
 
   // SAFETY: on Home the toast is solid. It takes every tap on its box (its Undo still
@@ -2083,7 +2376,8 @@ export class SolAppPanel extends HTMLElement {
   _toastLeft(el) {
     if (!el.classList.contains("solid") || el.hidden) return;
     const r = el.getBoundingClientRect();
-    if (r.height) this._dockLeft = { top: r.top, bottom: r.bottom, left: r.left, right: r.right, at: performance.now() };
+    if (r.height)
+      this._dockLeft = { top: r.top, bottom: r.bottom, left: r.left, right: r.right, at: performance.now() };
   }
 
   // Short messages for VoiceOver that aren't toasts (for example the next routine step).
@@ -2144,7 +2438,11 @@ export class SolAppPanel extends HTMLElement {
   _toastPad(el) {
     const up = !el.hidden && !this._sheet && !this._isDesktop();
     // A solid toast (Home) sits in the dock's place, 54 px lower: 8 px over its own height.
-    if (up) this.style.setProperty("--toast-pad", `${Math.ceil(el.offsetHeight) + (el.classList.contains("solid") ? 8 : 62)}px`);
+    if (up)
+      this.style.setProperty(
+        "--toast-pad",
+        `${Math.ceil(el.offsetHeight) + (el.classList.contains("solid") ? 8 : 62)}px`,
+      );
     else this.style.removeProperty("--toast-pad");
   }
 
@@ -2156,7 +2454,8 @@ export class SolAppPanel extends HTMLElement {
     el.style.removeProperty("--toast-top");
     // A solid toast (Home) with no sheet open sits where the status dock does, 8 px above the
     // tab bar and its raised + button (_barsTop), above the dock when that is up (--dock-h).
-    if (!sheet && !el.hidden && el.classList.contains("solid") && !this._isDesktop()) el.style.setProperty("--toast-bottom", `${this._barsTop()}px`);
+    if (!sheet && !el.hidden && el.classList.contains("solid") && !this._isDesktop())
+      el.style.setProperty("--toast-bottom", `${this._barsTop()}px`);
     else el.style.removeProperty("--toast-bottom");
     if (!sheet || el.hidden) return;
     const box = sheet.getBoundingClientRect();
@@ -2166,9 +2465,20 @@ export class SolAppPanel extends HTMLElement {
     };
     // A page can name what the toast must stay under (the workout's lift page: the lift's
     // name and best, or the page's header when they are scrolled away).
-    const head = Math.max(rel(".sheet-x"), rel("#sheet-title"), rel("[data-toast-under]"), rel(".gy-pghead"), rel(".pg-head"));
+    const head = Math.max(
+      rel(".sheet-x"),
+      rel("#sheet-title"),
+      rel("[data-toast-under]"),
+      rel(".gy-pghead"),
+      rel(".pg-head"),
+    );
     const sheetTop = sheet.offsetTop;
-    const top = solAppLogic.toastTopInSheet({ defTop: el.offsetTop, toastH: el.offsetHeight, sheetTop, headBottom: head > 0 ? sheetTop + head : sheetTop });
+    const top = solAppLogic.toastTopInSheet({
+      defTop: el.offsetTop,
+      toastH: el.offsetHeight,
+      sheetTop,
+      headBottom: head > 0 ? sheetTop + head : sheetTop,
+    });
     if (top !== null) el.style.setProperty("--toast-top", `${top}px`);
   }
 
@@ -2254,7 +2564,13 @@ export class SolAppPanel extends HTMLElement {
   _gestureCheckStale(event) {
     const g = this._gesture;
     if (!g) return;
-    if (solGestureStale({ pid: g.pid, connected: g.el ? g.el.isConnected : true }, { pointerId: event.pointerId, isPrimary: event.isPrimary })) this._gestureEnd();
+    if (
+      solGestureStale(
+        { pid: g.pid, connected: g.el ? g.el.isConnected : true },
+        { pointerId: event.pointerId, isPrimary: event.isPrimary },
+      )
+    )
+      this._gestureEnd();
   }
 
   _readPref(key, fallback) {
@@ -2367,7 +2683,12 @@ export class SolAppPanel extends HTMLElement {
       this._scrollToSec = null;
       const scroller = root.querySelector(".scroller");
       const bar = root.querySelector("#navbar")?.offsetHeight || 0;
-      const top = scroller.scrollTop + toSec.getBoundingClientRect().top - scroller.getBoundingClientRect().top - bar - 8;
+      const top =
+        scroller.scrollTop +
+        toSec.getBoundingClientRect().top -
+        scroller.getBoundingClientRect().top -
+        bar -
+        8;
       scroller.scrollTop = Math.max(0, top);
       this._syncScrolled?.(scroller.scrollTop);
     }
@@ -2416,7 +2737,10 @@ export class SolAppPanel extends HTMLElement {
     this._observeTitle();
     this._syncComposer();
     this._syncDrafts();
-    const ticking = Boolean(this._rec || this._recStarting) || this._sheet?.kind === "player" || (this._onTodayPage() && this._hass?.states[this._config.stretch?.timer]?.state === "active");
+    const ticking =
+      Boolean(this._rec || this._recStarting) ||
+      this._sheet?.kind === "player" ||
+      (this._onTodayPage() && this._hass?.states[this._config.stretch?.timer]?.state === "active");
     if (ticking && !this._tick) this._tick = setInterval(() => this._queueRender(), 1000);
     if (!ticking && this._tick) {
       clearInterval(this._tick);
@@ -2431,7 +2755,8 @@ export class SolAppPanel extends HTMLElement {
   _syncTabs(el) {
     if (!el) return;
     if (el.querySelectorAll(".tablist > .tab").length !== TABS.length) {
-      const tab = (t) => `<button class="tab" role="tab" data-act="tab" data-tab="${t.id}" aria-selected="false"><span class="tabicon"><ha-icon icon="${t.icon}"></ha-icon></span>${t.label}</button>`;
+      const tab = (t) =>
+        `<button class="tab" role="tab" data-act="tab" data-tab="${t.id}" aria-selected="false"><span class="tabicon"><ha-icon icon="${t.icon}"></ha-icon></span>${t.label}</button>`;
       const capture = `<button class="tab capture" data-act="capture" aria-label="Talk to Sol: type or record anything"><span class="capture-btn"><ha-icon icon="mdi:plus"></ha-icon></span></button>`;
       el.innerHTML = `<div class="tablist" role="tablist" aria-label="Sol sections">${TABS.map(tab).join("")}</div>${capture}`;
       this._lastTabs = null;
@@ -2467,7 +2792,10 @@ export class SolAppPanel extends HTMLElement {
       console.error(`Sol app: ${region} failed to render`, error);
       // The tab bar must always be usable, so it falls back to plain tabs without badges.
       if (region === "tabs") {
-        const tabs = TABS.map((t) => `<button class="tab ${t.id === this._tab ? "sel" : ""}" data-act="tab" data-tab="${t.id}">${t.label}</button>`).join("");
+        const tabs = TABS.map(
+          (t) =>
+            `<button class="tab ${t.id === this._tab ? "sel" : ""}" data-act="tab" data-tab="${t.id}">${t.label}</button>`,
+        ).join("");
         this._patch(this.shadowRoot.querySelector("#tabs"), "_lastTabs", tabs);
       }
       if (region === "content") {
@@ -2507,7 +2835,8 @@ export class SolAppPanel extends HTMLElement {
     // SOL_FLIP_SEL glide from where they were. Not across a tab change, during a drag, under
     // reduced motion, in a hidden page, or while _noFlip is set (folds that animate themselves).
     // Bars in a changed section grow to their new length (solBarCapture / solGrowBars).
-    const flip = sameTab && !this._noFlip && !this._gesture && document.visibilityState === "visible" && !solReduced();
+    const flip =
+      sameTab && !this._noFlip && !this._gesture && document.visibilityState === "visible" && !solReduced();
     const before = flip ? solFlipCapture(container, SOL_FLIP_SEL) : null;
     const bars = [];
     for (const [key, part] of changed) {
@@ -2582,13 +2911,24 @@ export class SolAppPanel extends HTMLElement {
             last.style.setProperty("--fling-ms", `${ms}ms`);
             last.classList.add("flinging");
             const at = (px) => (fling.x ? `translate3d(${px}px, 0, 0)` : `translateY(${px}px)`);
-            solSlowAnim(sheet.animate?.([{ transform: at(fling.from) }, { transform: at(Math.round(fling.x ? fling.h : fling.h + 24)) }], { duration: ms, easing: SOL_EASE.out, fill: "forwards" }));
+            solSlowAnim(
+              sheet.animate?.(
+                [
+                  { transform: at(fling.from) },
+                  { transform: at(Math.round(fling.x ? fling.h : fling.h + 24)) },
+                ],
+                { duration: ms, easing: SOL_EASE.out, fill: "forwards" },
+              ),
+            );
           } else last.classList.add("closing");
           last.inert = true;
           clearTimeout(this._sheetCloseTimer);
-          this._sheetCloseTimer = setTimeout(() => {
-            if (!this._sheet && host.firstElementChild === last) host.innerHTML = "";
-          }, solMs(ms + 20));
+          this._sheetCloseTimer = setTimeout(
+            () => {
+              if (!this._sheet && host.firstElementChild === last) host.innerHTML = "";
+            },
+            solMs(ms + 20),
+          );
         }
       }
       this._lastSheetBody = null;
@@ -2621,7 +2961,12 @@ export class SolAppPanel extends HTMLElement {
         const title = host.querySelector("#sheet-title");
         // Not away from a field the new sheet put the keyboard on.
         const active = this.shadowRoot.activeElement;
-        if (!title || !this._sheet || (active && host.contains(active) && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName))) return;
+        if (
+          !title ||
+          !this._sheet ||
+          (active && host.contains(active) && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName))
+        )
+          return;
         title.setAttribute("tabindex", "-1");
         title.focus({ preventScroll: true });
       });
@@ -2631,7 +2976,10 @@ export class SolAppPanel extends HTMLElement {
       const pg = mode ? ` data-page="${mode}"` : "";
       // The page header (not for head: false): Back, the title over its sub line, and the action's
       // slot. Always the same three boxes; _patchPageHead fills them.
-      const head = mode === "head" ? `<header class="pg-head"><button class="pg-back" type="button" data-act="page-back"><ha-icon icon="mdi:chevron-left"></ha-icon><span></span></button><div class="pg-t"><h3 id="sheet-title" tabindex="-1"></h3><span class="pg-sub"></span></div><span class="pg-slot"></span></header>` : "";
+      const head =
+        mode === "head"
+          ? `<header class="pg-head"><button class="pg-back" type="button" data-act="page-back"><ha-icon icon="mdi:chevron-left"></ha-icon><span></span></button><div class="pg-t"><h3 id="sheet-title" tabindex="-1"></h3><span class="pg-sub"></span></div><span class="pg-slot"></span></header>`
+          : "";
       host.innerHTML = `<div class="scrim" data-act="close" data-scrim="1"${pg}><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" data-kind="${esc(String(this._sheet?.kind || ""))}"${pg}><div class="grab"></div><button class="sheet-x" data-act="close" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button>${head}<div class="sheet-body"></div></div></div>`;
       body = host.querySelector(".sheet-body");
       this._lastSheetBody = null;
@@ -2674,7 +3022,8 @@ export class SolAppPanel extends HTMLElement {
     if (page) {
       const view = String(page.view ?? "");
       const seen = this._pageSeen;
-      if (!seen || seen.sheet !== this._sheet) this._pageSeen = { sheet: this._sheet, view, stack: [{ view, top: 0 }] };
+      if (!seen || seen.sheet !== this._sheet)
+        this._pageSeen = { sheet: this._sheet, view, stack: [{ view, top: 0 }] };
       else if (seen.view !== view) {
         seen.stack[seen.stack.length - 1].top = leftTop;
         const at = seen.stack.findIndex((e) => e.view === view);
@@ -2688,7 +3037,8 @@ export class SolAppPanel extends HTMLElement {
       // Same sheet redrawn (data changed): carry over anything the person typed or ticked.
       // Forms that keep their own draft (the routine editor) opt out: their field names follow
       // positions that can change, so restoring by name would put text in the wrong place.
-      const kept = this._lastSheetRef === this._sheet && !this._sheet?.ownDraft ? this._typedFields(body) : null;
+      const kept =
+        this._lastSheetRef === this._sheet && !this._sheet?.ownDraft ? this._typedFields(body) : null;
       // Remember which control had focus so a redraw doesn't drop VoiceOver to the top.
       const focused = body.contains(this.shadowRoot.activeElement) ? this.shadowRoot.activeElement : null;
       const focusAct = focused?.dataset?.act;
@@ -2697,16 +3047,47 @@ export class SolAppPanel extends HTMLElement {
       // sending, the catalog arriving) leaves it where it was instead of at the start.
       let caret = null;
       try {
-        if (focusName && typeof focused.selectionStart === "number") caret = [focused.selectionStart, focused.selectionEnd, focused.selectionDirection];
+        if (focusName && typeof focused.selectionStart === "number")
+          caret = [focused.selectionStart, focused.selectionEnd, focused.selectionDirection];
       } catch (_) {
         /* a field type without a selection */
       }
       // The same control by its identity (act plus the item it acts on), so a list of rows with
       // the same buttons never moves focus to another row's button.
-      const ident = focused && focusAct ? ["act", "action", "occ", "task", "habit", "entity", "to", "step", "date", "ex", "set", "day", "i", "j", "d", "m", "range", "scale", "value", "id"].filter((k) => focused.dataset[k] != null).map((k) => `[data-${k}="${CSS.escape(focused.dataset[k])}"]`).join("") : "";
+      const ident =
+        focused && focusAct
+          ? [
+              "act",
+              "action",
+              "occ",
+              "task",
+              "habit",
+              "entity",
+              "to",
+              "step",
+              "date",
+              "ex",
+              "set",
+              "day",
+              "i",
+              "j",
+              "d",
+              "m",
+              "range",
+              "scale",
+              "value",
+              "id",
+            ]
+              .filter((k) => focused.dataset[k] != null)
+              .map((k) => `[data-${k}="${CSS.escape(focused.dataset[k])}"]`)
+              .join("")
+          : "";
       this._lastSheetBody = html;
       // The same sheet redrawn: its bars (the player's steps) grow to their new length.
-      const bars = this._lastSheetRef === this._sheet && document.visibilityState === "visible" ? solBarCapture(body, SOL_BAR_SEL) : null;
+      const bars =
+        this._lastSheetRef === this._sheet && document.visibilityState === "visible"
+          ? solBarCapture(body, SOL_BAR_SEL)
+          : null;
       body.innerHTML = html;
       if (bars?.length) solGrowBars(bars, body, SOL_BAR_SEL);
       if (this._sheet?.kind === "player") this._playerAfterPatch(body);
@@ -2716,14 +3097,21 @@ export class SolAppPanel extends HTMLElement {
         const again =
           (focusName && body.querySelector(`[name="${CSS.escape(focusName)}"]`)) ||
           (ident && enabled(ident)) ||
-          (focusAct && !focused.dataset.occ && !focused.dataset.task && enabled(`[data-act="${CSS.escape(focusAct)}"]`)) ||
+          (focusAct &&
+            !focused.dataset.occ &&
+            !focused.dataset.task &&
+            enabled(`[data-act="${CSS.escape(focusAct)}"]`)) ||
           host.querySelector("#sheet-title");
         if (again) {
           if (again.id === "sheet-title") again.setAttribute("tabindex", "-1");
           again.focus({ preventScroll: true });
           if (caret && again.getAttribute("name") === focusName) {
             try {
-              again.setSelectionRange(Math.min(caret[0], again.value.length), Math.min(caret[1], again.value.length), caret[2] || "none");
+              again.setSelectionRange(
+                Math.min(caret[0], again.value.length),
+                Math.min(caret[1], again.value.length),
+                caret[2] || "none",
+              );
             } catch (_) {
               /* a field type without a selection */
             }
@@ -2784,7 +3172,10 @@ export class SolAppPanel extends HTMLElement {
         if (f.defaultChecked !== v.def) continue;
         f.checked = v.checked;
       } else {
-        const def = f.tagName === "SELECT" ? [...f.options].find((o) => o.defaultSelected)?.value ?? f.options[0]?.value : f.defaultValue;
+        const def =
+          f.tagName === "SELECT"
+            ? ([...f.options].find((o) => o.defaultSelected)?.value ?? f.options[0]?.value)
+            : f.defaultValue;
         if (def !== v.def) continue;
         f.value = v.value;
       }
@@ -2817,14 +3208,19 @@ export class SolAppPanel extends HTMLElement {
 
   // `extra` sits beside the bell on the right; `lead` on the left (Today's next alarm).
   _topbar(eyebrow, title, extra = "", lead = "") {
-    const menu = this._narrow ? `<button class="iconbtn" data-act="menu" aria-label="Open Home Assistant menu"><ha-icon icon="mdi:menu"></ha-icon></button>` : "";
+    const menu = this._narrow
+      ? `<button class="iconbtn" data-act="menu" aria-label="Open Home Assistant menu"><ha-icon icon="mdi:menu"></ha-icon></button>`
+      : "";
     const attn = this._attention();
     const live = attn.count || attn.critical.length;
     // The bell's place is decided once per visit (like _holdAttn), so a count going to 0
     // or up from 0 never slides the buttons beside it (Home's activity button) under a finger.
     // Shown at the visit's start, it stays for the visit, without its badge once nothing is left;
     // absent then, a count that rises waits for the next visit (Home's System row says it).
-    const bv = this._bellVisit?.tab === this._tab ? this._bellVisit : (this._bellVisit = { tab: this._tab, shown: Boolean(live) });
+    const bv =
+      this._bellVisit?.tab === this._tab
+        ? this._bellVisit
+        : (this._bellVisit = { tab: this._tab, shown: Boolean(live) });
     const dot = !bv.shown
       ? ""
       : live
@@ -2874,7 +3270,9 @@ export class SolAppPanel extends HTMLElement {
   _staleStrip() {
     const off = Boolean(this._data) && this._offline();
     this._offSeen = this._offline();
-    const lost = off || Boolean(this._data && this._error && /connection lost|not connected|disconnected/i.test(this._error));
+    const lost =
+      off ||
+      Boolean(this._data && this._error && /connection lost|not connected|disconnected/i.test(this._error));
     if (!lost) {
       this._offSince = 0;
       clearTimeout(this._offTimer);
@@ -2888,9 +3286,12 @@ export class SolAppPanel extends HTMLElement {
       }, OFFLINE_LINE_MS + 50);
     }
     if (lost && Date.now() - this._offSince < OFFLINE_LINE_MS) return "";
-    if (off) return `<div class="banner slim offline"><ha-icon icon="mdi:cloud-off-outline" aria-hidden="true"></ha-icon><b>Offline · changes won't save yet</b></div>`;
+    if (off)
+      return `<div class="banner slim offline"><ha-icon icon="mdi:cloud-off-outline" aria-hidden="true"></ha-icon><b>Offline · changes won't save yet</b></div>`;
     if (!this._error || !this._data) return "";
-    const at = this._loadedAt ? new Date(this._loadedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "earlier";
+    const at = this._loadedAt
+      ? new Date(this._loadedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
+      : "earlier";
     // One slim line in the dock, wrapping at large text.
     return `<div class="banner slim error stale"><ha-icon icon="mdi:cloud-off-outline" aria-hidden="true"></ha-icon><b>Can't reach Sol · showing data from ${esc(at)}</b></div>`;
   }
@@ -2949,7 +3350,15 @@ export class SolAppPanel extends HTMLElement {
     const prev = this._dockBox;
     const r = on ? dock.getBoundingClientRect() : null;
     const box = r && r.height ? { top: r.top, bottom: r.bottom, left: r.left, right: r.right } : null;
-    if (prev && (!box || prev.top < box.top - 0.5 || prev.bottom > box.bottom + 0.5 || prev.left < box.left - 0.5 || prev.right > box.right + 0.5)) this._dockLeft = { ...prev, at: performance.now() };
+    if (
+      prev &&
+      (!box ||
+        prev.top < box.top - 0.5 ||
+        prev.bottom > box.bottom + 0.5 ||
+        prev.left < box.left - 0.5 ||
+        prev.right > box.right + 0.5)
+    )
+      this._dockLeft = { ...prev, at: performance.now() };
     this._dockBox = box;
   }
 
@@ -2996,7 +3405,8 @@ export class SolAppPanel extends HTMLElement {
         <button class="btn primary" data-act="retry"><ha-icon icon="mdi:refresh" aria-hidden="true"></ha-icon><span class="lbl">Try again</span></button>
         ${this._tab === "home" ? "" : `<p class="homeline">Your Home controls still work.</p><button class="btn" data-act="tab" data-tab="home"><ha-icon icon="mdi:home-outline" aria-hidden="true"></ha-icon>Open Home</button>`}</div>`;
     }
-    const row = (w) => `<div class="row skel-row"><span class="skel dot"></span><div class="main"><span class="skel line" style="width:${w}%"></span><span class="skel line half"></span></div></div>`;
+    const row = (w) =>
+      `<div class="row skel-row"><span class="skel dot"></span><div class="main"><span class="skel line" style="width:${w}%"></span><span class="skel line half"></span></div></div>`;
     if (shape === "today") return this._todaySkeleton();
     return `<div class="skeleton" role="status" aria-label="Loading"><div class="skel h"></div><div class="card list">${[72, 54, 64, 46, 58].map(row).join("")}</div></div>`;
   }
@@ -3008,7 +3418,9 @@ export class SolAppPanel extends HTMLElement {
     const card = root.querySelector("#content .errstate");
     if (!card) return;
     const trying = Boolean(this._loading);
-    const at = this._failedAt ? new Date(this._failedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
+    const at = this._failedAt
+      ? new Date(this._failedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
+      : "";
     const tried = card.querySelector(".tried");
     const btn = card.querySelector('[data-act="retry"]');
     const text = trying ? "Trying again…" : at ? `Last tried at ${at}` : "";
@@ -3047,7 +3459,10 @@ export class SolAppPanel extends HTMLElement {
       content.classList.add("tab-enter");
     }
     clearTimeout(this._enterTimer);
-    this._enterTimer = setTimeout(() => content?.classList.remove("tab-enter", "from-r", "from-l", "far"), solMs(400));
+    this._enterTimer = setTimeout(
+      () => content?.classList.remove("tab-enter", "from-r", "from-l", "far"),
+      solMs(400),
+    );
     if (this._onTodayPage()) this._swipeNudge();
   }
 
@@ -3057,8 +3472,15 @@ export class SolAppPanel extends HTMLElement {
     if (this._nudged || this._readPref("swipe-hint-seen", "") === "1") return;
     clearTimeout(this._nudgeTimer);
     this._nudgeTimer = setTimeout(() => {
-      if (!this._onTodayPage() || this._gesture || this._sheet || solReduced() || document.visibilityState !== "visible") return;
-      const el = this.shadowRoot.querySelector('#content .upnext .swipe:not(.swiped):not(.back)');
+      if (
+        !this._onTodayPage() ||
+        this._gesture ||
+        this._sheet ||
+        solReduced() ||
+        document.visibilityState !== "visible"
+      )
+        return;
+      const el = this.shadowRoot.querySelector("#content .upnext .swipe:not(.swiped):not(.back)");
       if (!el) return;
       this._nudged = true;
       el.classList.add("nudge");
@@ -3072,7 +3494,11 @@ export class SolAppPanel extends HTMLElement {
     if (!d) return 0;
     // Badges only for things that are late, so they stay worth looking at.
     if (tab === "plan") {
-      const overdueHabits = solAppLogic.openHabits(d.today).filter((h) => h.occurrence.status === "missed" || solAppLogic.habitTiming(h.habit) === "overdue").length;
+      const overdueHabits = solAppLogic
+        .openHabits(d.today)
+        .filter(
+          (h) => h.occurrence.status === "missed" || solAppLogic.habitTiming(h.habit) === "overdue",
+        ).length;
       const overdueTasks = solAppLogic.tasksProblem(d.tasks) ? 0 : (d.tasks.groups.overdue || []).length;
       return overdueHabits + overdueTasks;
     }
@@ -3090,10 +3516,39 @@ export function mix(target, ...parts) {
   for (const part of parts) {
     for (const name of Object.getOwnPropertyNames(part.prototype)) {
       if (name === "constructor") continue;
-      if (Object.prototype.hasOwnProperty.call(target.prototype, name)) throw new Error(`Sol app: ${name} is defined twice`);
+      if (Object.prototype.hasOwnProperty.call(target.prototype, name))
+        throw new Error(`Sol app: ${name} is defined twice`);
       Object.defineProperty(target.prototype, name, Object.getOwnPropertyDescriptor(part.prototype, name));
     }
   }
 }
 
-mix(SolAppPanel, EventsMethods, ActionsMethods, TodayMethods, RowsMethods, HabitsMethods, VoiceMethods, ChatMethods, CalendarMethods, TasksMethods, PlanMethods, GymMethods, GymWorkoutMethods, GymDaysMethods, GymLogMethods, GymExplorerMethods, GymLiftMethods, DeepWorkMethods, HomeMethods, InsightsMethods, FinanceMethods, FinanceAnalyticsMethods, TravelMethods, ManageMethods, SheetsMethods, PlayerMethods, NavMethods);
+mix(
+  SolAppPanel,
+  EventsMethods,
+  ActionsMethods,
+  TodayMethods,
+  RowsMethods,
+  HabitsMethods,
+  VoiceMethods,
+  ChatMethods,
+  CalendarMethods,
+  TasksMethods,
+  PlanMethods,
+  GymMethods,
+  GymWorkoutMethods,
+  GymDaysMethods,
+  GymLogMethods,
+  GymExplorerMethods,
+  GymLiftMethods,
+  DeepWorkMethods,
+  HomeMethods,
+  InsightsMethods,
+  FinanceMethods,
+  FinanceAnalyticsMethods,
+  TravelMethods,
+  ManageMethods,
+  SheetsMethods,
+  PlayerMethods,
+  NavMethods,
+);

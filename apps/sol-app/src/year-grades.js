@@ -12,10 +12,28 @@
 // and the year average leave them out. A day's own `formula` decides when the backend sends it.
 const YG_HARDER_FROM = "2000-01-01";
 // The backend's letter lines (apps/habit-tracker grades.py LETTERS).
-const YG_LETTERS = [[90, "A"], [80, "B"], [70, "C"], [60, "D"]];
+const YG_LETTERS = [
+  [90, "A"],
+  [80, "B"],
+  [70, "C"],
+  [60, "D"],
+];
 const YG_BUCKETS = ["A", "B", "C", "D", "F"];
 const YG_MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const YG_MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const YG_MONTH = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
 const YG_WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 const ygPad = (n) => String(n).padStart(2, "0");
@@ -44,7 +62,15 @@ export const solYearGrades = {
     return YG_MON.map((short, m) => {
       const len = new Date(year, m + 1, 0).getDate();
       const lead = (new Date(year, m, 1).getDay() + 6) % 7;
-      return { m, key: this.monthKey(year, m), start: `${this.monthKey(year, m)}-01`, len, lead, short, name: YG_MONTH[m] };
+      return {
+        m,
+        key: this.monthKey(year, m),
+        start: `${this.monthKey(year, m)}-01`,
+        len,
+        lead,
+        short,
+        name: YG_MONTH[m],
+      };
     });
   },
 
@@ -69,7 +95,9 @@ export const solYearGrades = {
 
   // A grade's colour bucket: its first letter, A to F; "" for no grade.
   bucket(letter) {
-    const b = String(letter || "").charAt(0).toUpperCase();
+    const b = String(letter || "")
+      .charAt(0)
+      .toUpperCase();
     return YG_BUCKETS.includes(b) ? b : "";
   },
 
@@ -114,7 +142,9 @@ export const solYearGrades = {
     if (!counted.length) return skipped ? `${skipped} skipped` : "";
     const done = counted.filter((i) => i.outcome === "completed" || i.outcome === "minimum").length;
     const mins = counted.filter((i) => i.outcome === "minimum").length;
-    const extra = [mins ? `${mins} minimum` : "", skipped ? `${skipped} skipped` : ""].filter(Boolean).join(", ");
+    const extra = [mins ? `${mins} minimum` : "", skipped ? `${skipped} skipped` : ""]
+      .filter(Boolean)
+      .join(", ");
     return `${done} of ${counted.length} habit${counted.length === 1 ? "" : "s"}${extra ? ` (${extra})` : ""}`;
   },
 
@@ -167,13 +197,27 @@ export const solYearGrades = {
           if (run > best.len) best = { len: run, start: runStart, end: iso };
         } else run = 0;
       }
-      if (monthScores.length >= 3) perMonth.push({ key: mo.key, name: mo.name, graded: monthScores.length, score: monthScores.reduce((a, b) => a + b, 0) / monthScores.length });
+      if (monthScores.length >= 3)
+        perMonth.push({
+          key: mo.key,
+          name: mo.name,
+          graded: monthScores.length,
+          score: monthScores.reduce((a, b) => a + b, 0) / monthScores.length,
+        });
     }
-    const mean = scores.length ? Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 10) / 10 : null;
+    const mean = scores.length
+      ? Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 10) / 10
+      : null;
     let bestMonth = null;
     if (perMonth.length >= 2) {
       const top = perMonth.reduce((a, b) => (b.score > a.score ? b : a));
-      bestMonth = { key: top.key, name: top.name, graded: top.graded, score: Math.round(top.score * 10) / 10, letter: this.letterFor(top.score) };
+      bestMonth = {
+        key: top.key,
+        name: top.name,
+        graded: top.graded,
+        score: Math.round(top.score * 10) / 10,
+        letter: this.letterFor(top.score),
+      };
     }
     return {
       counts,

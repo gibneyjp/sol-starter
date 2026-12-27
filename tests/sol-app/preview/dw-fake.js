@@ -55,7 +55,14 @@ export const DW_KEYS = {
   deep_work_range: DW_RANGE_KEYS,
   deep_work_action: ["action", "intention", "items"],
   deep_work_session: ["session_id", "started_at", "ended_at", "intention", "items", "delete"],
-  deep_work_reflect: ["session_id", "focus_rating", "productivity_rating", "intention_met", "checked", "accomplished"],
+  deep_work_reflect: [
+    "session_id",
+    "focus_rating",
+    "productivity_rating",
+    "intention_met",
+    "checked",
+    "accomplished",
+  ],
   deep_work_items: ["session_id", "items"],
   deep_work_suggestions: [],
   deep_work_tasks_retry: ["session_id"],
@@ -63,7 +70,10 @@ export const DW_KEYS = {
 const DW_LEGACY = new Set(["items", "checked"]);
 const ITEM_MAX = 10;
 const ITEM_LEN = 120;
-const clean = (t) => String(t ?? "").replace(/\s+/g, " ").trim();
+const clean = (t) =>
+  String(t ?? "")
+    .replace(/\s+/g, " ")
+    .trim();
 let seq = 0;
 const newId = () => `00000000-0000-4000-9000-${String(++seq).padStart(12, "0")}`;
 
@@ -73,7 +83,19 @@ export function createDwFake({ mode = "", history = false, weeks = 0, legacy = f
   const ago = (min) => new Date(now() - min * 60_000).toISOString();
   const rows = [];
   const add = (row) => {
-    const r = { id: newId(), intention: null, items: [], start_source: "app", end_source: "app", focus_rating: null, productivity_rating: null, intention_met: null, accomplished: null, reflected_at: null, ...row };
+    const r = {
+      id: newId(),
+      intention: null,
+      items: [],
+      start_source: "app",
+      end_source: "app",
+      focus_rating: null,
+      productivity_rating: null,
+      intention_met: null,
+      accomplished: null,
+      reflected_at: null,
+      ...row,
+    };
     r.local_date = habitDay(r.started_at);
     rows.push(r);
     return r;
@@ -85,15 +107,26 @@ export function createDwFake({ mode = "", history = false, weeks = 0, legacy = f
   // texts cleaned and checked, ids kept for items that name one, the intention rewritten.
   function setItems(r, list) {
     if (!Array.isArray(list)) throw err("invalid_format", "expected a list of items");
-    if (list.length > ITEM_MAX) throw err("sol_habits_api_error", `a session holds at most ${ITEM_MAX} items`);
+    if (list.length > ITEM_MAX)
+      throw err("sol_habits_api_error", `a session holds at most ${ITEM_MAX} items`);
     const old = new Map(r.items.map((x) => [x.id, x]));
     r.items = list.map((x, i) => {
       const text = clean(typeof x === "string" ? x : x?.text);
-      if (!text || text.length > ITEM_LEN) throw err("sol_habits_api_error", `an item is 1 to ${ITEM_LEN} characters`);
+      if (!text || text.length > ITEM_LEN)
+        throw err("sol_habits_api_error", `an item is 1 to ${ITEM_LEN} characters`);
       const was = x?.id ? old.get(x.id) : null;
       if (x?.id && !was) throw err("sol_habits_api_error", "that item is not in this session");
       const done = typeof x?.done === "boolean" ? x.done : Boolean(was?.done);
-      return { id: was?.id || newId(), position: i, text, done, done_at: done ? was?.done_at || new Date(now()).toISOString() : null, source_task_id: x?.source_task_id ?? was?.source_task_id ?? null, task_id: was?.task_id ?? null, task_state: was?.task_state ?? null };
+      return {
+        id: was?.id || newId(),
+        position: i,
+        text,
+        done,
+        done_at: done ? was?.done_at || new Date(now()).toISOString() : null,
+        source_task_id: x?.source_task_id ?? was?.source_task_id ?? null,
+        task_id: was?.task_id ?? null,
+        task_state: was?.task_state ?? null,
+      };
     });
     if (r.items.length || list.length === 0) {
       let line = "";
@@ -112,7 +145,8 @@ export function createDwFake({ mode = "", history = false, weeks = 0, legacy = f
   }
   function credit(r) {
     if (!r.reflected_at) return null;
-    if (r.items.length) return pyRound(0.3 + (0.7 * r.items.filter((x) => x.done).length) / r.items.length, 4);
+    if (r.items.length)
+      return pyRound(0.3 + (0.7 * r.items.filter((x) => x.done).length) / r.items.length, 4);
     return MET[r.intention_met] ?? null;
   }
   // After a reflection: an unticked item gets a Vikunja task (its carried one, or a new one); a
@@ -133,7 +167,17 @@ export function createDwFake({ mode = "", history = false, weeks = 0, legacy = f
   if (mode !== "empty") {
     // A reflected session earlier today (only when "today" has had room for one).
     const hoursIn = (now() - new Date(`${today()}T04:00:00`).getTime()) / 3_600_000;
-    if (hoursIn > 5) add({ started_at: ago(260), ended_at: ago(210), intention: "Outline the essay", focus_rating: 4, productivity_rating: 3, intention_met: "partly", accomplished: "Outline done, intro half written.", reflected_at: ago(205) });
+    if (hoursIn > 5)
+      add({
+        started_at: ago(260),
+        ended_at: ago(210),
+        intention: "Outline the essay",
+        focus_rating: 4,
+        productivity_rating: 3,
+        intention_met: "partly",
+        accomplished: "Outline done, intro half written.",
+        reflected_at: ago(205),
+      });
   }
   // ?weekhist (Week in review): reflected sessions on most of the 13 days before today, so two
   // weeks of deep work have something to show.
@@ -143,7 +187,15 @@ export function createDwFake({ mode = "", history = false, weeks = 0, legacy = f
       if (!len) return;
       const day = addDays(today(), -(i + 1));
       const start = new Date(`${day}T09:30:00`);
-      add({ started_at: start.toISOString(), ended_at: new Date(start.getTime() + len * 60_000).toISOString(), intention: ["Problem set", "Write the report", "Read chapter 4"][i % 3], focus_rating: 4, productivity_rating: 4, intention_met: "yes", reflected_at: new Date(start.getTime() + (len + 5) * 60_000).toISOString() });
+      add({
+        started_at: start.toISOString(),
+        ended_at: new Date(start.getTime() + len * 60_000).toISOString(),
+        intention: ["Problem set", "Write the report", "Read chapter 4"][i % 3],
+        focus_rating: 4,
+        productivity_rating: 4,
+        intention_met: "yes",
+        reflected_at: new Date(start.getTime() + (len + 5) * 60_000).toISOString(),
+      });
     });
   }
   // ?dwhist (Deep work trends): eight more weeks before those, with varied start hours, ratings
@@ -158,32 +210,81 @@ export function createDwFake({ mode = "", history = false, weeks = 0, legacy = f
       const start = new Date(`${day}T${pad(hour)}:${k % 2 ? "15" : "40"}:00`);
       const reflected = k % 6 !== 0;
       const f = 2 + (k % 4);
-      add({ started_at: start.toISOString(), ended_at: new Date(start.getTime() + len * 60_000).toISOString(), intention: ["Problem set", "Write the report", "Read chapter 4", "Study for the midterm"][k % 4], focus_rating: reflected ? f : null, productivity_rating: reflected ? Math.max(1, f - (k % 2)) : null, intention_met: reflected ? ["yes", "partly", "no"][k % 3] : null, reflected_at: reflected ? new Date(start.getTime() + (len + 5) * 60_000).toISOString() : null, start_source: k % 3 ? "home_assistant" : "app" });
+      add({
+        started_at: start.toISOString(),
+        ended_at: new Date(start.getTime() + len * 60_000).toISOString(),
+        intention: ["Problem set", "Write the report", "Read chapter 4", "Study for the midterm"][k % 4],
+        focus_rating: reflected ? f : null,
+        productivity_rating: reflected ? Math.max(1, f - (k % 2)) : null,
+        intention_met: reflected ? ["yes", "partly", "no"][k % 3] : null,
+        reflected_at: reflected ? new Date(start.getTime() + (len + 5) * 60_000).toISOString() : null,
+        start_source: k % 3 ? "home_assistant" : "app",
+      });
     }
   }
-  if (mode === "running") add({ started_at: ago(100), ended_at: null, end_source: null, intention: "Write the chapter 3 draft" });
+  if (mode === "running")
+    add({ started_at: ago(100), ended_at: null, end_source: null, intention: "Write the chapter 3 draft" });
   // A running session with a checklist (one item ticked from the card).
   if (mode === "list") {
     const r = add({ started_at: ago(70), ended_at: null, end_source: null });
-    setItems(r, [{ text: "Problem set 6", done: true }, { text: "Email the professor" }, { text: "Read chapter 4" }]);
+    setItems(r, [
+      { text: "Problem set 6", done: true },
+      { text: "Email the professor" },
+      { text: "Read chapter 4" },
+    ]);
   }
-  if (mode === "short") add({ started_at: ago(6), ended_at: null, end_source: null, intention: null, start_source: "home_assistant" });
-  if (mode === "reflect") add({ started_at: ago(120), ended_at: ago(20), intention: "Problem set 6", start_source: "home_assistant", end_source: "home_assistant" });
+  if (mode === "short")
+    add({
+      started_at: ago(6),
+      ended_at: null,
+      end_source: null,
+      intention: null,
+      start_source: "home_assistant",
+    });
+  if (mode === "reflect")
+    add({
+      started_at: ago(120),
+      ended_at: ago(20),
+      intention: "Problem set 6",
+      start_source: "home_assistant",
+      end_source: "home_assistant",
+    });
   if (mode === "endtime") {
     const y = addDays(today(), -1);
-    add({ started_at: new Date(`${y}T21:40:00`).toISOString(), ended_at: new Date(`${today()}T04:00:00`).toISOString(), intention: "Study for the midterm", start_source: "home_assistant", end_source: "not_stopped" });
+    add({
+      started_at: new Date(`${y}T21:40:00`).toISOString(),
+      ended_at: new Date(`${today()}T04:00:00`).toISOString(),
+      intention: "Study for the midterm",
+      start_source: "home_assistant",
+      end_source: "not_stopped",
+    });
   }
 
-  const minutes = (r) => Math.max(0, ((r.ended_at ? Date.parse(r.ended_at) : now()) - Date.parse(r.started_at)) / 60_000);
+  const minutes = (r) =>
+    Math.max(0, ((r.ended_at ? Date.parse(r.ended_at) : now()) - Date.parse(r.started_at)) / 60_000);
   const needsEnd = (r) => r.end_source === "not_stopped";
   const counted = (r) => (needsEnd(r) || minutes(r) < MIN ? 0 : r.reflected_at ? minutes(r) : minutes(r) / 2);
-  const quality = (r) => (r.reflected_at ? (RATING[r.focus_rating] + RATING[r.productivity_rating] + credit(r)) / 3 : 0.5);
+  const quality = (r) =>
+    r.reflected_at ? (RATING[r.focus_rating] + RATING[r.productivity_rating] + credit(r)) / 3 : 0.5;
   const view = (r) => ({
-    id: r.id, local_date: r.local_date, started_at: r.started_at, ended_at: r.ended_at, running: !r.ended_at,
-    minutes: Math.floor(minutes(r)), counted_minutes: pyRound(counted(r), 1), intention: r.intention,
-    start_source: r.start_source, end_source: r.end_source, focus_rating: r.focus_rating, productivity_rating: r.productivity_rating,
-    intention_met: r.intention_met, accomplished: r.accomplished, reflected: Boolean(r.reflected_at), needs_end_time: needsEnd(r),
-    items: r.items.map((x) => ({ ...x })), intention_credit: credit(r),
+    id: r.id,
+    local_date: r.local_date,
+    started_at: r.started_at,
+    ended_at: r.ended_at,
+    running: !r.ended_at,
+    minutes: Math.floor(minutes(r)),
+    counted_minutes: pyRound(counted(r), 1),
+    intention: r.intention,
+    start_source: r.start_source,
+    end_source: r.end_source,
+    focus_rating: r.focus_rating,
+    productivity_rating: r.productivity_rating,
+    intention_met: r.intention_met,
+    accomplished: r.accomplished,
+    reflected: Boolean(r.reflected_at),
+    needs_end_time: needsEnd(r),
+    items: r.items.map((x) => ({ ...x })),
+    intention_credit: credit(r),
   });
   const targets = (day) => {
     const wd = new Date(`${day}T12:00:00`).getDay();
@@ -192,23 +293,49 @@ export function createDwFake({ mode = "", history = false, weeks = 0, legacy = f
   };
   const dayView = (day) => {
     const cur = today();
-    const list = rows.filter((r) => r.local_date === day).sort((a, b) => Date.parse(a.started_at) - Date.parse(b.started_at));
+    const list = rows
+      .filter((r) => r.local_date === day)
+      .sort((a, b) => Date.parse(a.started_at) - Date.parse(b.started_at));
     const t = targets(day);
     const c = list.reduce((s, r) => s + counted(r), 0);
-    const credit = c <= 0 ? 0 : c >= t.stretch ? 1 : c <= t.target ? (0.8 * c) / t.target : 0.8 + (0.2 * (c - t.target)) / (t.stretch - t.target);
+    const credit =
+      c <= 0
+        ? 0
+        : c >= t.stretch
+          ? 1
+          : c <= t.target
+            ? (0.8 * c) / t.target
+            : 0.8 + (0.2 * (c - t.target)) / (t.stretch - t.target);
     const w = list.map((r) => [counted(r), quality(r)]);
     const ws = w.reduce((s, [x]) => s + x, 0);
     const q = ws ? w.reduce((s, [x, v]) => s + x * v, 0) / ws : null;
     const score = day === cur && c < t.target ? null : pyRound(50 * credit + 50 * (q || 0), 1);
     const owed = rows
-      .filter((r) => r.local_date >= addDays(cur, -3) && r.ended_at && !r.reflected_at && !needsEnd(r) && minutes(r) >= MIN)
+      .filter(
+        (r) =>
+          r.local_date >= addDays(cur, -3) &&
+          r.ended_at &&
+          !r.reflected_at &&
+          !needsEnd(r) &&
+          minutes(r) >= MIN,
+      )
       .sort((a, b) => Date.parse(b.started_at) - Date.parse(a.started_at));
     const active = rows.find((r) => !r.ended_at);
     return {
-      day, current_day: cur, graded: true, target_minutes: t.target, stretch_minutes: t.stretch, minimum_session_minutes: MIN,
-      minutes: Math.floor(list.reduce((s, r) => s + (needsEnd(r) ? 0 : minutes(r)), 0)), counted_minutes: pyRound(c, 1),
-      score, time_credit: pyRound(credit, 4), quality: q == null ? null : pyRound(q, 4),
-      sessions: list.map(view), active: active ? view(active) : null, needs_reflection: owed.map(view),
+      day,
+      current_day: cur,
+      graded: true,
+      target_minutes: t.target,
+      stretch_minutes: t.stretch,
+      minimum_session_minutes: MIN,
+      minutes: Math.floor(list.reduce((s, r) => s + (needsEnd(r) ? 0 : minutes(r)), 0)),
+      counted_minutes: pyRound(c, 1),
+      score,
+      time_credit: pyRound(credit, 4),
+      quality: q == null ? null : pyRound(q, 4),
+      sessions: list.map(view),
+      active: active ? view(active) : null,
+      needs_reflection: owed.map(view),
     };
   };
   const find = (id) => {
@@ -219,7 +346,8 @@ export function createDwFake({ mode = "", history = false, weeks = 0, legacy = f
   const checkWindow = (start, end, ignore = null) => {
     const s = Date.parse(start);
     const e = end ? Date.parse(end) : null;
-    if (!Number.isFinite(s) || (end && !Number.isFinite(e))) throw err("invalid_format", "expected an ISO time");
+    if (!Number.isFinite(s) || (end && !Number.isFinite(e)))
+      throw err("invalid_format", "expected an ISO time");
     if (s > now() + 60_000) throw err("sol_habits_api_error", "a session cannot start in the future");
     if (e != null) {
       if (e <= s) throw err("sol_habits_api_error", "a session must end after it starts");
@@ -230,7 +358,8 @@ export function createDwFake({ mode = "", history = false, weeks = 0, legacy = f
     for (const o of rows) {
       if (o.id === ignore) continue;
       const oe = o.ended_at ? Date.parse(o.ended_at) : now();
-      if (Date.parse(o.started_at) < fin && oe > s) throw err("sol_habits_api_error", "that time overlaps another deep work session");
+      if (Date.parse(o.started_at) < fin && oe > s)
+        throw err("sol_habits_api_error", "that time overlaps another deep work session");
     }
   };
 
@@ -241,10 +370,18 @@ export function createDwFake({ mode = "", history = false, weeks = 0, legacy = f
     },
     handle(msg) {
       const type = String(msg.type).replace(/^sol_habits\//, "");
-      if (!(type in DW_KEYS) || (legacy && (type === "deep_work_items" || type === "deep_work_suggestions" || type === "deep_work_tasks_retry"))) throw err("unknown_command", "Unknown command.");
+      if (
+        !(type in DW_KEYS) ||
+        (legacy &&
+          (type === "deep_work_items" ||
+            type === "deep_work_suggestions" ||
+            type === "deep_work_tasks_retry"))
+      )
+        throw err("unknown_command", "Unknown command.");
       for (const k of Object.keys(msg)) {
         if (k === "type" || k === "id") continue;
-        if (!DW_KEYS[type].includes(k) || (legacy && DW_LEGACY.has(k))) throw err("invalid_format", `extra keys not allowed @ data['${k}']`);
+        if (!DW_KEYS[type].includes(k) || (legacy && DW_LEGACY.has(k)))
+          throw err("invalid_format", `extra keys not allowed @ data['${k}']`);
       }
       if (type === "deep_work") return structuredClone(dayView(msg.day || today()));
       // One read for a span (app/deep_work_api.py read_range), as the integration
@@ -258,17 +395,47 @@ export function createDwFake({ mode = "", history = false, weeks = 0, legacy = f
         const days = [];
         for (let d = start; d <= end; d = addDays(d, 1)) {
           const v = dayView(d);
-          days.push({ day: d, graded: v.graded, target_minutes: v.target_minutes, stretch_minutes: v.stretch_minutes, minutes: v.minutes, counted_minutes: v.counted_minutes, score: v.score, quality: v.quality, sessions: v.sessions.length });
+          days.push({
+            day: d,
+            graded: v.graded,
+            target_minutes: v.target_minutes,
+            stretch_minutes: v.stretch_minutes,
+            minutes: v.minutes,
+            counted_minutes: v.counted_minutes,
+            score: v.score,
+            quality: v.quality,
+            sessions: v.sessions.length,
+          });
         }
-        const sessions = rows.filter((r) => r.local_date >= start && r.local_date <= end).sort((a, b) => Date.parse(a.started_at) - Date.parse(b.started_at)).map(view);
-        return structuredClone({ start, end, current_day: cur, graded_from: "2000-01-01", minimum_session_minutes: MIN, days, sessions });
+        const sessions = rows
+          .filter((r) => r.local_date >= start && r.local_date <= end)
+          .sort((a, b) => Date.parse(a.started_at) - Date.parse(b.started_at))
+          .map(view);
+        return structuredClone({
+          start,
+          end,
+          current_day: cur,
+          graded_from: "2000-01-01",
+          minimum_session_minutes: MIN,
+          days,
+          sessions,
+        });
       }
       if (type === "deep_work_action") {
         const open = rows.find((r) => !r.ended_at);
         if (msg.action === "start") {
           if (open) return { ...dayView(today()), changed: false, session: view(open) };
-          const r = add({ started_at: new Date(now()).toISOString(), ended_at: null, end_source: null, intention: msg.intention || null });
-          if (msg.items?.length) setItems(r, msg.items.map((x) => ({ text: x.text, source_task_id: x.source_task_id ?? null })));
+          const r = add({
+            started_at: new Date(now()).toISOString(),
+            ended_at: null,
+            end_source: null,
+            intention: msg.intention || null,
+          });
+          if (msg.items?.length)
+            setItems(
+              r,
+              msg.items.map((x) => ({ text: x.text, source_task_id: x.source_task_id ?? null })),
+            );
           return structuredClone({ ...dayView(today()), changed: true, session: view(r) });
         }
         if (!open) return { ...dayView(today()), changed: false, session: null };
@@ -282,7 +449,9 @@ export function createDwFake({ mode = "", history = false, weeks = 0, legacy = f
         // A checklist session is reflected with its ticks; intention_met is worked out.
         if (r.items.length && msg.checked) {
           const ids = new Set(msg.checked);
-          for (const id of ids) if (!r.items.some((x) => x.id === id)) throw err("sol_habits_api_error", "that item is not in this session");
+          for (const id of ids)
+            if (!r.items.some((x) => x.id === id))
+              throw err("sol_habits_api_error", "that item is not in this session");
           for (const it of r.items) {
             const on = ids.has(it.id);
             if (on && !it.done) it.done_at = new Date(now()).toISOString();
@@ -290,9 +459,18 @@ export function createDwFake({ mode = "", history = false, weeks = 0, legacy = f
             it.done = on;
           }
         } else if (!["yes", "partly", "no"].includes(msg.intention_met)) {
-          throw err(r.items.length ? "sol_habits_api_error" : "invalid_format", "intention_met is required for a session without items");
+          throw err(
+            r.items.length ? "sol_habits_api_error" : "invalid_format",
+            "intention_met is required for a session without items",
+          );
         }
-        Object.assign(r, { focus_rating: msg.focus_rating, productivity_rating: msg.productivity_rating, intention_met: r.items.length && msg.checked ? metOf(r) : msg.intention_met, accomplished: msg.accomplished || null, reflected_at: new Date(now()).toISOString() });
+        Object.assign(r, {
+          focus_rating: msg.focus_rating,
+          productivity_rating: msg.productivity_rating,
+          intention_met: r.items.length && msg.checked ? metOf(r) : msg.intention_met,
+          accomplished: msg.accomplished || null,
+          reflected_at: new Date(now()).toISOString(),
+        });
         if (r.items.length) sendTasks(r);
         return structuredClone(view(r));
       }
@@ -315,7 +493,8 @@ export function createDwFake({ mode = "", history = false, weeks = 0, legacy = f
         for (const r of [...rows].sort((a, b) => Date.parse(b.started_at) - Date.parse(a.started_at))) {
           if (!r.reflected_at) continue;
           for (const it of r.items) {
-            if (it.done || it.task_id == null || doneTasks.has(it.task_id) || seen.has(it.text.toLowerCase())) continue;
+            if (it.done || it.task_id == null || doneTasks.has(it.task_id) || seen.has(it.text.toLowerCase()))
+              continue;
             seen.add(it.text.toLowerCase());
             out.push({ text: it.text, task_id: it.task_id, from_day: r.local_date });
           }
@@ -324,10 +503,21 @@ export function createDwFake({ mode = "", history = false, weeks = 0, legacy = f
       }
       if (type === "deep_work_session") {
         if (!msg.session_id) {
-          if (!msg.started_at || !msg.ended_at) throw err("invalid_format", "a logged session needs a start and an end");
+          if (!msg.started_at || !msg.ended_at)
+            throw err("invalid_format", "a logged session needs a start and an end");
           checkWindow(msg.started_at, msg.ended_at);
-          const r = add({ started_at: new Date(msg.started_at).toISOString(), ended_at: new Date(msg.ended_at).toISOString(), intention: msg.intention || null, start_source: "manual", end_source: "manual" });
-          if (msg.items?.length) setItems(r, msg.items.map((x) => ({ text: x.text, source_task_id: x.source_task_id ?? null })));
+          const r = add({
+            started_at: new Date(msg.started_at).toISOString(),
+            ended_at: new Date(msg.ended_at).toISOString(),
+            intention: msg.intention || null,
+            start_source: "manual",
+            end_source: "manual",
+          });
+          if (msg.items?.length)
+            setItems(
+              r,
+              msg.items.map((x) => ({ text: x.text, source_task_id: x.source_task_id ?? null })),
+            );
           return structuredClone(view(r));
         }
         const r = find(msg.session_id);
@@ -346,7 +536,11 @@ export function createDwFake({ mode = "", history = false, weeks = 0, legacy = f
             r.ended_at = new Date(msg.ended_at).toISOString();
           }
         }
-        if (msg.items) setItems(r, msg.items.map((x) => ({ text: x.text, source_task_id: x.source_task_id ?? null })));
+        if (msg.items)
+          setItems(
+            r,
+            msg.items.map((x) => ({ text: x.text, source_task_id: x.source_task_id ?? null })),
+          );
         else if ("intention" in msg) r.intention = msg.intention || null;
         return structuredClone(view(r));
       }

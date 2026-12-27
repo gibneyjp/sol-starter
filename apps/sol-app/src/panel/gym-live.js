@@ -51,7 +51,9 @@ class GymLiveMethods {
       active: Boolean(w),
       stale: w ? this._gymStaleOf(w) : false,
       sheet: this._sheet ? this._sheet.kind || "sheet" : null,
-      typing: Boolean(focus && (focus.matches?.("input, textarea, select, [contenteditable]") || focus.isContentEditable)),
+      typing: Boolean(
+        focus && (focus.matches?.("input, textarea, select, [contenteditable]") || focus.isContentEditable),
+      ),
       gesture: Boolean(this._gesture),
       touched: (this._userAt || 0) > v.at,
       ageMs: Date.now() - v.wall,
@@ -84,7 +86,15 @@ class GymLiveMethods {
     const timeout = new Promise((_, reject) => {
       timer = setTimeout(() => reject(new Error("timeout")), 20_000);
     });
-    Promise.race([this._hass.callWS({ type: "call_service", domain: "script", service: GYM_LIVE_SCRIPT, service_data: fields }), timeout])
+    Promise.race([
+      this._hass.callWS({
+        type: "call_service",
+        domain: "script",
+        service: GYM_LIVE_SCRIPT,
+        service_data: fields,
+      }),
+      timeout,
+    ])
       .catch(() => {
         /* best effort: the package may not be installed, or the connection is down */
       })
@@ -103,7 +113,13 @@ class GymLiveMethods {
       exercise: entry?.exercise?.name || this._gymExercise?.(exId)?.name || "Exercise",
       detail: solAppLogic.gymLiveDetail({ setNo, weight, reps, sides, drop }),
     };
-    this._gymLive("set", { rest: { start: r.start, target: this._gymRestTargetFor(exId) }, exercise: this._gymLiveLast.exercise, detail: this._gymLiveLast.detail, setsDone: w.set_count, workoutId: w.id });
+    this._gymLive("set", {
+      rest: { start: r.start, target: this._gymRestTargetFor(exId) },
+      exercise: this._gymLiveLast.exercise,
+      detail: this._gymLiveLast.detail,
+      setsDone: w.set_count,
+      workoutId: w.id,
+    });
   }
 
   // The rest target changed (−30 s / +30 s) while that lift's rest is running.
@@ -119,7 +135,13 @@ class GymLiveMethods {
     const entry = (w.exercises || []).find((e) => e.exercise?.id === exId);
     const exercise = last?.ex === exId ? last.exercise : entry?.exercise?.name || "Exercise";
     const detail = last?.ex === exId ? last.detail : "";
-    this._gymLive("rest", { rest: { start: r.start, target }, exercise, detail, setsDone: w.set_count, workoutId: w.id });
+    this._gymLive("rest", {
+      rest: { start: r.start, target },
+      exercise,
+      detail,
+      setsDone: w.set_count,
+      workoutId: w.id,
+    });
   }
 }
 

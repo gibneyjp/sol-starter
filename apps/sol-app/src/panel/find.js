@@ -55,8 +55,19 @@ const FIND_GROUP_IDS = FIND_GROUPS.map((g) => g[0]);
 const FIND_LAZY = { gym: "your lifts" };
 // Rows shown per group before "Show n more".
 const FIND_CAP = 6;
-const FIND_DOMAIN = { light: "Light", switch: "Switch", cover: "Cover", fan: "Fan", climate: "Heating", media_player: "Media", input_boolean: "Mode", script: "Scene", scene: "Scene", button: "Button", lock: "Lock" };
-
+const FIND_DOMAIN = {
+  light: "Light",
+  switch: "Switch",
+  cover: "Cover",
+  fan: "Fan",
+  climate: "Heating",
+  media_player: "Media",
+  input_boolean: "Mode",
+  script: "Scene",
+  scene: "Scene",
+  button: "Button",
+  lock: "Lock",
+};
 
 // A device marked `no_undo` (constants.js) never appears in Find: it is only switched from its own
 // tile, where its state is in view.
@@ -99,10 +110,14 @@ export class FindMethods {
         if (s?.kind === "find" && s.first) this._findChoose(s.first);
       });
       // A finger on the list: late data waits until it lifts.
-      root.addEventListener("pointerdown", (event) => {
-        const s = this._sheet;
-        if (s?.kind === "find" && event.target.closest?.("#sheet .fd-res")) s.held = true;
-      }, true);
+      root.addEventListener(
+        "pointerdown",
+        (event) => {
+          const s = this._sheet;
+          if (s?.kind === "find" && event.target.closest?.("#sheet .fd-res")) s.held = true;
+        },
+        true,
+      );
       const lift = () => {
         const s = this._sheet;
         if (s?.kind !== "find" || !s.held) return;
@@ -114,9 +129,12 @@ export class FindMethods {
     }
     if (!this._findKeys) {
       this._findKeys = (event) => {
-        if (!this.isConnected || !this.getClientRects().length || document.visibilityState !== "visible") return;
+        if (!this.isConnected || !this.getClientRects().length || document.visibilityState !== "visible")
+          return;
         const t = event.composedPath?.()[0] || event.target;
-        const typing = Boolean(t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || "") || t.isContentEditable));
+        const typing = Boolean(
+          t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || "") || t.isContentEditable),
+        );
         const k = String(event.key || "").toLowerCase();
         if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && k === "k") {
           event.preventDefault();
@@ -149,7 +167,22 @@ export class FindMethods {
       this._showToast("Finish this first, then open Find.");
       return null;
     }
-    const s = { kind: "find", q: String(query || ""), res: null, map: {}, first: null, more: {}, say: "", scroll: 0, page: { back: this._backLabel(), title: "Find", sub: "Everything in Sol, one field", dirty: () => false } };
+    const s = {
+      kind: "find",
+      q: String(query || ""),
+      res: null,
+      map: {},
+      first: null,
+      more: {},
+      say: "",
+      scroll: 0,
+      page: {
+        back: this._backLabel(),
+        title: "Find",
+        sub: "Everything in Sol, one field",
+        dirty: () => false,
+      },
+    };
     this._findLoad(s);
     this._findCompute(s);
     // Drawn now, inside the tap, so the phone's keyboard comes up with the focus.
@@ -160,7 +193,10 @@ export class FindMethods {
 
   _findFocus() {
     const f = this.shadowRoot?.querySelector('#sheet input[name="find-q"]');
-    if (!f) return requestAnimationFrame(() => this.shadowRoot?.querySelector('#sheet input[name="find-q"]')?.focus({ preventScroll: true }));
+    if (!f)
+      return requestAnimationFrame(() =>
+        this.shadowRoot?.querySelector('#sheet input[name="find-q"]')?.focus({ preventScroll: true }),
+      );
     f.focus({ preventScroll: true });
     // The caret after what is there (an address's query, a return).
     try {
@@ -210,7 +246,10 @@ export class FindMethods {
     tmp.innerHTML = s.res || "";
     const next = [...tmp.children];
     const now = [...res.children];
-    if (next.length === now.length && next.every((el, i) => el.dataset.g && el.dataset.g === now[i].dataset.g)) {
+    if (
+      next.length === now.length &&
+      next.every((el, i) => el.dataset.g && el.dataset.g === now[i].dataset.g)
+    ) {
       next.forEach((el, i) => {
         if (el.innerHTML !== now[i].innerHTML) now[i].replaceWith(el);
       });
@@ -299,12 +338,20 @@ export class FindMethods {
       } catch (error) {
         console.error("Sol app: a Find read failed", error);
       }
-      if (p && typeof p.then === "function") p.then(() => this._findLate(s), () => this._findLate(s));
+      if (p && typeof p.then === "function")
+        p.then(
+          () => this._findLate(s),
+          () => this._findLate(s),
+        );
     }
     // The gym read (day types) has no promise of its own here: _gymLoad's answer comes with the
     // catalog's or shortly after; looked at again when it is in.
     const g = this._gymS?.promise;
-    if (g && typeof g.then === "function") g.then(() => this._findLate(s), () => this._findLate(s));
+    if (g && typeof g.then === "function")
+      g.then(
+        () => this._findLate(s),
+        () => this._findLate(s),
+      );
   }
 
   // A lazy list arrived: drawn into the list now, or when the finger lifts, or when Find is back.
@@ -350,7 +397,14 @@ export class FindMethods {
         for (const t of g.list) {
           if (t.done || seen.has(t.id)) continue;
           seen.add(t.id);
-          add({ group: "tasks", key: `t:${t.id}`, label: t.title || "Task", sub: [g.name, t.project_title].filter(Boolean).join(" · "), colour: "sun", run: { k: "task", id: t.id } });
+          add({
+            group: "tasks",
+            key: `t:${t.id}`,
+            label: t.title || "Task",
+            sub: [g.name, t.project_title].filter(Boolean).join(" · "),
+            colour: "sun",
+            run: { k: "task", id: t.id },
+          });
         }
       }
     }
@@ -363,21 +417,60 @@ export class FindMethods {
       if (!h?.id || seenH.has(h.id)) continue;
       seenH.add(h.id);
       const st = it.occurrence?.status || "pending";
-      const state = st === "completed" ? "Done" : st === "minimum" ? "Minimum done" : st === "skipped" ? "Skipped" : st === "missed" ? "Missed" : "To do";
+      const state =
+        st === "completed"
+          ? "Done"
+          : st === "minimum"
+            ? "Minimum done"
+            : st === "skipped"
+              ? "Skipped"
+              : st === "missed"
+                ? "Missed"
+                : "To do";
       const time = h.preferred_time ? L.formatClock(h.preferred_time) : "";
-      add({ group: "habits", key: `h:${h.id}`, label: h.name, words: h.category || "", sub: [`${state} ${src?.habit_day?.is_current === false ? "that day" : "today"}`, h.category, time].filter(Boolean).join(" · "), colour: "mint", run: { k: "habit", id: h.id, today: Boolean(it.occurrence) } });
+      add({
+        group: "habits",
+        key: `h:${h.id}`,
+        label: h.name,
+        words: h.category || "",
+        sub: [`${state} ${src?.habit_day?.is_current === false ? "that day" : "today"}`, h.category, time]
+          .filter(Boolean)
+          .join(" · "),
+        colour: "mint",
+        run: { k: "habit", id: h.id, today: Boolean(it.occurrence) },
+      });
     }
     // Travel mode: only the kept habits (the day's list has them), and Home is one status row.
     const travel = this._tvOn?.() ? this._tvNow() : null;
     for (const h of this._habitLibrary?.() || []) {
       if (!h?.id || seenH.has(h.id) || (travel && !travel.habit_ids.includes(String(h.id)))) continue;
       seenH.add(h.id);
-      add({ group: "habits", key: `h:${h.id}`, label: h.name, words: h.category || "", sub: [h.active ? "Not today" : "Paused", h.category].filter(Boolean).join(" · "), colour: "mint", run: { k: "habit", id: h.id, today: false } });
+      add({
+        group: "habits",
+        key: `h:${h.id}`,
+        label: h.name,
+        words: h.category || "",
+        sub: [h.active ? "Not today" : "Paused", h.category].filter(Boolean).join(" · "),
+        colour: "mint",
+        run: { k: "habit", id: h.id, today: false },
+      });
     }
     // Routines: the day's, as Plan → Routines shows them.
     (src?.routines || []).forEach((r, i) => {
-      const sub = r.status === "completed" ? "Done" : r.status === "in_progress" ? `${r.completed_steps || 0} of ${r.total_steps || 0} steps` : `Not started · ${r.total_steps || 0} steps`;
-      add({ group: "routines", key: `r:${r.routine_id}`, label: r.name, sub, colour: "sky", run: { k: "routine", i } });
+      const sub =
+        r.status === "completed"
+          ? "Done"
+          : r.status === "in_progress"
+            ? `${r.completed_steps || 0} of ${r.total_steps || 0} steps`
+            : `Not started · ${r.total_steps || 0} steps`;
+      add({
+        group: "routines",
+        key: `r:${r.routine_id}`,
+        label: r.name,
+        sub,
+        colour: "sky",
+        run: { k: "routine", i },
+      });
     });
     // Home: each room's devices (never a `no_undo` one), then scenes and modes.
     const conf = travel ? {} : this._config || {};
@@ -386,34 +479,99 @@ export class FindMethods {
         if (findIsHeld(e) || (!e.entity && !e.sheet)) return;
         const st = e.entity ? this._hass?.states?.[e.entity] : null;
         const name = e.name || st?.attributes?.friendly_name || e.entity || "Device";
-        const kind = e.sheet === "remote" ? "Remote" : FIND_DOMAIN[String(e.entity || "").split(".")[0]] || "Device";
-        add({ group: "home", key: `e:${ri}:${ei}`, label: name, words: room.name || "", sub: `${kind} · ${room.name || "Home"}`, colour: "tomato", end: "Open Home", run: e.sheet === "remote" ? { k: "remote" } : { k: "room", ri } });
+        const kind =
+          e.sheet === "remote" ? "Remote" : FIND_DOMAIN[String(e.entity || "").split(".")[0]] || "Device";
+        add({
+          group: "home",
+          key: `e:${ri}:${ei}`,
+          label: name,
+          words: room.name || "",
+          sub: `${kind} · ${room.name || "Home"}`,
+          colour: "tomato",
+          end: "Open Home",
+          run: e.sheet === "remote" ? { k: "remote" } : { k: "room", ri },
+        });
       });
     });
     for (const qa of conf.quick_actions || []) {
       if (!qa.entity || findIsHeld(qa)) continue;
-      add({ group: "home", key: `q:${qa.entity}`, label: qa.name || qa.entity, sub: "Scene", colour: "tomato", end: "Open Home", run: { k: "home", sec: "scenes" } });
+      add({
+        group: "home",
+        key: `q:${qa.entity}`,
+        label: qa.name || qa.entity,
+        sub: "Scene",
+        colour: "tomato",
+        end: "Open Home",
+        run: { k: "home", sec: "scenes" },
+      });
     }
     for (const m of conf.modes || []) {
       if (!m.entity || findIsHeld(m)) continue;
       const st = this._hass?.states?.[m.entity];
-      add({ group: "home", key: `m:${m.entity}`, label: m.name || st?.attributes?.friendly_name || m.entity, sub: "Mode", colour: "grape", end: "Open Home", run: { k: "home", sec: "modes", fold: "modes" } });
+      add({
+        group: "home",
+        key: `m:${m.entity}`,
+        label: m.name || st?.attributes?.friendly_name || m.entity,
+        sub: "Mode",
+        colour: "grape",
+        end: "Open Home",
+        run: { k: "home", sec: "modes", fold: "modes" },
+      });
     }
     // Pages, from the shared registry; Week in review and Year in grades once they exist.
     for (const dest of solFindLinks.dests) {
       if (dest.find === false || !this._findHas(dest)) continue;
-      add({ group: "pages", key: `d:${dest.id}`, label: dest.label, words: dest.words || "", sub: dest.path, colour: dest.colour, run: { k: "dest", id: dest.id } });
+      add({
+        group: "pages",
+        key: `d:${dest.id}`,
+        label: dest.label,
+        words: dest.words || "",
+        sub: dest.path,
+        colour: dest.colour,
+        run: { k: "dest", id: dest.id },
+      });
     }
-    for (const v of solFindLinks.verbs) add({ group: "verbs", key: `v:${v.id}`, label: v.label, words: v.words || "", sub: v.path, colour: "sun", verb: true, run: { k: "verb", id: v.id } });
+    for (const v of solFindLinks.verbs)
+      add({
+        group: "verbs",
+        key: `v:${v.id}`,
+        label: v.label,
+        words: v.words || "",
+        sub: v.path,
+        colour: "sun",
+        verb: true,
+        run: { k: "verb", id: v.id },
+      });
     // Gym: the day types, then the lifts (the exercise catalog, those logged before first).
     if (this._findState("gym") === "ready") {
-      for (const t of this._gymS?.data?.day_types || []) add({ group: "gym", key: `g:${t.id}`, label: t.name, sub: "Gym day", colour: "pink", run: { k: "gymday" } });
+      for (const t of this._gymS?.data?.day_types || [])
+        add({
+          group: "gym",
+          key: `g:${t.id}`,
+          label: t.name,
+          sub: "Gym day",
+          colour: "pink",
+          run: { k: "gymday" },
+        });
       const lifts = (this._gymCatalog?.() || []).filter((x) => x && !x.archived && x.name);
       const done = lifts.filter((x) => x.last);
       for (const x of [...done, ...lifts.filter((y) => !y.last)]) {
-        const muscles = (x.primary || []).slice(0, 2).map((m) => solGymStats.muscleName?.(m) || m).join(" · ");
-        const last = x.last ? `last ${x.last.weight > 0 ? `${x.last.weight} × ${x.last.reps}` : `${x.last.reps} reps`}` : "";
-        add({ group: "gym", key: `l:${x.id}`, label: x.name, words: muscles, sub: [muscles, last].filter(Boolean).join(" · ") || "Lift", colour: "pink", run: { k: "lift", id: x.id } });
+        const muscles = (x.primary || [])
+          .slice(0, 2)
+          .map((m) => solGymStats.muscleName?.(m) || m)
+          .join(" · ");
+        const last = x.last
+          ? `last ${x.last.weight > 0 ? `${x.last.weight} × ${x.last.reps}` : `${x.last.reps} reps`}`
+          : "";
+        add({
+          group: "gym",
+          key: `l:${x.id}`,
+          label: x.name,
+          words: muscles,
+          sub: [muscles, last].filter(Boolean).join(" · ") || "Lift",
+          colour: "pink",
+          run: { k: "lift", id: x.id },
+        });
       }
     }
     return items;
@@ -465,7 +623,15 @@ export class FindMethods {
       const add = !String(this._taskDraft || "").trim();
       const verbs = solFindLinks.verbs.map((v) => s.map[`v:${v.id}`]).filter(Boolean);
       if (add) {
-        const item = { group: "verbs", key: "v:add-as-task", label: `Add “${s.q.trim()}” as a task`, sub: "Plan › Tasks", colour: "sun", verb: true, run: { k: "verb", id: "add-as-task", text: s.q.trim() } };
+        const item = {
+          group: "verbs",
+          key: "v:add-as-task",
+          label: `Add “${s.q.trim()}” as a task`,
+          sub: "Plan › Tasks",
+          colour: "sun",
+          verb: true,
+          run: { k: "verb", id: "add-as-task", text: s.q.trim() },
+        };
         s.map[item.key] = item;
         verbs.unshift(item);
       }
@@ -480,7 +646,14 @@ export class FindMethods {
 
   // The screen before anything is typed: the Jump to tiles and the Do verbs.
   _findDefault(s) {
-    const tiles = solFindLinks.tiles().filter((d) => this._findHas(d)).map((dest) => `<button class="fd-tile sticker c-${esc(dest.colour)}" data-act="find" data-do="go" data-k="d:${esc(dest.id)}" aria-label="${esc(`${dest.label}, ${dest.path}`)}">${esc(dest.label)}</button>`).join("");
+    const tiles = solFindLinks
+      .tiles()
+      .filter((d) => this._findHas(d))
+      .map(
+        (dest) =>
+          `<button class="fd-tile sticker c-${esc(dest.colour)}" data-act="find" data-do="go" data-k="d:${esc(dest.id)}" aria-label="${esc(`${dest.label}, ${dest.path}`)}">${esc(dest.label)}</button>`,
+      )
+      .join("");
     const verbs = solFindLinks.verbs.map((v) => s.map[`v:${v.id}`]).filter(Boolean);
     return `<div class="fd-g" data-g="default"><h2 class="fd-gh"><span class="eyebrow">Jump to</span></h2><div class="fd-tiles">${tiles}</div><h2 class="fd-gh"><span class="eyebrow">Do</span></h2><div class="card list fd-list">${verbs.map((v) => this._findRow(v, null)).join("")}</div></div>`;
   }
@@ -488,8 +661,12 @@ export class FindMethods {
   _findRow(item, hit) {
     const [a, b, c] = solFindMatch.parts(item.label, hit);
     const title = b ? `${esc(a)}<b class="fd-hit">${esc(b)}</b>${esc(c)}` : esc(item.label);
-    const dot = item.verb ? `<span class="fd-dot round c-sun" aria-hidden="true"><ha-icon icon="mdi:plus"></ha-icon></span>` : `<span class="fd-dot c-${esc(item.colour || "sun")}" aria-hidden="true"></span>`;
-    const end = item.end ? `<span class="fd-pill" aria-hidden="true"><ha-icon icon="mdi:home-outline"></ha-icon><span class="fd-pt">${esc(item.end)}</span></span>` : `<span class="fd-end" aria-hidden="true"><ha-icon icon="mdi:chevron-right"></ha-icon></span>`;
+    const dot = item.verb
+      ? `<span class="fd-dot round c-sun" aria-hidden="true"><ha-icon icon="mdi:plus"></ha-icon></span>`
+      : `<span class="fd-dot c-${esc(item.colour || "sun")}" aria-hidden="true"></span>`;
+    const end = item.end
+      ? `<span class="fd-pill" aria-hidden="true"><ha-icon icon="mdi:home-outline"></ha-icon><span class="fd-pt">${esc(item.end)}</span></span>`
+      : `<span class="fd-end" aria-hidden="true"><ha-icon icon="mdi:chevron-right"></ha-icon></span>`;
     const spoken = `${item.label}${item.sub ? `, ${item.sub}` : ""}${item.end ? `. ${item.end}` : ""}`;
     return `<button class="row fd-row" data-act="find" data-do="go" data-k="${esc(item.key)}" aria-label="${esc(spoken)}">${dot}<span class="main"><span class="title">${title}</span>${item.sub ? `<span class="sub">${esc(item.sub)}</span>` : ""}</span>${end}</button>`;
   }
@@ -603,7 +780,8 @@ export class FindMethods {
 
   // The live workout when one runs, else Plan → Gym (where Start is).
   _findWorkout(s = null) {
-    if (this._gymActive?.() || this._data?.gym?.active) return this._findOver(() => this._gymOpenWorkout(), s);
+    if (this._gymActive?.() || this._data?.gym?.active)
+      return this._findOver(() => this._gymOpenWorkout(), s);
     return this._findNav("plan", "gym", null, s);
   }
 
@@ -618,7 +796,8 @@ export class FindMethods {
 
   // Whether a destination can be shown in Find's Pages group.
   _findHas(dest) {
-    if (dest.open === "week-review" || dest.open === "year-grades") return Boolean(this._findOpeners()[dest.open]);
+    if (dest.open === "week-review" || dest.open === "year-grades")
+      return Boolean(this._findOpeners()[dest.open]);
     if (dest.gate === "travel") return Boolean(this._tvFeature?.());
     if (this._tvOn?.() && solFindLinks.away(dest)) return false;
     return true;
@@ -679,7 +858,11 @@ export class FindMethods {
     const out = fn();
     if (s) this._findAdopt(s);
     // Some openers wait for a read first (Your routines, the live workout): adopt what they open.
-    if (s && out && typeof out.then === "function") out.then(() => this._findAdopt(s), () => {});
+    if (s && out && typeof out.then === "function")
+      out.then(
+        () => this._findAdopt(s),
+        () => {},
+      );
     return out;
   }
 
@@ -712,8 +895,22 @@ export class FindMethods {
       this._findReturn(s);
       if (oc) this._sheetAfterClose(oc);
     };
-    Object.defineProperty(p, "onBack", { configurable: true, enumerable: true, get: () => (typeof own === "function" ? own : toFind), set: (v) => { own = v; } });
-    Object.defineProperty(p, "back", { configurable: true, enumerable: true, get: () => (typeof own === "function" ? label : "Find"), set: (v) => { label = v; } });
+    Object.defineProperty(p, "onBack", {
+      configurable: true,
+      enumerable: true,
+      get: () => (typeof own === "function" ? own : toFind),
+      set: (v) => {
+        own = v;
+      },
+    });
+    Object.defineProperty(p, "back", {
+      configurable: true,
+      enumerable: true,
+      get: () => (typeof own === "function" ? label : "Find"),
+      set: (v) => {
+        label = v;
+      },
+    });
     this._queueRender(true);
   }
 

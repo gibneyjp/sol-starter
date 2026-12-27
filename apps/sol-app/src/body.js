@@ -47,7 +47,10 @@ function bodyRounded(pts, r = 1.3) {
   let d = "";
   pts.forEach((p, i) => {
     const to = (q) => {
-      const dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy), k = Math.min(r, l / 2.2) / l;
+      const dx = q[0] - p[0],
+        dy = q[1] - p[1],
+        l = Math.hypot(dx, dy),
+        k = Math.min(r, l / 2.2) / l;
       return [p[0] + dx * k, p[1] + dy * k];
     };
     d += `${i ? "L" : "M"}${bodyPt(to(pts[(i + n - 1) % n]))}Q${bodyPt(p)} ${bodyPt(to(pts[(i + 1) % n]))}`;
@@ -58,48 +61,102 @@ function bodyRounded(pts, r = 1.3) {
 // section narrowing to the pubis; the gap down the middle is the linea alba. The viewer's right
 // column sits a little lower, as real abs are rarely level.
 const BODY_ABS_L = [
-  [[49.4, 60.2], [49.4, 69.6], [43.2, 68.8], [42.8, 65.8], [43.4, 62.6]],
-  [[49.4, 71], [49.4, 79], [42.9, 78.2], [42.4, 74.4], [42.9, 70.2]],
-  [[49.4, 80.4], [49.4, 88], [43.2, 87.4], [42.6, 83.6], [42.9, 79.6]],
-  [[49.4, 89.4], [49.4, 104.6], [46, 100.6], [43.7, 95], [43.3, 88.8]],
+  [
+    [49.4, 60.2],
+    [49.4, 69.6],
+    [43.2, 68.8],
+    [42.8, 65.8],
+    [43.4, 62.6],
+  ],
+  [
+    [49.4, 71],
+    [49.4, 79],
+    [42.9, 78.2],
+    [42.4, 74.4],
+    [42.9, 70.2],
+  ],
+  [
+    [49.4, 80.4],
+    [49.4, 88],
+    [43.2, 87.4],
+    [42.6, 83.6],
+    [42.9, 79.6],
+  ],
+  [
+    [49.4, 89.4],
+    [49.4, 104.6],
+    [46, 100.6],
+    [43.7, 95],
+    [43.3, 88.8],
+  ],
 ];
 const BODY_ABS_DY = [0.9, 0.9, 0.7, 0];
-const BODY_ABS = BODY_ABS_L.flatMap((t, i) => [bodyRounded(t), bodyRounded(t.map(([x, y]) => [100 - x, y + BODY_ABS_DY[i]]))]).map((d) => ({ full: d }));
+const BODY_ABS = BODY_ABS_L.flatMap((t, i) => [
+  bodyRounded(t),
+  bodyRounded(t.map(([x, y]) => [100 - x, y + BODY_ABS_DY[i]])),
+]).map((d) => ({ full: d }));
 
-const BODY_HEAD = "M50 3C55.6 3 58.5 7 58.5 12.8C58.5 16.6 58 19.4 57 21.6Q55 26.2 52.4 27.6Q51.2 28.2 50 28.2Q48.8 28.2 47.6 27.6Q45 26.2 43 21.6C42 19.4 41.5 16.6 41.5 12.8C41.5 7 44.4 3 50 3Z";
+const BODY_HEAD =
+  "M50 3C55.6 3 58.5 7 58.5 12.8C58.5 16.6 58 19.4 57 21.6Q55 26.2 52.4 27.6Q51.2 28.2 50 28.2Q48.8 28.2 47.6 27.6Q45 26.2 43 21.6C42 19.4 41.5 16.6 41.5 12.8C41.5 7 44.4 3 50 3Z";
 const BODY_EAR = "M42 12.4Q39.6 12 39.6 15Q39.8 18.8 42.3 19.8Z";
-const BODY_PALM = "M9.6 114.6L14.8 115.2Q15.8 119 15.4 122.6Q15 127 13.2 129.8Q11.2 131.6 9.4 130.4Q7.8 128.8 7.8 124.4Q7.8 118.4 9.6 114.6Z";
+const BODY_PALM =
+  "M9.6 114.6L14.8 115.2Q15.8 119 15.4 122.6Q15 127 13.2 129.8Q11.2 131.6 9.4 130.4Q7.8 128.8 7.8 124.4Q7.8 118.4 9.6 114.6Z";
 const BODY_THUMB = "M14.8 117Q17.4 118 17.6 121.2Q17.6 123.8 15.8 124.2Q15 122 15.2 119Z";
-const BODY_SIDE_DELT = "M25.2 36.8Q18.6 37.6 16.8 44.4Q15.6 50 16.4 55.6Q17.6 61 20.8 64.6L22.6 61.4Q21.2 55 21.6 49Q22.4 41.6 25.2 36.8Z";
-const BODY_FOREARM = "M13.2 88.6Q15.8 90.2 18.4 92.2Q19.8 91.4 21.8 88.4C22.8 94 21.8 99 19.8 104C17.8 109 16 112 14.8 115.2L9.6 114.6C9 108 9.2 101 10.6 96C11.2 92.6 12 90.2 13.2 88.6Z";
+const BODY_SIDE_DELT =
+  "M25.2 36.8Q18.6 37.6 16.8 44.4Q15.6 50 16.4 55.6Q17.6 61 20.8 64.6L22.6 61.4Q21.2 55 21.6 49Q22.4 41.6 25.2 36.8Z";
+const BODY_FOREARM =
+  "M13.2 88.6Q15.8 90.2 18.4 92.2Q19.8 91.4 21.8 88.4C22.8 94 21.8 99 19.8 104C17.8 109 16 112 14.8 115.2L9.6 114.6C9 108 9.2 101 10.6 96C11.2 92.6 12 90.2 13.2 88.6Z";
 const BODY_ARM_OUT = "M16.4 55.6Q17.6 61 20.8 64.6";
 const BODY_FINGERS = "M11 123Q10.6 126.4 10.8 129.4M13 122.8Q13 126 12.8 128.8";
 const BODY_FRONT = {
   skin: [
     { d: BODY_EAR },
-    { full: true, d: "M44.2 20L55.8 20Q56.2 26.5 56.4 30Q56.6 34 54.6 37.8Q52.2 37.8 50 39.4Q47.8 37.8 45.4 37.8Q43.39 34 43.6 30Q43.8 26.5 44.2 20Z" },
+    {
+      full: true,
+      d: "M44.2 20L55.8 20Q56.2 26.5 56.4 30Q56.6 34 54.6 37.8Q52.2 37.8 50 39.4Q47.8 37.8 45.4 37.8Q43.39 34 43.6 30Q43.8 26.5 44.2 20Z",
+    },
     { full: true, d: BODY_HEAD },
     { d: BODY_PALM },
     { d: BODY_THUMB },
     { d: "M38.6 151C39 146.8 44.4 146.8 44.8 151C44.4 155.4 39 155.4 38.6 151Z" },
-    { d: "M40 198L44.8 198Q46.4 202 46 206Q45.6 210.8 42.6 211.6L35.6 211.6Q33 211.2 33.6 208.8Q36.8 205 40 198Z" },
+    {
+      d: "M40 198L44.8 198Q46.4 202 46 206Q45.6 210.8 42.6 211.6L35.6 211.6Q33 211.2 33.6 208.8Q36.8 205 40 198Z",
+    },
   ],
   muscles: {
-    traps: ["M43.7 26.6Q40.03 31.8 32.18 33.8Q27.7 35 25.2 36.8Q27.25 37.4 29.27 38.8C33.3 37.2 40.25 36.8 45.4 37.8Q43.39 34 43.6 30Z"],
-    chest: ["M50 40.2Q47.6 38.6 45.4 37.8C40.25 36.8 33.3 37.2 29.27 38.8Q26.4 44 26.2 52Q26.6 56 28.91 58.6C32.1 62.4 38.01 63.4 42.52 62.2Q47 61 50 58.4Z"],
-    front_delts: ["M29.27 38.8Q27.25 37.4 25.2 36.8Q22.4 41.6 21.6 49Q21.2 55 22.6 61.4Q24.8 57.4 26.2 52Q26.4 44 29.27 38.8Z"],
+    traps: [
+      "M43.7 26.6Q40.03 31.8 32.18 33.8Q27.7 35 25.2 36.8Q27.25 37.4 29.27 38.8C33.3 37.2 40.25 36.8 45.4 37.8Q43.39 34 43.6 30Z",
+    ],
+    chest: [
+      "M50 40.2Q47.6 38.6 45.4 37.8C40.25 36.8 33.3 37.2 29.27 38.8Q26.4 44 26.2 52Q26.6 56 28.91 58.6C32.1 62.4 38.01 63.4 42.52 62.2Q47 61 50 58.4Z",
+    ],
+    front_delts: [
+      "M29.27 38.8Q27.25 37.4 25.2 36.8Q22.4 41.6 21.6 49Q21.2 55 22.6 61.4Q24.8 57.4 26.2 52Q26.4 44 29.27 38.8Z",
+    ],
     side_delts: [BODY_SIDE_DELT],
     triceps: [BODY_ARM_OUT + "Q16.8 68.4 15.6 76Q14.8 82 13.2 88.6Q11.4 82 12 73Q12.8 61.4 16.4 55.6Z"],
-    biceps: ["M20.8 64.6L22.6 61.4Q24.8 57.4 26.2 52Q26.4 62 24.8 71Q23.6 80 21.8 88.4Q19.8 91.4 18.4 92.2Q15.8 90.2 13.2 88.6Q14.8 82 15.6 76Q16.8 68.4 20.8 64.6Z"],
+    biceps: [
+      "M20.8 64.6L22.6 61.4Q24.8 57.4 26.2 52Q26.4 62 24.8 71Q23.6 80 21.8 88.4Q19.8 91.4 18.4 92.2Q15.8 90.2 13.2 88.6Q14.8 82 15.6 76Q16.8 68.4 20.8 64.6Z",
+    ],
     forearms: [BODY_FOREARM],
     abs: BODY_ABS,
-    obliques: ["M28.91 58.6C32.1 62.4 38.01 63.4 42.52 62.2L41.88 70Q41.4 78 41.8 86Q42.2 94 45 101.8Q40 97.6 34.6 95.4Q35.2 92 35.2 88Q34.6 81 32.4 73.6Q29.95 66 28.91 58.6Z"],
-    adductors: ["M45 101.8Q47.6 104.6 50 107.2L50 109C49.6 115 48.9 121 48.4 127.2Q44.2 118.6 42.8 110.4Q43.6 105.6 45 101.8Z"],
-    quads: ["M34.6 95.4Q40 97.6 45 101.8Q43.6 105.6 42.8 110.4Q44.2 118.6 48.4 127.2C47.8 134 50.4 141 47.6 151L44.8 151C44.4 146.8 39 146.8 38.6 151L35.6 151C33.6 142 29.2 130 28.9 120C28.5 111 30.6 101 34.6 95.4Z"],
-    calves: ["M35.6 151L38.6 151C39 155.4 44.4 155.4 44.8 151L47.6 151C50 159 50 170 48.2 178C46.8 186 45.2 192 44.8 198L40 198C39 192 35.4 186 33.8 176C32 167 32.6 158 35.6 151Z"],
+    obliques: [
+      "M28.91 58.6C32.1 62.4 38.01 63.4 42.52 62.2L41.88 70Q41.4 78 41.8 86Q42.2 94 45 101.8Q40 97.6 34.6 95.4Q35.2 92 35.2 88Q34.6 81 32.4 73.6Q29.95 66 28.91 58.6Z",
+    ],
+    adductors: [
+      "M45 101.8Q47.6 104.6 50 107.2L50 109C49.6 115 48.9 121 48.4 127.2Q44.2 118.6 42.8 110.4Q43.6 105.6 45 101.8Z",
+    ],
+    quads: [
+      "M34.6 95.4Q40 97.6 45 101.8Q43.6 105.6 42.8 110.4Q44.2 118.6 48.4 127.2C47.8 134 50.4 141 47.6 151L44.8 151C44.4 146.8 39 146.8 38.6 151L35.6 151C33.6 142 29.2 130 28.9 120C28.5 111 30.6 101 34.6 95.4Z",
+    ],
+    calves: [
+      "M35.6 151L38.6 151C39 155.4 44.4 155.4 44.8 151L47.6 151C50 159 50 170 48.2 178C46.8 186 45.2 192 44.8 198L40 198C39 192 35.4 186 33.8 176C32 167 32.6 158 35.6 151Z",
+    ],
   },
   // Faint lines (md and lg only): neck tendon, pec fold, serratus, quad heads, shin, fingers.
-  detail: "M45.6 29.4Q47.4 34 49.2 38M30.83 64.6L34.17 63.8M32.35 69L35.16 68.2M37.4 100Q32.8 122 37.6 146M44.6 132Q43 141 44.2 148M42 158Q41.4 176 42.4 194" + BODY_FINGERS,
+  detail:
+    "M45.6 29.4Q47.4 34 49.2 38M30.83 64.6L34.17 63.8M32.35 69L35.16 68.2M37.4 100Q32.8 122 37.6 146M44.6 132Q43 141 44.2 148M42 158Q41.4 176 42.4 194" +
+    BODY_FINGERS,
 };
 const BODY_BACK = {
   skin: [
@@ -109,31 +166,55 @@ const BODY_BACK = {
     { d: BODY_PALM },
     { d: BODY_THUMB },
     { d: "M39.8 151L41.6 148.4L43.4 151L41.6 153.6Z" },
-    { d: "M40.4 198L44.8 198Q47 202 46.6 207.2Q46 211.6 42.6 211.8Q39.2 211.8 38.6 207.4Q38.4 202 40.4 198Z" },
+    {
+      d: "M40.4 198L44.8 198Q47 202 46.6 207.2Q46 211.6 42.6 211.8Q39.2 211.8 38.6 207.4Q38.4 202 40.4 198Z",
+    },
   ],
   muscles: {
-    traps: ["M50 20.6Q47.4 21 45.6 22.6Q45 28 43.39 30.6Q39.58 33.4 32.18 34.2Q27.7 35 25.2 36.8Q29.49 41.4 35.09 43.6Q40.7 46.6 42.94 52Q44.4 57 45.6 62Q47 70 50 79Z"],
-    rear_delts: ["M25.2 36.8Q22.4 41.6 21.6 49Q21.2 55 22.6 61.4Q24.8 58 27.02 55.4Q28.37 53.8 29.04 52.8Q32.85 48.6 35.09 43.6Q29.49 41.4 25.2 36.8Z"],
+    traps: [
+      "M50 20.6Q47.4 21 45.6 22.6Q45 28 43.39 30.6Q39.58 33.4 32.18 34.2Q27.7 35 25.2 36.8Q29.49 41.4 35.09 43.6Q40.7 46.6 42.94 52Q44.4 57 45.6 62Q47 70 50 79Z",
+    ],
+    rear_delts: [
+      "M25.2 36.8Q22.4 41.6 21.6 49Q21.2 55 22.6 61.4Q24.8 58 27.02 55.4Q28.37 53.8 29.04 52.8Q32.85 48.6 35.09 43.6Q29.49 41.4 25.2 36.8Z",
+    ],
     side_delts: [BODY_SIDE_DELT],
-    upper_back: ["M35.09 43.6Q40.7 46.6 42.94 52Q44.4 57 45.6 62Q37.37 58.4 29.04 52.8Q32.85 48.6 35.09 43.6Z"],
-    lats: ["M29.04 52.8Q37.37 58.4 45.6 62Q47 70 50 79L50 81.6Q42.6 84.6 35.4 90.4Q35 84 33 75Q29.87 67 28.32 59.6Q28.14 55.6 29.04 52.8Z"],
+    upper_back: [
+      "M35.09 43.6Q40.7 46.6 42.94 52Q44.4 57 45.6 62Q37.37 58.4 29.04 52.8Q32.85 48.6 35.09 43.6Z",
+    ],
+    lats: [
+      "M29.04 52.8Q37.37 58.4 45.6 62Q47 70 50 79L50 81.6Q42.6 84.6 35.4 90.4Q35 84 33 75Q29.87 67 28.32 59.6Q28.14 55.6 29.04 52.8Z",
+    ],
     lower_back: ["M50 81.6Q42.6 84.6 35.4 90.4Q35.2 93 34.8 96.6Q42.6 98.6 50 104.6Z"],
-    triceps: [BODY_ARM_OUT + "L22.6 61.4Q24.8 58 27.02 55.4Q26.4 62 24.8 71Q23.6 80 21.8 88.4Q19.8 91.4 18.4 92.2Q15.8 90.2 13.2 88.6Q11.4 82 12 73Q12.8 61.4 16.4 55.6Z"],
+    triceps: [
+      BODY_ARM_OUT +
+        "L22.6 61.4Q24.8 58 27.02 55.4Q26.4 62 24.8 71Q23.6 80 21.8 88.4Q19.8 91.4 18.4 92.2Q15.8 90.2 13.2 88.6Q11.4 82 12 73Q12.8 61.4 16.4 55.6Z",
+    ],
     forearms: [BODY_FOREARM],
-    glutes: ["M42.5 99.6Q46.3 101.6 50 104.6L50 119C47 125 37 125.4 31 116.4C30.7 112.7 30.95 109 31.63 105.6Q39.4 105.4 42.5 99.6Z"],
+    glutes: [
+      "M42.5 99.6Q46.3 101.6 50 104.6L50 119C47 125 37 125.4 31 116.4C30.7 112.7 30.95 109 31.63 105.6Q39.4 105.4 42.5 99.6Z",
+    ],
     // Hip abductors (gluteus medius, with TFL beside it): the upper outer corner of the hip,
     // cut from the glutes along the same top and outer edges.
     abductors: ["M34.8 96.6Q38.7 97.6 42.5 99.6Q39.4 105.4 31.63 105.6C32.3 102.2 33.4 99.1 34.8 96.6Z"],
-    hamstrings: ["M31 116.4C37 125.4 47 125 50 119L49.4 124C48.8 132 48 142 47.6 151L43.4 151L41.6 148.4L39.8 151L35.6 151C33.8 143 29.4 132 28.9 124C28.7 120.4 29.6 118 31 116.4Z"],
-    calves: ["M35.6 151L39.8 151L41.6 153.6L43.4 151L47.6 151C50.2 159 50 170 48 179C46.6 186 45.2 192 44.8 198L40.4 198C39.4 192 35.8 184 34.2 175C32.4 167 32.6 158 35.6 151Z"],
+    hamstrings: [
+      "M31 116.4C37 125.4 47 125 50 119L49.4 124C48.8 132 48 142 47.6 151L43.4 151L41.6 148.4L39.8 151L35.6 151C33.8 143 29.4 132 28.9 124C28.7 120.4 29.6 118 31 116.4Z",
+    ],
+    calves: [
+      "M35.6 151L39.8 151L41.6 153.6L43.4 151L47.6 151C50.2 159 50 170 48 179C46.6 186 45.2 192 44.8 198L40.4 198C39.4 192 35.8 184 34.2 175C32.4 167 32.6 158 35.6 151Z",
+    ],
   },
   // Faint lines: shoulder blade, triceps horseshoe, erectors, hamstring split, calf heads, Achilles.
-  detail: "M33.3 48.6Q38.01 53.2 43.6 55.6M14.8 81Q16.6 72.4 20 71.8Q23.2 72.4 23.6 81M45.6 84Q44.8 91 46.2 99M40.6 125.6Q41.4 138 41.6 148.4M41.6 153.6Q41.8 164 41.6 173M34.6 170Q37 178 41.2 181M48.4 172Q46.8 181 42.2 185M41.8 186Q42.2 192 42.6 197" + BODY_FINGERS,
+  detail:
+    "M33.3 48.6Q38.01 53.2 43.6 55.6M14.8 81Q16.6 72.4 20 71.8Q23.2 72.4 23.6 81M45.6 84Q44.8 91 46.2 99M40.6 125.6Q41.4 138 41.6 148.4M41.6 153.6Q41.8 164 41.6 173M34.6 170Q37 178 41.2 181M48.4 172Q46.8 181 42.2 185M41.8 186Q42.2 192 42.6 197" +
+    BODY_FINGERS,
 };
 export const BODY_VIEWS = { front: BODY_FRONT, back: BODY_BACK };
 
 // A string is a left-half path drawn twice (itself and mirrored); { full } is drawn once.
-const bodyOne = (p) => (typeof p === "string" ? `<path d="${p}"/><path d="${p}" transform="${BODY_MIRROR}"/>` : `<path d="${p.full || p.d}"/>`);
+const bodyOne = (p) =>
+  typeof p === "string"
+    ? `<path d="${p}"/><path d="${p}" transform="${BODY_MIRROR}"/>`
+    : `<path d="${p.full || p.d}"/>`;
 const part = (p) => (p.full ? `<path d="${p.d}"/>` : bodyOne(p.d));
 
 // The class a muscle's group gets in each mode.
@@ -166,7 +247,18 @@ export function bodyLabel({ load = {}, mode = "heat", target = null } = {}) {
   return `Body picture. ${parts.join("; ")}`;
 }
 
-export function bodyMap({ load = {}, size = "md", mode = "heat", target = null, label = null, tap = null, tapName = null, legend = true, sel = null, scale = null } = {}) {
+export function bodyMap({
+  load = {},
+  size = "md",
+  mode = "heat",
+  target = null,
+  label = null,
+  tap = null,
+  tapName = null,
+  legend = true,
+  sel = null,
+  scale = null,
+} = {}) {
   const L = solAppLogic;
   // One workout (progress, and its summary with scale "abs") on fixed steps; reports relative.
   const sc = scale || (mode === "progress" ? "abs" : "rel");
@@ -182,7 +274,10 @@ export function bodyMap({ load = {}, size = "md", mode = "heat", target = null, 
         const named = tap && tapName ? ` role="button" aria-label="${esc(tapName(m))}"` : "";
         const hit = tap ? ` data-act="gym" data-action="${esc(tap)}" data-m="${m}"${named}` : "";
         const rank = (sel === m ? 2 : 0) + (cls ? 1 : 0);
-        return { rank, html: `<g class="m${cls ? ` ${cls}` : ""}${sel === m ? " sel" : ""}" data-m="${m}"${hit}>${ds.map(bodyOne).join("")}</g>` };
+        return {
+          rank,
+          html: `<g class="m${cls ? ` ${cls}` : ""}${sel === m ? " sel" : ""}" data-m="${m}"${hit}>${ds.map(bodyOne).join("")}</g>`,
+        };
       })
       .sort((a, b) => a.rank - b.rank)
       .map((x) => x.html)
@@ -202,12 +297,15 @@ export function bodyMap({ load = {}, size = "md", mode = "heat", target = null, 
     ? `<defs><filter id="bmb-glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path class="bm-scan" d="M0 46.5H212M0 140.5H212"/>`
     : "";
   const svg = `<svg class="bm-svg" viewBox="0 0 212 216" role="img" aria-label="${esc(text)}" focusable="false">${defs}${view("front", 2)}${view("back", 110)}</svg>`;
-  const names = big ? `<span class="bm-names" aria-hidden="true"><span>Front</span><span>Back</span></span>` : "";
-  const key = (mode === "heat" || mode === "progress") && legend && big
-    ? sc === "abs"
-      ? `<span class="bm-legend abs" aria-hidden="true"><span>1 set</span>${[1, 2, 3, 4, 5].map((n) => `<i class="h${n}" title="${L.GYM_HEAT_STEPS[n - 1]}+"></i>`).join("")}<span>${L.GYM_HEAT_STEPS[4]}+ sets</span></span>`
-      : `<span class="bm-legend" aria-hidden="true"><span>Less</span>${[1, 2, 3, 4, 5].map((n) => `<i class="h${n}"></i>`).join("")}<span>More</span><span class="bm-lnote">vs. the most worked</span></span>`
+  const names = big
+    ? `<span class="bm-names" aria-hidden="true"><span>Front</span><span>Back</span></span>`
     : "";
+  const key =
+    (mode === "heat" || mode === "progress") && legend && big
+      ? sc === "abs"
+        ? `<span class="bm-legend abs" aria-hidden="true"><span>1 set</span>${[1, 2, 3, 4, 5].map((n) => `<i class="h${n}" title="${L.GYM_HEAT_STEPS[n - 1]}+"></i>`).join("")}<span>${L.GYM_HEAT_STEPS[4]}+ sets</span></span>`
+        : `<span class="bm-legend" aria-hidden="true"><span>Less</span>${[1, 2, 3, 4, 5].map((n) => `<i class="h${n}"></i>`).join("")}<span>More</span><span class="bm-lnote">vs. the most worked</span></span>`
+      : "";
   return `<span class="bm bm-${size} bm-${mode}">${svg}${names}${key}</span>`;
 }
 
@@ -254,8 +352,14 @@ const BODY_ICON_CROPS = {
 const bodyIconMemo = new Map();
 // The box a path's numbers span (control points included: a little generous, which is fine).
 function bodyIconBox(d, mirror) {
-  const n = String(d).match(/-?\d*\.?\d+/g)?.map(Number) || [];
-  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  const n =
+    String(d)
+      .match(/-?\d*\.?\d+/g)
+      ?.map(Number) || [];
+  let x0 = Infinity,
+    x1 = -Infinity,
+    y0 = Infinity,
+    y1 = -Infinity;
   for (let i = 0; i + 1 < n.length; i += 2) {
     const x = mirror ? 100 - n[i] : n[i];
     x0 = Math.min(x0, x);
@@ -266,7 +370,20 @@ function bodyIconBox(d, mirror) {
   return [x0, y0, x1, y1];
 }
 // Every path of one part as [d, mirrored] pairs, as bodyOne and part draw them.
-const bodyIconPaths = (p) => (typeof p === "string" ? [[p, false], [p, true]] : p.full === true ? [[p.d, false]] : p.full ? [[p.full, false]] : [[p.d, false], [p.d, true]]);
+const bodyIconPaths = (p) =>
+  typeof p === "string"
+    ? [
+        [p, false],
+        [p, true],
+      ]
+    : p.full === true
+      ? [[p.d, false]]
+      : p.full
+        ? [[p.full, false]]
+        : [
+            [p.d, false],
+            [p.d, true],
+          ];
 function bodyIconDraw(list, box) {
   const [bx0, by0, bx1, by1] = box;
   return list
@@ -274,7 +391,10 @@ function bodyIconDraw(list, box) {
       const [x0, y0, x1, y1] = bodyIconBox(d, m);
       return x1 >= bx0 && x0 <= bx1 && y1 >= by0 && y0 <= by1;
     })
-    .map(([d, m]) => `<path d="${d}"${m ? ` transform="${BODY_MIRROR}"` : ""} vector-effect="non-scaling-stroke"/>`)
+    .map(
+      ([d, m]) =>
+        `<path d="${d}"${m ? ` transform="${BODY_MIRROR}"` : ""} vector-effect="non-scaling-stroke"/>`,
+    )
     .join("");
 }
 function bodyIconSymbol(id) {
@@ -285,7 +405,9 @@ function bodyIconSymbol(id) {
   const [, cx, cy, s] = crop;
   const box = [cx - s / 2, cy - s / 2, cx + s / 2, cy + s / 2];
   const skin = v.skin.flatMap(bodyIconPaths);
-  const others = Object.entries(v.muscles).filter(([m]) => m !== id).flatMap(([, ds]) => ds.flatMap(bodyIconPaths));
+  const others = Object.entries(v.muscles)
+    .filter(([m]) => m !== id)
+    .flatMap(([, ds]) => ds.flatMap(bodyIconPaths));
   const target = (v.muscles[id] || []).flatMap(bodyIconPaths);
   const sil = bodyIconDraw([...skin, ...others, ...target], box);
   // o: the contour band, b: a base under everything, k: skin, x: the other muscles, t: this one.

@@ -15,7 +15,11 @@ export class TasksMethods {
     const draft = this._taskDraft.trim();
     const open = counts.tasks ? `${counts.tasks} open` : "None open";
     let html = this._planHead("tasks", this._viewDay || problem ? "" : draft ? `${open} · draft kept` : open);
-    if (this._viewDay) return html + `${this._sec("plan-tasks-body")}<p class="planempty">Tasks always show today's list. <button class="link-inline" data-act="day-today">Back to today</button></p>`;
+    if (this._viewDay)
+      return (
+        html +
+        `${this._sec("plan-tasks-body")}<p class="planempty">Tasks always show today's list. <button class="link-inline" data-act="day-today">Back to today</button></p>`
+      );
     if (problem) return html + `${this._sec("plan-tasks-body")}<p class="planempty">${esc(problem)}</p>`;
     // Nothing moves under a finger (habits.js _planVisit): a task the user ticks during this
     // visit stays where it was, shown done, though Sol's list drops a done task from Overdue,
@@ -29,8 +33,14 @@ export class TasksMethods {
       v.ticked = new Set();
       v.doneAt = new Map();
     });
-    for (const el of (!keep.fresh && this.shadowRoot?.querySelectorAll('#content [data-sec^="plan-group-"] [data-flip^="task:"]')) || []) {
-      if (el.querySelector('.hit[data-act="task-done"][data-done="0"]') && !el.querySelector(".row.completing")) keep.h.set(el.dataset.flip, el.getBoundingClientRect().height);
+    for (const el of (!keep.fresh &&
+      this.shadowRoot?.querySelectorAll('#content [data-sec^="plan-group-"] [data-flip^="task:"]')) ||
+      []) {
+      if (
+        el.querySelector('.hit[data-act="task-done"][data-done="0"]') &&
+        !el.querySelector(".row.completing")
+      )
+        keep.h.set(el.dataset.flip, el.getBoundingClientRect().height);
     }
     const groups = solAppLogic.planTaskGroups(tasks);
     const listed = new Set(groups.flatMap((g) => g.list.map((t) => t.id)));
@@ -38,11 +48,14 @@ export class TasksMethods {
       for (const t of g.list) if (!t.done && this._isCompleting(`task:${t.id}`)) keep.ticked.add(t.id);
       const was = keep.lists[g.key] || [];
       const ids = new Set(g.list.map((t) => t.id));
-      const held = was.filter((t) => !ids.has(t.id) && !listed.has(t.id) && keep.ticked.has(t.id)).map((t) => ({ ...t, done: true }));
+      const held = was
+        .filter((t) => !ids.has(t.id) && !listed.has(t.id) && keep.ticked.has(t.id))
+        .map((t) => ({ ...t, done: true }));
       // Every row keeps the place it had in this visit (a task reopened by Undo comes back where
       // it was, not where Sol lists it now); a task new to the group goes last.
       const order = new Map(was.map((t, i) => [t.id, i]));
-      if (was.length) g.list = [...g.list, ...held].sort((a, b) => (order.get(a.id) ?? 1e9) - (order.get(b.id) ?? 1e9));
+      if (was.length)
+        g.list = [...g.list, ...held].sort((a, b) => (order.get(a.id) ?? 1e9) - (order.get(b.id) ?? 1e9));
       keep.lists[g.key] = g.list;
     }
     // Done rows: shown for TASK_DONE_HIDE_MS from the render that first drew them done, then gone.
@@ -51,7 +64,8 @@ export class TasksMethods {
     for (const g of groups) {
       for (const t of g.list) {
         if (!t.done) keep.doneAt.delete(t.id);
-        else if (!keep.doneAt.has(t.id)) keep.doneAt.set(t.id, keep.fresh || !keep.ticked.has(t.id) ? 0 : now);
+        else if (!keep.doneAt.has(t.id))
+          keep.doneAt.set(t.id, keep.fresh || !keep.ticked.has(t.id) ? 0 : now);
       }
       g.list = g.list.filter((t) => {
         if (!t.done) return true;
@@ -64,7 +78,8 @@ export class TasksMethods {
     this._taskHideTimer = next < Infinity ? setTimeout(() => this._taskHideDue(), next + 20) : null;
     if (keep.fresh && this._taskHist) this._taskHist.open = false;
     const history = this._taskHistoryHtml(tasks.today);
-    if (!groups.some((g) => g.list.length)) return html + `${this._sec("plan-tasks-none")}${this._doneSticker("No open tasks. Nice.")}${history}`;
+    if (!groups.some((g) => g.list.length))
+      return html + `${this._sec("plan-tasks-none")}${this._doneSticker("No open tasks. Nice.")}${history}`;
     // Without a limit from the service, Focus shows just its count.
     const limit = Number(tasks.focus_limit) > 0 ? Number(tasks.focus_limit) : null;
     for (const g of groups) {
@@ -80,14 +95,19 @@ export class TasksMethods {
       const openCount = g.list.filter((t) => !t.done).length;
       const hiddenOpen = g.list.slice(shown).filter((t) => !t.done).length;
       let extra = `<span class="count">${g.key === "focus" && limit ? `${openCount}/${limit}` : openCount}</span>`;
-      if (g.key === "overdue") extra += `<button class="link" data-act="overdue-today">All to today</button><button class="link" data-act="overdue-tomorrow">Tomorrow</button>`;
+      if (g.key === "overdue")
+        extra += `<button class="link" data-act="overdue-today">All to today</button><button class="link" data-act="overdue-tomorrow">Tomorrow</button>`;
       // Upcoming, Later and No date show 3 until opened; opened, they offer to fold again.
-      const more = shown < g.list.length
-        ? `<button class="row planmore" data-act="task-more" data-group="${g.key}" aria-expanded="false"><div class="main">${hiddenOpen ? `Show ${hiddenOpen} more` : "Show more"}</div><ha-icon class="trail" icon="mdi:chevron-down" aria-hidden="true"></ha-icon></button>`
-        : opened && solAppLogic.planShown(g.key, g.list.length) < g.list.length
-          ? `<button class="row planmore" data-act="task-more" data-group="${g.key}" aria-expanded="true"><div class="main">Show fewer</div><ha-icon class="trail" icon="mdi:chevron-up" aria-hidden="true"></ha-icon></button>`
-          : "";
-      html += `${sec}<h3 class="plansub${g.key === "overdue" ? " bad" : ""}">${g.name}${extra}</h3><div class="card list">${g.list.slice(0, shown).map((t) => this._taskRow(t, tasks.today, { minH: keep.h.get(`task:${t.id}`) || 0 })).join("")}${more}</div>`;
+      const more =
+        shown < g.list.length
+          ? `<button class="row planmore" data-act="task-more" data-group="${g.key}" aria-expanded="false"><div class="main">${hiddenOpen ? `Show ${hiddenOpen} more` : "Show more"}</div><ha-icon class="trail" icon="mdi:chevron-down" aria-hidden="true"></ha-icon></button>`
+          : opened && solAppLogic.planShown(g.key, g.list.length) < g.list.length
+            ? `<button class="row planmore" data-act="task-more" data-group="${g.key}" aria-expanded="true"><div class="main">Show fewer</div><ha-icon class="trail" icon="mdi:chevron-up" aria-hidden="true"></ha-icon></button>`
+            : "";
+      html += `${sec}<h3 class="plansub${g.key === "overdue" ? " bad" : ""}">${g.name}${extra}</h3><div class="card list">${g.list
+        .slice(0, shown)
+        .map((t) => this._taskRow(t, tasks.today, { minH: keep.h.get(`task:${t.id}`) || 0 }))
+        .join("")}${more}</div>`;
     }
     return html + history;
   }
@@ -103,13 +123,23 @@ export class TasksMethods {
     }
     const keep = this._planVisits?.tasks;
     const now = Date.now();
-    const gone = [...(keep?.doneAt || [])].filter(([, at]) => at && now - at >= TASK_DONE_HIDE_MS).map(([id]) => id);
+    const gone = [...(keep?.doneAt || [])]
+      .filter(([, at]) => at && now - at >= TASK_DONE_HIDE_MS)
+      .map(([id]) => id);
     const reduce = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-    const rows = reduce ? [] : gone.map((id) => this.shadowRoot?.querySelector(`#content [data-flip="task:${id}"]`)).filter(Boolean);
+    const rows = reduce
+      ? []
+      : gone.map((id) => this.shadowRoot?.querySelector(`#content [data-flip="task:${id}"]`)).filter(Boolean);
     for (const el of rows) {
       const h = el.getBoundingClientRect().height;
       el.classList.add("task-gone");
-      el.animate?.([{ height: `${h}px`, opacity: 1 }, { height: "0px", opacity: 0 }], { duration: 260, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "forwards" });
+      el.animate?.(
+        [
+          { height: `${h}px`, opacity: 1 },
+          { height: "0px", opacity: 0 },
+        ],
+        { duration: 260, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "forwards" },
+      );
     }
     // Completed (when open) gains what just left.
     if (gone.length && this._taskHist?.open) this._taskHistLoad(1);
@@ -121,7 +151,15 @@ export class TasksMethods {
   // newest first, by day (logic.js taskHistoryDays), 25 at a time with "Show older". The check on
   // a row reopens that task. Folded again whenever the page is opened afresh.
   _taskHistoryHtml(today) {
-    const h = (this._taskHist ||= { open: false, items: [], page: 0, hasMore: false, total: null, loading: false, error: null });
+    const h = (this._taskHist ||= {
+      open: false,
+      items: [],
+      page: 0,
+      hasMore: false,
+      total: null,
+      loading: false,
+      error: null,
+    });
     const count = h.total != null ? `<span class="count">${h.total}</span>` : "";
     const head = `<button class="row" data-act="task-history" aria-expanded="${h.open}"><span class="check on" aria-hidden="true"><ha-icon icon="mdi:check"></ha-icon></span><div class="main"><div class="title">Completed${count ? ` ${count}` : ""}</div><div class="sub">${h.open ? "Newest first" : "Finished tasks"}</div></div><ha-icon class="trail chev" icon="mdi:chevron-down" aria-hidden="true"></ha-icon></button>`;
     let body = "";
@@ -139,9 +177,12 @@ export class TasksMethods {
         )
         .join("");
       if (h.loading) body += `<div class="row"><div class="main"><div class="sub">Loading…</div></div></div>`;
-      else if (h.error) body += `<div class="row"><div class="main"><div class="sub">${esc(h.error)}</div></div><button class="link" data-act="task-history-more">Try again</button></div>`;
-      else if (!h.items.length) body += `<div class="row"><div class="main"><div class="sub">Nothing finished yet.</div></div></div>`;
-      else if (h.hasMore) body += `<button class="row planmore" data-act="task-history-more"><div class="main">Show older</div><ha-icon class="trail" icon="mdi:chevron-down" aria-hidden="true"></ha-icon></button>`;
+      else if (h.error)
+        body += `<div class="row"><div class="main"><div class="sub">${esc(h.error)}</div></div><button class="link" data-act="task-history-more">Try again</button></div>`;
+      else if (!h.items.length)
+        body += `<div class="row"><div class="main"><div class="sub">Nothing finished yet.</div></div></div>`;
+      else if (h.hasMore)
+        body += `<button class="row planmore" data-act="task-history-more"><div class="main">Show older</div><ha-icon class="trail" icon="mdi:chevron-down" aria-hidden="true"></ha-icon></button>`;
     }
     return `${this._sec("plan-taskhist")}<div class="card list plangap taskhist">${head}${body}</div>`;
   }
@@ -173,7 +214,9 @@ export class TasksMethods {
     } catch (err) {
       if (seq !== h.seq) return;
       const msg = this._errorMessage(err);
-      h.error = /unknown command|not loaded/i.test(msg) ? "Completed needs Home Assistant restarted once to finish setting up." : `Couldn't load finished tasks. ${solAppLogic.sentence(msg)}`;
+      h.error = /unknown command|not loaded/i.test(msg)
+        ? "Completed needs Home Assistant restarted once to finish setting up."
+        : `Couldn't load finished tasks. ${solAppLogic.sentence(msg)}`;
     } finally {
       if (seq === h.seq) h.loading = false;
       this._queueRender();
@@ -195,7 +238,11 @@ export class TasksMethods {
     this._tasksMore ||= new Set();
     const open = !this._tasksMore.has(group);
     // The group's card grows or shrinks in place; focus stays on the toggle (panel/habits.js).
-    this._planResize(`plan-group-${group.replace("_", "")}`, () => (open ? this._tasksMore.add(group) : this._tasksMore.delete(group)), `[data-act="task-more"][data-group="${CSS.escape(group)}"]`);
+    this._planResize(
+      `plan-group-${group.replace("_", "")}`,
+      () => (open ? this._tasksMore.add(group) : this._tasksMore.delete(group)),
+      `[data-act="task-more"][data-group="${CSS.escape(group)}"]`,
+    );
   }
 
   // "Add a task" on Plan: a small New task sheet with its field focused, so the keyboard opens
@@ -217,7 +264,9 @@ export class TasksMethods {
       ["none", "No date"],
     ];
     // Like Sol Habits: Inbox is the default (no project_id sent), other lists are optional.
-    const projects = (this._data?.tasks?.projects || []).filter((p) => String(p.title).toLowerCase() !== "inbox");
+    const projects = (this._data?.tasks?.projects || []).filter(
+      (p) => String(p.title).toLowerCase() !== "inbox",
+    );
     const picker = projects.length
       ? `<label class="field" style="padding-top:0"><span class="sub">List</span><select name="task-project" aria-label="Task list"><option value="">Inbox</option>${projects.map((p) => `<option value="${Number(p.id)}">${esc(p.title)}</option>`).join("")}</select></label>`
       : "";
@@ -237,15 +286,27 @@ export class TasksMethods {
     if (!t) return null;
     for (const list of Object.values(t.groups || {})) {
       const found = (list || []).find((x) => x.id === taskId);
-      if (found) return { ...found, focused: found.focused || (t.focus || []).some((f) => f.task_id === taskId) };
+      if (found)
+        return { ...found, focused: found.focused || (t.focus || []).some((f) => f.task_id === taskId) };
     }
     const f = (t.focus || []).find((x) => x.task_id === taskId);
-    return f ? { id: f.task_id, title: f.title, project_title: f.project_title, due_date: solAppLogic.focusDueDate(f), done: f.done, url: f.url, focused: true } : null;
+    return f
+      ? {
+          id: f.task_id,
+          title: f.title,
+          project_title: f.project_title,
+          due_date: solAppLogic.focusDueDate(f),
+          done: f.done,
+          url: f.url,
+          focused: true,
+        }
+      : null;
   }
 
   _renderTaskSheet(taskId) {
     const t = this._findTask(taskId);
-    if (!t) return `<h3 id="sheet-title">Task not found</h3><p>It may have been finished elsewhere.</p><div class="actions"><button class="btn" data-act="close">Close</button></div>`;
+    if (!t)
+      return `<h3 id="sheet-title">Task not found</h3><p>It may have been finished elsewhere.</p><div class="actions"><button class="btn" data-act="close">Close</button></div>`;
     const today = this._data?.tasks?.today || solAppLogic.localIso();
     const facts = [
       t.due_date ? `Due ${solAppLogic.relativeDay(t.due_date, today).toLowerCase()}` : "No due date",
@@ -255,7 +316,8 @@ export class TasksMethods {
     ].filter(Boolean);
     // Only absolute web links are opened; anything else is ignored rather than guessed at.
     const url = /^https?:\/\//.test(t.url || "") ? t.url : null;
-    const act = (a, label, cls = "") => `<button class="btn ${cls}" data-act="${a}" data-task="${t.id}" data-done="${t.done ? 1 : 0}" data-focused="${t.focused ? 1 : 0}">${label}</button>`;
+    const act = (a, label, cls = "") =>
+      `<button class="btn ${cls}" data-act="${a}" data-task="${t.id}" data-done="${t.done ? 1 : 0}" data-focused="${t.focused ? 1 : 0}">${label}</button>`;
     // Move to another day (Things' "When"), hiding the choice the task already has.
     const moves = [
       ["today", "Today", today],
@@ -263,11 +325,14 @@ export class TasksMethods {
       ["week", "Next week", solAppLogic.addDays(today, 7)],
       ["none", "No date", null],
     ].filter(([, , day]) => (day || null) !== (t.due_date || null));
-    const moveRow = t.done || t.repeats
-      ? ""
-      : `<div class="duechips" role="group" aria-label="Move to" style="margin:4px 0 12px"><span class="sub" style="align-self:center;margin-right:4px">Move to</span>${moves.map(([id, label]) => `<button type="button" data-act="task-move" data-task="${t.id}" data-to="${id}" data-from="${esc(t.due_date || "")}">${label}</button>`).join("")}<label class="datechip">Date…<input type="date" name="task-move-date" min="${esc(today)}" value="${esc(t.due_date || "")}" data-task="${t.id}" data-from="${esc(t.due_date || "")}" aria-label="Move to a date"></label></div>`;
+    const moveRow =
+      t.done || t.repeats
+        ? ""
+        : `<div class="duechips" role="group" aria-label="Move to" style="margin:4px 0 12px"><span class="sub" style="align-self:center;margin-right:4px">Move to</span>${moves.map(([id, label]) => `<button type="button" data-act="task-move" data-task="${t.id}" data-to="${id}" data-from="${esc(t.due_date || "")}">${label}</button>`).join("")}<label class="datechip">Date…<input type="date" name="task-move-date" min="${esc(today)}" value="${esc(t.due_date || "")}" data-task="${t.id}" data-from="${esc(t.due_date || "")}" aria-label="Move to a date"></label></div>`;
     // Focus is a small link under the actions, the same task-focus tap as the row's star.
-    const focusLink = t.done ? "" : `<p class="taskfocus"><button class="link-inline" data-act="task-focus" data-task="${t.id}" data-focused="${t.focused ? 1 : 0}">${t.focused ? "Remove from focus" : "Add to focus"}</button></p>`;
+    const focusLink = t.done
+      ? ""
+      : `<p class="taskfocus"><button class="link-inline" data-act="task-focus" data-task="${t.id}" data-focused="${t.focused ? 1 : 0}">${t.focused ? "Remove from focus" : "Add to focus"}</button></p>`;
     return `<h3 id="sheet-title">${esc(t.title)}</h3><p>${esc(facts.join(" · "))}</p>${moveRow}<div class="actions">
       ${act("task-done", t.done ? "Reopen" : "Complete", t.done ? "" : "primary")}
       ${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Open in Vikunja</a>` : ""}

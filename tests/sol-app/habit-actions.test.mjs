@@ -11,7 +11,9 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../..");
 globalThis.HTMLElement ||= class {};
 globalThis.customElements ||= { get: () => undefined, define: () => {} };
-const { ActionsMethods } = await import(pathToFileURL(resolve(root, "apps/sol-app/src/panel/actions.js")).href);
+const { ActionsMethods } = await import(
+  pathToFileURL(resolve(root, "apps/sol-app/src/panel/actions.js")).href
+);
 const { solAppLogic: L } = await import(pathToFileURL(resolve(root, "apps/sol-app/src/logic.js")).href);
 
 let failed = 0;
@@ -32,11 +34,21 @@ function panel(status = "pending", { ok = true, isCurrent = true } = {}) {
   let n = 0;
   Object.assign(p, {
     _busy: new Set(),
-    _data: { habit_day: { is_current: isCurrent }, today: [{ habit: { id: "h1", name: "Drink water" }, occurrence: { id: "o1", status } }] },
-    _habitSource() { return this._data; },
+    _data: {
+      habit_day: { is_current: isCurrent },
+      today: [{ habit: { id: "h1", name: "Drink water" }, occurrence: { id: "o1", status } }],
+    },
+    _habitSource() {
+      return this._data;
+    },
     _key: (prefix, id) => `app-${prefix}-${id}-${++n}`,
-    async _run(key, message, text, opts) { runs.push({ key, message, text, opts }); return ok; },
-    _showToast(text, action) { this.toast = { text, action }; },
+    async _run(key, message, text, opts) {
+      runs.push({ key, message, text, opts });
+      return ok;
+    },
+    _showToast(text, action) {
+      this.toast = { text, action };
+    },
     _undoAction: (run) => ({ label: "Undo", run }),
     _mascotHop() {},
     _markCompleting() {},
@@ -69,7 +81,15 @@ await test("a Retry of an Undo reuses its key too", async () => {
   assert.equal(runs[1].message.idempotency_key, runs[0].message.idempotency_key);
 });
 
-for (const [before, want] of [["pending", "pending"], ["missed", "missed"], ["skipped", "skipped"], ["minimum_completed", "minimum_completed"], ["in_progress", "pending"], ["snoozed", "pending"], [undefined, "pending"]]) {
+for (const [before, want] of [
+  ["pending", "pending"],
+  ["missed", "missed"],
+  ["skipped", "skipped"],
+  ["minimum_completed", "minimum_completed"],
+  ["in_progress", "pending"],
+  ["snoozed", "pending"],
+  [undefined, "pending"],
+]) {
   await test(`Undo of a done that replaced ${before} goes back to ${want}`, async () => {
     const { p, runs } = panel(before);
     await p._habitAction("h1", "o1", "complete");

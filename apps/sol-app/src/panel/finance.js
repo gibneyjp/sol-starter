@@ -100,9 +100,11 @@ export class FinanceMethods {
     const st = this._fnState();
     const d = this._fnData();
     const ready = st === "ready";
-    const fig = (cents, label) => `<div class="mgnum"><b>${esc(ready ? FL.fnDollars(cents) : "–")}</b><span>${esc(label)}</span></div>`;
+    const fig = (cents, label) =>
+      `<div class="mgnum"><b>${esc(ready ? FL.fnDollars(cents) : "–")}</b><span>${esc(label)}</span></div>`;
     const nums = `<div class="mgnums">${fig(d?.net_worth_cents, "net worth")}${fig(d?.assets_cents, "cash and savings")}${fig(d?.liabilities_cents, "owed on cards")}</div>`;
-    const line = (title, sub, extra = "") => `<div class="row mgstopen fnrow" role="status"><span class="main"><span class="title">${esc(title)}</span><span class="sub">${sub}</span></span>${extra}</div>`;
+    const line = (title, sub, extra = "") =>
+      `<div class="row mgstopen fnrow" role="status"><span class="main"><span class="title">${esc(title)}</span><span class="sub">${sub}</span></span>${extra}</div>`;
     let row;
     if (st === "loading") row = line("Balances", "Loading…");
     else if (st === "error") {

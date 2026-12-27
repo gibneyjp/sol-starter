@@ -71,9 +71,11 @@ export const solFindMatch = {
     if (inside >= 0) return { tier: 3, ...span(inside, q.length) };
     const parts = q.split(" ");
     // Several words: each one somewhere in the label; the first word is the one highlighted.
-    if (parts.length > 1 && parts.every((p) => text.includes(p))) return { tier: 4, ...span(text.indexOf(parts[0]), parts[0].length) };
+    if (parts.length > 1 && parts.every((p) => text.includes(p)))
+      return { tier: 4, ...span(text.indexOf(parts[0]), parts[0].length) };
     const extra = solFindMatch.fold(words).text;
-    if (extra && (extra.includes(q) || (parts.length > 1 && parts.every((p) => extra.includes(p))))) return { tier: 5, at: 0, len: 0 };
+    if (extra && (extra.includes(q) || (parts.length > 1 && parts.every((p) => extra.includes(p)))))
+      return { tier: 5, at: 0, len: 0 };
     return null;
   },
 

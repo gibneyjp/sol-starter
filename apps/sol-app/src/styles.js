@@ -969,9 +969,10 @@ input[type="range"] { accent-color: var(--sol-sun); }
 // (styles-plan.js, styles-views.js) go through the same function in panel/index.js.
 // Pixel line-heights scale the same way, so a line box always grows with its text (unitless
 // line-heights already do).
-export const scaleFonts = (css) => css
-  .replace(/font-size: (\d+(?:\.\d+)?)px/g, "font-size: calc($1px * var(--u, 1))")
-  .replace(/line-height: (\d+(?:\.\d+)?)px/g, "line-height: calc($1px * var(--u, 1))");
+export const scaleFonts = (css) =>
+  css
+    .replace(/font-size: (\d+(?:\.\d+)?)px/g, "font-size: calc($1px * var(--u, 1))")
+    .replace(/line-height: (\d+(?:\.\d+)?)px/g, "line-height: calc($1px * var(--u, 1))");
 export const STYLES = scaleFonts(STYLES_RAW);
 
 // One sticker press for every outlined sticker control: it presses down into its shadow at
@@ -981,8 +982,10 @@ export const STYLES = scaleFonts(STYLES_RAW);
 // To make a new control a sticker, add its rest selector to the first list and its pressed
 // selector to the second. Plain rows keep the background press (.row:active).
 // Reduced motion: the shadow still collapses (a shape change, not motion); no move, no transition.
-const PRESS_REST = ".btn, .chip, .pill, .short, .minibtn, .duechips button, .tile, .dtile, .gl, .foldcard, .planadd, .roomhead .alloff, .topbar .iconbtn, .hero-check, .hero-go, .capture-btn, .np-in, .tc-in, .remote button, .chat-mic, .chat-send, .chat-reccancel";
-const PRESS_DOWN = ".btn:active, .chip:active, .pill:active, .short:active, .minibtn:active, .duechips button:active, .tile:active, .dtile:active, .gl:active, .foldcard:active, .planadd:active, .roomhead .alloff:active, .topbar .iconbtn:active, .hero-check:active, .hero-go:active, .tab.capture:active .capture-btn, .npill:active .np-in, .topchip:active .tc-in, .remote button:active, .chat-mic:active:not([disabled]), .chat-send:active:not([disabled]), .chat-reccancel:active";
+const PRESS_REST =
+  ".btn, .chip, .pill, .short, .minibtn, .duechips button, .tile, .dtile, .gl, .foldcard, .planadd, .roomhead .alloff, .topbar .iconbtn, .hero-check, .hero-go, .capture-btn, .np-in, .tc-in, .remote button, .chat-mic, .chat-send, .chat-reccancel";
+const PRESS_DOWN =
+  ".btn:active, .chip:active, .pill:active, .short:active, .minibtn:active, .duechips button:active, .tile:active, .dtile:active, .gl:active, .foldcard:active, .planadd:active, .roomhead .alloff:active, .topbar .iconbtn:active, .hero-check:active, .hero-go:active, .tab.capture:active .capture-btn, .npill:active .np-in, .topchip:active .tc-in, .remote button:active, .chat-mic:active:not([disabled]), .chat-send:active:not([disabled]), .chat-reccancel:active";
 // .holding (a long-press on a Home tile, scene or mode chip, panel/events.js) shrinks the pressed
 // sticker a little more while the hold runs.
 export const STYLES_PRESS = `

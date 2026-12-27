@@ -130,7 +130,10 @@ export class GymLogMethods {
   // The visit as gym-log.js tells visits apart (see the top of this file): today.js's frozen
   // evening object and the page shown. Read only; _gymModel calls _todayLate first.
   _gymLogVisit() {
-    return { late: this._lateFrozen || null, view: `${this._tab || ""}|${typeof this._subView === "function" ? this._subView() || "" : ""}` };
+    return {
+      late: this._lateFrozen || null,
+      view: `${this._tab || ""}|${typeof this._subView === "function" ? this._subView() || "" : ""}`,
+    };
   }
 
   _gymLogSameVisit(v) {

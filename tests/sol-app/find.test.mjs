@@ -48,7 +48,11 @@ test("tiers: exact, prefix, word prefix, substring, all words, extra words", () 
   assert.equal(M.match("Hit the protein goal", "otei").tier, 3);
   assert.equal(M.match("Hit the protein goal", "goal pro").tier, 4);
   assert.equal(M.match("Wake", "alarm", "alarm wake light").tier, 5);
-  assert.equal(M.match("Wake", "alarm sun", "alarm wake sunrise").tier, 5, "every word among the extra words");
+  assert.equal(
+    M.match("Wake", "alarm sun", "alarm wake sunrise").tier,
+    5,
+    "every word among the extra words",
+  );
 });
 
 test("no match, and an empty query matches nothing", () => {
@@ -72,7 +76,11 @@ test("the highlight lands on the original characters", () => {
   assert.deepEqual(M.parts(label, hit), ["Crème ", "brûlée", ""]);
   const h2 = M.match("Hit the protein goal", "pro");
   assert.deepEqual(M.parts("Hit the protein goal", h2), ["Hit the ", "pro", "tein goal"]);
-  assert.deepEqual(M.parts("Wake", M.match("Wake", "alarm", "alarm")), ["Wake", "", ""], "an extra word is never highlighted");
+  assert.deepEqual(
+    M.parts("Wake", M.match("Wake", "alarm", "alarm")),
+    ["Wake", "", ""],
+    "an extra word is never highlighted",
+  );
   // Word prefix beats the first plain occurrence: "re" in "Stretch reps" highlights "reps".
   assert.deepEqual(M.parts("Stretch reps", M.match("Stretch reps", "re")), ["Stretch ", "re", "ps"]);
 });
@@ -88,19 +96,31 @@ test("search: fixed group order, ties in the section's own order, empty groups o
     { group: "nowhere", label: "Read" },
   ];
   const out = M.search(items, "read", ["tasks", "habits", "home", "pages"]);
-  assert.deepEqual(out.map((g) => g.group), ["tasks", "habits"]);
-  assert.deepEqual(out[0].items.map((x) => x.item.label), ["Read the lease", "Ready the bike", "Bread"]);
+  assert.deepEqual(
+    out.map((g) => g.group),
+    ["tasks", "habits"],
+  );
+  assert.deepEqual(
+    out[0].items.map((x) => x.item.label),
+    ["Read the lease", "Ready the bike", "Bread"],
+  );
   assert.equal(out[0].total, 3);
   assert.equal(out[1].items[0].hit.tier, 0);
   assert.deepEqual(M.search(items, "", ["tasks"]), []);
   // The same input always gives the same output.
-  assert.deepEqual(M.search(items, "rea", ["tasks", "habits"]), M.search([...items], "rea", ["tasks", "habits"]));
+  assert.deepEqual(
+    M.search(items, "rea", ["tasks", "habits"]),
+    M.search([...items], "rea", ["tasks", "habits"]),
+  );
 });
 
 test("search: equal tiers keep the given order however many there are", () => {
   const items = Array.from({ length: 40 }, (_, i) => ({ group: "g", label: `Lift ${i}` }));
   const out = M.search(items, "lift", ["g"]);
-  assert.deepEqual(out[0].items.map((x) => x.item.label), items.map((x) => x.label));
+  assert.deepEqual(
+    out[0].items.map((x) => x.item.label),
+    items.map((x) => x.label),
+  );
 });
 
 // ---- Addresses ---------------------------------------------------------------------------------
@@ -128,7 +148,8 @@ test("target: known addresses, aliases, Find with a query, unknown -> Plan", () 
   assert.deepEqual(F.target("week-review"), { id: "progress:week-review", query: "", known: true });
   assert.deepEqual(F.target("workout"), { id: "workout", query: "", known: true });
   // Manage is one page, Money: every spelling lands there.
-  for (const v of ["manage:money", "manage", "money", "net worth"]) assert.deepEqual(F.target(v), { id: "manage:money", query: "", known: true }, v);
+  for (const v of ["manage:money", "manage", "money", "net worth"])
+    assert.deepEqual(F.target(v), { id: "manage:money", query: "", known: true }, v);
   for (const bad of ["", "nonsense", "manage:nope", "javascript:alert(1)", null, undefined]) {
     assert.deepEqual(F.target(bad), { id: "plan", query: "", known: false }, String(bad));
   }
@@ -136,7 +157,12 @@ test("target: known addresses, aliases, Find with a query, unknown -> Plan", () 
 
 test("travel mode: the hidden pages and the overlays under them go to their dashboard", () => {
   const away = F.dests.filter((d) => F.away(d)).map((d) => `${d.id}>${F.away(d)}`);
-  assert.deepEqual(away, ["plan:routines>plan", "plan:wake>plan", "plan:your-routines>plan", "plan:wake-times>plan"]);
+  assert.deepEqual(away, [
+    "plan:routines>plan",
+    "plan:wake>plan",
+    "plan:your-routines>plan",
+    "plan:wake-times>plan",
+  ]);
   assert.equal(F.dest("travel").gate, "travel");
 });
 
@@ -151,21 +177,78 @@ test("registry: unique addresses, real tab pages, every opener named", () => {
     assert.ok(d.label && d.path && d.colour, d.id);
     assert.ok(Boolean(d.tab) !== Boolean(d.open), `${d.id}: a tab or an opener, not both`);
     if (d.tab) {
-      assert.ok(TABS.some((t) => t.id === d.tab), `${d.id}: tab ${d.tab}`);
-      if (d.view && d.view !== "dash") assert.equal(L.subView(d.tab, d.view), d.view, `${d.id}: page ${d.view}`);
+      assert.ok(
+        TABS.some((t) => t.id === d.tab),
+        `${d.id}: tab ${d.tab}`,
+      );
+      if (d.view && d.view !== "dash")
+        assert.equal(L.subView(d.tab, d.view), d.view, `${d.id}: page ${d.view}`);
     }
   }
-  const opens = new Set(["deep-work", "calendar", "shutdown", "your-habits", "your-routines", "wake-week", "workouts", "chat", "find", "workout", "week-review", "year-grades", "travel"]);
-  for (const d of F.dests) if (d.open) assert.ok(opens.has(d.open), `${d.id}: opener ${d.open} is handled in panel/find.js`);
-  const verbs = new Set(["new-task", "start-deep-work", "chat", "start-workout", "shutdown", "plan-week", "new-habit"]);
+  const opens = new Set([
+    "deep-work",
+    "calendar",
+    "shutdown",
+    "your-habits",
+    "your-routines",
+    "wake-week",
+    "workouts",
+    "chat",
+    "find",
+    "workout",
+    "week-review",
+    "year-grades",
+    "travel",
+  ]);
+  for (const d of F.dests)
+    if (d.open) assert.ok(opens.has(d.open), `${d.id}: opener ${d.open} is handled in panel/find.js`);
+  const verbs = new Set([
+    "new-task",
+    "start-deep-work",
+    "chat",
+    "start-workout",
+    "shutdown",
+    "plan-week",
+    "new-habit",
+  ]);
   for (const v of F.verbs) assert.ok(verbs.has(v.open), v.id);
   // Every tab, and every Plan, Manage and Progress page, has an address.
   for (const t of TABS) assert.ok(F.dest(t.id), t.id);
-  for (const id of ["plan:today", "plan:routines", "plan:habits", "plan:tasks", "plan:gym", "plan:wake", "manage:money", "progress:grades", "progress:food", "progress:week", "progress:gym"]) assert.ok(F.dest(id), id);
+  for (const id of [
+    "plan:today",
+    "plan:routines",
+    "plan:habits",
+    "plan:tasks",
+    "plan:gym",
+    "plan:wake",
+    "manage:money",
+    "progress:grades",
+    "progress:food",
+    "progress:week",
+    "progress:gym",
+  ])
+    assert.ok(F.dest(id), id);
 });
 
 test("tiles: thirteen, in order", () => {
-  assert.deepEqual(F.tiles().map((d) => d.label), ["Today", "Routines", "Habits", "Tasks", "Gym", "Wake", "Deep work", "Money", "Grades", "Week", "Food", "Gym history", "Home"]);
+  assert.deepEqual(
+    F.tiles().map((d) => d.label),
+    [
+      "Today",
+      "Routines",
+      "Habits",
+      "Tasks",
+      "Gym",
+      "Wake",
+      "Deep work",
+      "Money",
+      "Grades",
+      "Week",
+      "Food",
+      "Gym history",
+      "Home",
+    ],
+  );
 });
 
 console.log(`find tests passed (${n})`);

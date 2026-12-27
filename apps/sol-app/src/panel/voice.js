@@ -9,7 +9,9 @@ const MAX_AUDIO_BYTES = 2_800_000;
 
 export class VoiceMethods {
   _canRecord() {
-    return Boolean(globalThis.isSecureContext && navigator.mediaDevices?.getUserMedia && globalThis.MediaRecorder);
+    return Boolean(
+      globalThis.isSecureContext && navigator.mediaDevices?.getUserMedia && globalThis.MediaRecorder,
+    );
   }
 
   // The permission prompt can take seconds: a second tap meanwhile does nothing (one stream), and
@@ -24,7 +26,11 @@ export class VoiceMethods {
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (error) {
-      return this._showToast(error?.name === "NotAllowedError" ? "Microphone permission was not granted." : this._errorMessage(error));
+      return this._showToast(
+        error?.name === "NotAllowedError"
+          ? "Microphone permission was not granted."
+          : this._errorMessage(error),
+      );
     } finally {
       this._recStarting = false;
       this._patchChat();
@@ -37,7 +43,10 @@ export class VoiceMethods {
     const mimeType = types.find((t) => MediaRecorder.isTypeSupported?.(t)) || "";
     let recorder;
     try {
-      recorder = new MediaRecorder(stream, mimeType ? { mimeType, audioBitsPerSecond: 64_000 } : { audioBitsPerSecond: 64_000 });
+      recorder = new MediaRecorder(
+        stream,
+        mimeType ? { mimeType, audioBitsPerSecond: 64_000 } : { audioBitsPerSecond: 64_000 },
+      );
     } catch (error) {
       stream.getTracks().forEach((track) => track.stop());
       return this._showToast("This phone couldn't start recording. Try again.");
@@ -56,10 +65,13 @@ export class VoiceMethods {
       }
     };
     recorder.onstop = () => this._finishRecording(rec);
-    rec.limit = setTimeout(() => {
-      rec.hitLimit = true;
-      this._stopRecording();
-    }, 5 * 60 * 1000);
+    rec.limit = setTimeout(
+      () => {
+        rec.hitLimit = true;
+        this._stopRecording();
+      },
+      5 * 60 * 1000,
+    );
     this._rec = rec;
     try {
       recorder.start(1000);
@@ -167,12 +179,15 @@ export class VoiceMethods {
       this._haptic("light");
       this._announce("Recording discarded. Nothing was sent.");
       // The discard key is gone with the bar; focus goes to the microphone, where it began.
-      requestAnimationFrame(() => this.shadowRoot?.querySelector(".chat-mic")?.focus({ preventScroll: true }));
+      requestAnimationFrame(() =>
+        this.shadowRoot?.querySelector(".chat-mic")?.focus({ preventScroll: true }),
+      );
       return this._showToast("Recording discarded.");
     }
     const blob = new Blob(rec.chunks, { type: rec.recorder.mimeType || "audio/webm" });
     if (!blob.size) return this._showToast("The recording was empty. Please try again.");
-    if (blob.size > MAX_AUDIO_BYTES) return this._showToast("That recording is too long to send. Record a shorter note and try again.");
+    if (blob.size > MAX_AUDIO_BYTES)
+      return this._showToast("That recording is too long to send. Record a shorter note and try again.");
     if (rec.hitLimit) this._showToast("Notes stop at 5 minutes. Saving what you said.");
     this._announce("Recording stopped. Sending it to Sol.");
     let base64;
@@ -197,7 +212,14 @@ export class VoiceMethods {
     };
     // The note shows in the chat at once ("Voice note · sending"), and Sol's answer follows it.
     this._chatSeq = (this._chatSeq || 0) + 1;
-    const local = { id: `local-${this._chatSeq}`, kind: "voice", at: message.captured_at, day: this._chatToday(), status: "sending", message };
+    const local = {
+      id: `local-${this._chatSeq}`,
+      kind: "voice",
+      at: message.captured_at,
+      day: this._chatToday(),
+      status: "sending",
+      message,
+    };
     (this._chatLocal ||= []).push(local);
     this._chatStick = true;
     return this._saveVoice(local);
@@ -229,7 +251,8 @@ export class VoiceMethods {
     } catch (error) {
       local.status = "failed";
       local.error = this._errorMessage(error);
-      if (!this._isChatSheet()) this._showToast("The voice note didn't save.", { label: "Retry", run: () => this._saveVoice(local) });
+      if (!this._isChatSheet())
+        this._showToast("The voice note didn't save.", { label: "Retry", run: () => this._saveVoice(local) });
     } finally {
       this._busy.delete(key);
       this._patchChat();
@@ -244,7 +267,11 @@ export class VoiceMethods {
   }
 
   _inboxNeedsYou() {
-    return this._inboxEntries().filter((e) => e.status === "review_required" || (e.proposals || []).some((p) => p.state === "needs_review" && p.kind !== "meal_item")).length;
+    return this._inboxEntries().filter(
+      (e) =>
+        e.status === "review_required" ||
+        (e.proposals || []).some((p) => p.state === "needs_review" && p.kind !== "meal_item"),
+    ).length;
   }
 
   _proposalText(p) {
@@ -260,7 +287,9 @@ export class VoiceMethods {
       }
       case "task": {
         // "due tomorrow", "due Fri, Nov 20": the same words as the task fallback, never raw ISO.
-        const rel = p.due_date ? solAppLogic.relativeDay(p.due_date, this._data?.tasks?.today || solAppLogic.localIso()) : "";
+        const rel = p.due_date
+          ? solAppLogic.relativeDay(p.due_date, this._data?.tasks?.today || solAppLogic.localIso())
+          : "";
         return `New task: ${p.title}${rel ? ` · due ${/^(Today|Tomorrow|Yesterday)$/.test(rel) ? rel.toLowerCase() : rel}` : ""}`;
       }
       case "task_completion":
@@ -278,7 +307,8 @@ export class VoiceMethods {
   // Food. Its reason is the Food page's own line (logic.js foodReviewLine, "No match yet · needs a
   // label"), so the chat and the page say the same thing about the same item; or "".
   _mealFixLine(p) {
-    if (p?.kind !== "meal_item" || (p.match && p.quantity) || (p.state && p.state !== "needs_review")) return "";
+    if (p?.kind !== "meal_item" || (p.match && p.quantity) || (p.state && p.state !== "needs_review"))
+      return "";
     return solAppLogic.foodReviewLine(p);
   }
 
@@ -288,26 +318,40 @@ export class VoiceMethods {
   // guess, is held with the reason; "Log anyway" still sends it (a real big amount).
   _foodAmountProblem(q, unit, guess) {
     if (!Number.isFinite(q) || q <= 0) return "Enter how much you ate.";
-    const u = String(unit || "").trim().toLowerCase();
+    const u = String(unit || "")
+      .trim()
+      .toLowerCase();
     // One ceiling per unit, the same one the field carries as its max (insights.js _foodMax).
     const cap = this._foodMax(unit);
     const amount = `${num(q)}${u ? ` ${unit}` : ""}`;
     if (q > cap) return `${amount} is more than one serving could be. Check the amount.`;
     const g = Number(guess);
-    if (Number.isFinite(g) && g > 0 && q > g * 10) return `${amount} is over ten times Sol's guess (${num(g)}${u ? ` ${unit}` : ""}). Check the amount.`;
+    if (Number.isFinite(g) && g > 0 && q > g * 10)
+      return `${amount} is over ten times Sol's guess (${num(g)}${u ? ` ${unit}` : ""}). Check the amount.`;
     return "";
   }
 
   _proposalActions(entry, p, index) {
-    const actionable = ["habit_completion", "routine_step_completion", "task", "task_completion"].includes(p.kind) || (p.kind === "meal_item" && p.match && p.quantity);
+    const actionable =
+      ["habit_completion", "routine_step_completion", "task", "task_completion"].includes(p.kind) ||
+      (p.kind === "meal_item" && p.match && p.quantity);
     // Every button says what it acts on, so VoiceOver's button list makes sense on its own.
     const what = this._proposalText(p).slice(0, 80);
-    const btn = (action, label, cls = "") => `<button class="minibtn ${cls}" data-act="proposal" data-entry="${esc(entry.id)}" data-index="${index}" data-action="${action}" aria-label="${esc(`${label}: ${what}`)}">${label}</button>`;
+    const btn = (action, label, cls = "") =>
+      `<button class="minibtn ${cls}" data-act="proposal" data-entry="${esc(entry.id)}" data-index="${index}" data-action="${action}" aria-label="${esc(`${label}: ${what}`)}">${label}</button>`;
     if (p.state === "applied") return btn("undo", "Undo");
     if (!p.state || p.state === "needs_review") {
-      const apply = actionable ? btn("apply", p.kind === "task" ? "Add task" : p.kind === "task_completion" ? "Check off" : "Apply", "primary") : "";
+      const apply = actionable
+        ? btn(
+            "apply",
+            p.kind === "task" ? "Add task" : p.kind === "task_completion" ? "Check off" : "Apply",
+            "primary",
+          )
+        : "";
       // Opens Progress → Food at Foods to check (the same as Today's "foods to check" line).
-      const fix = this._mealFixLine(p) ? `<button class="minibtn" data-act="review-go" data-to="food" aria-label="${esc(`Fix in Food: ${what}`)}">Fix in Food</button>` : "";
+      const fix = this._mealFixLine(p)
+        ? `<button class="minibtn" data-act="review-go" data-to="food" aria-label="${esc(`Fix in Food: ${what}`)}">Fix in Food</button>`
+        : "";
       return apply + fix + btn("dismiss", "Dismiss");
     }
     if (p.state === "undone" && actionable) return btn("apply", "Apply again");

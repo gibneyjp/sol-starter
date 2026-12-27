@@ -28,7 +28,11 @@ const remembered = () => {
 let fingerprint = "";
 try {
   const response = await fetch(APP_URL, { method: "HEAD", cache: "no-cache" });
-  if (response.ok) fingerprint = (response.headers.get("etag") || response.headers.get("last-modified") || "").replace(/"/g, "");
+  if (response.ok)
+    fingerprint = (response.headers.get("etag") || response.headers.get("last-modified") || "").replace(
+      /"/g,
+      "",
+    );
 } catch (_) {
   // Offline or restarting: fall back below.
 }

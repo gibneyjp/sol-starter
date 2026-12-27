@@ -12,11 +12,22 @@ globalThis.document ||= { removeEventListener() {}, addEventListener() {} };
 globalThis.removeEventListener ||= () => {};
 globalThis.window ||= globalThis;
 globalThis.sessionStorage ||= { setItem() {} };
-const { SolAppPanel } = await import(pathToFileURL(resolve(here, "../../apps/sol-app/src/panel/index.js")).href);
+const { SolAppPanel } = await import(
+  pathToFileURL(resolve(here, "../../apps/sol-app/src/panel/index.js")).href
+);
 const P = SolAppPanel.prototype;
 
 // Timers a removed panel must not leave behind.
-const TIMERS = ["_taskHideTimer", "_toastTimer", "_retryTimer", "_noDataTimer", "_offTimer", "_themeTimer", "_chatPollTimer", "_gymRestTimer"];
+const TIMERS = [
+  "_taskHideTimer",
+  "_toastTimer",
+  "_retryTimer",
+  "_noDataTimer",
+  "_offTimer",
+  "_themeTimer",
+  "_chatPollTimer",
+  "_gymRestTimer",
+];
 const fired = [];
 const self = { style: { removeProperty() {} }, removeAttribute() {} };
 for (const t of TIMERS) self[t] = setTimeout(() => fired.push(t), 30);

@@ -43,8 +43,15 @@ const near = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} != ${
 
 // The curves match the CSS tokens in styles.js.
 const css = readFileSync(new URL("../../apps/sol-app/src/styles.js", import.meta.url), "utf8");
-for (const [name, value] of Object.entries({ out: SOL_EASE.out, spring: SOL_EASE.spring, pop: SOL_EASE.pop })) {
-  assert.ok(css.includes(`--sol-ease-${name}: ${value};`), `SOL_EASE.${name} differs from --sol-ease-${name}`);
+for (const [name, value] of Object.entries({
+  out: SOL_EASE.out,
+  spring: SOL_EASE.spring,
+  pop: SOL_EASE.pop,
+})) {
+  assert.ok(
+    css.includes(`--sol-ease-${name}: ${value};`),
+    `SOL_EASE.${name} differs from --sol-ease-${name}`,
+  );
 }
 
 // Rubber band: 0 at 0, sign kept, monotonic, never reaches the limit.
@@ -124,14 +131,24 @@ assert.equal(solVibratePattern("light"), 10);
   const realDispatch = globalThis.dispatchEvent;
   globalThis.dispatchEvent = (e) => events.push([e.type, e.detail]);
   const nav = Object.getOwnPropertyDescriptor(globalThis, "navigator");
-  Object.defineProperty(globalThis, "navigator", { value: { vibrate: (p) => vibes.push(p) }, configurable: true });
+  Object.defineProperty(globalThis, "navigator", {
+    value: { vibrate: (p) => vibes.push(p) },
+    configurable: true,
+  });
   assert.equal(solHaptic("success"), "success");
   assert.equal(solHaptic("bogus"), "light");
   assert.equal(solHaptic(), "light");
-  assert.deepEqual(events, [["haptic", "success"], ["haptic", "light"], ["haptic", "light"]]);
+  assert.deepEqual(events, [
+    ["haptic", "success"],
+    ["haptic", "light"],
+    ["haptic", "light"],
+  ]);
   assert.deepEqual(vibes, [[8, 40, 8], 10, 10]);
   // Before the page was touched the browser refuses vibrate; the event still fires.
-  Object.defineProperty(globalThis, "navigator", { value: { userActivation: { hasBeenActive: false }, vibrate: (p) => vibes.push(p) }, configurable: true });
+  Object.defineProperty(globalThis, "navigator", {
+    value: { userActivation: { hasBeenActive: false }, vibrate: (p) => vibes.push(p) },
+    configurable: true,
+  });
   solHaptic("failure");
   assert.equal(vibes.length, 3);
   assert.deepEqual(events.at(-1), ["haptic", "failure"]);
@@ -149,7 +166,14 @@ const fake = (data, top, width) => {
   el.getBoundingClientRect = () => ({ top: el.top });
   el.getAnimations = () => el.anims;
   el.animate = (frames, opts) => {
-    const a = { frames, opts, id: "", cancel() { a.cancelled = true; } };
+    const a = {
+      frames,
+      opts,
+      id: "",
+      cancel() {
+        a.cancelled = true;
+      },
+    };
     el.anims.push(a);
     return a;
   };
@@ -161,7 +185,14 @@ const rootOf = (els) => ({ querySelectorAll: () => els });
   const b = fake({ flip: "t:2" }, 148);
   const c = fake({ sec: "foot" }, 300);
   const prev = solFlipCapture(rootOf([a, b, c]), "*");
-  assert.deepEqual([...prev], [["t:1", 100], ["t:2", 148], ["sec:foot", 300]]);
+  assert.deepEqual(
+    [...prev],
+    [
+      ["t:1", 100],
+      ["t:2", 148],
+      ["sec:foot", 300],
+    ],
+  );
   assert.equal(solFlipCapture(rootOf([a, b, c]), "*", 2).size, 2);
   // t:1 left; t:2 moved up a row; the foot moved up too; t:3 is new.
   const b2 = fake({ flip: "t:2" }, 100);
@@ -239,7 +270,11 @@ const rootOf = (els) => ({ querySelectorAll: () => els });
   const rowB = fake({ flip: "habit:2" }, 498);
   rowA.parentElement = sec;
   rowB.parentElement = sec;
-  const prev = new Map([["sec:upnext", 448], ["habit:1", 498], ["habit:2", 594]]);
+  const prev = new Map([
+    ["sec:upnext", 448],
+    ["habit:1", 498],
+    ["habit:2", 594],
+  ]);
   assert.equal(solFlipPlay(prev, rootOf([sec, rowA, rowB]), "*"), 2);
   assert.equal(sec.anims[0].frames[0].transform, "translateY(48px)");
   assert.equal(rowA.anims.length, 0); // moved with its section
@@ -249,7 +284,7 @@ const rootOf = (els) => ({ querySelectorAll: () => els });
 // Burst particles: count, colours from the sticker classes, distances inside the spread.
 {
   let seed = 1;
-  const rng = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const ps = solBurstParticles(12, { rng });
   assert.equal(ps.length, 12);
   for (const p of ps) {
@@ -366,11 +401,20 @@ assert.equal(solGestureStale({ pid: 1, connected: false }, { pointerId: 2, isPri
 
 // A tall step reaches either end; equal steps swap at half a neighbour.
 {
-  const rects = [{ top: 0, bottom: 186 }, { top: 186, bottom: 340 }, { top: 340, bottom: 494 }, { top: 494, bottom: 648 }];
+  const rects = [
+    { top: 0, bottom: 186 },
+    { top: 186, bottom: 340 },
+    { top: 340, bottom: 494 },
+    { top: 494, bottom: 648 },
+  ];
   assert.equal(solReorderTo(rects, 0, 648 - 186), 3); // held against the bottom of the list
   assert.equal(solReorderTo(rects, 3, -494), 0);
   assert.equal(solReorderTo(rects, 0, 0), 0);
-  const eq = [{ top: 0, bottom: 100 }, { top: 100, bottom: 200 }, { top: 200, bottom: 300 }];
+  const eq = [
+    { top: 0, bottom: 100 },
+    { top: 100, bottom: 200 },
+    { top: 200, bottom: 300 },
+  ];
   assert.equal(solReorderTo(eq, 0, 49), 0);
   assert.equal(solReorderTo(eq, 0, 51), 1);
   assert.equal(solReorderTo(eq, 2, -51), 1);

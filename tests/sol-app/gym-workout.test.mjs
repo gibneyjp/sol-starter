@@ -14,8 +14,12 @@ globalThis.HTMLElement ||= class {};
 globalThis.customElements ||= { get: () => undefined, define: () => {} };
 // GYM_WORKOUT_SRC: another copy of the file (beside it, for its imports), to show a check fails
 // without its fix.
-const { GymWorkoutMethods } = await import(pathToFileURL(resolve(root, process.env.GYM_WORKOUT_SRC || "apps/sol-app/src/panel/gym-workout.js")).href);
-const { GymLogMethods } = await import(pathToFileURL(resolve(root, "apps/sol-app/src/panel/gym-log.js")).href);
+const { GymWorkoutMethods } = await import(
+  pathToFileURL(resolve(root, process.env.GYM_WORKOUT_SRC || "apps/sol-app/src/panel/gym-workout.js")).href
+);
+const { GymLogMethods } = await import(
+  pathToFileURL(resolve(root, "apps/sol-app/src/panel/gym-log.js")).href
+);
 const { solGymStats: G } = await import(pathToFileURL(resolve(root, "apps/sol-app/src/gym-stats.js")).href);
 
 let failed = 0;
@@ -31,12 +35,47 @@ const test = (name, fn) => {
 };
 
 // ---- A hand-made set log: Bench on three finished days, the newest also has a drop. ----------
-const set = (id, ex, weight, reps, drop_of = null) => ({ id, exercise_id: ex, position: 0, weight, reps, reps_left: null, reps_right: null, drop_of });
-const wk = (id, day, sets, records = []) => ({ id, day_type_id: null, name: "Push", habit_day: day, started_at: `${day}T17:00:00+00:00`, finished_at: `${day}T18:00:00+00:00`, minutes: 60, auto_finished: false, note: null, sets, records });
+const set = (id, ex, weight, reps, drop_of = null) => ({
+  id,
+  exercise_id: ex,
+  position: 0,
+  weight,
+  reps,
+  reps_left: null,
+  reps_right: null,
+  drop_of,
+});
+const wk = (id, day, sets, records = []) => ({
+  id,
+  day_type_id: null,
+  name: "Push",
+  habit_day: day,
+  started_at: `${day}T17:00:00+00:00`,
+  finished_at: `${day}T18:00:00+00:00`,
+  minutes: 60,
+  auto_finished: false,
+  note: null,
+  sets,
+  records,
+});
 const W1 = wk("w1", "2026-11-20", [set("a1", "bench", 170, 6), set("a2", "bench", 175, 6)]);
-const W2 = wk("w2", "2026-11-24", [set("b1", "bench", 180, 6), set("b2", "bench", 180, 5), set("b3", "bench", 150, 8, "b2")], [{ exercise_id: "bench", set_id: "b1", kind: "e1rm", weight: 180, reps: 6 }]);
+const W2 = wk(
+  "w2",
+  "2026-11-24",
+  [set("b1", "bench", 180, 6), set("b2", "bench", 180, 5), set("b3", "bench", 150, 8, "b2")],
+  [{ exercise_id: "bench", set_id: "b1", kind: "e1rm", weight: 180, reps: 6 }],
+);
 const W3 = wk("w3", "2026-11-28", [set("c1", "bench", 185, 5), set("c2", "bench", 180, 6)]);
-const LOG = { workouts: [W3, W2, W1], exercises: { bench: { id: "bench", name: "Bench press" } }, bests: { bench: { best: { weight: 185, reps: 5, e1rm: 216, date: "2026-11-28" }, heaviest: { weight: 185, reps: 5, e1rm: 216, date: "2026-11-28" } } } };
+const LOG = {
+  workouts: [W3, W2, W1],
+  exercises: { bench: { id: "bench", name: "Bench press" } },
+  bests: {
+    bench: {
+      best: { weight: 185, reps: 5, e1rm: 216, date: "2026-11-28" },
+      heaviest: { weight: 185, reps: 5, e1rm: 216, date: "2026-11-28" },
+    },
+  },
+};
 
 // A panel with only what these methods use. `log` is the gym-log.js state (this._gymLogS).
 function panel({ hasLog = true, log = { data: LOG } } = {}) {
@@ -58,8 +97,17 @@ function panel({ hasLog = true, log = { data: LOG } } = {}) {
   return p;
 }
 // A finished workout as gym_workout sends it (exercises with their sets, and its records).
-const asWorkout = (w) => ({ ...w, exercises: [{ exercise: { id: "bench", name: "Bench press" }, sets: w.sets }] });
-const active = (sets, { id = "now", day = "2026-12-04", records = [] } = {}) => ({ id, habit_day: day, started_at: `${day}T17:00:00+00:00`, exercises: [{ exercise: { id: "bench", name: "Bench press" }, sets }], records });
+const asWorkout = (w) => ({
+  ...w,
+  exercises: [{ exercise: { id: "bench", name: "Bench press" }, sets: w.sets }],
+});
+const active = (sets, { id = "now", day = "2026-12-04", records = [] } = {}) => ({
+  id,
+  habit_day: day,
+  started_at: `${day}T17:00:00+00:00`,
+  exercises: [{ exercise: { id: "bench", name: "Bench press" }, sets }],
+  records,
+});
 
 test("a visit with the set log held draws from it; the same visit keeps that log object", () => {
   const p = panel();
@@ -145,7 +193,12 @@ test("a reopened workout: its best is the best before it, never its own sets (be
 
 test("the target follows the set being edited; none for a drop; the next set otherwise", () => {
   const p = panel();
-  const sets = [set("t1", "bench", 185, 5), set("t2", "bench", 150, 8, "t1"), set("t3", "bench", 180, 6), set("t4", "bench", 180, 6)];
+  const sets = [
+    set("t1", "bench", 185, 5),
+    set("t2", "bench", 150, 8, "t1"),
+    set("t3", "bench", 180, 6),
+    set("t4", "bench", 180, 6),
+  ];
   const w = active(sets);
   const e = w.exercises[0];
   const beat = p._gymBeatLift(w, e);
@@ -153,7 +206,10 @@ test("the target follows the set being edited; none for a drop; the next set oth
   assert.equal(p._gymBeatTargetNo({ edit: "t1" }, e, beat), 1);
   assert.equal(p._gymBeatTargetNo({ edit: "t2" }, e, beat), 0, "a drop");
   assert.equal(p._gymBeatTargetNo({ edit: "t3" }, e, beat), 2);
-  const first = p._gymBeatLift(active([set("x", "curl", 20, 10)]), { exercise: { id: "curl" }, sets: [set("x", "curl", 20, 10)] });
+  const first = p._gymBeatLift(active([set("x", "curl", 20, 10)]), {
+    exercise: { id: "curl" },
+    sets: [set("x", "curl", 20, 10)],
+  });
   assert.equal(p._gymBeatTargetNo({}, { sets: [] }, first), 0, "first time: no target");
 });
 
@@ -197,9 +253,18 @@ test("Against last time: decided once per sheet; waits for the first read; none 
   assert.equal(panel({ hasLog: false, log: {} })._gymBeatVs({ kind: "gym-summary" }, asWorkout(W2)), "");
   assert.equal(panel({ log: { error: "x" } })._gymBeatVs({ kind: "gym-summary" }, asWorkout(W2)), "");
   // A re-read for a just-finished workout on its way: the sheet waits for it too.
-  assert.equal(panel({ log: { data: LOG, loading: true, waiting: true } })._gymBeatVs({ kind: "gym-summary" }, asWorkout(W2)), null);
+  assert.equal(
+    panel({ log: { data: LOG, loading: true, waiting: true } })._gymBeatVs(
+      { kind: "gym-summary" },
+      asWorkout(W2),
+    ),
+    null,
+  );
   // A failed re-read keeps the log held: it is used.
-  assert.match(panel({ log: { data: LOG, error: "x" } })._gymBeatVs({ kind: "gym-summary" }, asWorkout(W2)), /on on-2026-11-20/);
+  assert.match(
+    panel({ log: { data: LOG, error: "x" } })._gymBeatVs({ kind: "gym-summary" }, asWorkout(W2)),
+    /on on-2026-11-20/,
+  );
 });
 
 test("the logger line and the tally at their fixed places say the same as the helpers", () => {

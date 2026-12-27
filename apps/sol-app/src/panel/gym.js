@@ -38,8 +38,10 @@ export const GY = {
   },
   icon: (name) => `<ha-icon icon="${name}" aria-hidden="true"></ha-icon>`,
   // "185 × 5", "BW × 12", "35 × L8 R10" (`sides` [left, right] for one side at a time).
-  set: (w, r, sides = null) => `${Number(w) > 0 ? `${GL.gymW(w)}` : "BW"} × ${sides ? `L${sides[0]} R${sides[1]}` : r}`,
-  setSpoken: (w, r, sides = null) => `${Number(w) > 0 ? `${GL.gymW(w)} pounds` : "bodyweight"} for ${sides ? `${sides[0]} left, ${sides[1]} right` : r}`,
+  set: (w, r, sides = null) =>
+    `${Number(w) > 0 ? `${GL.gymW(w)}` : "BW"} × ${sides ? `L${sides[0]} R${sides[1]}` : r}`,
+  setSpoken: (w, r, sides = null) =>
+    `${Number(w) > 0 ? `${GL.gymW(w)} pounds` : "bodyweight"} for ${sides ? `${sides[0]} left, ${sides[1]} right` : r}`,
   // The same from a set or queue entry ({ weight, reps, reps_left, reps_right }).
   setOf: (x) => GY.set(x?.weight, x?.reps, GL.gymSides(x)),
   setSpokenOf: (x) => GY.setSpoken(x?.weight, x?.reps, GL.gymSides(x)),
@@ -155,8 +157,25 @@ export class GymMethods {
     const q = GL.gymQueueFor(this._gymQueue(), a.id);
     const drops = this._gymDrops();
     // A change saved while the set was on its way (`after`) is drawn at once.
-    const shown = (e) => (e.after ? { weight: e.after.weight, ...GL.gymRepsFields(e.after.reps, e.after.sides) } : e);
-    const queued = q.map((e) => ({ workout: a.id, op: "add", set: { id: `tmp-${e.key}`, exercise_id: e.exercise_id, weight: shown(e).weight, reps: shown(e).reps, reps_left: shown(e).reps_left ?? null, reps_right: shown(e).reps_right ?? null, drop_of: drops ? GL.gymQueueParent(e, q, this._gymSetIds) : null, waiting: e.state === "waiting", failed: e.state === "failed", qkey: e.key }, exercise: e.exercise }));
+    const shown = (e) =>
+      e.after ? { weight: e.after.weight, ...GL.gymRepsFields(e.after.reps, e.after.sides) } : e;
+    const queued = q.map((e) => ({
+      workout: a.id,
+      op: "add",
+      set: {
+        id: `tmp-${e.key}`,
+        exercise_id: e.exercise_id,
+        weight: shown(e).weight,
+        reps: shown(e).reps,
+        reps_left: shown(e).reps_left ?? null,
+        reps_right: shown(e).reps_right ?? null,
+        drop_of: drops ? GL.gymQueueParent(e, q, this._gymSetIds) : null,
+        waiting: e.state === "waiting",
+        failed: e.state === "failed",
+        qkey: e.key,
+      },
+      exercise: e.exercise,
+    }));
     return GL.gymApply(a, [...queued, ...(this._gymOps || []).filter((o) => o.workout === a.id)]);
   }
 
@@ -220,7 +239,7 @@ export class GymMethods {
   // Takes keys out of the queue for good (sent, or discarded by the user).
   _gymQueueDrop(keys) {
     const set = new Set(keys);
-    (this._gymDropped ||= new Set());
+    this._gymDropped ||= new Set();
     for (const k of set) this._gymDropped.add(k);
     this._gymQueueSave(this._gymQueue().filter((e) => !set.has(e.key)));
   }
@@ -232,7 +251,13 @@ export class GymMethods {
     const waiting = q.filter((e) => e.state === "waiting").length;
     const failed = q.filter((e) => e.state === "failed").length;
     const ops = (this._gymOps || []).filter((o) => o.workout === wid).length;
-    return { sending: q.length - waiting - failed + ops, waiting, failed, unsent: waiting + failed, total: q.length + ops };
+    return {
+      sending: q.length - waiting - failed + ops,
+      waiting,
+      failed,
+      unsent: waiting + failed,
+      total: q.length + ops,
+    };
   }
 
   _gymEnqueue(entry) {
@@ -252,7 +277,9 @@ export class GymMethods {
         // A finish without the unsent sets is on its way: they are not sent meanwhile.
         if (this._busy.has("gym-finish")) break;
         const active = this._gymS?.data?.active;
-        const e = this._gymQueue().find((x) => (x.workout === active?.id || this._gymOrphans?.[x.workout]?.adopt) && x.state !== "failed");
+        const e = this._gymQueue().find(
+          (x) => (x.workout === active?.id || this._gymOrphans?.[x.workout]?.adopt) && x.state !== "failed",
+        );
         if (!e) break;
         if (this._offline()) {
           this._gymQueueWait();
@@ -261,17 +288,39 @@ export class GymMethods {
         e.state = "sending";
         this._queueRender(true);
         // One side at a time sends both sides instead of reps; Sol works out the reps.
-        const reps = e.reps_left != null && e.reps_right != null ? { reps_left: e.reps_left, reps_right: e.reps_right } : { reps: e.reps };
+        const reps =
+          e.reps_left != null && e.reps_right != null
+            ? { reps_left: e.reps_left, reps_right: e.reps_right }
+            : { reps: e.reps };
         // A drop names its main set by that set's key, or by its id when this phone no longer
         // knows the key (the app was reopened): one write either way. A main set Sol refused has
         // no key to name, so its drops go as ordinary sets (one the user discarded took the key off
         // them, _gymQueueDiscard).
-        const dropKey = this._gymDrops() && e.drop_of_key && !this._gymQueue().some((x) => x.key === e.drop_of_key && x.state === "failed") ? e.drop_of_key : null;
-        const dropOf = dropKey ? { drop_of_key: dropKey } : this._gymDrops() && !e.drop_of_key && e.drop_of != null ? { drop_of: e.drop_of } : {};
+        const dropKey =
+          this._gymDrops() &&
+          e.drop_of_key &&
+          !this._gymQueue().some((x) => x.key === e.drop_of_key && x.state === "failed")
+            ? e.drop_of_key
+            : null;
+        const dropOf = dropKey
+          ? { drop_of_key: dropKey }
+          : this._gymDrops() && !e.drop_of_key && e.drop_of != null
+            ? { drop_of: e.drop_of }
+            : {};
         // When the set was logged on the phone, so a set sent late (no signal in the gym, a retry)
         // keeps its real time; Sol clamps it between the workout's start and now.
-        const when = Number.isFinite(e.at) && this._gymSetTime() ? { performed_at: new Date(e.at).toISOString() } : {};
-        const msg = { type: "sol_habits/gym_set_add", workout_id: e.workout, exercise_id: e.exercise_id, weight: e.weight, ...reps, ...dropOf, ...when, idempotency_key: e.key };
+        const when =
+          Number.isFinite(e.at) && this._gymSetTime() ? { performed_at: new Date(e.at).toISOString() } : {};
+        const msg = {
+          type: "sol_habits/gym_set_add",
+          workout_id: e.workout,
+          exercise_id: e.exercise_id,
+          weight: e.weight,
+          ...reps,
+          ...dropOf,
+          ...when,
+          idempotency_key: e.key,
+        };
         let res;
         let error = null;
         // The workout as Sol last answered, taken when this send's turn comes, so the
@@ -312,7 +361,11 @@ export class GymMethods {
         // names the key: "extra keys not allowed @ data['performed_at']"): the set never reached
         // Sol. It goes again at once without it, with the same key, as a first try. Any other
         // invalid_format is a refusal of the set itself.
-        if (when.performed_at && error?.code === "invalid_format" && /performed_at/.test(String(error?.message || ""))) {
+        if (
+          when.performed_at &&
+          error?.code === "invalid_format" &&
+          /performed_at/.test(String(error?.message || ""))
+        ) {
           this._gymNoTimeGen = this._connGen;
           this._gymTried.delete(e.key);
           continue;
@@ -327,7 +380,10 @@ export class GymMethods {
         e.error = this._errorMessage(error);
         this._gymQueueSave([...this._gymQueue()]);
         this._gymFinishCancel();
-        this._runFailed(`gym-set:${e.key}`, e.error, { failText: `Couldn't log ${e.exercise?.name || "the set"} ${GY.dropOf(e)}.`, retry: () => this._gymQueueRetry(e.key) });
+        this._runFailed(`gym-set:${e.key}`, e.error, {
+          failText: `Couldn't log ${e.exercise?.name || "the set"} ${GY.dropOf(e)}.`,
+          retry: () => this._gymQueueRetry(e.key),
+        });
       }
     };
     this._gymFlushing = run().finally(() => {
@@ -436,7 +492,13 @@ export class GymMethods {
         this._gymQueueTimer = null;
         return;
       }
-      if (!this._offline() && !this._gymFlushing && document.visibilityState !== "hidden" && Date.now() >= (this._gymQueueNext || 0)) this._gymFlush();
+      if (
+        !this._offline() &&
+        !this._gymFlushing &&
+        document.visibilityState !== "hidden" &&
+        Date.now() >= (this._gymQueueNext || 0)
+      )
+        this._gymFlush();
     }, 5_000);
   }
 
@@ -462,7 +524,11 @@ export class GymMethods {
       .then((w) => {
         o[wid] = { state: "found", name: w?.name || "that workout", day: w?.habit_day || null, adopt: false };
         // Once per workout: the choice is on the Gym page.
-        if (this._tab !== "plan" || this._planView !== "gym") this._showToast(`Unsent sets for ${o[wid].name} are waiting on the Gym page.`, { label: "Show", run: () => this._setTab("plan", "gym") });
+        if (this._tab !== "plan" || this._planView !== "gym")
+          this._showToast(`Unsent sets for ${o[wid].name} are waiting on the Gym page.`, {
+            label: "Show",
+            run: () => this._setTab("plan", "gym"),
+          });
         (this._gymPast ||= new Map()).set(wid, { data: w, at: Date.now() });
       })
       .catch((error) => {
@@ -485,7 +551,9 @@ export class GymMethods {
   }
 
   _gymOrphanDiscard(wid) {
-    const keys = this._gymQueue().filter((e) => e.workout === wid).map((e) => e.key);
+    const keys = this._gymQueue()
+      .filter((e) => e.workout === wid)
+      .map((e) => e.key);
     this._gymQueueDrop(keys);
     delete this._gymOrphans?.[wid];
     this._showToast(`${keys.length} unsent set${keys.length === 1 ? "" : "s"} discarded`);
@@ -514,11 +582,16 @@ export class GymMethods {
       const busy = q.some((e) => e.workout === wid && e.state === "sending");
       let body;
       if (o.state === "found" && o.adopt) body = `<p>${esc(`Adding ${sets} to ${o.name}…`)}</p>`;
-      else if (o.state === "found") body = `<p>${esc(`${sets} on this phone ${n === 1 ? "belongs" : "belong"} to ${o.name}${o.day ? ` (${this._gymWhen(o.day)})` : ""}, which isn't in progress any more.`)}</p><div class="gy-stalebtns"><button class="btn small primary" data-act="gym" data-action="orphan-add" data-id="${esc(wid)}">${esc(`Add ${n} set${n === 1 ? "" : "s"} to ${o.name}`)}</button><button class="btn small danger" data-act="gym" data-action="orphan-discard" data-id="${esc(wid)}">Discard</button></div>`;
-      else if (o.state === "gone") body = `<p>${esc(`${sets} on this phone ${n === 1 ? "belongs" : "belong"} to a workout that was removed, so ${n === 1 ? "it" : "they"} can't be added.`)}</p><div class="gy-stalebtns"><button class="btn small" data-act="gym" data-action="orphan-discard" data-id="${esc(wid)}">Dismiss</button></div>`;
-      else if (o.state === "error") body = `<p>${esc(`${sets} on this phone ${n === 1 ? "is" : "are"} for a workout that couldn't be looked up.`)}</p><div class="gy-stalebtns"><button class="btn small" data-act="gym" data-action="orphan-check" data-id="${esc(wid)}">Try again</button></div>`;
+      else if (o.state === "found")
+        body = `<p>${esc(`${sets} on this phone ${n === 1 ? "belongs" : "belong"} to ${o.name}${o.day ? ` (${this._gymWhen(o.day)})` : ""}, which isn't in progress any more.`)}</p><div class="gy-stalebtns"><button class="btn small primary" data-act="gym" data-action="orphan-add" data-id="${esc(wid)}">${esc(`Add ${n} set${n === 1 ? "" : "s"} to ${o.name}`)}</button><button class="btn small danger" data-act="gym" data-action="orphan-discard" data-id="${esc(wid)}">Discard</button></div>`;
+      else if (o.state === "gone")
+        body = `<p>${esc(`${sets} on this phone ${n === 1 ? "belongs" : "belong"} to a workout that was removed, so ${n === 1 ? "it" : "they"} can't be added.`)}</p><div class="gy-stalebtns"><button class="btn small" data-act="gym" data-action="orphan-discard" data-id="${esc(wid)}">Dismiss</button></div>`;
+      else if (o.state === "error")
+        body = `<p>${esc(`${sets} on this phone ${n === 1 ? "is" : "are"} for a workout that couldn't be looked up.`)}</p><div class="gy-stalebtns"><button class="btn small" data-act="gym" data-action="orphan-check" data-id="${esc(wid)}">Try again</button></div>`;
       else body = `<p role="status">${esc(`${sets} on this phone: checking their workout…`)}</p>`;
-      out.push(`<div class="card gy-card gy-stale gy-orphan${busy ? " busy" : ""}" role="group" aria-label="${esc(`Unsent sets`)}">${body}</div>`);
+      out.push(
+        `<div class="card gy-card gy-stale gy-orphan${busy ? " busy" : ""}" role="group" aria-label="${esc(`Unsent sets`)}">${body}</div>`,
+      );
     }
     return out.join("");
   }
@@ -554,7 +627,19 @@ export class GymMethods {
   //   onFail   (error) => true to handle the failure itself (no toast)
   //   guard    () => a reason not to send after all, checked when the write's turn comes (Finish:
   //            a set still unsent); the write is then dropped with that reason as a toast
-  _gymWrite(key, message, { op = null, failText = "Nothing was changed.", onResult = null, onFail = null, retry = null, haptic = null, guard = null } = {}) {
+  _gymWrite(
+    key,
+    message,
+    {
+      op = null,
+      failText = "Nothing was changed.",
+      onResult = null,
+      onFail = null,
+      retry = null,
+      haptic = null,
+      guard = null,
+    } = {},
+  ) {
     if (this._offline()) {
       this._runFailed(key, `You're offline. ${failText}`, { raw: true, retry });
       return Promise.resolve(false);
@@ -639,7 +724,8 @@ export class GymMethods {
   _gymReportsEnsure(force = false) {
     const r = (this._gymRep ||= {});
     if (this._gymS?.missing) return null;
-    if (r.loading || (!force && r.data && Date.now() - r.at < 60_000 && !(this._gymS?.at > r.at))) return r.promise;
+    if (r.loading || (!force && r.data && Date.now() - r.at < 60_000 && !(this._gymS?.at > r.at)))
+      return r.promise;
     if (!force && r.error && Date.now() - (r.failedAt || 0) < 15_000) return null;
     r.loading = true;
     r.promise = this._send({ type: "sol_habits/gym_reports", weeks: 12 })
@@ -670,7 +756,8 @@ export class GymMethods {
       if (s.error) {
         return `${this._sec("gym-error")}<div class="card gy-card gy-state" role="group" aria-labelledby="gy-err-t"><h3 id="gy-err-t">Gym didn't load</h3><p>${esc(GL.sentence(s.error))}</p><button class="btn primary" data-act="gym" data-action="reload">${GY.icon("mdi:refresh")}Try again</button></div>`;
       }
-      const row = (w) => `<div class="row skel-row"><span class="skel dot"></span><div class="main"><span class="skel line" style="width:${w}%"></span><span class="skel line half"></span></div></div>`;
+      const row = (w) =>
+        `<div class="row skel-row"><span class="skel dot"></span><div class="main"><span class="skel line" style="width:${w}%"></span><span class="skel line half"></span></div></div>`;
       return `${this._sec("gym-loading")}<div class="gy-skel" role="status" aria-label="Loading Gym"><div class="gy-days">${[0, 1, 2].map(() => `<div class="gy-day skel-tile"><span class="skel line big"></span><span class="skel line half"></span></div>`).join("")}</div><div class="card list gy-card">${[66, 48, 58].map(row).join("")}</div></div>`;
     }
     this._gymReportsEnsure();
@@ -720,7 +807,12 @@ export class GymMethods {
     const r = this._gymRestLoad();
     const lastLocal = r?.workout === w.id && r.lastSetAt ? new Date(r.lastSetAt).toISOString() : null;
     const reopened = this._gymReopenedAt(w.id);
-    return GL.gymStale(w, { now: Date.now(), today: this._gymToday(), lastSetAt: lastLocal, reopenedAt: reopened }).stale;
+    return GL.gymStale(w, {
+      now: Date.now(),
+      today: this._gymToday(),
+      lastSetAt: lastLocal,
+      reopenedAt: reopened,
+    }).stale;
   }
 
   // When this phone reopened the workout (localStorage GYM_REOPEN_KEY): a reopen is activity.
@@ -759,16 +851,20 @@ export class GymMethods {
       .map((d) => {
         const next = d.id === g.next_day_type_id && d.in_rotation !== false;
         const line = GL.gymFocusLine(d.focus);
-        const load = d.muscles?.length ? Object.fromEntries(d.muscles.map((m) => [m, 1])) : GL.gymFocusLoad(d.focus, areas);
+        const load = d.muscles?.length
+          ? Object.fromEntries(d.muscles.map((m) => [m, 1]))
+          : GL.gymFocusLoad(d.focus, areas);
         const spoken = `${d.name}${next ? ", next up" : ""}${d.in_rotation === false ? ", out of the rotation" : ""}. ${line || "No focus set"}. Start`;
-        return `<button class="gy-day${next ? " next" : ""}${d.in_rotation === false ? " out" : ""}" data-act="gym" data-action="start" data-day="${esc(d.id)}" aria-label="${esc(spoken)}"${off || busy ? " aria-disabled=\"true\"" : ""}>
+        return `<button class="gy-day${next ? " next" : ""}${d.in_rotation === false ? " out" : ""}" data-act="gym" data-action="start" data-day="${esc(d.id)}" aria-label="${esc(spoken)}"${off || busy ? ' aria-disabled="true"' : ""}>
           ${next ? `<span class="gy-nextup">Next up</span>` : d.in_rotation === false ? `<span class="gy-nextup quiet">Not in rotation</span>` : ""}
           <span class="gy-dayname">${esc(d.name)}</span>${bodyMap({ load, size: "xs", mode: "focus", label: "" })}<span class="gy-dayfocus">${esc(line || "No focus set")}</span></button>`;
       })
       .join("");
-    const custom = `<button class="gy-day gy-dayx" data-act="gym" data-action="start" data-day="" aria-label="Custom workout: any exercises, no day. Start"${off || busy ? " aria-disabled=\"true\"" : ""}><span class="gy-dayic">${GY.icon("mdi:shuffle-variant")}</span><span class="gy-dayname">Custom</span><span class="gy-dayfocus">Any exercises</span></button>`;
+    const custom = `<button class="gy-day gy-dayx" data-act="gym" data-action="start" data-day="" aria-label="Custom workout: any exercises, no day. Start"${off || busy ? ' aria-disabled="true"' : ""}><span class="gy-dayic">${GY.icon("mdi:shuffle-variant")}</span><span class="gy-dayname">Custom</span><span class="gy-dayfocus">Any exercises</span></button>`;
     const edit = `<button class="gy-day gy-dayx gy-dayedit" data-act="gym" data-action="days" aria-label="Edit days: rename, reorder, focus areas"><span class="gy-dayic">${GY.icon("mdi:pencil")}</span><span class="gy-dayname">Edit days</span><span class="gy-dayfocus">Order, focus</span></button>`;
-    const note = off ? `<p class="gy-startnote">${GY.icon("mdi:information-outline")}Finish or discard the workout in progress to start another.</p>` : "";
+    const note = off
+      ? `<p class="gy-startnote">${GY.icon("mdi:information-outline")}Finish or discard the workout in progress to start another.</p>`
+      : "";
     return `<h2 class="gy-h">Start a workout${days.length ? `<span class="count">${days.filter((d) => d.in_rotation !== false).length}-day rotation</span>` : ""}</h2>${note}<div class="gy-days${off ? " off" : ""}" role="group" aria-label="Start a workout">${cards}${custom}${edit}</div>`;
   }
 
@@ -791,7 +887,8 @@ export class GymMethods {
   // This week: three stickers and the seven candy bars (volume by day).
   _gymWeekCard(recent) {
     const w = GL.gymWeek(recent, this._gymToday());
-    const stat = (v, unit, label, c) => `<div class="gy-stat sticker c-${c}"><b>${v}<small>${unit}</small></b><span>${label}</span></div>`;
+    const stat = (v, unit, label, c) =>
+      `<div class="gy-stat sticker c-${c}"><b>${v}<small>${unit}</small></b><span>${label}</span></div>`;
     const time = w.minutes >= 60 ? `${Math.floor(w.minutes / 60)}h ${w.minutes % 60}m` : `${w.minutes}m`;
     // "Last 7 days": the dashboards and reports count Monday weeks; this card is a rolling
     // seven days, so it says so instead of "This week".
@@ -803,12 +900,22 @@ export class GymMethods {
   // Seven bars, the last today; an empty today is a dashed slot.
   _gymBars(days, { mini = false } = {}) {
     const max = Math.max(...days.map((d) => d.volume), 1);
-    const letter = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString("en-US", { weekday: mini ? "narrow" : "short" });
-    const spoken = days.map((d) => `${letter(d.iso)} ${d.volume ? `${GY.fmt(d.volume)} pounds` : d.today ? "nothing yet" : "rest"}`).join(", ");
+    const letter = (iso) =>
+      new Date(`${iso}T12:00:00`).toLocaleDateString("en-US", { weekday: mini ? "narrow" : "short" });
+    const spoken = days
+      .map(
+        (d) =>
+          `${letter(d.iso)} ${d.volume ? `${GY.fmt(d.volume)} pounds` : d.today ? "nothing yet" : "rest"}`,
+      )
+      .join(", ");
     const cols = days
       .map((d) => {
         const h = d.volume ? Math.max(12, Math.round((100 * d.volume) / max)) : 0;
-        const bar = d.volume ? `<i class="gy-bar c-pink" style="height:${h}%"></i>` : d.today ? `<i class="gy-bar plan"></i>` : `<i class="gy-bar rest"></i>`;
+        const bar = d.volume
+          ? `<i class="gy-bar c-pink" style="height:${h}%"></i>`
+          : d.today
+            ? `<i class="gy-bar plan"></i>`
+            : `<i class="gy-bar rest"></i>`;
         const top = mini ? "" : `<span class="gy-bv">${d.volume ? GY.kfmt(d.volume) : ""}</span>`;
         return `<span class="gy-col${d.today ? " today" : ""}">${top}<span class="gy-track">${bar}</span><span class="gy-bl">${letter(d.iso)}</span></span>`;
       })
@@ -844,11 +951,13 @@ export class GymMethods {
     const r = this._gymRep || {};
     const head = `<h2 class="gy-h">Personal records</h2>`;
     if (!r.data) {
-      if (r.error) return `${head}<div class="card gy-card gy-none">Records didn't load. <button class="link-inline" data-act="gym" data-action="reports-retry">Try again</button></div>`;
+      if (r.error)
+        return `${head}<div class="card gy-card gy-none">Records didn't load. <button class="link-inline" data-act="gym" data-action="reports-retry">Try again</button></div>`;
       return `${head}<div class="card gy-card gy-none" role="status">Loading records…</div>`;
     }
     const list = [...(r.data.records || [])].sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 5);
-    if (!list.length) return `${head}<div class="card gy-card gy-none">No records yet. They appear after a few workouts.</div>`;
+    if (!list.length)
+      return `${head}<div class="card gy-card gy-none">No records yet. They appear after a few workouts.</div>`;
     const week = GL.addDays(this._gymToday(), -6);
     const rows = list
       .map((x) => {
@@ -861,7 +970,15 @@ export class GymMethods {
   }
 
   _gymRecordKind(kind) {
-    return { weight: "Heaviest", heaviest: "Heaviest", e1rm: "Best estimated max", reps: "Rep record", volume: "Most volume" }[kind] || (kind ? GL.gymName(kind) : "Record");
+    return (
+      {
+        weight: "Heaviest",
+        heaviest: "Heaviest",
+        e1rm: "Best estimated max",
+        reps: "Rep record",
+        volume: "Most volume",
+      }[kind] || (kind ? GL.gymName(kind) : "Record")
+    );
   }
 
   // Reports live in Progress → Gym (Explorer, gym-explorer.js): one row that opens it. Without
@@ -878,7 +995,10 @@ export class GymMethods {
   // "Nov 9" for a Sol day (the workout view's last-time dates, numbers to beat).
   _gymShort(iso) {
     if (!iso) return "";
-    return new Date(`${String(iso).slice(0, 10)}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    return new Date(`${String(iso).slice(0, 10)}T12:00:00`).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+    });
   }
 
   // ---- Dashboards. _gymDash: what the dashboards show, from the dashboard payload's `gym`
@@ -896,9 +1016,19 @@ export class GymMethods {
       const nd = this._gymDay(g.next_day_type_id);
       const done = (g.recent || []).filter((x) => x.finished_at);
       return {
-        active: active ? { id: active.id, name: active.name, started_at: active.started_at, set_count: active.set_count || 0, minutes: GY.since(this._gymClockFrom(active)) } : null,
+        active: active
+          ? {
+              id: active.id,
+              name: active.name,
+              started_at: active.started_at,
+              set_count: active.set_count || 0,
+              minutes: GY.since(this._gymClockFrom(active)),
+            }
+          : null,
         next: nd ? { id: nd.id, name: nd.name, focus: nd.focus || [], muscles: nd.muscles || [] } : null,
-        week: ((x) => ({ workouts: x.sessions, sets: x.sets, minutes: x.minutes }))(GL.gymWeek(done, this._gymToday())),
+        week: ((x) => ({ workouts: x.sessions, sets: x.sets, minutes: x.minutes }))(
+          GL.gymWeek(done, this._gymToday()),
+        ),
         last: done[0] ? { id: done[0].id, name: done[0].name, habit_day: done[0].habit_day } : null,
       };
     }
@@ -906,7 +1036,11 @@ export class GymMethods {
       return {
         active: own.active || null,
         next: own.next_day_type || null,
-        week: { workouts: Number(own.week?.workouts) || 0, sets: Number(own.week?.sets) || 0, minutes: Number(own.week?.minutes) || 0 },
+        week: {
+          workouts: Number(own.week?.workouts) || 0,
+          sets: Number(own.week?.sets) || 0,
+          minutes: Number(own.week?.minutes) || 0,
+        },
         last: own.last || null,
       };
     }
@@ -925,11 +1059,20 @@ export class GymMethods {
       const n = Number(g.active.set_count) || 0;
       const sets = `${n} set${n === 1 ? "" : "s"}`;
       // The tile: "3" over "sets · in progress".
-      return { text: `${g.active.name || "Workout"} in progress · ${sets}`, value: String(n), sub: `${n === 1 ? "set" : "sets"} · in progress`, live: true };
+      return {
+        text: `${g.active.name || "Workout"} in progress · ${sets}`,
+        value: String(n),
+        sub: `${n === 1 ? "set" : "sets"} · in progress`,
+        live: true,
+      };
     }
     const n = g.week.workouts;
     const next = g.next?.name ? `${g.next.name} next` : "";
-    return { text: `${n ? `${n} in the last 7 days` : "None in the last 7 days"}${next ? ` · ${next}` : ""}`, value: String(n), sub: ["last 7 days", next].filter(Boolean).join(" · ") };
+    return {
+      text: `${n ? `${n} in the last 7 days` : "None in the last 7 days"}${next ? ` · ${next}` : ""}`,
+      value: String(n),
+      sub: ["last 7 days", next].filter(Boolean).join(" · "),
+    };
   }
 
   // ---- Taps (data-act="gym", panel/events.js), and the fields (gym-*) and forms (gym*).
@@ -1014,7 +1157,9 @@ export class GymMethods {
   // The caption under a large picture for the tapped muscle, from the same load it draws.
   _gymMuscleCaption(key, load, split = null) {
     const t = this._gymTapped?.key === key ? this._gymTapped.m : null;
-    const text = t ? `${GL.gymName(t)}: ${this._gymMuscleText(t, load, split)}` : "Tap a muscle for its number.";
+    const text = t
+      ? `${GL.gymName(t)}: ${this._gymMuscleText(t, load, split)}`
+      : "Tap a muscle for its number.";
     return `<p class="gy-cap${t ? " on" : ""}" role="status">${esc(text)}</p>`;
   }
 
@@ -1026,7 +1171,10 @@ export class GymMethods {
     const max = top[0].value || 1;
     const lv = GL.gymHeat(load, scale);
     return `<ol class="gy-rank">${top
-      .map((x, i) => `<li><span class="gy-rn">${i + 1}</span><span class="gy-rname">${esc(GL.gymName(x.muscle))}</span><span class="gy-rbar" aria-hidden="true"><i class="h${lv[x.muscle] || 1}" style="width:${Math.max(6, Math.round((100 * x.value) / max))}%"></i></span><span class="gy-rv">${esc(this._gymMuscleText(x.muscle, load, split))}</span></li>`)
+      .map(
+        (x, i) =>
+          `<li><span class="gy-rn">${i + 1}</span><span class="gy-rname">${esc(GL.gymName(x.muscle))}</span><span class="gy-rbar" aria-hidden="true"><i class="h${lv[x.muscle] || 1}" style="width:${Math.max(6, Math.round((100 * x.value) / max))}%"></i></span><span class="gy-rv">${esc(this._gymMuscleText(x.muscle, load, split))}</span></li>`,
+      )
       .join("")}</ol>${this._gymSetsKey(split)}`;
   }
 
@@ -1036,7 +1184,11 @@ export class GymMethods {
     if (s.kind === "gym-workout") return this._gymWorkoutSheet(s);
     // A workout opened from Explorer's lift page: a Back link to it on top.
     // As a page with the shell's header, Back is the header's: no link in the body.
-    if (s.kind === "gym-summary") return (s.back && !this._pageHasHead(s) ? this._gymXBackLink(s, this._gymModel()) : "") + this._gymSummarySheet(s);
+    if (s.kind === "gym-summary")
+      return (
+        (s.back && !this._pageHasHead(s) ? this._gymXBackLink(s, this._gymModel()) : "") +
+        this._gymSummarySheet(s)
+      );
     if (s.kind === "gym-days") return this._gymDaysSheet(s);
     if (s.kind === "gym-history") return this._gymHistorySheet(s);
     if (s.kind?.startsWith("gym-x-")) return this._gymXSheet(s);
@@ -1109,18 +1261,27 @@ export class GymMethods {
       s.page.view = "list";
       // Back lands on Plan → Gym (a plain close when that is the screen under the page).
       const onGym = this._tab === "plan" && this._planView === "gym";
-      s.page.onBack = onGym ? null : () => {
-        this._closeSheet({ dismissed: true });
-        this._planGo("gym");
-      };
+      s.page.onBack = onGym
+        ? null
+        : () => {
+            this._closeSheet({ dismissed: true });
+            this._planGo("gym");
+          };
     }
     const groups = GL.gymByMonth(h.items || []);
-    const body = groups.map((g) => `<div class="eyebrow gy-eb">${esc(g.label)}<span class="count">${g.items.length}</span></div><div class="card list gy-card gy-hist">${g.items.map((w) => this._gymWorkoutRow(w)).join("")}</div>`).join("");
+    const body = groups
+      .map(
+        (g) =>
+          `<div class="eyebrow gy-eb">${esc(g.label)}<span class="count">${g.items.length}</span></div><div class="card list gy-card gy-hist">${g.items.map((w) => this._gymWorkoutRow(w)).join("")}</div>`,
+      )
+      .join("");
     let foot;
-    if (h.error) foot = `<div class="gy-none">${esc(GL.sentence(h.error))} <button class="link-inline" data-act="gym" data-action="history-more">Try again</button></div>`;
+    if (h.error)
+      foot = `<div class="gy-none">${esc(GL.sentence(h.error))} <button class="link-inline" data-act="gym" data-action="history-more">Try again</button></div>`;
     else if (h.loading) foot = `<div class="gy-none" role="status">Loading…</div>`;
     else if (!h.items?.length) foot = `<div class="gy-none">No finished workouts yet.</div>`;
-    else if (!h.done) foot = `<button class="btn gy-more" data-act="gym" data-action="history-more">Show earlier</button>`;
+    else if (!h.done)
+      foot = `<button class="btn gy-more" data-act="gym" data-action="history-more">Show earlier</button>`;
     else foot = `<p class="gy-none gy-end">That's every workout.</p>`;
     if (paged) return `<div class="gy-hpage">${body}${foot}</div>`;
     return `<h3 id="sheet-title">All workouts</h3>${body}${foot}<div class="actions"><button class="btn" data-act="close">Close</button></div>`;

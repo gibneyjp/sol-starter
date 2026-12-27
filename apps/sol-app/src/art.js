@@ -9,7 +9,8 @@
 export function solMascot(dark = false, size = "large") {
   const small = size === "small";
   const px = small ? 32 : 64;
-  const open = (stroke) => `<span class="mascot" aria-hidden="true"><svg width="${px}" height="${px}" viewBox="0 0 64 64" fill="none" stroke="${stroke}" stroke-linecap="round" stroke-linejoin="round" focusable="false">`;
+  const open = (stroke) =>
+    `<span class="mascot" aria-hidden="true"><svg width="${px}" height="${px}" viewBox="0 0 64 64" fill="none" stroke="${stroke}" stroke-linecap="round" stroke-linejoin="round" focusable="false">`;
   const close = "</svg></span>";
   if (dark && small) {
     return `${open("#fff1c9")}<path d="M52 1Q52 8 59 8Q52 8 52 15Q52 8 45 8Q52 8 52 1Z" fill="#ffc93c" stroke="none"/><path d="M60 19Q60 23 64 23Q60 23 60 27Q60 23 56 23Q60 23 60 19Z" fill="#ffc93c" stroke="none"/><path d="M35.26 10.24A22 22 0 1 0 53.55 27.57A15 15 0 0 1 35.26 10.24Z" fill="#ffe9a3" stroke-width="5"/><circle cx="25.5" cy="29" r="3" fill="#1f1a14" stroke="none"/><circle cx="38.5" cy="29" r="3" fill="#1f1a14" stroke="none"/><path d="M25.5 36q6.5 5.5 13 0" stroke="#1f1a14" stroke-width="4.5"/>${close}`;

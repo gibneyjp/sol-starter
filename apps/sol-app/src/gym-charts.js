@@ -13,7 +13,13 @@ import { solAppLogic } from "./logic.js";
 
 const GYC_L = solAppLogic;
 // "Dec 1".
-const gycShort = (iso) => (iso ? new Date(`${String(iso).slice(0, 10)}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "");
+const gycShort = (iso) =>
+  iso
+    ? new Date(`${String(iso).slice(0, 10)}T12:00:00`).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+      })
+    : "";
 const gycPct = (v) => Math.round(v * 1000) / 10;
 const gycDays = (a, b) => Math.round((Date.parse(`${b}T12:00:00`) - Date.parse(`${a}T12:00:00`)) / 864e5);
 const gycIcon = (name) => `<ha-icon icon="${name}" aria-hidden="true"></ha-icon>`;
@@ -52,9 +58,20 @@ export function gycScale(values, { minSpanPct = 0.08, minSpan = 4 } = {}) {
 //             since the last session shows as space)
 //   name      what the values are, spoken; fmt (v) -> y label; unit beside the y axis
 //   height    the plot's height in px
-export function gycLineChart({ id, points = [], sel = null, from = null, to = null, name = "", unit = "lb", fmt = (v) => GYC_L.gymW(v), height = 176 } = {}) {
+export function gycLineChart({
+  id,
+  points = [],
+  sel = null,
+  from = null,
+  to = null,
+  name = "",
+  unit = "lb",
+  fmt = (v) => GYC_L.gymW(v),
+  height = 176,
+} = {}) {
   const pts = points.filter((p) => p && p.date && Number.isFinite(p.value));
-  if (!pts.length) return `<div class="gy-lc gy-lc-empty" style="--gyh:${height}px"><p class="gy-none">Nothing in this range.</p></div>`;
+  if (!pts.length)
+    return `<div class="gy-lc gy-lc-empty" style="--gyh:${height}px"><p class="gy-none">Nothing in this range.</p></div>`;
   const d0 = from || pts[0].date;
   const d1 = to || pts[pts.length - 1].date;
   const span = Math.max(1, gycDays(d0, d1));
@@ -65,11 +82,20 @@ export function gycLineChart({ id, points = [], sel = null, from = null, to = nu
   const line = pts.map((p) => `${gycPct(xOf(p.date))},${gycPct(yOf(p.value))}`).join(" ");
   const readOut = (p) => `${gycShort(p.date)}${p.detail ? ` · ${p.detail}` : ""}`;
   const dots = pts
-    .map((p, i) => `<i class="gy-dot${i === pts.length - 1 ? " now" : ""}${i === at ? " sel" : ""}" style="left:${gycPct(xOf(p.date))}%;top:${gycPct(yOf(p.value))}%" data-i="${i}" data-v="${esc(p.label)}" data-d="${esc(readOut(p))}"></i>`)
+    .map(
+      (p, i) =>
+        `<i class="gy-dot${i === pts.length - 1 ? " now" : ""}${i === at ? " sel" : ""}" style="left:${gycPct(xOf(p.date))}%;top:${gycPct(yOf(p.value))}%" data-i="${i}" data-v="${esc(p.label)}" data-d="${esc(readOut(p))}"></i>`,
+    )
     .join("");
   // Date labels: the domain's two ends, and the middle once the span is long enough to need it.
-  const xl = [[d0, 0, "s"], ...(span >= 42 ? [[GYC_L.addDays(d0, Math.round(span / 2)), 0.5, "m"]] : []), [d1, 1, "e"]];
-  const xlab = xl.map(([d, x, k]) => `<span class="gy-xl ${k}" style="left:${x * 100}%">${esc(gycShort(d))}</span>`).join("");
+  const xl = [
+    [d0, 0, "s"],
+    ...(span >= 42 ? [[GYC_L.addDays(d0, Math.round(span / 2)), 0.5, "m"]] : []),
+    [d1, 1, "e"],
+  ];
+  const xlab = xl
+    .map(([d, x, k]) => `<span class="gy-xl ${k}" style="left:${x * 100}%">${esc(gycShort(d))}</span>`)
+    .join("");
   const sp = pts[at];
   const first = pts[0];
   const last = pts[pts.length - 1];
@@ -96,7 +122,8 @@ export function gycMiniTrend(values = [], { colour = "sky", label = null } = {})
   const x = (i) => gycPct(i / (v.length - 1));
   const y = (val) => gycPct(1 - (val - sc.min) / (sc.max - sc.min || 1));
   const line = v.map((val, i) => `${x(i)},${y(val)}`).join(" ");
-  const spoken = label || `Trend over ${v.length} sessions: ${GYC_L.gymW(v[0])} to ${GYC_L.gymW(v[v.length - 1])}`;
+  const spoken =
+    label || `Trend over ${v.length} sessions: ${GYC_L.gymW(v[0])} to ${GYC_L.gymW(v[v.length - 1])}`;
   return `<span class="gy-mini c-${esc(colour)}" role="img" aria-label="${esc(spoken)}"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${line}"></polyline></svg><i style="left:${x(v.length - 1)}%;top:${y(v[v.length - 1])}%"></i></span>`;
 }
 
@@ -112,7 +139,9 @@ export function gycWeekBars({ weeks = [], band = null, height = 120, label = "",
   let lastMonth = null;
   // The band is drawn inside each column's track (so it lines up with the bars exactly) and
   // reaches into the gaps, reading as one shaded strip across the chart.
-  const bandEl = band ? `<span class="gy-wb-band" style="bottom:${gycPct(band[0] / max)}%;height:${gycPct((band[1] - band[0]) / max)}%"></span>` : "";
+  const bandEl = band
+    ? `<span class="gy-wb-band" style="bottom:${gycPct(band[0] / max)}%;height:${gycPct((band[1] - band[0]) / max)}%"></span>`
+    : "";
   const cols = weeks
     .map((w, i) => {
       const main = Number(w.main) || 0;
@@ -133,9 +162,12 @@ export function gycWeekBars({ weeks = [], band = null, height = 120, label = "",
 // A change chip: up (mint), same and down (quiet), with an arrow and its text ("+4 lb", "holding").
 export function gycChip(status, text) {
   if (!text) return "";
-  if (status === "up") return `<span class="dchip c-mint gy-xchip">${gycIcon("mdi:arrow-up")}${esc(text)}</span>`;
-  if (status === "down") return `<span class="dchip quiet gy-xchip">${gycIcon("mdi:arrow-down")}${esc(text)}</span>`;
-  if (status === "same") return `<span class="dchip quiet gy-xchip">${gycIcon("mdi:equal")}${esc(text)}</span>`;
+  if (status === "up")
+    return `<span class="dchip c-mint gy-xchip">${gycIcon("mdi:arrow-up")}${esc(text)}</span>`;
+  if (status === "down")
+    return `<span class="dchip quiet gy-xchip">${gycIcon("mdi:arrow-down")}${esc(text)}</span>`;
+  if (status === "same")
+    return `<span class="dchip quiet gy-xchip">${gycIcon("mdi:equal")}${esc(text)}</span>`;
   return `<span class="dchip quiet gy-xchip">${esc(text)}</span>`;
 }
 

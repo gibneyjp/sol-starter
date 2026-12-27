@@ -3,12 +3,24 @@
 // come as skipped, no routine applies and no alarm is planned.
 export function createTvFake({ dashboard, on = false }) {
   const today = dashboard.habit_day.current_day;
-  const before = { routines: dashboard.routines, wake: dashboard.wake, status: new Map(dashboard.today.map((x) => [x.habit.id, x.occurrence.status])) };
+  const before = {
+    routines: dashboard.routines,
+    wake: dashboard.wake,
+    status: new Map(dashboard.today.map((x) => [x.habit.id, x.occurrence.status])),
+  };
   let state = { active: false, start_day: null, end_day: null, habit_ids: [], periods: [] };
-  dashboard.habit_day = { ...dashboard.habit_day, features: [...(dashboard.habit_day.features || []), "travel"] };
+  dashboard.habit_day = {
+    ...dashboard.habit_day,
+    features: [...(dashboard.habit_day.features || []), "travel"],
+  };
   const apply = () => {
     const kept = new Set(state.habit_ids);
-    for (const x of dashboard.today) x.occurrence = { ...x.occurrence, status: state.active && !kept.has(x.habit.id) ? "skipped" : before.status.get(x.habit.id) || "pending" };
+    for (const x of dashboard.today)
+      x.occurrence = {
+        ...x.occurrence,
+        status:
+          state.active && !kept.has(x.habit.id) ? "skipped" : before.status.get(x.habit.id) || "pending",
+      };
     dashboard.routines = state.active ? [] : before.routines;
     dashboard.wake = state.active ? { ...before.wake, next: null, upcoming: [] } : before.wake;
   };
@@ -22,7 +34,13 @@ export function createTvFake({ dashboard, on = false }) {
     handle(msg) {
       if (msg.type === "sol_habits/travel_set") set(msg.habit_ids, msg.start_day);
       if (msg.type === "sol_habits/travel_clear") {
-        state = { active: false, start_day: null, end_day: null, habit_ids: [], periods: state.periods.map((p) => (p.end_day ? p : { ...p, end_day: today })) };
+        state = {
+          active: false,
+          start_day: null,
+          end_day: null,
+          habit_ids: [],
+          periods: state.periods.map((p) => (p.end_day ? p : { ...p, end_day: today })),
+        };
         apply();
       }
       return structuredClone(state);

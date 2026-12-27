@@ -122,13 +122,21 @@ export class TravelMethods {
     const title = `Travel mode is on${since ? ` since ${since}` : ""}`;
     const banner = `<button class="banner" data-act="travel" aria-label="${esc(`${title}. Change it or turn it off`)}"><ha-icon icon="mdi:airplane" aria-hidden="true"></ha-icon><span class="tvmain"><b>${esc(title)}</b><span class="sub">Change it or turn it off</span></span><ha-icon class="chev" icon="mdi:chevron-right" aria-hidden="true"></ha-icon></button>`;
     const st = (id) => (id && this._hass.states[id]) || null;
-    const cell = (id, icon, name, value) => `<button class="tvcell" data-act="more" data-entity="${esc(id || "")}" aria-label="${esc(`${name}, ${value === "–" ? "not available" : value}. Show history`)}"><ha-icon icon="${icon}" aria-hidden="true"></ha-icon><span class="tvmain"><span class="sub">${name}</span><b>${esc(value)}</b></span></button>`;
+    const cell = (id, icon, name, value) =>
+      `<button class="tvcell" data-act="more" data-entity="${esc(id || "")}" aria-label="${esc(`${name}, ${value === "–" ? "not available" : value}. Show history`)}"><ha-icon icon="${icon}" aria-hidden="true"></ha-icon><span class="tvmain"><span class="sub">${name}</span><b>${esc(value)}</b></span></button>`;
     const door = this._doorConf()?.entity;
     const d = st(door)?.state;
     const temp = this._bedroomTemp();
     // Only what the config names (a door in `modes`, a bedroom in `climate`).
     const cells = [
-      door ? cell(door, d === "on" ? "mdi:door-open" : "mdi:door-closed", "Door", d === "on" ? "Open" : d === "off" ? "Closed" : "–") : "",
+      door
+        ? cell(
+            door,
+            d === "on" ? "mdi:door-open" : "mdi:door-closed",
+            "Door",
+            d === "on" ? "Open" : d === "off" ? "Closed" : "–",
+          )
+        : "",
       temp ? cell(temp, "mdi:thermometer", "Bedroom", this._fmtState(st(temp))) : "",
     ].join("");
     return `${this._sec("travel")}${banner}${this._sec("travel-status")}${cells ? `<div class="card tvstat">${cells}</div>` : ""}`;
@@ -151,14 +159,20 @@ export class TravelMethods {
     const habits = this._habitLibrary().filter((h) => h?.id && h.active !== false && !h.archived);
     if (!s.state) {
       if (t.reading) return `<div class="card empty" role="status">Loading…</div>`;
-      if (t.error || !t.data) return `<div class="card empty" role="alert">Couldn't load travel mode. ${esc(TV.sentence(t.error || ""))} <button class="link-inline" data-act="travel" data-do="retry">Try again</button></div>`;
+      if (t.error || !t.data)
+        return `<div class="card empty" role="alert">Couldn't load travel mode. ${esc(TV.sentence(t.error || ""))} <button class="link-inline" data-act="travel" data-do="retry">Try again</button></div>`;
       s.state = t.data;
       s.picks = new Set(TV.travelPicks(habits, t.data));
     }
     const on = s.state.active;
     const off = this._busy.has("travel") ? " disabled" : "";
     const since = TV.travelSince(s.state);
-    const rows = habits.map((h) => `<label class="field"><span>${esc(h.name)}</span><input type="checkbox" name="tv-${esc(h.id)}"${s.picks.has(String(h.id)) ? " checked" : ""}></label>`).join("");
+    const rows = habits
+      .map(
+        (h) =>
+          `<label class="field"><span>${esc(h.name)}</span><input type="checkbox" name="tv-${esc(h.id)}"${s.picks.has(String(h.id)) ? " checked" : ""}></label>`,
+      )
+      .join("");
     return `<p>${on ? `On${since ? ` since ${esc(since)}` : ""}. ` : ""}For when you're away for a while. Only the habits you bring count, and each day is graded on them alone. There's no wake alarm, and the house stays quiet.</p>
       <form data-form="travel" novalidate><h2>Habits you bring</h2><div class="card list">${rows || `<p class="planempty">No active habits.</p>`}</div>
       <div class="actions"><button class="btn primary" type="submit"${off}>${on ? "Save" : "Turn on travel mode"}</button>${on ? `<button class="btn" type="button" data-act="travel" data-do="off"${off}>Turn off travel mode</button>` : ""}</div></form>`;
@@ -170,7 +184,11 @@ export class TravelMethods {
       this._tvRead(true);
       return this._queueRender(true);
     }
-    if (d.do === "off") return this._tvWrite({ type: "sol_habits/travel_clear" }, { fail: "Couldn't turn travel mode off.", done: "Travel mode is off" });
+    if (d.do === "off")
+      return this._tvWrite(
+        { type: "sol_habits/travel_clear" },
+        { fail: "Couldn't turn travel mode off.", done: "Travel mode is off" },
+      );
     return this._tvOpen();
   }
 
@@ -179,7 +197,13 @@ export class TravelMethods {
     if (s?.kind !== "travel" || !s.state) return null;
     const picked = [...form.querySelectorAll('input[name^="tv-"]:checked')].map((f) => f.name.slice(3));
     const on = s.state.active;
-    return this._tvWrite({ type: "sol_habits/travel_set", habit_ids: TV.travelSaveIds(picked, this._habitLibrary(), s.state) }, { fail: on ? "Couldn't save travel mode." : "Couldn't turn travel mode on.", done: on ? "Travel mode saved" : "Travel mode is on" });
+    return this._tvWrite(
+      { type: "sol_habits/travel_set", habit_ids: TV.travelSaveIds(picked, this._habitLibrary(), s.state) },
+      {
+        fail: on ? "Couldn't save travel mode." : "Couldn't turn travel mode on.",
+        done: on ? "Travel mode saved" : "Travel mode is on",
+      },
+    );
   }
 
   // Every write: the page stays open with its switches until Sol confirms, then closes onto a

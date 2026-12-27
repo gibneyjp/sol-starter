@@ -70,10 +70,17 @@ export class ActionsMethods {
       // Names the device and the change. Retry only where repeating it is safe: never for a `no_undo` device,
       // a `confirm` or a `no_undo` entry (the user taps the tile again and sees its real state),
       // and for the others only while the device is still as it was when tapped (see above).
-      const verb = service[1] === "toggle" ? (state?.state === "on" ? "turn off" : "turn on") : { close_cover: "close", open_cover: "open" }[service[1]] || "run";
+      const verb =
+        service[1] === "toggle"
+          ? state?.state === "on"
+            ? "turn off"
+            : "turn on"
+          : { close_cover: "close", open_cover: "open" }[service[1]] || "run";
       const before = state?.state ?? null;
       this._haptic("failure");
-      const retry = solAppLogic.entityRetryAllowed(conf, entityId) ? { label: "Retry", run: () => this._callEntity(entityId, { retryOf: before }) } : null;
+      const retry = solAppLogic.entityRetryAllowed(conf, entityId)
+        ? { label: "Retry", run: () => this._callEntity(entityId, { retryOf: before }) }
+        : null;
       this._showToast(`Couldn't ${verb} ${name}. ${solAppLogic.sentence(this._errorMessage(error))}`, retry);
     } finally {
       if (!press) {
@@ -100,8 +107,18 @@ export class ActionsMethods {
     const item = (this._habitSource()?.today || []).find((x) => x.occurrence?.id === occurrenceId);
     const before = item?.occurrence?.status;
     const name = solAppLogic.shortName(item?.habit?.name || "the habit");
-    const labels = { complete: earlier ? `${name} done at ${solAppLogic.formatClock(earlier.clock)}` : `${name} done`, minimum: `${name}: minimum`, skip: `Skipped ${name}`, snooze: `${name} snoozed 30 minutes` };
-    const fails = { complete: `Couldn't check off ${name}.`, minimum: `Couldn't check off ${name}.`, skip: `Couldn't skip ${name}.`, snooze: `Couldn't snooze ${name}.` };
+    const labels = {
+      complete: earlier ? `${name} done at ${solAppLogic.formatClock(earlier.clock)}` : `${name} done`,
+      minimum: `${name}: minimum`,
+      skip: `Skipped ${name}`,
+      snooze: `${name} snoozed 30 minutes`,
+    };
+    const fails = {
+      complete: `Couldn't check off ${name}.`,
+      minimum: `Couldn't check off ${name}.`,
+      skip: `Couldn't skip ${name}.`,
+      snooze: `Couldn't snooze ${name}.`,
+    };
     const status = { complete: "completed", minimum: "minimum_completed", skip: "skipped" }[action];
     const key = `habit:${occurrenceId}`;
     const ok = await this._run(
@@ -115,14 +132,21 @@ export class ActionsMethods {
         pastDay,
         failText: fails[action],
         retry: () => {
-          if ((action === "complete" || action === "minimum") && !this._busy.has(key)) this._markCompleting(key);
+          if ((action === "complete" || action === "minimum") && !this._busy.has(key))
+            this._markCompleting(key);
           return this._habitAction(habitId, occurrenceId, action, earlier, idemKey);
         },
       },
     );
     // A swipe can complete the wrong row, so completing or skipping offers Undo for a moment.
     // The status to return to is fixed now, from the day this habit belongs to.
-    if (ok && action !== "snooze") this._showToast(labels[action], this._undoAction(() => this._undoHabit(occurrenceId, item?.habit?.name || null, pastDay, before, tapDay)));
+    if (ok && action !== "snooze")
+      this._showToast(
+        labels[action],
+        this._undoAction(() =>
+          this._undoHabit(occurrenceId, item?.habit?.name || null, pastDay, before, tapDay),
+        ),
+      );
     if (ok && (action === "complete" || action === "minimum")) this._mascotHop();
     return ok;
   }
@@ -142,26 +166,45 @@ export class ActionsMethods {
     const r = (src?.routines || []).find((x) => x.routine_id === routineId);
     const step = extra.step_id ? r?.steps?.find((x) => x.step_id === extra.step_id) : null;
     const what = solAppLogic.shortName(step?.name || r?.name || "the routine");
-    const stepPatch = step && (action === "done" || action === "undo") ? (s) => solAppLogic.patchRoutineStep(s, routineId, extra.step_id, action === "done", extra.completion || null) : null;
+    const stepPatch =
+      step && (action === "done" || action === "undo")
+        ? (s) =>
+            solAppLogic.patchRoutineStep(
+              s,
+              routineId,
+              extra.step_id,
+              action === "done",
+              extra.completion || null,
+            )
+        : null;
     this._routineQueue ||= solAppLogic.serialQueue();
-    return this._routineQueue(routineId, () => this._run(
-      busyKey || `routine:${routineId}`,
-      {
-        type: "sol_habits/routine_action",
-        routine_id: routineId,
-        action,
-        idempotency_key: this._key(`routine-${action}`, extra.step_id || routineId),
-        ...(sendDay ? { day: sendDay } : {}),
-        ...extra,
-      },
-      action === "complete" ? "Routine finished" : null,
-      {
-        patch: stepPatch,
-        failText: action === "start" ? `Couldn't start ${what}.` : action === "undo" ? `Couldn't reopen ${what}.` : action === "done" ? `Couldn't check off ${what}.` : `Couldn't save ${what}.`,
-        retry: () => this._routine(routineId, action, extra, { busyKey, day: sendDay, ...opts }),
-        ...opts,
-      },
-    ));
+    return this._routineQueue(routineId, () =>
+      this._run(
+        busyKey || `routine:${routineId}`,
+        {
+          type: "sol_habits/routine_action",
+          routine_id: routineId,
+          action,
+          idempotency_key: this._key(`routine-${action}`, extra.step_id || routineId),
+          ...(sendDay ? { day: sendDay } : {}),
+          ...extra,
+        },
+        action === "complete" ? "Routine finished" : null,
+        {
+          patch: stepPatch,
+          failText:
+            action === "start"
+              ? `Couldn't start ${what}.`
+              : action === "undo"
+                ? `Couldn't reopen ${what}.`
+                : action === "done"
+                  ? `Couldn't check off ${what}.`
+                  : `Couldn't save ${what}.`,
+          retry: () => this._routine(routineId, action, extra, { busyKey, day: sendDay, ...opts }),
+          ...opts,
+        },
+      ),
+    );
   }
 
   // `snap` (Undo of a Done): where the task stood before it was finished, so reopening shows at
@@ -171,21 +214,44 @@ export class ActionsMethods {
   async _task(taskId, action, snap = null, title = null) {
     const before = action === "complete" ? solAppLogic.taskSnapshot(this._data, taskId) : null;
     const name = solAppLogic.shortName(this._findTask(taskId)?.title || title || "the task");
-    const labels = { complete: `${name} done`, reopen: `${name} reopened`, focus: `${name} added to focus`, unfocus: `${name} removed from focus` };
-    const fails = { complete: `Couldn't finish ${name}.`, reopen: `Couldn't reopen ${name}.`, focus: `Couldn't focus ${name}.`, unfocus: `Couldn't unfocus ${name}.` };
+    const labels = {
+      complete: `${name} done`,
+      reopen: `${name} reopened`,
+      focus: `${name} added to focus`,
+      unfocus: `${name} removed from focus`,
+    };
+    const fails = {
+      complete: `Couldn't finish ${name}.`,
+      reopen: `Couldn't reopen ${name}.`,
+      focus: `Couldn't focus ${name}.`,
+      unfocus: `Couldn't unfocus ${name}.`,
+    };
     const key = `task:${taskId}`;
-    const ok = await this._run(key, { type: "sol_habits/task_action", task_id: taskId, action }, action === "complete" ? null : labels[action], {
-      // Tasks are always today's list (_data), even while a past day's habits are shown.
-      patch: action === "complete" ? () => solAppLogic.patchTaskDone(this._data, taskId) : action === "reopen" ? () => solAppLogic.patchTaskReopen(this._data, taskId, snap) : null,
-      failText: fails[action],
-      retry: () => {
-        if (action === "complete" && !this._busy.has(key)) this._markCompleting(key);
-        return this._task(taskId, action, snap, name);
+    const ok = await this._run(
+      key,
+      { type: "sol_habits/task_action", task_id: taskId, action },
+      action === "complete" ? null : labels[action],
+      {
+        // Tasks are always today's list (_data), even while a past day's habits are shown.
+        patch:
+          action === "complete"
+            ? () => solAppLogic.patchTaskDone(this._data, taskId)
+            : action === "reopen"
+              ? () => solAppLogic.patchTaskReopen(this._data, taskId, snap)
+              : null,
+        failText: fails[action],
+        retry: () => {
+          if (action === "complete" && !this._busy.has(key)) this._markCompleting(key);
+          return this._task(taskId, action, snap, name);
+        },
       },
-    });
+    );
     // Completing is the one task action easy to do by accident (a swipe), so offer Undo.
     if (ok && action === "complete") {
-      this._showToast(labels.complete, this._undoAction(() => this._task(taskId, "reopen", before, name)));
+      this._showToast(
+        labels.complete,
+        this._undoAction(() => this._task(taskId, "reopen", before, name)),
+      );
       this._mascotHop();
     }
     return ok;
@@ -220,7 +286,11 @@ export class ActionsMethods {
     } finally {
       this._busy.delete(key);
     }
-    const back = () => this._moveTasks(moved.map((m) => ({ id: m.id, to: m.from, from: m.to })), "Moved back");
+    const back = () =>
+      this._moveTasks(
+        moved.map((m) => ({ id: m.id, to: m.from, from: m.to })),
+        "Moved back",
+      );
     const undo = seq !== null && seq !== this._writeSeq ? null : { label: "Undo", run: back };
     if (msg && /not loaded|unknown command/i.test(msg)) {
       this._haptic("failure");
@@ -228,10 +298,16 @@ export class ActionsMethods {
     } else if (msg && !moved.length) {
       this._haptic("failure");
       const what = moves.length > 1 ? `${moves.length} tasks` : "the task";
-      this._showToast(`Couldn't move ${what}. ${solAppLogic.sentence(msg)}`, { label: "Retry", run: () => this._moveTasks(moves, label, dest) });
+      this._showToast(`Couldn't move ${what}. ${solAppLogic.sentence(msg)}`, {
+        label: "Retry",
+        run: () => this._moveTasks(moves, label, dest),
+      });
     } else if (msg) {
       this._haptic("warning");
-      this._showToast(`Moved ${moved.length} of ${moves.length}${dest ? ` ${dest}` : ""}. ${solAppLogic.sentence(msg)}`, undo);
+      this._showToast(
+        `Moved ${moved.length} of ${moves.length}${dest ? ` ${dest}` : ""}. ${solAppLogic.sentence(msg)}`,
+        undo,
+      );
     } else {
       this._haptic("success");
       this._showToast(words(moved.length), undo);
@@ -253,13 +329,16 @@ export class ActionsMethods {
   async _setRest(day, rest) {
     const tomorrow = solAppLogic.addDays(this._data?.habit_day?.current_day || solAppLogic.localIso(), 1);
     // Read tomorrow's alarm before anything changes it.
-    const entry = [this._data?.wake?.next, ...(this._data?.wake?.upcoming || [])].find((w) => w && w.wake_date === day);
+    const entry = [this._data?.wake?.next, ...(this._data?.wake?.upcoming || [])].find(
+      (w) => w && w.wake_date === day,
+    );
     const ok = await this._run(`rest:${day}`, { type: "sol_habits/rest_day", day, rest }, null, {
       failText: rest ? "Couldn't make it a rest day." : "Couldn't end the rest day.",
       retry: () => this._setRest(day, rest),
     });
     if (!ok) {
-      if (/not loaded|unknown command/i.test(this._lastRunError || "")) this._showToast("Rest days need Home Assistant restarted once to finish setting up.");
+      if (/not loaded|unknown command/i.test(this._lastRunError || ""))
+        this._showToast("Rest days need Home Assistant restarted once to finish setting up.");
       return false;
     }
     let alarmNote = "";
@@ -275,17 +354,37 @@ export class ActionsMethods {
       } else if (entry?.source === "override" && !entry.wake_time) {
         // Still the rest day's "no alarm": put back what was there before.
         const before = this._readPref(key, "usual");
-        msg = before === "usual"
-          ? { type: "sol_habits/wake_override", wake_date: day, clear: true }
-          : { type: "sol_habits/wake_override", wake_date: day, wake_time: before === "off" ? null : before };
+        msg =
+          before === "usual"
+            ? { type: "sol_habits/wake_override", wake_date: day, clear: true }
+            : {
+                type: "sol_habits/wake_override",
+                wake_date: day,
+                wake_time: before === "off" ? null : before,
+              };
       }
       if (msg) {
-        const alarmOk = await this._run(`wake:${day}`, msg, null, { needsFresh: false, grades: false, haptic: null });
-        if (!alarmOk) alarmNote = rest ? " The alarm is still on; change it in Wake." : " The alarm stayed off; change it in Wake.";
+        const alarmOk = await this._run(`wake:${day}`, msg, null, {
+          needsFresh: false,
+          grades: false,
+          haptic: null,
+        });
+        if (!alarmOk)
+          alarmNote = rest
+            ? " The alarm is still on; change it in Wake."
+            : " The alarm stayed off; change it in Wake.";
       }
     }
     this._showToast(
-      (rest ? (day === tomorrow ? (alarmNote ? "Tomorrow is a rest day." : alarm ? "Tomorrow is a rest day, alarm off" : "Tomorrow is a rest day.") : "Rest day. Streaks hold.") : "Back to a normal day") + alarmNote,
+      (rest
+        ? day === tomorrow
+          ? alarmNote
+            ? "Tomorrow is a rest day."
+            : alarm
+              ? "Tomorrow is a rest day, alarm off"
+              : "Tomorrow is a rest day."
+          : "Rest day. Streaks hold."
+        : "Back to a normal day") + alarmNote,
       this._undoAction(() => this._setRest(day, !rest)),
     );
     return true;
@@ -310,18 +409,27 @@ export class ActionsMethods {
     this._routineQueue ||= solAppLogic.serialQueue();
     const ok = await this._routineQueue(routineId, () => {
       const now = this._habitSource();
-      if (now?.habit_day?.day === day) closing = openSteps(this._routineShown((now?.routines || []).find((x) => x.routine_id === routineId)));
-      return this._run(`routine:${routineId}`, {
-        type: "sol_habits/routine_action",
-        routine_id: routineId,
-        action: "complete",
-        idempotency_key: this._key("routine-complete", routineId),
-        ...(day ? { day } : {}),
-      }, null, {
-        patch: (src) => closing.map((stepId) => solAppLogic.patchRoutineStep(src, routineId, stepId, true)).some(Boolean),
-        failText: `Couldn't finish ${solAppLogic.shortName(r?.name || "the routine")}.`,
-        retry: () => this._finishRoutine(routineId, day),
-      });
+      if (now?.habit_day?.day === day)
+        closing = openSteps(
+          this._routineShown((now?.routines || []).find((x) => x.routine_id === routineId)),
+        );
+      return this._run(
+        `routine:${routineId}`,
+        {
+          type: "sol_habits/routine_action",
+          routine_id: routineId,
+          action: "complete",
+          idempotency_key: this._key("routine-complete", routineId),
+          ...(day ? { day } : {}),
+        },
+        null,
+        {
+          patch: (src) =>
+            closing.map((stepId) => solAppLogic.patchRoutineStep(src, routineId, stepId, true)).some(Boolean),
+          failText: `Couldn't finish ${solAppLogic.shortName(r?.name || "the routine")}.`,
+          retry: () => this._finishRoutine(routineId, day),
+        },
+      );
     });
     if (ok && closing.length) {
       this._showToast(`${closing.length} step${closing.length === 1 ? "" : "s"} marked done`, {
@@ -380,7 +488,10 @@ export class ActionsMethods {
     this._busy.add("task-add");
     this._syncComposer();
     try {
-      const project = this._taskProject && (this._data?.tasks?.projects || []).some((p) => p.id === this._taskProject) ? this._taskProject : null;
+      const project =
+        this._taskProject && (this._data?.tasks?.projects || []).some((p) => p.id === this._taskProject)
+          ? this._taskProject
+          : null;
       // One key per task as typed: tapping Add again after a slow answer can't create a copy,
       // while editing the text makes it a different task.
       const draftId = `${title}|${due || ""}|${project || ""}`;
@@ -388,7 +499,13 @@ export class ActionsMethods {
         this._taskKeyFor = draftId;
         this._taskKey = this._key("task", Date.now());
       }
-      await this._send({ type: "sol_habits/task_create", title, ...(due ? { due_date: due } : {}), ...(project ? { project_id: project } : {}), idempotency_key: this._taskKey });
+      await this._send({
+        type: "sol_habits/task_create",
+        title,
+        ...(due ? { due_date: due } : {}),
+        ...(project ? { project_id: project } : {}),
+        idempotency_key: this._taskKey,
+      });
       this._taskKeyFor = null;
       // Clear only after the task exists, so a failure keeps what was typed.
       this._taskDraft = "";
@@ -405,7 +522,11 @@ export class ActionsMethods {
     } catch (error) {
       const msg = this._errorMessage(error);
       this._haptic("failure");
-      this._showToast(/didn't answer/i.test(msg) ? "Sol is slow to answer. Tap Add again; it won't make a copy." : `Couldn't add the task. ${solAppLogic.sentence(msg)}`);
+      this._showToast(
+        /didn't answer/i.test(msg)
+          ? "Sol is slow to answer. Tap Add again; it won't make a copy."
+          : `Couldn't add the task. ${solAppLogic.sentence(msg)}`,
+      );
     } finally {
       this._busy.delete("task-add");
       this._syncComposer();
@@ -416,7 +537,11 @@ export class ActionsMethods {
   // chat's draft: sessionStorage, so it lasts for the app session only.
   _saveTaskDraft() {
     try {
-      if (this._taskDraft || this._taskDue !== "today" || this._taskDate) sessionStorage.setItem("sol-app:task-draft", JSON.stringify({ text: this._taskDraft, due: this._taskDue, date: this._taskDate || "" }));
+      if (this._taskDraft || this._taskDue !== "today" || this._taskDate)
+        sessionStorage.setItem(
+          "sol-app:task-draft",
+          JSON.stringify({ text: this._taskDraft, due: this._taskDue, date: this._taskDate || "" }),
+        );
       else sessionStorage.removeItem("sol-app:task-draft");
     } catch (_) {
       /* private mode: the draft lives in memory only */
@@ -463,14 +588,16 @@ export class ActionsMethods {
     for (const hint of root.querySelectorAll("[data-quick-date]")) {
       const show = Boolean(parsed.due) && this._taskDue !== "date" && this._taskDue !== "none";
       hint.hidden = !show;
-      if (show) hint.textContent = `Due ${solAppLogic.relativeDay(parsed.due, today)}, from “${parsed.matched.trim()}”`;
+      if (show)
+        hint.textContent = `Due ${solAppLogic.relativeDay(parsed.due, today)}, from “${parsed.matched.trim()}”`;
     }
     for (const input of root.querySelectorAll('[name="task-date"]')) {
       if (!input.value && this._taskDate) input.value = this._taskDate;
       if (!input.min) input.min = this._data?.tasks?.today || solAppLogic.localIso();
     }
     for (const select of root.querySelectorAll('[name="task-project"]')) {
-      if (this._taskProject && select.value !== String(this._taskProject)) select.value = String(this._taskProject);
+      if (this._taskProject && select.value !== String(this._taskProject))
+        select.value = String(this._taskProject);
     }
   }
 
@@ -482,7 +609,12 @@ export class ActionsMethods {
       `Alarm set for ${solAppLogic.formatClock(time)}`,
       // Wake changes name their own date, so they never wait for today's data to load, and they
       // don't change grades. The sheet stays open on failure, with Retry.
-      { needsFresh: false, grades: false, failText: "Couldn't set the alarm.", retry: () => this._setWake(date, time) },
+      {
+        needsFresh: false,
+        grades: false,
+        failText: "Couldn't set the alarm.",
+        retry: () => this._setWake(date, time),
+      },
     );
     // The sheet stays open on failure, so the time picked isn't lost.
     if (ok && this._sheet === sheet) this._finishSheet();
@@ -503,7 +635,14 @@ export class ActionsMethods {
     if (!day) return;
     const now = new Date();
     const clock = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-    this._openSheet({ kind: "habit-earlier", habitId, occurrenceId, day, pastDay: src.habit_day.is_current === false, clock });
+    this._openSheet({
+      kind: "habit-earlier",
+      habitId,
+      occurrenceId,
+      day,
+      pastDay: src.habit_day.is_current === false,
+      clock,
+    });
   }
 
   _submitHabitEarlier(form) {
@@ -514,7 +653,8 @@ export class ActionsMethods {
     // Refused here, in a toast over the page, so nothing in the sheet moves.
     if (when.error) return this._showToast(when.error);
     // The habit day it was opened on must still be the one on screen.
-    if (this._habitSource()?.habit_day?.day !== s.day) return this._showToast("The day changed. Close and try again.");
+    if (this._habitSource()?.habit_day?.day !== s.day)
+      return this._showToast("The day changed. Close and try again.");
     this._closeSheet();
     const key = `habit:${s.occurrenceId}`;
     if (!this._busy.has(key)) this._markCompleting(key);
@@ -538,13 +678,18 @@ export class ActionsMethods {
 
   _proposal(entryId, index, action, extra = {}) {
     // The toast names the effect ("Task added: email the professor", "Dismissed: …", "Put back").
-    const entry = (this._isChatSheet() ? this._chatEntriesAll() : this._inboxEntries()).find((e) => String(e.id) === String(entryId)) || this._inboxEntries().find((e) => String(e.id) === String(entryId));
+    const entry =
+      (this._isChatSheet() ? this._chatEntriesAll() : this._inboxEntries()).find(
+        (e) => String(e.id) === String(entryId),
+      ) || this._inboxEntries().find((e) => String(e.id) === String(entryId));
     const p = entry?.proposals?.[index];
     let label = solAppLogic.proposalToast(p, action);
     // Progress → Food's rows are food_review items, whose entry is often not in
     // the chat's data (it only said "Done"). The row's own item names it, with the amount sent:
     // "Logged White rice · 1.5 bowl", "Dismissed: White rice".
-    const review = (this._data?.food_review || []).find((it) => String(it.entry_id) === String(entryId) && Number(it.index) === Number(index));
+    const review = (this._data?.food_review || []).find(
+      (it) => String(it.entry_id) === String(entryId) && Number(it.index) === Number(index),
+    );
     const reviewName = review && solAppLogic.shortName(review.match?.name || review.spoken || "", 40);
     if (reviewName && action === "dismiss") label = `Dismissed: ${reviewName}`;
     if (reviewName && action === "apply") {
@@ -552,20 +697,29 @@ export class ActionsMethods {
       const unit = extra.unit ?? review.unit ?? "";
       label = `Logged ${reviewName}${Number.isFinite(q) && q > 0 ? ` · ${q}${unit ? ` ${unit}` : ""}` : ""}`;
     }
-    const fail = { apply: "Couldn't apply that.", undo: "Couldn't put that back.", dismiss: "Couldn't dismiss that." }[action];
+    const fail = {
+      apply: "Couldn't apply that.",
+      undo: "Couldn't put that back.",
+      dismiss: "Couldn't dismiss that.",
+    }[action];
     // The updated entry is written into the chat's data at once, and an entry from an older day
     // (not in the dashboard's newest 20) has its day read again before the row can be tapped.
     const chat = this._isChatSheet();
     // The key is free once Sol answers (early): the answer carries the entry with its proposals
     // renumbered, written in by _chatPut, so the next tap on the same entry (Dismiss right after
     // Log it) sends at once with the right index instead of being dropped while the refresh runs.
-    return this._run(`voice:${entryId}`, { type: "sol_habits/voice_proposal", entry_id: entryId, index, action, ...extra }, label, {
-      onResult: (entry) => this._chatPut(entry),
-      after: chat ? () => this._chatRefresh() : null,
-      early: true,
-      failText: fail,
-      retry: () => this._proposal(entryId, index, action, extra),
-    }).then((ok) => {
+    return this._run(
+      `voice:${entryId}`,
+      { type: "sol_habits/voice_proposal", entry_id: entryId, index, action, ...extra },
+      label,
+      {
+        onResult: (entry) => this._chatPut(entry),
+        after: chat ? () => this._chatRefresh() : null,
+        early: true,
+        failText: fail,
+        retry: () => this._proposal(entryId, index, action, extra),
+      },
+    ).then((ok) => {
       // Progress's Foods to check: close the row that was just handled (see _closeReview).
       if (ok && action !== "undo") this._closeReview(entryId);
       return ok;
@@ -585,18 +739,41 @@ export class ActionsMethods {
   // past day (a past occurrence can't be pending again).
   // `tapDay`: the habit day when the action was tapped. An Undo after the 4 AM rollover undoes
   // yesterday's occurrence, which can't be pending again: it goes back to missed.
-  _undoHabit(occurrenceId, name, pastDay = this._habitSource()?.habit_day?.is_current === false, before = null, tapDay = null, idem = null) {
+  _undoHabit(
+    occurrenceId,
+    name,
+    pastDay = this._habitSource()?.habit_day?.is_current === false,
+    before = null,
+    tapDay = null,
+    idem = null,
+  ) {
     // Back to what it was (skipped, "missed, still counts", a done replaced by another) when the
     // correction route takes that status; else open today, or missed on a past day.
     const rolled = Boolean(tapDay && tapDay !== solAppLogic.habitDay());
-    let status = ["pending", "missed", "skipped", "completed", "minimum_completed"].includes(before) ? before : pastDay || rolled ? "missed" : "pending";
+    let status = ["pending", "missed", "skipped", "completed", "minimum_completed"].includes(before)
+      ? before
+      : pastDay || rolled
+        ? "missed"
+        : "pending";
     if (rolled && status === "pending") status = "missed";
     const short = name ? solAppLogic.shortName(name) : null;
     const idemKey = idem || this._key("undo", occurrenceId);
     return this._run(
       `habit:${occurrenceId}`,
-      { type: "sol_habits/correct", occurrence_id: occurrenceId, status, reason: "Undone in the Sol app", idempotency_key: idemKey },
-      ["pending", "missed"].includes(status) ? (short ? `${short} reopened` : "Reopened") : short ? `${short} put back` : "Put back",
+      {
+        type: "sol_habits/correct",
+        occurrence_id: occurrenceId,
+        status,
+        reason: "Undone in the Sol app",
+        idempotency_key: idemKey,
+      },
+      ["pending", "missed"].includes(status)
+        ? short
+          ? `${short} reopened`
+          : "Reopened"
+        : short
+          ? `${short} put back`
+          : "Put back",
       {
         patch: (src) => solAppLogic.patchHabitStatus(src, occurrenceId, status),
         pastDay,

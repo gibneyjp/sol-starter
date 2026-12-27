@@ -9,7 +9,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../..");
-const { solYearGrades: Y } = await import(pathToFileURL(resolve(root, "apps/sol-app/src/year-grades.js")).href);
+const { solYearGrades: Y } = await import(
+  pathToFileURL(resolve(root, "apps/sol-app/src/year-grades.js")).href
+);
 
 let failed = 0;
 let passed = 0;
@@ -34,11 +36,21 @@ const month = (key, grades = {}, today = "2026-12-10") => {
     days: Array.from({ length: len }, (_, i) => {
       const day = `${key}-${pad(i + 1)}`;
       const g = grades[i + 1];
-      if (day > today) return { day, status: "future", final: false, score: null, letter: null, categories: [] };
-      if (g === "rest") return { day, status: "rest", final: day < today, score: null, letter: null, categories: [] };
-      if (!g) return { day, status: "not_measured", final: day < today, score: null, letter: null, categories: [] };
+      if (day > today)
+        return { day, status: "future", final: false, score: null, letter: null, categories: [] };
+      if (g === "rest")
+        return { day, status: "rest", final: day < today, score: null, letter: null, categories: [] };
+      if (!g)
+        return { day, status: "not_measured", final: day < today, score: null, letter: null, categories: [] };
       const [letter, score, final] = Array.isArray(g) ? g : [g, SC[g[0]], day < today];
-      return { day, status: final ? "graded" : "in_progress", final, score, letter, categories: [{ key: "habits", items: [{ outcome: "completed" }, { outcome: "missed" }] }] };
+      return {
+        day,
+        status: final ? "graded" : "in_progress",
+        final,
+        score,
+        letter,
+        categories: [{ key: "habits", items: [{ outcome: "completed" }, { outcome: "missed" }] }],
+      };
     }),
   };
 };
@@ -46,7 +58,10 @@ const month = (key, grades = {}, today = "2026-12-10") => {
 await test("months: twelve, lengths, Monday-first lead", () => {
   const ms = Y.months(2026);
   assert.equal(ms.length, 12);
-  assert.deepEqual(ms.map((x) => x.len), [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]);
+  assert.deepEqual(
+    ms.map((x) => x.len),
+    [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31],
+  );
   assert.equal(Y.months(2028)[1].len, 29, "leap year");
   // 2026-11-01 is a Sunday: six blanks before it in a Monday-first week; 2026-12-01 a Tuesday.
   assert.equal(ms[10].lead, 6);
@@ -82,7 +97,10 @@ await test("bucket and letterFor follow the backend's lines", () => {
   assert.equal(Y.bucket("a"), "A");
   assert.equal(Y.bucket(null), "");
   assert.equal(Y.bucket("X"), "");
-  assert.deepEqual([90, 89.9, 80, 79.9, 70, 60, 59.9].map((s) => Y.letterFor(s)), ["A", "B", "B", "C", "C", "D", "F"]);
+  assert.deepEqual(
+    [90, 89.9, 80, 79.9, 70, 60, 59.9].map((s) => Y.letterFor(s)),
+    ["A", "B", "B", "C", "C", "D", "F"],
+  );
   assert.equal(Y.letterFor(null), null);
 });
 
@@ -98,7 +116,20 @@ await test("cell: what a square shows, never a grade the backend didn't send", (
 });
 
 await test("summary: counts, none, average, run across months, best month", () => {
-  const nov = month("2026-11", { 19: "A", 20: "B", 21: "C", 22: "A", 23: "rest", 24: "B", 25: "A", 26: "D", 27: "F", 28: "B", 29: "B", 30: "B" });
+  const nov = month("2026-11", {
+    19: "A",
+    20: "B",
+    21: "C",
+    22: "A",
+    23: "rest",
+    24: "B",
+    25: "A",
+    26: "D",
+    27: "F",
+    28: "B",
+    29: "B",
+    30: "B",
+  });
   const dec = month("2026-12", { 1: "A", 2: "A", 3: "C", 10: ["A", 95, false] });
   const s = Y.summary(2026, { "2026-11": nov, "2026-12": dec }, "2026-12-10");
   assert.deepEqual(s.counts, { A: 5, B: 5, C: 2, D: 1, F: 1 });
@@ -157,13 +188,29 @@ await test("labels, habits line, first graded day", () => {
   assert.equal(Y.dayLabel("2026-12-08"), "Tue, Dec 8");
   assert.equal(Y.rangeLabel("2026-11-28", "2026-12-02"), "Nov 28 to Dec 2");
   assert.equal(Y.rangeLabel("2026-11-28", "2026-11-28"), "Nov 28");
-  assert.equal(Y.habitsLine({ categories: [{ key: "habits", items: [{ outcome: "completed" }, { outcome: "missed" }, { outcome: "completed" }] }] }), "2 of 3 habits");
-  assert.equal(Y.habitsLine({ categories: [{ key: "habits", items: [{ outcome: "completed" }] }] }), "1 of 1 habit");
+  assert.equal(
+    Y.habitsLine({
+      categories: [
+        { key: "habits", items: [{ outcome: "completed" }, { outcome: "missed" }, { outcome: "completed" }] },
+      ],
+    }),
+    "2 of 3 habits",
+  );
+  assert.equal(
+    Y.habitsLine({ categories: [{ key: "habits", items: [{ outcome: "completed" }] }] }),
+    "1 of 1 habit",
+  );
   assert.equal(Y.habitsLine({ categories: [] }), "");
   // 7 done, 1 minimum, 1 skipped is 8 of 8 counted, as the grade counts them.
   const items = [...Array(7).fill({ outcome: "completed" }), { outcome: "minimum" }, { outcome: "skipped" }];
-  assert.equal(Y.habitsLine({ categories: [{ key: "habits", items }] }), "8 of 8 habits (1 minimum, 1 skipped)");
-  assert.equal(Y.habitsLine({ categories: [{ key: "habits", items: [{ outcome: "skipped" }] }] }), "1 skipped");
+  assert.equal(
+    Y.habitsLine({ categories: [{ key: "habits", items }] }),
+    "8 of 8 habits (1 minimum, 1 skipped)",
+  );
+  assert.equal(
+    Y.habitsLine({ categories: [{ key: "habits", items: [{ outcome: "skipped" }] }] }),
+    "1 skipped",
+  );
   const nov = month("2026-11", { 19: "B", 20: "A" });
   const dec = month("2026-12", { 1: "A" });
   assert.equal(Y.firstGraded({ "2026-12": dec, "2026-11": nov }), "2026-11-19");

@@ -32,7 +32,8 @@ export class ManageMethods {
     // On the phone the Spending card sits between Balances and Accounts; on a desktop those two
     // share a row and the analytics page follows. Accounts comes last on the phone because it is
     // the only part whose height depends on the data.
-    if (this._isDesktop()) return `${head}<div class="fa-top">${this._fnBalances()}${this._fnAccounts()}</div>${this._faPage()}`;
+    if (this._isDesktop())
+      return `${head}<div class="fa-top">${this._fnBalances()}${this._fnAccounts()}</div>${this._faPage()}`;
     return head + this._fnBalances() + this._faCard() + this._fnAccounts();
   }
 }

@@ -90,7 +90,12 @@ export class ChatMethods {
   _chatItems() {
     const entries = this._chatEntriesAll();
     const ids = new Set(entries.map((e) => String(e.id)));
-    const match = (l) => entries.find((e) => Math.abs((Date.parse(e.captured_at) || 0) - (Date.parse(l.at) || 1)) < 1000 && (l.kind === "voice" ? solAppLogic.chatKind(e) === "voice" : (e.transcript || "").trim() === l.text));
+    const match = (l) =>
+      entries.find(
+        (e) =>
+          Math.abs((Date.parse(e.captured_at) || 0) - (Date.parse(l.at) || 1)) < 1000 &&
+          (l.kind === "voice" ? solAppLogic.chatKind(e) === "voice" : (e.transcript || "").trim() === l.text),
+      );
     this._chatLocal = (this._chatLocal || []).filter((l) => {
       if (l.entry) return !ids.has(String(l.entry.id));
       // A load can bring the message in before its own send has answered.
@@ -102,9 +107,19 @@ export class ChatMethods {
       }
       return true;
     });
-    const locals = this._chatLocal.map((l) => (l.entry
-      ? { ...l.entry, habit_day: l.entry.habit_day || l.day, _local: l }
-      : { id: l.id, captured_at: l.at, day: l.day, content_type: l.kind === "voice" ? "audio/webm" : "text/plain", status: "local", proposals: [], _local: l }));
+    const locals = this._chatLocal.map((l) =>
+      l.entry
+        ? { ...l.entry, habit_day: l.entry.habit_day || l.day, _local: l }
+        : {
+            id: l.id,
+            captured_at: l.at,
+            day: l.day,
+            content_type: l.kind === "voice" ? "audio/webm" : "text/plain",
+            status: "local",
+            proposals: [],
+            _local: l,
+          },
+    );
     return [...entries, ...locals];
   }
 
@@ -118,7 +133,9 @@ export class ChatMethods {
     this._chatNeedsSeen = n;
     if (was == null || was === n || !this._isChatSheet()) return;
     const day = this._chatDay();
-    this._chatLoadDay(day === this._chatToday() ? null : day, { fresh: true }).then(() => this._queueChatPatch());
+    this._chatLoadDay(day === this._chatToday() ? null : day, { fresh: true }).then(() =>
+      this._queueChatPatch(),
+    );
   }
 
   _chatUnknown(error) {
@@ -156,7 +173,10 @@ export class ChatMethods {
         this._chatCmd = "ok";
         const got = res?.day || day;
         if (!day && res?.day && res.day > (this._chatServerDay || "")) this._chatServerDay = res.day;
-        (this._chatCache ||= new Map()).set(got, { entries: Array.isArray(res?.entries) ? res.entries : [], at: sentAt });
+        (this._chatCache ||= new Map()).set(got, {
+          entries: Array.isArray(res?.entries) ? res.entries : [],
+          at: sentAt,
+        });
         if (Array.isArray(res?.days)) this._chatDayList = res.days;
         else this._chatDayList = null; // an older Habit API: the list comes from loaded entries
         this._chatErrors?.delete(got);
@@ -188,7 +208,10 @@ export class ChatMethods {
   // After a send or an action: the dashboard (Today's counts) and the day on screen.
   async _chatRefresh() {
     const day = this._chatDay();
-    await Promise.all([this._load(), this._chatLoadDay(day === this._chatToday() ? null : day, { fresh: true })]);
+    await Promise.all([
+      this._load(),
+      this._chatLoadDay(day === this._chatToday() ? null : day, { fresh: true }),
+    ]);
     this._patchChat();
   }
 
@@ -271,7 +294,11 @@ export class ChatMethods {
     const needs = [...perDay.values()].reduce((sum, r) => sum + r.needs, 0);
     const open = [...perDay.values()].reduce((sum, r) => sum + r.open, 0);
     if (!needs && !open) return null;
-    const target = [...perDay.entries()].filter(([, r]) => (needs ? r.needs : r.open)).map(([d]) => d).sort().pop();
+    const target = [...perDay.entries()]
+      .filter(([, r]) => (needs ? r.needs : r.open))
+      .map(([d]) => d)
+      .sort()
+      .pop();
     return { n: needs || open, needs: Boolean(needs), target };
   }
 
@@ -279,13 +306,17 @@ export class ChatMethods {
   _chatDayRows() {
     const today = this._chatToday();
     const derived = solAppLogic.chatDays(this._chatItems(), today);
-    const rows = this._chatCmd !== "missing" && Array.isArray(this._chatDayList) ? this._chatDayList.map((d) => ({ ...d, day: String(d.day) })) : derived;
+    const rows =
+      this._chatCmd !== "missing" && Array.isArray(this._chatDayList)
+        ? this._chatDayList.map((d) => ({ ...d, day: String(d.day) }))
+        : derived;
     // Counts from loaded entries can be newer than the list (a message just sent).
     const merged = new Map(rows.map((r) => [r.day, { ...r }]));
     for (const d of derived) {
       const r = merged.get(d.day);
       if (!r) merged.set(d.day, d);
-      else if (this._chatCache?.has(d.day) || d.day === today) Object.assign(r, { count: Math.max(r.count, d.count), needs_review: d.needs_review });
+      else if (this._chatCache?.has(d.day) || d.day === today)
+        Object.assign(r, { count: Math.max(r.count, d.count), needs_review: d.needs_review });
     }
     return [...merged.values()].filter((r) => r.day <= today).sort((a, b) => (a.day < b.day ? 1 : -1));
   }
@@ -327,11 +358,14 @@ export class ChatMethods {
   _chatToggleList() {
     this._chatListOpen = !this._chatListOpen;
     // The list refreshes when it opens, so counts on older days are current.
-    if (this._chatListOpen && this._chatCmd !== "missing") this._chatLoadDay(this._chatDay() === this._chatToday() ? null : this._chatDay());
+    if (this._chatListOpen && this._chatCmd !== "missing")
+      this._chatLoadDay(this._chatDay() === this._chatToday() ? null : this._chatDay());
     this._patchChat();
     const root = this.shadowRoot;
     requestAnimationFrame(() => {
-      const target = this._chatListOpen ? root.querySelector(".chat-daylist .chat-dayrow.sel, .chat-daylist .chat-dayrow") : root.querySelector(".chat-title");
+      const target = this._chatListOpen
+        ? root.querySelector(".chat-daylist .chat-dayrow.sel, .chat-daylist .chat-dayrow")
+        : root.querySelector(".chat-title");
       target?.focus({ preventScroll: true });
     });
   }
@@ -360,8 +394,12 @@ export class ChatMethods {
   // big to keep. A kept message comes back as failed; it is dropped after 24 hours, when dismissed,
   // or once a load brings in the entry it became (_chatItems).
   _chatSavePending() {
-    const keep = (this._chatLocal || []).filter((l) => l.kind === "text" && !l.entry && ["failed", "sending"].includes(l.status));
-    const text = JSON.stringify(keep.map((l) => ({ id: l.id, text: l.text, at: l.at, day: l.day, key: l.key, error: l.error || null })));
+    const keep = (this._chatLocal || []).filter(
+      (l) => l.kind === "text" && !l.entry && ["failed", "sending"].includes(l.status),
+    );
+    const text = JSON.stringify(
+      keep.map((l) => ({ id: l.id, text: l.text, at: l.at, day: l.day, key: l.key, error: l.error || null })),
+    );
     if (text === this._chatSavedPending) return;
     this._chatSavedPending = text;
     try {
@@ -377,8 +415,20 @@ export class ChatMethods {
       const saved = JSON.parse(localStorage.getItem("sol-app:chat-pending") || "[]");
       const now = Date.now();
       return (Array.isArray(saved) ? saved : [])
-        .filter((l) => l && typeof l.text === "string" && l.text && l.key && now - (Date.parse(l.at) || 0) < 864e5)
-        .map((l, i) => ({ id: `kept-${i + 1}`, kind: "text", text: l.text, at: l.at, day: l.day, key: l.key, status: "failed", error: l.error || "Not sent before the app closed.", restored: true }));
+        .filter(
+          (l) => l && typeof l.text === "string" && l.text && l.key && now - (Date.parse(l.at) || 0) < 864e5,
+        )
+        .map((l, i) => ({
+          id: `kept-${i + 1}`,
+          kind: "text",
+          text: l.text,
+          at: l.at,
+          day: l.day,
+          key: l.key,
+          status: "failed",
+          error: l.error || "Not sent before the app closed.",
+          restored: true,
+        }));
     } catch (_) {
       return [];
     }
@@ -443,7 +493,9 @@ export class ChatMethods {
     const set = (btn, target, word) => {
       if (!btn) return;
       btn.disabled = !target;
-      const label = target ? `${word}: ${solAppLogic.relativeDay(target, today)}` : `No ${word.toLowerCase()} with messages`;
+      const label = target
+        ? `${word}: ${solAppLogic.relativeDay(target, today)}`
+        : `No ${word.toLowerCase()} with messages`;
       if (btn.getAttribute("aria-label") !== label) btn.setAttribute("aria-label", label);
     };
     set(prev, prevDay, "Earlier day");
@@ -480,12 +532,15 @@ export class ChatMethods {
         const need = n > 0 ? `<b class="chat-dayrow-need">${n} need${n === 1 ? "s" : ""} you</b>` : "";
         return `<button type="button" class="chat-dayrow${r.day === day ? " sel" : ""}" data-act="chat-goto" data-day="${esc(r.day)}" aria-current="${r.day === day ? "true" : "false"}"><span class="chat-dayrow-name">${esc(name)}</span><span class="chat-dayrow-n">${esc(count)}</span>${need}</button>`;
       })
-      .join("")}${this._chatCmd === "missing" ? `<div class="chat-daylist-note">Only recent days are listed until Sol's Home Assistant integration is updated.</div>` : ""}`;
+      .join(
+        "",
+      )}${this._chatCmd === "missing" ? `<div class="chat-daylist-note">Only recent days are listed until Sol's Home Assistant integration is updated.</div>` : ""}`;
     if (list.dataset.html !== html) {
       list.dataset.html = html;
       const focusedDay = this.shadowRoot.activeElement?.closest?.(".chat-dayrow")?.dataset.day;
       list.innerHTML = html;
-      if (focusedDay) list.querySelector(`[data-day="${CSS.escape(focusedDay)}"]`)?.focus({ preventScroll: true });
+      if (focusedDay)
+        list.querySelector(`[data-day="${CSS.escape(focusedDay)}"]`)?.focus({ preventScroll: true });
     }
   }
 
@@ -494,9 +549,13 @@ export class ChatMethods {
   _chatWatchThread(thread) {
     this._chatRO?.disconnect();
     this._chatAtBottom = true;
-    thread.addEventListener("scroll", () => {
-      this._chatAtBottom = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 40;
-    }, { passive: true });
+    thread.addEventListener(
+      "scroll",
+      () => {
+        this._chatAtBottom = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 40;
+      },
+      { passive: true },
+    );
     if (globalThis.ResizeObserver) {
       this._chatRO = new ResizeObserver(() => {
         if (this._chatAtBottom) thread.scrollTop = thread.scrollHeight;
@@ -517,7 +576,9 @@ export class ChatMethods {
       let html = "";
       if (carry) {
         const { n, needs, target } = carry;
-        const text = needs ? `${n} from earlier day${n === 1 ? "" : "s"} need${n === 1 ? "s" : ""} you` : `${n} from earlier day${n === 1 ? "" : "s"} still waiting for Sol`;
+        const text = needs
+          ? `${n} from earlier day${n === 1 ? "" : "s"} need${n === 1 ? "s" : ""} you`
+          : `${n} from earlier day${n === 1 ? "" : "s"} still waiting for Sol`;
         html = `<button type="button" class="chat-carry" data-act="chat-goto" data-day="${esc(target || "")}"><ha-icon icon="mdi:history" aria-hidden="true"></ha-icon><span class="chat-carry-text">${esc(text)}</span><ha-icon icon="mdi:chevron-right" aria-hidden="true"></ha-icon></button>`;
       }
       if (pin.dataset.html !== html) {
@@ -535,7 +596,11 @@ export class ChatMethods {
         const at = Date.parse(e.captured_at || "") || 0;
         const key = this._chatKey(e);
         // One time line per group: the first message, then after a 20-minute gap.
-        if (at && (!last || at - last > 20 * 60_000)) blocks.push([`t:${key}`, `<div class="chat-time">${esc(new Date(at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }))}</div>`]);
+        if (at && (!last || at - last > 20 * 60_000))
+          blocks.push([
+            `t:${key}`,
+            `<div class="chat-time">${esc(new Date(at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }))}</div>`,
+          ]);
         if (at) last = at;
         blocks.push([key, this._chatItemHtml(e, key, today)]);
       }
@@ -550,7 +615,11 @@ export class ChatMethods {
       const key = this._chatKey(e);
       const state = e._local && !e._local.entry ? e._local.status : solAppLogic.chatState(e);
       const before = states.get(key);
-      if (!quiet && ["queued", "thinking", "sending", "sent"].includes(before) && (state === "done" || state === "failed")) {
+      if (
+        !quiet &&
+        ["queued", "thinking", "sending", "sent"].includes(before) &&
+        (state === "done" || state === "failed")
+      ) {
         announce.push(state === "failed" ? "Sol couldn't finish a message." : `Sol: ${this._chatBrief(e)}`);
       }
       states.set(key, state);
@@ -595,9 +664,17 @@ export class ChatMethods {
     const prev = (thread._keyed ||= new Map());
     const next = new Map();
     const root = this.shadowRoot;
-    const active = root.activeElement && thread.contains(root.activeElement) && root.activeElement !== thread ? root.activeElement : null;
+    const active =
+      root.activeElement && thread.contains(root.activeElement) && root.activeElement !== thread
+        ? root.activeElement
+        : null;
     const focusKey = active?.closest?.("[data-key]")?.dataset.key;
-    const focusSel = active?.dataset?.act ? ["act", "action", "index", "local", "entry", "item"].filter((k) => active.dataset[k] != null).map((k) => `[data-${k}="${CSS.escape(active.dataset[k])}"]`).join("") : "";
+    const focusSel = active?.dataset?.act
+      ? ["act", "action", "index", "local", "entry", "item"]
+          .filter((k) => active.dataset[k] != null)
+          .map((k) => `[data-${k}="${CSS.escape(active.dataset[k])}"]`)
+          .join("")
+      : "";
     const tpl = document.createElement("template");
     blocks.forEach(([key, html], i) => {
       let rec = prev.get(key);
@@ -621,7 +698,10 @@ export class ChatMethods {
       // The same control, else the first control left in that message (the button pressed has
       // usually gone: Apply becomes Undo), else the thread itself.
       const item = focusKey ? next.get(focusKey)?.el : null;
-      const control = item && ((focusSel && item.querySelector(focusSel)) || item.querySelector("button:not([disabled]), [href], [tabindex]:not([tabindex='-1'])"));
+      const control =
+        item &&
+        ((focusSel && item.querySelector(focusSel)) ||
+          item.querySelector("button:not([disabled]), [href], [tabindex]:not([tabindex='-1'])"));
       (control || thread).focus({ preventScroll: true });
     }
   }
@@ -642,7 +722,8 @@ export class ChatMethods {
   // No messages on screen: loading, couldn't load, or nothing that day.
   _chatStateHtml(day, today) {
     const cached = this._chatCache?.has(day);
-    const dash = Boolean(this._data) && (day === this._data?.habit_day?.current_day || this._chatCmd === "missing");
+    const dash =
+      Boolean(this._data) && (day === this._data?.habit_day?.current_day || this._chatCmd === "missing");
     const loaded = cached || dash;
     const inflight = this._chatInflight?.has(day) || (day === today && this._chatInflight?.has("current"));
     const error = this._chatErrors?.get(day) || (!this._data && this._error);
@@ -689,15 +770,19 @@ export class ChatMethods {
     const text = pendingLocal ? l.text || "" : e.transcript || l?.text || "";
     const open = this._chatOpenItems || new Set();
     let mine;
-    if (voice && !text) mine = `${mic}<span>${pendingLocal ? (l.status === "failed" ? "Voice note · not sent" : "Voice note · sending…") : waiting ? "Voice note · transcribing…" : "Voice note"}</span>`;
+    if (voice && !text)
+      mine = `${mic}<span>${pendingLocal ? (l.status === "failed" ? "Voice note · not sent" : "Voice note · sending…") : waiting ? "Voice note · transcribing…" : "Voice note"}</span>`;
     else {
       const long = text.length > CHAT_LONG || text.split("\n").length > 6;
       const more = long && !open.has(`more:${key}`);
       mine = `${voice ? `${mic}<span class="sr">Voice note: </span>` : ""}<span class="chat-me-text${more ? " clamp" : ""}">${esc(text)}</span>${long ? `<button type="button" class="chat-more" data-act="chat-toggle" data-item="more:${esc(key)}" aria-expanded="${more ? "false" : "true"}">${more ? "More" : "Less"}</button>` : ""}`;
     }
     const first = esc(text.replace(/\s+/g, " ").trim().split(" ").slice(0, 5).join(" ") || "voice note");
-    const thinking = (words) => `<div class="chat-thinking"><span class="chat-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>${words}</span></div>`;
-    const reach = this._chatReachError ? `<div class="chat-bad">Can't reach Sol right now; this updates when it can.</div>` : "";
+    const thinking = (words) =>
+      `<div class="chat-thinking"><span class="chat-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>${words}</span></div>`;
+    const reach = this._chatReachError
+      ? `<div class="chat-bad">Can't reach Sol right now; this updates when it can.</div>`
+      : "";
     let state;
     let reply;
     let cls = "";
@@ -705,7 +790,9 @@ export class ChatMethods {
       state = l.status;
       if (l.status === "sending" || l.status === "sent") reply = thinking("Sending…");
       else if (l.status === "task") {
-        const rel = l.due ? solAppLogic.relativeDay(l.due, this._data?.tasks?.today || solAppLogic.localIso()) : "";
+        const rel = l.due
+          ? solAppLogic.relativeDay(l.due, this._data?.tasks?.today || solAppLogic.localIso())
+          : "";
         const due = /^(Today|Tomorrow)$/.test(rel) ? rel.toLowerCase() : rel;
         reply = `<div>Added to your task Inbox${due ? `, due ${esc(due)}` : ""}.</div><div class="chat-note">Sol's text channel isn't installed yet.</div>`;
       } else {
@@ -715,13 +802,24 @@ export class ChatMethods {
     } else {
       state = solAppLogic.chatState(e);
       const busy = this._busy.has(`voice:${e.id}`);
-      const retry = (label = "Ask again") => `<button type="button" class="minibtn" data-act="voice-retry" data-entry="${esc(e.id)}" aria-label="${label}: ${first}">${label}</button>`;
+      const retry = (label = "Ask again") =>
+        `<button type="button" class="minibtn" data-act="voice-retry" data-entry="${esc(e.id)}" aria-label="${label}: ${first}">${label}</button>`;
       if (state === "queued") {
         const tasked = this._chatTasked?.get(String(e.id));
-        const stuck = !voice && !e.attempt_count && Date.now() - (Date.parse(e.captured_at) || Date.now()) > CHAT_STUCK_MS;
-        reply = thinking(e.attempt_count > 0 ? "Queued to try again when your PC is on." : "Queued. Sol's PC picks it up when it's on.") + reach;
-        if (tasked) reply += `<div class="chat-note">Added to your tasks${tasked.due ? ` (due ${esc(solAppLogic.relativeDay(tasked.due, this._data?.tasks?.today || solAppLogic.localIso()).toLowerCase())})` : ""}. Sol still reads it when the PC is on.</div>`;
-        else if (stuck) reply += `<div class="chat-acts"><button type="button" class="minibtn" data-act="chat-task" data-entry="${esc(e.id)}" aria-label="Make it a task now: ${first}">Make it a task now</button></div>`;
+        const stuck =
+          !voice &&
+          !e.attempt_count &&
+          Date.now() - (Date.parse(e.captured_at) || Date.now()) > CHAT_STUCK_MS;
+        reply =
+          thinking(
+            e.attempt_count > 0
+              ? "Queued to try again when your PC is on."
+              : "Queued. Sol's PC picks it up when it's on.",
+          ) + reach;
+        if (tasked)
+          reply += `<div class="chat-note">Added to your tasks${tasked.due ? ` (due ${esc(solAppLogic.relativeDay(tasked.due, this._data?.tasks?.today || solAppLogic.localIso()).toLowerCase())})` : ""}. Sol still reads it when the PC is on.</div>`;
+        else if (stuck)
+          reply += `<div class="chat-acts"><button type="button" class="minibtn" data-act="chat-task" data-entry="${esc(e.id)}" aria-label="Make it a task now: ${first}">Make it a task now</button></div>`;
       } else if (state === "thinking") reply = thinking("Thinking…") + reach;
       else if (state === "failed") {
         reply = `<div class="chat-bad">Sol couldn't finish this${e.error_message ? `: ${esc(e.error_message)}` : "."}</div><div class="chat-acts">${retry("Retry")}</div>`;
@@ -736,17 +834,37 @@ export class ChatMethods {
           reply = `<button type="button" class="chat-sum" data-act="chat-toggle" data-item="${esc(key)}" aria-expanded="false" aria-label="Sol: ${esc(this._chatBrief(e))}. Show details"><ha-icon class="chat-sum-icon${nothing ? " plain" : ""}" icon="${nothing ? "mdi:information-outline" : "mdi:check-circle"}" aria-hidden="true"></ha-icon><span class="chat-sum-text">${esc(this._chatBrief(e))}</span><ha-icon class="chat-sum-more" icon="mdi:chevron-down" aria-hidden="true"></ha-icon></button>`;
           return this._chatItemWrap(key, state, cls, voice, mine, reply, "sum", busy);
         }
-        const names = { needs_review: "Needs your decision", skipped: "No change", undone: "Undone", dismissed: "Dismissed" };
+        const names = {
+          needs_review: "Needs your decision",
+          skipped: "No change",
+          undone: "Undone",
+          dismissed: "Dismissed",
+        };
         const list = props
           .map((p, i) => {
-            const applied = p.state === "applied" ? (p.kind === "task" ? "Added to Inbox ✓" : p.kind === "task_completion" ? "Checked off ✓" : "Applied ✓") : names[p.state] || "";
+            const applied =
+              p.state === "applied"
+                ? p.kind === "task"
+                  ? "Added to Inbox ✓"
+                  : p.kind === "task_completion"
+                    ? "Checked off ✓"
+                    : "Applied ✓"
+                : names[p.state] || "";
             // "Needs your decision" goes without saying under "N things need your OK".
-            const sub = [deciding && p.state === "needs_review" ? "" : applied, this._mealFixLine(p), p.state === "needs_review" ? p.review_reason || p.state_reason : ""].filter(Boolean).join(" · ");
+            const sub = [
+              deciding && p.state === "needs_review" ? "" : applied,
+              this._mealFixLine(p),
+              p.state === "needs_review" ? p.review_reason || p.state_reason : "",
+            ]
+              .filter(Boolean)
+              .join(" · ");
             const acts = this._proposalActions(e, p, i);
             return `<div class="chat-prop"><div class="chat-prop-text">${esc(this._proposalText(p))}</div>${sub ? `<div class="chat-prop-sub">${esc(sub)}</div>` : ""}${acts ? `<div class="chat-acts">${acts}</div>` : ""}</div>`;
           })
           .join("");
-        const fold = deciding ? "" : `<button type="button" class="minibtn chat-fold" data-act="chat-toggle" data-item="${esc(key)}" aria-expanded="true" aria-label="Hide details: ${first}">Hide</button>`;
+        const fold = deciding
+          ? ""
+          : `<button type="button" class="minibtn chat-fold" data-act="chat-toggle" data-item="${esc(key)}" aria-expanded="true" aria-label="Hide details: ${first}">Hide</button>`;
         // Ask again (send it back to the PC) only once nothing waits for a decision.
         reply = `<div class="chat-says">${esc(solAppLogic.chatSummary(props))}</div>${list}${deciding ? "" : `<div class="chat-acts chat-foot">${retry()}${fold}</div>`}`;
       }
@@ -796,7 +914,10 @@ export class ChatMethods {
       }[mode];
       slot.closest(".chat-composer")?.classList.toggle("rec", mode === "rec");
     }
-    for (const timer of slot.closest(".chat-composer")?.querySelectorAll(".chat-rectime, .chat-rectime-big") || []) if (timer.textContent !== time) timer.textContent = time;
+    for (const timer of slot
+      .closest(".chat-composer")
+      ?.querySelectorAll(".chat-rectime, .chat-rectime-big") || [])
+      if (timer.textContent !== time) timer.textContent = time;
   }
 
   _chatDraftValue() {
@@ -839,7 +960,13 @@ export class ChatMethods {
 
   _chatRecentMeals() {
     const norm = (t) => t.replace(/\s+/g, " ").trim();
-    const meal = (e) => solAppLogic.chatKind(e) === "text" && typeof e.transcript === "string" && norm(e.transcript) && (e.proposals || []).some((p) => p.kind === "meal_item" && (p.state === "applied" || p.state === "needs_review"));
+    const meal = (e) =>
+      solAppLogic.chatKind(e) === "text" &&
+      typeof e.transcript === "string" &&
+      norm(e.transcript) &&
+      (e.proposals || []).some(
+        (p) => p.kind === "meal_item" && (p.state === "applied" || p.state === "needs_review"),
+      );
     const loaded = this._chatEntriesAll()
       .filter(meal)
       .sort((a, b) => (Date.parse(b.captured_at) || 0) - (Date.parse(a.captured_at) || 0))
@@ -879,7 +1006,12 @@ export class ChatMethods {
     if (!box) return;
     const show = !draft && !this._rec && !this._recStarting;
     const list = show ? this._chatRecentMeals() : [];
-    const html = list.map((t) => `<button type="button" class="chip" data-recent="${esc(t)}" aria-label="${esc(`Fill in: ${t}`)}"><span class="chat-recent-text">${esc(t)}</span></button>`).join("");
+    const html = list
+      .map(
+        (t) =>
+          `<button type="button" class="chip" data-recent="${esc(t)}" aria-label="${esc(`Fill in: ${t}`)}"><span class="chat-recent-text">${esc(t)}</span></button>`,
+      )
+      .join("");
     if (box.dataset.html !== html) {
       box.dataset.html = html;
       box.innerHTML = html;
@@ -929,7 +1061,15 @@ export class ChatMethods {
     if (!text) return;
     this._chatBackToToday();
     this._chatSeq = (this._chatSeq || 0) + 1;
-    const local = { id: `local-${this._chatSeq}`, kind: "text", text, at: new Date().toISOString(), day: this._chatToday(), status: "sending", key: this._key("text", Date.now()) };
+    const local = {
+      id: `local-${this._chatSeq}`,
+      kind: "text",
+      text,
+      at: new Date().toISOString(),
+      day: this._chatToday(),
+      status: "sending",
+      key: this._key("text", Date.now()),
+    };
     (this._chatLocal ||= []).push(local);
     this._chatDraft = "";
     this._chatSaveDraft();
@@ -951,7 +1091,12 @@ export class ChatMethods {
     this._patchChat();
     if (this._chatChannelMissing) return this._chatAsTask(local);
     try {
-      const entry = await this._send({ type: "sol_habits/capture_text", text: local.text, captured_at: local.at, idempotency_key: local.key });
+      const entry = await this._send({
+        type: "sol_habits/capture_text",
+        text: local.text,
+        captured_at: local.at,
+        idempotency_key: local.key,
+      });
       if (!entry?.id) {
         local.status = "failed";
         local.error = "Sol didn't confirm the message.";
@@ -987,10 +1132,18 @@ export class ChatMethods {
 
   // Before the text channel is installed, a message becomes an Inbox task, so nothing is lost.
   async _chatAsTask(local) {
-    const { title, due } = solAppLogic.chatFallbackTask(local.text, this._data?.tasks?.today || solAppLogic.localIso());
+    const { title, due } = solAppLogic.chatFallbackTask(
+      local.text,
+      this._data?.tasks?.today || solAppLogic.localIso(),
+    );
     local.taskKey ||= this._key("task", Date.now());
     try {
-      await this._send({ type: "sol_habits/task_create", title, ...(due ? { due_date: due } : {}), idempotency_key: local.taskKey });
+      await this._send({
+        type: "sol_habits/task_create",
+        title,
+        ...(due ? { due_date: due } : {}),
+        idempotency_key: local.taskKey,
+      });
       Object.assign(local, { status: "task", title, due });
       this._chatStick = true;
       this._patchChat();
@@ -1010,8 +1163,21 @@ export class ChatMethods {
   async _chatEntryAsTask(entryId) {
     const e = this._chatEntriesAll().find((x) => String(x.id) === String(entryId));
     if (!e?.transcript || this._busy.has(`voice:${e.id}`)) return;
-    const { title, due } = solAppLogic.chatFallbackTask(e.transcript, this._data?.tasks?.today || solAppLogic.localIso());
-    const ok = await this._run(`voice:${e.id}`, { type: "sol_habits/task_create", title, ...(due ? { due_date: due } : {}), idempotency_key: `app-task-entry-${e.id}`.slice(0, 150) }, "Added to your tasks", { grades: false, needsFresh: false, failText: "Couldn't add it to your tasks." });
+    const { title, due } = solAppLogic.chatFallbackTask(
+      e.transcript,
+      this._data?.tasks?.today || solAppLogic.localIso(),
+    );
+    const ok = await this._run(
+      `voice:${e.id}`,
+      {
+        type: "sol_habits/task_create",
+        title,
+        ...(due ? { due_date: due } : {}),
+        idempotency_key: `app-task-entry-${e.id}`.slice(0, 150),
+      },
+      "Added to your tasks",
+      { grades: false, needsFresh: false, failText: "Couldn't add it to your tasks." },
+    );
     if (ok) (this._chatTasked ||= new Map()).set(String(e.id), { title, due });
     this._patchChat();
   }
@@ -1033,7 +1199,9 @@ export class ChatMethods {
     this._chatErrors?.clear();
     this._patchChat();
     const day = this._chatDay();
-    return Promise.allSettled([this._load(), this._chatLoadDay(day === this._chatToday() ? null : day)]).then(() => this._patchChat());
+    return Promise.allSettled([this._load(), this._chatLoadDay(day === this._chatToday() ? null : day)]).then(
+      () => this._patchChat(),
+    );
   }
 
   // ---- Polling: while something waits for the PC, check again, slower the longer nothing
@@ -1061,7 +1229,10 @@ export class ChatMethods {
     // While a check runs, redraws don't schedule the next one: the run does, at its end, with
     // the delay its own result decided.
     if (this._chatPollTimer || this._chatPolling) return;
-    this._chatPollTimer = setTimeout(() => this._chatPollRun(), solAppLogic.chatPollDelay(this._chatPollN || 0));
+    this._chatPollTimer = setTimeout(
+      () => this._chatPollRun(),
+      solAppLogic.chatPollDelay(this._chatPollN || 0),
+    );
   }
 
   async _chatPollRun() {

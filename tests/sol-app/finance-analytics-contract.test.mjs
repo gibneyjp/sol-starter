@@ -27,7 +27,8 @@ const kind = (v) => {
   if (v === null || v === undefined) return "null";
   if (typeof v === "boolean") return "bool";
   if (typeof v === "number") return "number";
-  if (typeof v === "string") return UUID.test(v) ? "uuid" : DATE.test(v) ? "date" : DATETIME.test(v) ? "datetime" : "str";
+  if (typeof v === "string")
+    return UUID.test(v) ? "uuid" : DATE.test(v) ? "date" : DATETIME.test(v) ? "datetime" : "str";
   return Array.isArray(v) ? "list" : "obj";
 };
 const merge = (a, b) => {
@@ -78,11 +79,22 @@ const contract = JSON.parse(readFileSync(resolve(here, "finance-analytics-contra
 // ---- 1. The fake in every mode against the recorded shapes ----------------------------------
 let got = null;
 for (const mode of ["", "thin", "off", "down", "stale"]) {
-  got = merge(got, shape(fold(createFaFake({ mode, today: "2026-12-11" }).handle({ type: "sol_habits/finance_analytics", months: 6 }))));
+  got = merge(
+    got,
+    shape(
+      fold(
+        createFaFake({ mode, today: "2026-12-11" }).handle({
+          type: "sol_habits/finance_analytics",
+          months: 6,
+        }),
+      ),
+    ),
+  );
 }
 const problems = [];
 const compare = (real, fake, path) => {
-  for (const t of fake.t) if (!real.t.includes(t)) problems.push(`${path}: the fake sends ${t}, the API ${real.t.join("/")}`);
+  for (const t of fake.t)
+    if (!real.t.includes(t)) problems.push(`${path}: the fake sends ${t}, the API ${real.t.join("/")}`);
   if (fake.k || real.k) {
     for (const name of new Set([...Object.keys(real.k || {}), ...Object.keys(fake.k || {})])) {
       if (!real.k?.[name]) problems.push(`${path}.${name}: only the fake sends it`);
@@ -97,26 +109,90 @@ assert.deepEqual(problems, [], `fa-fake.js and the API differ:\n${problems.join(
 
 // ---- 2. What the app reads is what the API sends ---------------------------------------------
 const APP_READS = [
-  "connected", "stale", "error", "fetched_at", "today", "covered_from", "full_months", "full_weeks",
-  "months[]month", "months[]full", "months[]current", "months[]spending_cents", "months[]income_cents",
-  "months[]unplaced_in_cents", "months[]net_cents", "months[]by_category", "months[]invested_cents",
-  "weeks[]week", "weeks[]full", "weeks[]current", "weeks[]by_category",
-  "categories[]key", "categories[]name", "categories[]this_month_cents", "categories[]this_week_cents",
-  "categories[]median_month_cents", "categories[]avg_month_cents", "categories[]median_week_cents", "categories[]avg_week_cents",
-  "categories[]suggested_month_cents", "categories[]suggested_week_cents", "categories[]limit_basis",
-  "categories[]trend", "categories[]total_cents", "categories[]subcategories[]name", "categories[]subcategories[]total_cents",
-  "income_sources[]name", "income_sources[]total_cents",
-  "payees[]name", "payees[]total_cents", "payees[]count", "payees[]category",
-  "largest[]date", "largest[]name", "largest[]amount_cents", "largest[]category", "largest[]account",
-  "recurring[]name", "recurring[]category", "recurring[]amount_cents", "recurring[]cadence", "recurring[]count",
-  "recurring[]first", "recurring[]next", "recurring[]monthly_cents", "totals.recurring_month_cents",
-  "unusual[]date", "unusual[]name", "unusual[]amount_cents", "unusual[]category", "unusual[]basis", "unusual[]typical_cents", "unusual[]of",
+  "connected",
+  "stale",
+  "error",
+  "fetched_at",
+  "today",
+  "covered_from",
+  "full_months",
+  "full_weeks",
+  "months[]month",
+  "months[]full",
+  "months[]current",
+  "months[]spending_cents",
+  "months[]income_cents",
+  "months[]unplaced_in_cents",
+  "months[]net_cents",
+  "months[]by_category",
+  "months[]invested_cents",
+  "weeks[]week",
+  "weeks[]full",
+  "weeks[]current",
+  "weeks[]by_category",
+  "categories[]key",
+  "categories[]name",
+  "categories[]this_month_cents",
+  "categories[]this_week_cents",
+  "categories[]median_month_cents",
+  "categories[]avg_month_cents",
+  "categories[]median_week_cents",
+  "categories[]avg_week_cents",
+  "categories[]suggested_month_cents",
+  "categories[]suggested_week_cents",
+  "categories[]limit_basis",
+  "categories[]trend",
+  "categories[]total_cents",
+  "categories[]subcategories[]name",
+  "categories[]subcategories[]total_cents",
+  "income_sources[]name",
+  "income_sources[]total_cents",
+  "payees[]name",
+  "payees[]total_cents",
+  "payees[]count",
+  "payees[]category",
+  "largest[]date",
+  "largest[]name",
+  "largest[]amount_cents",
+  "largest[]category",
+  "largest[]account",
+  "recurring[]name",
+  "recurring[]category",
+  "recurring[]amount_cents",
+  "recurring[]cadence",
+  "recurring[]count",
+  "recurring[]first",
+  "recurring[]next",
+  "recurring[]monthly_cents",
+  "totals.recurring_month_cents",
+  "unusual[]date",
+  "unusual[]name",
+  "unusual[]amount_cents",
+  "unusual[]category",
+  "unusual[]basis",
+  "unusual[]typical_cents",
+  "unusual[]of",
   "categories[]typical_by_today_cents",
-  "totals.typical_by_today_cents", "totals.forecast_month_cents", "totals.forecast_low_cents", "totals.forecast_high_cents",
-  "totals.days_left", "categories[]typical_by_today_cents", "categories[]forecast_month_cents",
-  "unplaced[]date", "unplaced[]name", "unplaced[]amount_cents", "unplaced[]account",
-  "totals.this_month_cents", "totals.this_week_cents", "totals.median_month_cents", "totals.avg_month_cents",
-  "totals.avg_week_cents", "totals.median_week_cents", "totals.suggested_month_cents", "totals.suggested_week_cents", "totals.limit_basis",
+  "totals.typical_by_today_cents",
+  "totals.forecast_month_cents",
+  "totals.forecast_low_cents",
+  "totals.forecast_high_cents",
+  "totals.days_left",
+  "categories[]typical_by_today_cents",
+  "categories[]forecast_month_cents",
+  "unplaced[]date",
+  "unplaced[]name",
+  "unplaced[]amount_cents",
+  "unplaced[]account",
+  "totals.this_month_cents",
+  "totals.this_week_cents",
+  "totals.median_month_cents",
+  "totals.avg_month_cents",
+  "totals.avg_week_cents",
+  "totals.median_week_cents",
+  "totals.suggested_month_cents",
+  "totals.suggested_week_cents",
+  "totals.limit_basis",
 ];
 const at = (s, path) => {
   let cur = s;
@@ -138,6 +214,9 @@ const m = ws.match(/vol\.Required\("type"\): f"\{DOMAIN\}\/finance_analytics",([
 assert.ok(m, "the finance_analytics command's schema was not found in websocket.py");
 const keys = [...m[1].matchAll(/vol\.(?:Required|Optional)\("([a-z_]+)"/g)].map((x) => x[1]);
 assert.deepEqual(keys.sort(), [...FA_COMMAND_KEYS].sort());
-assert.throws(() => createFaFake().handle({ type: "sol_habits/finance_analytics", nope: 1 }), (e) => e.code === "invalid_format");
+assert.throws(
+  () => createFaFake().handle({ type: "sol_habits/finance_analytics", nope: 1 }),
+  (e) => e.code === "invalid_format",
+);
 
 console.log("Money analytics contract: the preview fake matches the API's recorded answers.");

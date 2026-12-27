@@ -6,7 +6,6 @@ import { solAppLogic } from "../logic.js";
 import { solMascot } from "../art.js";
 import { solFlipCapture, solFlipPlay, solMove, solReorderTo, solRubber } from "../motion.js";
 
-
 export class HabitsMethods {
   // Habits shown on the Habits tab: today's, or a past day's while fixing yesterday. Only
   // habits, routines and food change with the day; wake, tasks and the inbox are always today.
@@ -52,7 +51,8 @@ export class HabitsMethods {
     const target = solAppLogic.addDays(base, dir);
     if (target > current) return;
     // Two weeks back is as far as fixing a missed day makes sense; grades settle after that.
-    if (solAppLogic.addDays(current, -14) > target) return this._showToast("You can fix up to two weeks back.");
+    if (solAppLogic.addDays(current, -14) > target)
+      return this._showToast("You can fix up to two weeks back.");
     this._viewDay = target === current ? null : target;
     this._pastData = null;
     this._pastError = null;
@@ -102,7 +102,15 @@ export class HabitsMethods {
       let many = null;
       if (!this._noHistoryMany && missing.length > 1) {
         try {
-          many = (await this._send({ type: "sol_habits/habit_history", habit_ids: missing, limit: 120, until: day }))?.histories || null;
+          many =
+            (
+              await this._send({
+                type: "sol_habits/habit_history",
+                habit_ids: missing,
+                limit: 120,
+                until: day,
+              })
+            )?.histories || null;
           if (!many) this._noHistoryMany = true;
         } catch (error) {
           if (solAppLogic.refusedKeys(error)) this._noHistoryMany = true;
@@ -117,7 +125,10 @@ export class HabitsMethods {
           continue;
         }
         // Before today only: today's status changes during the day and is added at render time.
-        const st = solAppLogic.streaks((hist.occurrences || []).filter((o) => o.local_date < day), day);
+        const st = solAppLogic.streaks(
+          (hist.occurrences || []).filter((o) => o.local_date < day),
+          day,
+        );
         map[id] = st.current;
         missed[id] = st.missedOnce;
       }
@@ -144,7 +155,12 @@ export class HabitsMethods {
   async _history(habitId, day) {
     if (!this._noHistoryUntil) {
       try {
-        return await this._send({ type: "sol_habits/habit_history", habit_id: habitId, limit: 120, until: day });
+        return await this._send({
+          type: "sol_habits/habit_history",
+          habit_id: habitId,
+          limit: 120,
+          until: day,
+        });
       } catch (error) {
         if (!/extra keys|until/i.test(this._errorMessage(error))) throw error;
         this._noHistoryUntil = true;
@@ -157,7 +173,9 @@ export class HabitsMethods {
   // True when this habit was missed last time after being done the time before (never miss twice).
   _missedOnce(item) {
     const s = this._streaks;
-    return Boolean(s && !this._viewDay && s.day === this._data?.habit_day?.current_day && s.missed?.[item.habit.id]);
+    return Boolean(
+      s && !this._viewDay && s.day === this._data?.habit_day?.current_day && s.missed?.[item.habit.id],
+    );
   }
 
   _streakFor(item) {
@@ -174,7 +192,11 @@ export class HabitsMethods {
       return { weekday, wake_time: off || !value ? null : value };
     });
     const sheet = this._sheet;
-    return this._run("wake-week", { type: "sol_habits/wake_schedule", days }, "Usual wake times saved", { needsFresh: false, grades: false, failText: "Couldn't save the wake times." }).then((ok) => {
+    return this._run("wake-week", { type: "sol_habits/wake_schedule", days }, "Usual wake times saved", {
+      needsFresh: false,
+      grades: false,
+      failText: "Couldn't save the wake times.",
+    }).then((ok) => {
       // Seven edited times are kept on screen if saving fails.
       if (ok && this._sheet === sheet) this._closeSheet();
       return ok;
@@ -184,13 +206,25 @@ export class HabitsMethods {
   // Usual wake times: a page "‹ Wake · Usual wake times · Save", Save in the
   // header (disabled until a time or an Off changes, _planFormSync).
   _openWakeWeek() {
-    this._openSheet({ kind: "wake-week", page: { back: this._planBackLabel(), title: "Usual wake times", action: { label: "Save", submit: "wake-week-form", disabled: true } } });
+    this._openSheet({
+      kind: "wake-week",
+      page: {
+        back: this._planBackLabel(),
+        title: "Usual wake times",
+        action: { label: "Save", submit: "wake-week-form", disabled: true },
+      },
+    });
   }
 
   _renderWakeWeekSheet() {
     const s = this._sheet;
     const paged = this._pageHasHead(s);
-    if (paged) s.page.action = { label: "Save", submit: "wake-week-form", disabled: this._busy.has("wake-week") || !this._planFormDirty() };
+    if (paged)
+      s.page.action = {
+        label: "Save",
+        submit: "wake-week-form",
+        disabled: this._busy.has("wake-week") || !this._planFormDirty(),
+      };
     const names = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
     const days = this._data?.wake_schedule?.days || [];
     const rows = names
@@ -220,7 +254,14 @@ export class HabitsMethods {
     const s = this._sheet;
     const a = s?.page?.action;
     if (!a || !["routine-edit", "habit-edit", "wake-week"].includes(s.kind)) return;
-    const busy = s.kind === "wake-week" ? this._busy.has("wake-week") : this._busy.has(s.kind === "habit-edit" ? `habit-edit:${s.habitId || "new"}` : `routine-edit:${this._routineDraft?.id || "new"}`);
+    const busy =
+      s.kind === "wake-week"
+        ? this._busy.has("wake-week")
+        : this._busy.has(
+            s.kind === "habit-edit"
+              ? `habit-edit:${s.habitId || "new"}`
+              : `routine-edit:${this._routineDraft?.id || "new"}`,
+          );
     a.disabled = busy || !this._planFormDirty({ capture: true });
     const btn = this.shadowRoot?.querySelector("#sheet .pg-act");
     if (btn && btn.disabled !== a.disabled) btn.disabled = a.disabled;
@@ -245,7 +286,17 @@ export class HabitsMethods {
     // Opened from a sheet over a page (Plan the week over Week in review): Back returns to that page.
     const under = this._pageUnder();
     const from = under ? under.page.title || this._planBackLabel() : this._planBackLabel();
-    const sheet = { kind, view, habitId, stack: "habits", trail: [], seq: 0, from, page: { back: from, title: "" }, ...(under ? { prev: under } : {}) };
+    const sheet = {
+      kind,
+      view,
+      habitId,
+      stack: "habits",
+      trail: [],
+      seq: 0,
+      from,
+      page: { back: from, title: "" },
+      ...(under ? { prev: under } : {}),
+    };
     this._openSheet(sheet);
     return sheet;
   }
@@ -253,7 +304,11 @@ export class HabitsMethods {
   _habitPageBack(s) {
     const p = s.trail.pop();
     if (!p) return;
-    Object.assign(s, { view: p.view, habitId: p.habitId, kind: { list: "library", edit: "habit-edit", history: "history" }[p.view] });
+    Object.assign(s, {
+      view: p.view,
+      habitId: p.habitId,
+      kind: { list: "library", edit: "habit-edit", history: "history" }[p.view],
+    });
     s.seq += 1;
   }
 
@@ -261,8 +316,22 @@ export class HabitsMethods {
   _habitPageHead(s, { title, sub = "", action = null }) {
     if (!s?.page || !this._pageHasHead(s)) return false;
     const prev = s.trail?.[s.trail.length - 1];
-    const label = (p) => (p.view === "list" ? "Your habits" : p.view === "edit" ? (p.habitId ? "Edit habit" : "New habit") : this._habitLibrary().find((x) => x.id === p.habitId)?.name || "History");
-    Object.assign(s.page, { title, sub, action, view: `${s.view || s.kind}:${s.habitId || ""}`, back: prev ? label(prev) : s.from || s.page.back, onBack: prev ? () => this._habitPageBack(s) : s.prev?.page ? () => this._openSheet(s.prev) : null });
+    const label = (p) =>
+      p.view === "list"
+        ? "Your habits"
+        : p.view === "edit"
+          ? p.habitId
+            ? "Edit habit"
+            : "New habit"
+          : this._habitLibrary().find((x) => x.id === p.habitId)?.name || "History";
+    Object.assign(s.page, {
+      title,
+      sub,
+      action,
+      view: `${s.view || s.kind}:${s.habitId || ""}`,
+      back: prev ? label(prev) : s.from || s.page.back,
+      onBack: prev ? () => this._habitPageBack(s) : s.prev?.page ? () => this._openSheet(s.prev) : null,
+    });
     return true;
   }
 
@@ -303,7 +372,10 @@ export class HabitsMethods {
     const active = all.filter((h) => h.active);
     const paused = all.filter((h) => !h.active);
     // A page "‹ Habits · Your habits · New"; New opens the editor in the page.
-    const paged = this._habitPageHead(this._sheet, { title: "Your habits", action: { label: "New", icon: "mdi:plus", act: "habit-edit", aria: "New habit" } });
+    const paged = this._habitPageHead(this._sheet, {
+      title: "Your habits",
+      action: { label: "New", icon: "mdi:plus", act: "habit-edit", aria: "New habit" },
+    });
     return `${paged ? "" : `<h3 id="sheet-title">Your habits</h3>`}<p>${active.length} active${paused.length ? `, ${paused.length} paused` : ""}.</p>
       ${paged ? "" : `<div class="actions" style="margin:0 0 12px"><button class="btn primary" data-act="habit-edit">New habit</button></div>`}
       ${active.length ? `<div class="card list">${active.map(row).join("")}</div>` : ""}
@@ -319,14 +391,33 @@ export class HabitsMethods {
   _renderHabitForm(habitId) {
     const h = habitId ? this._habitLibrary().find((x) => x.id === habitId) : null;
     const s = this._sheet;
-    if (habitId && !h) return this._habitPageHead(s, { title: "Habit not found" }) ? `<p>It may have been deleted.</p>` : `<h3 id="sheet-title">Habit not found</h3><div class="actions"><button class="btn" data-act="close">Close</button></div>`;
+    if (habitId && !h)
+      return this._habitPageHead(s, { title: "Habit not found" })
+        ? `<p>It may have been deleted.</p>`
+        : `<h3 id="sheet-title">Habit not found</h3><div class="actions"><button class="btn" data-act="close">Close</button></div>`;
     // A page "‹ Your habits · Edit habit · Save": Save (Add for a new one) in the
     // header, disabled until something changed or while saving; Delete at the very end, apart.
     const busy = this._busy.has(`habit-edit:${h?.id || "new"}`);
-    const paged = this._habitPageHead(s, { title: h ? "Edit habit" : "New habit", sub: h ? h.name : "", action: { label: h ? "Save" : "Add", submit: "habit-form", disabled: busy || !this._planFormDirty() } });
+    const paged = this._habitPageHead(s, {
+      title: h ? "Edit habit" : "New habit",
+      sub: h ? h.name : "",
+      action: { label: h ? "Save" : "Add", submit: "habit-form", disabled: busy || !this._planFormDirty() },
+    });
     const sched = this._currentSchedule(h);
-    const cats = [...new Set(this._habitLibrary().map((x) => x.category).filter(Boolean))];
-    const types = [["boolean", "Yes or no"], ["duration", "Time spent"], ["quantity", "Amount"], ["numeric", "Number"], ["reduction", "Cut down"]];
+    const cats = [
+      ...new Set(
+        this._habitLibrary()
+          .map((x) => x.category)
+          .filter(Boolean),
+      ),
+    ];
+    const types = [
+      ["boolean", "Yes or no"],
+      ["duration", "Time spent"],
+      ["quantity", "Amount"],
+      ["numeric", "Number"],
+      ["reduction", "Cut down"],
+    ];
     const v = (x) => (x == null ? "" : esc(num(x) ?? x));
     const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
     return `${paged ? "" : `<h3 id="sheet-title">${h ? "Edit habit" : "New habit"}</h3>`}
@@ -358,10 +449,13 @@ export class HabitsMethods {
     const targetUnit = val("h-target-unit") || null;
     const min = numOrNull("h-min");
     const minUnit = val("h-min-unit") || null;
-    if ((target == null) !== (targetUnit == null)) return { error: "Fill in both the goal amount and its unit, or neither." };
-    if ((min == null) !== (minUnit == null)) return { error: "Fill in both the minimum amount and its unit, or neither." };
+    if ((target == null) !== (targetUnit == null))
+      return { error: "Fill in both the goal amount and its unit, or neither." };
+    if ((min == null) !== (minUnit == null))
+      return { error: "Fill in both the minimum amount and its unit, or neither." };
     if (min != null && target == null) return { error: "A minimum needs a goal too." };
-    if ([target, min].some((x) => x != null && (!Number.isFinite(x) || x < 0))) return { error: "Amounts must be zero or more." };
+    if ([target, min].some((x) => x != null && (!Number.isFinite(x) || x < 0)))
+      return { error: "Amounts must be zero or more." };
     const type = val("h-sched");
     const days = [0, 1, 2, 3, 4, 5, 6].filter((i) => form.querySelector(`[name="h-day-${i}"]`)?.checked);
     if (type === "weekly" && !days.length) return { error: "Pick at least one day." };
@@ -378,7 +472,10 @@ export class HabitsMethods {
         minimum_unit: minUnit,
         allow_minimum_consistency: Boolean(form.querySelector('[name="h-allowmin"]')?.checked),
         preferred_time: time ? `${time}:00` : null,
-        schedule: { schedule_type: type === "weekly" ? "weekly" : "daily", days_of_week: type === "weekly" ? days : [] },
+        schedule: {
+          schedule_type: type === "weekly" ? "weekly" : "daily",
+          days_of_week: type === "weekly" ? days : [],
+        },
       },
     };
   }
@@ -398,11 +495,24 @@ export class HabitsMethods {
     const tz = this._timeZone();
     let ok;
     if (!id) {
-      ok = await this._run("habit-edit:new", { type: "sol_habits/create", habit: { ...next, timezone: tz, active: true } }, "Habit added", { wait: true, failText: "Couldn't add the habit." });
+      ok = await this._run(
+        "habit-edit:new",
+        { type: "sol_habits/create", habit: { ...next, timezone: tz, active: true } },
+        "Habit added",
+        { wait: true, failText: "Couldn't add the habit." },
+      );
     } else {
       const h = this._habitLibrary().find((x) => x.id === id) || {};
       const changes = {};
-      for (const k of ["name", "description", "category", "habit_type", "target_unit", "minimum_unit", "allow_minimum_consistency"]) {
+      for (const k of [
+        "name",
+        "description",
+        "category",
+        "habit_type",
+        "target_unit",
+        "minimum_unit",
+        "allow_minimum_consistency",
+      ]) {
         if ((h[k] ?? null) !== (next[k] ?? null)) changes[k] = next[k];
       }
       for (const k of ["target_value", "minimum_value"]) {
@@ -414,9 +524,19 @@ export class HabitsMethods {
         sched.type !== next.schedule.schedule_type ||
         JSON.stringify([...sched.days].sort()) !== JSON.stringify(next.schedule.days_of_week) ||
         (h.preferred_time || null) !== next.preferred_time;
-      if (schedChanged) Object.assign(changes, { preferred_time: next.preferred_time, timezone: h.timezone || tz, schedule: next.schedule });
+      if (schedChanged)
+        Object.assign(changes, {
+          preferred_time: next.preferred_time,
+          timezone: h.timezone || tz,
+          schedule: next.schedule,
+        });
       if (!Object.keys(changes).length) return this._habitFormBack(sheet, seq);
-      ok = await this._run(`habit-edit:${id}`, { type: "sol_habits/update", habit_id: id, changes }, "Habit saved", { wait: true, failText: "Couldn't save the habit." });
+      ok = await this._run(
+        `habit-edit:${id}`,
+        { type: "sol_habits/update", habit_id: id, changes },
+        "Habit saved",
+        { wait: true, failText: "Couldn't save the habit." },
+      );
     }
     // Back to the list (or closed); not when the person has left the editor meanwhile.
     if (ok) this._habitFormBack(sheet, seq);
@@ -429,22 +549,31 @@ export class HabitsMethods {
     this._openHabitPage("history", { habitId });
     try {
       const result = await this._send({ type: "sol_habits/habit_history", habit_id: habitId, limit: 120 });
-      if (this._historySheet?.habitId === habitId) this._historySheet = { habitId, occurrences: result?.occurrences || [] };
+      if (this._historySheet?.habitId === habitId)
+        this._historySheet = { habitId, occurrences: result?.occurrences || [] };
     } catch (error) {
-      if (this._historySheet?.habitId === habitId) this._historySheet = { habitId, error: this._errorMessage(error) };
+      if (this._historySheet?.habitId === habitId)
+        this._historySheet = { habitId, error: this._errorMessage(error) };
     }
     this._queueRender(true);
   }
 
   _renderHistorySheet(habitId) {
-    const h = this._habitLibrary().find((x) => x.id === habitId) || (this._habitSource()?.today || []).find((x) => x.habit.id === habitId)?.habit;
+    const h =
+      this._habitLibrary().find((x) => x.id === habitId) ||
+      (this._habitSource()?.today || []).find((x) => x.habit.id === habitId)?.habit;
     const title = h?.name || "History";
     const hist = this._historySheet?.habitId === habitId ? this._historySheet : null;
     const paged = this._habitPageHead(this._sheet, { title });
     let body = paged ? "" : `<h3 id="sheet-title">${esc(title)}</h3>`;
     // Loading takes the room of the streaks card, so the card doesn't push anything when it lands.
-    if (!hist || hist.loading) return body + `<div class="card empty hist-wait" role="status">Loading history…</div>`;
-    if (hist.error) return body + `<div class="card empty">${esc(hist.error)} <button class="link-inline" data-act="history" data-habit="${esc(habitId)}">Try again</button></div>${paged ? "" : `<div class="actions"><button class="btn" data-act="close">Close</button></div>`}`;
+    if (!hist || hist.loading)
+      return body + `<div class="card empty hist-wait" role="status">Loading history…</div>`;
+    if (hist.error)
+      return (
+        body +
+        `<div class="card empty">${esc(hist.error)} <button class="link-inline" data-act="history" data-habit="${esc(habitId)}">Try again</button></div>${paged ? "" : `<div class="actions"><button class="btn" data-act="close">Close</button></div>`}`
+      );
     const today = this._data?.habit_day?.current_day || solAppLogic.localIso();
     const { current, best } = solAppLogic.streaks(hist.occurrences, today);
     const byDay = new Map();
@@ -459,8 +588,18 @@ export class HabitsMethods {
       d.setDate(start.getDate() + i);
       const iso = solAppLogic.localIso(d);
       const s = iso > today ? "future" : byDay.get(iso) || "none";
-      const tone = { completed: "good", minimum_completed: "min", skipped: "skip", missed: "bad", pending: "open", in_progress: "open" }[s] || s;
-      cells.push(`<i class="hd ${tone} ${iso === today ? "today" : ""}" title="${esc(iso)}: ${esc(s.replace("_", " "))}"></i>`);
+      const tone =
+        {
+          completed: "good",
+          minimum_completed: "min",
+          skipped: "skip",
+          missed: "bad",
+          pending: "open",
+          in_progress: "open",
+        }[s] || s;
+      cells.push(
+        `<i class="hd ${tone} ${iso === today ? "today" : ""}" title="${esc(iso)}: ${esc(s.replace("_", " "))}"></i>`,
+      );
     }
     const counts = { done: 0, minimum: 0, missed: 0, skipped: 0 };
     for (const s of byDay.values()) {
@@ -498,7 +637,16 @@ export class HabitsMethods {
       this._queueRender(true);
       return s;
     }
-    const sheet = { kind, view, stack: "routines", trail: [], seq: 0, ownDraft: true, from: this._planBackLabel(), page: { back: this._planBackLabel(), title: "" } };
+    const sheet = {
+      kind,
+      view,
+      stack: "routines",
+      trail: [],
+      seq: 0,
+      ownDraft: true,
+      from: this._planBackLabel(),
+      page: { back: this._planBackLabel(), title: "" },
+    };
     this._openSheet(sheet);
     return sheet;
   }
@@ -513,7 +661,15 @@ export class HabitsMethods {
   _routinePageHead(s, { title, sub = "", action = null, dirty = null }) {
     if (!s?.page || !this._pageHasHead(s)) return false;
     const prev = s.trail?.[s.trail.length - 1];
-    Object.assign(s.page, { title, sub, action, dirty, view: s.view, back: prev ? "Your routines" : s.from || s.page.back, onBack: prev ? () => this._routinePageBack(s) : null });
+    Object.assign(s.page, {
+      title,
+      sub,
+      action,
+      dirty,
+      view: s.view,
+      back: prev ? "Your routines" : s.from || s.page.back,
+      onBack: prev ? () => this._routinePageBack(s) : null,
+    });
     return true;
   }
 
@@ -526,9 +682,22 @@ export class HabitsMethods {
     if (capture) this._captureRoutineDraft();
     const o = d.original;
     const t = (x) => String(x || "").trim();
-    const steps = (list) => JSON.stringify((list || []).map((x) => [x.id || null, t(x.name), t(x.minimum_name)]).filter((x) => x[0] || x[1] || x[2]));
-    if (!o) return Boolean(t(d.name) || t(d.description) || d.days.length || d.steps.some((x) => t(x.name) || t(x.minimum_name)));
-    return d.name !== (o.name || "") || t(d.description) !== t(o.description) || JSON.stringify(d.days) !== JSON.stringify(o.days_of_week || []) || steps(d.steps) !== steps(o.steps);
+    const steps = (list) =>
+      JSON.stringify(
+        (list || [])
+          .map((x) => [x.id || null, t(x.name), t(x.minimum_name)])
+          .filter((x) => x[0] || x[1] || x[2]),
+      );
+    if (!o)
+      return Boolean(
+        t(d.name) || t(d.description) || d.days.length || d.steps.some((x) => t(x.name) || t(x.minimum_name)),
+      );
+    return (
+      d.name !== (o.name || "") ||
+      t(d.description) !== t(o.description) ||
+      JSON.stringify(d.days) !== JSON.stringify(o.days_of_week || []) ||
+      steps(d.steps) !== steps(o.steps)
+    );
   }
 
   async _loadRoutines() {
@@ -544,12 +713,26 @@ export class HabitsMethods {
   _renderRoutinesSheet() {
     const r = this._routineList || {};
     // A page "‹ Routines · Your routines · New".
-    const paged = this._routinePageHead(this._sheet, { title: "Your routines", action: { label: "New", icon: "mdi:plus", act: "routine-edit", aria: "New routine" } });
+    const paged = this._routinePageHead(this._sheet, {
+      title: "Your routines",
+      action: { label: "New", icon: "mdi:plus", act: "routine-edit", aria: "New routine" },
+    });
     const body = paged ? "" : `<h3 id="sheet-title">Your routines</h3>`;
     if (r.loading) return body + `<div class="card empty" role="status">Loading routines…</div>`;
-    if (r.error) return body + `<div class="card empty">${esc(r.error)} <button class="link-inline" data-act="routines">Try again</button></div>${paged ? "" : `<div class="actions"><button class="btn" data-act="close">Close</button></div>`}`;
-    const days = (list) => (list?.length ? (list.length === 7 ? "Every day" : list.map((d) => ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][d]).join(", ")) : "Every day");
-    const row = (x) => `<div class="row ${this._busy.has(`routine-edit:${x.id}`) ? "busy" : ""}"><div class="main"><div class="title">${esc(x.name)}</div><div class="sub">${x.steps.length} step${x.steps.length === 1 ? "" : "s"} · ${esc(days(x.days_of_week))}</div></div>
+    if (r.error)
+      return (
+        body +
+        `<div class="card empty">${esc(r.error)} <button class="link-inline" data-act="routines">Try again</button></div>${paged ? "" : `<div class="actions"><button class="btn" data-act="close">Close</button></div>`}`
+      );
+    const days = (list) =>
+      list?.length
+        ? list.length === 7
+          ? "Every day"
+          : list.map((d) => ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][d]).join(", ")
+        : "Every day";
+    const row = (
+      x,
+    ) => `<div class="row ${this._busy.has(`routine-edit:${x.id}`) ? "busy" : ""}"><div class="main"><div class="title">${esc(x.name)}</div><div class="sub">${x.steps.length} step${x.steps.length === 1 ? "" : "s"} · ${esc(days(x.days_of_week))}</div></div>
       <button class="minibtn" data-act="routine-pause" data-routine="${esc(x.id)}">${x.active ? "Pause" : "Resume"}</button><button class="minibtn" data-act="routine-edit" data-routine="${esc(x.id)}">Edit</button></div>`;
     const items = r.items || [];
     const active = items.filter((x) => x.active);
@@ -610,7 +793,12 @@ export class HabitsMethods {
     const place = () => {
       // Kept inside the list (a little stretch past its ends), which clips what leaves it.
       const raw = st.y - st.y0 + (st.sheet.scrollTop - st.scroll0);
-      let dy = raw < st.lo ? st.lo + solRubber(raw - st.lo, 16) : raw > st.hi ? st.hi + solRubber(raw - st.hi, 16) : raw;
+      let dy =
+        raw < st.lo
+          ? st.lo + solRubber(raw - st.lo, 16)
+          : raw > st.hi
+            ? st.hi + solRubber(raw - st.hi, 16)
+            : raw;
       // Never under the sticky Add a step / Save / Cancel bar: the step stops at the bar's
       // top edge while edge() scrolls the sheet, so it stays in sight and the slots below come up.
       const floor = barTop();
@@ -638,7 +826,10 @@ export class HabitsMethods {
     // The top of the sticky bar when it is on screen, else null.
     const barTop = () => {
       const r = st.sheet.getBoundingClientRect();
-      const bar = st.list.closest("form")?.querySelector(":scope > .actions:last-child")?.getBoundingClientRect();
+      const bar = st.list
+        .closest("form")
+        ?.querySelector(":scope > .actions:last-child")
+        ?.getBoundingClientRect();
       return bar && bar.top > r.top && bar.top < r.bottom ? bar.top : null;
     };
     const edge = () => {
@@ -653,7 +844,8 @@ export class HabitsMethods {
       // Only in the direction the finger has moved, so picking up a step that already sits partly
       // under the bar doesn't scroll by itself.
       const moved = st.y - st.y0;
-      const speed = top < 48 && moved < -4 ? -12 * (1 - top / 48) : bottom < 48 && moved > 4 ? 12 * (1 - bottom / 48) : 0;
+      const speed =
+        top < 48 && moved < -4 ? -12 * (1 - top / 48) : bottom < 48 && moved > 4 ? 12 * (1 - bottom / 48) : 0;
       if (speed) {
         const before = st.sheet.scrollTop;
         st.sheet.scrollTop += Math.max(-12, Math.min(12, speed));
@@ -696,7 +888,22 @@ export class HabitsMethods {
       // and the next one, which includes any gap.
       const down = rects[from + 1] ? rects[from + 1].top - rects[from].top : r0.height;
       const up = rects[from - 1] ? rects[from].bottom - rects[from - 1].bottom : r0.height;
-      st = { list, rows, sheet, lo: box.top - r0.top, hi: box.bottom - r0.bottom, from, to: from, y0: event.clientY, y: event.clientY, scroll0: sheet.scrollTop, down, up, rects: rects.map((r) => ({ top: r.top, bottom: r.bottom })), frame: 0 };
+      st = {
+        list,
+        rows,
+        sheet,
+        lo: box.top - r0.top,
+        hi: box.bottom - r0.bottom,
+        from,
+        to: from,
+        y0: event.clientY,
+        y: event.clientY,
+        scroll0: sheet.scrollTop,
+        down,
+        up,
+        rects: rects.map((r) => ({ top: r.top, bottom: r.bottom })),
+        frame: 0,
+      };
       try {
         grip.setPointerCapture?.(event.pointerId);
       } catch (_) {
@@ -725,28 +932,47 @@ export class HabitsMethods {
     if (op === "add") steps.push({ name: "", minimum_name: "" });
     if (op === "remove" && steps.length > 1) steps.splice(index, 1);
     if (op === "up" && index > 0) [steps[index - 1], steps[index]] = [steps[index], steps[index - 1]];
-    if (op === "down" && index < steps.length - 1) [steps[index + 1], steps[index]] = [steps[index], steps[index + 1]];
+    if (op === "down" && index < steps.length - 1)
+      [steps[index + 1], steps[index]] = [steps[index], steps[index + 1]];
     this._queueRender(true);
   }
 
   _renderRoutineForm() {
     const d = this._routineDraft;
     const s = this._sheet;
-    if (!d) return this._routinePageHead(s, { title: "Routine" }) ? `<p>Nothing to edit.</p>` : `<h3 id="sheet-title">Routine</h3><div class="actions"><button class="btn" data-act="close">Close</button></div>`;
+    if (!d)
+      return this._routinePageHead(s, { title: "Routine" })
+        ? `<p>Nothing to edit.</p>`
+        : `<h3 id="sheet-title">Routine</h3><div class="actions"><button class="btn" data-act="close">Close</button></div>`;
     // A page "‹ Your routines · Edit routine · Save": Save (Add for a new one)
     // in the header, disabled until the draft differs or while saving; Back asks before a changed
     // draft goes (dirty).
     const busy = this._busy.has(`routine-edit:${d.id || "new"}`);
-    const paged = this._routinePageHead(s, { title: d.id ? "Edit routine" : "New routine", sub: d.original?.name || "", action: { label: d.id ? "Save" : "Add", submit: "routine-form", disabled: busy || !this._routineDirty() }, dirty: () => this._routineDirty({ capture: true }) });
+    const paged = this._routinePageHead(s, {
+      title: d.id ? "Edit routine" : "New routine",
+      sub: d.original?.name || "",
+      action: {
+        label: d.id ? "Save" : "Add",
+        submit: "routine-form",
+        disabled: busy || !this._routineDirty(),
+      },
+      dirty: () => this._routineDirty({ capture: true }),
+    });
     const names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
     // Each step keeps a key across reorders, so the drop can glide rows to their slots (FLIP).
     for (const s of d.steps) s.key ||= `k${(this._stepKeys = (this._stepKeys || 0) + 1)}`;
     // The grip (drag to reorder, _watchStepDrag) is for the finger; the up and down buttons stay
     // for VoiceOver and keyboards, so the grip is hidden from both.
-    const grip = d.steps.length > 1 ? `<button type="button" class="iconbtn drag" data-nodrag aria-hidden="true" tabindex="-1"><ha-icon icon="mdi:drag-horizontal-variant"></ha-icon></button>` : "";
+    const grip =
+      d.steps.length > 1
+        ? `<button type="button" class="iconbtn drag" data-nodrag aria-hidden="true" tabindex="-1"><ha-icon icon="mdi:drag-horizontal-variant"></ha-icon></button>`
+        : "";
     const steps = d.steps
       .map(
-        (s, i) => `<div class="steped" data-flip="step:${s.key}" data-index="${i}">${grip}<span class="num">${i + 1}</span><div class="main"><input name="s-name-${i}" maxlength="160" placeholder="Step" value="${esc(s.name)}" aria-label="Step ${i + 1}"><input name="s-min-${i}" maxlength="160" placeholder="Short version (optional)" value="${esc(s.minimum_name)}" aria-label="Step ${i + 1} short version">${s.linked ? `<div class="sub">Linked to a habit; checking it off checks the habit too.</div>` : ""}${s.byName ? `<div class="sub" style="color:var(--sol-warn)">The alarm and the blue button check this step off by name. Renaming it stops that until sol_wake.yaml is updated.</div>` : ""}</div>
+        (
+          s,
+          i,
+        ) => `<div class="steped" data-flip="step:${s.key}" data-index="${i}">${grip}<span class="num">${i + 1}</span><div class="main"><input name="s-name-${i}" maxlength="160" placeholder="Step" value="${esc(s.name)}" aria-label="Step ${i + 1}"><input name="s-min-${i}" maxlength="160" placeholder="Short version (optional)" value="${esc(s.minimum_name)}" aria-label="Step ${i + 1} short version">${s.linked ? `<div class="sub">Linked to a habit; checking it off checks the habit too.</div>` : ""}${s.byName ? `<div class="sub" style="color:var(--sol-warn)">The alarm and the blue button check this step off by name. Renaming it stops that until sol_wake.yaml is updated.</div>` : ""}</div>
         <div class="stepbtns"><button type="button" class="iconbtn" data-act="step-edit" data-op="up" data-index="${i}" aria-label="Move step ${i + 1} up" ${i ? "" : "disabled"}><ha-icon icon="mdi:chevron-up"></ha-icon></button><button type="button" class="iconbtn" data-act="step-edit" data-op="down" data-index="${i}" aria-label="Move step ${i + 1} down" ${i < d.steps.length - 1 ? "" : "disabled"}><ha-icon icon="mdi:chevron-down"></ha-icon></button><button type="button" class="iconbtn" data-act="step-edit" data-op="remove" data-index="${i}" aria-label="Remove step ${i + 1}" ${d.steps.length > 1 ? "" : "disabled"}><ha-icon icon="mdi:close"></ha-icon></button></div></div>`,
       )
       .join("");
@@ -759,8 +985,12 @@ export class HabitsMethods {
       </div>
       <div class="eyebrow" style="margin:14px 4px 8px">Steps, in order</div>
       <div class="card list">${steps}</div>
-      ${paged ? `<button class="btn stepadd" type="button" data-act="step-edit" data-op="add" ${d.steps.length >= 30 ? "disabled" : ""}><ha-icon icon="mdi:plus" aria-hidden="true"></ha-icon>Add a step</button>` : `<div class="actions"><button class="btn" type="button" data-act="step-edit" data-op="add" ${d.steps.length >= 30 ? "disabled" : ""}>Add a step</button>
-      <button class="btn primary" type="submit">${d.id ? "Save" : "Add routine"}</button><button class="btn" type="button" data-act="routines">Cancel</button></div>`}</form>`;
+      ${
+        paged
+          ? `<button class="btn stepadd" type="button" data-act="step-edit" data-op="add" ${d.steps.length >= 30 ? "disabled" : ""}><ha-icon icon="mdi:plus" aria-hidden="true"></ha-icon>Add a step</button>`
+          : `<div class="actions"><button class="btn" type="button" data-act="step-edit" data-op="add" ${d.steps.length >= 30 ? "disabled" : ""}>Add a step</button>
+      <button class="btn primary" type="submit">${d.id ? "Save" : "Add routine"}</button><button class="btn" type="button" data-act="routines">Cancel</button></div>`
+      }</form>`;
   }
 
   async _saveRoutine() {
@@ -774,24 +1004,59 @@ export class HabitsMethods {
     const name = d.name.trim();
     if (!name) return this._showToast("Give the routine a name.");
     const steps = d.steps
-      .map((s) => ({ ...(s.id ? { id: s.id } : {}), name: s.name.trim(), minimum_name: s.minimum_name.trim() || null }))
+      .map((s) => ({
+        ...(s.id ? { id: s.id } : {}),
+        name: s.name.trim(),
+        minimum_name: s.minimum_name.trim() || null,
+      }))
       .filter((s) => s.name);
     if (!steps.length) return this._showToast("Add at least one step.");
     const key = `routine-edit:${d.id || "new"}`;
     let ok;
     if (!d.id) {
-      ok = await this._run(key, { type: "sol_habits/routine_create", routine: { name, description: d.description.trim() || null, days_of_week: d.days, timezone: this._timeZone(), steps } }, "Routine added", { grades: false, failText: "Couldn't add the routine." });
+      ok = await this._run(
+        key,
+        {
+          type: "sol_habits/routine_create",
+          routine: {
+            name,
+            description: d.description.trim() || null,
+            days_of_week: d.days,
+            timezone: this._timeZone(),
+            steps,
+          },
+        },
+        "Routine added",
+        { grades: false, failText: "Couldn't add the routine." },
+      );
     } else {
       const o = d.original || {};
       const changes = {};
       if (name !== o.name) changes.name = name;
-      if ((d.description.trim() || null) !== (o.description || null)) changes.description = d.description.trim() || null;
+      if ((d.description.trim() || null) !== (o.description || null))
+        changes.description = d.description.trim() || null;
       if (JSON.stringify(d.days) !== JSON.stringify(o.days_of_week || [])) changes.days_of_week = d.days;
-      const before = JSON.stringify((o.steps || []).map((s) => ({ id: s.id, name: s.name, minimum_name: s.minimum_name || null })));
-      const stepsChanged = before !== JSON.stringify(steps.map((s) => ({ id: s.id, name: s.name, minimum_name: s.minimum_name })));
+      const before = JSON.stringify(
+        (o.steps || []).map((s) => ({ id: s.id, name: s.name, minimum_name: s.minimum_name || null })),
+      );
+      const stepsChanged =
+        before !==
+        JSON.stringify(steps.map((s) => ({ id: s.id, name: s.name, minimum_name: s.minimum_name })));
       ok = true;
-      if (Object.keys(changes).length) ok = await this._run(key, { type: "sol_habits/routine_update", routine_id: d.id, changes }, stepsChanged ? null : "Routine saved", { grades: false, failText: "Couldn't save the routine." });
-      if (ok && stepsChanged) ok = await this._run(key, { type: "sol_habits/routine_steps", routine_id: d.id, steps }, "Routine saved", { grades: false, failText: "Couldn't save the steps." });
+      if (Object.keys(changes).length)
+        ok = await this._run(
+          key,
+          { type: "sol_habits/routine_update", routine_id: d.id, changes },
+          stepsChanged ? null : "Routine saved",
+          { grades: false, failText: "Couldn't save the routine." },
+        );
+      if (ok && stepsChanged)
+        ok = await this._run(
+          key,
+          { type: "sol_habits/routine_steps", routine_id: d.id, steps },
+          "Routine saved",
+          { grades: false, failText: "Couldn't save the steps." },
+        );
     }
     if (ok) {
       if (this._routineDraft === d) this._routineDraft = null;
@@ -847,10 +1112,17 @@ export class HabitsMethods {
       return this._showToast(`The alarm stays at ${solAppLogic.formatClock(value)}`);
     }
     const weekday = (new Date(`${date}T12:00:00`).getDay() + 6) % 7;
-    const usual = (this._data?.wake_schedule?.days || []).find((x) => x.weekday === weekday)?.wake_time?.slice(0, 5) || null;
+    const usual =
+      (this._data?.wake_schedule?.days || []).find((x) => x.weekday === weekday)?.wake_time?.slice(0, 5) ||
+      null;
     if (e?.source === "override" && usual && usual === value) {
       this._finishSheet();
-      return this._run(`wake:${date}`, { type: "sol_habits/wake_override", wake_date: date, clear: true }, "Back to your usual time", { needsFresh: false, grades: false, failText: "Couldn't change the alarm." });
+      return this._run(
+        `wake:${date}`,
+        { type: "sol_habits/wake_override", wake_date: date, clear: true },
+        "Back to your usual time",
+        { needsFresh: false, grades: false, failText: "Couldn't change the alarm." },
+      );
     }
     return this._setWake(date, value);
   }
@@ -885,7 +1157,11 @@ export class HabitsMethods {
   // Fixing a past day: a pill under the title on Routines and Habits (both show that day).
   _planPastPill() {
     if (!this._viewDay) return "";
-    const label = new Date(`${this._viewDay}T12:00:00`).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+    const label = new Date(`${this._viewDay}T12:00:00`).toLocaleDateString(undefined, {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+    });
     return `${this._sec("plan-past")}<div class="planpast" role="status"><ha-icon icon="mdi:history" aria-hidden="true"></ha-icon><span>Fixing <b>${esc(label)}</b></span><button class="link-inline" data-act="day-today">Back to today</button></div>`;
   }
 
@@ -912,7 +1188,10 @@ export class HabitsMethods {
     this._routinesOpen ||= new Set();
     const sel = `[data-act="routine-fold"][data-routine="${CSS.escape(routineId)}"]`;
     const sec = this.shadowRoot.querySelector(sel)?.closest("[data-sec]")?.dataset.sec;
-    const set = () => (this._routinesOpen.has(routineId) ? this._routinesOpen.delete(routineId) : this._routinesOpen.add(routineId));
+    const set = () =>
+      this._routinesOpen.has(routineId)
+        ? this._routinesOpen.delete(routineId)
+        : this._routinesOpen.add(routineId);
     if (sec) this._planResize(sec, set, sel);
     else {
       set();
@@ -924,7 +1203,11 @@ export class HabitsMethods {
   _planPartToggle(part) {
     this._openParts ||= new Set();
     const set = () => (this._openParts.has(part) ? this._openParts.delete(part) : this._openParts.add(part));
-    this._planResize(`plan-part-${String(part).toLowerCase()}`, set, `[data-act="part-toggle"][data-part="${CSS.escape(part)}"]`);
+    this._planResize(
+      `plan-part-${String(part).toLowerCase()}`,
+      set,
+      `[data-act="part-toggle"][data-part="${CSS.escape(part)}"]`,
+    );
   }
 
   // ---- Folding with motion ----
@@ -948,7 +1231,10 @@ export class HabitsMethods {
     if (!now || before == null || this._planStill()) return;
     const after = now.getBoundingClientRect().height;
     if (Math.abs(after - before) < 1) return;
-    this._planAnimate(now, [{ height: `${before}px` }, { height: `${after}px` }], { duration: after > before ? 260 : 200, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+    this._planAnimate(now, [{ height: `${before}px` }, { height: `${after}px` }], {
+      duration: after > before ? 260 : 200,
+      easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+    });
   }
 
   // Height animations clip their content with a class, removed when they end or are cancelled.
@@ -980,7 +1266,10 @@ export class HabitsMethods {
     const to = btn.getAttribute("aria-expanded") === "true" ? 180 : 0;
     const chev = btn.querySelector(".chev");
     if (chev?.animate && from != null && from !== to && !this._planStill()) {
-      chev.animate([{ transform: `rotate(${from}deg)` }, { transform: `rotate(${to}deg)` }], { duration: 220, easing: "ease-out" });
+      chev.animate([{ transform: `rotate(${from}deg)` }, { transform: `rotate(${to}deg)` }], {
+        duration: 220,
+        easing: "ease-out",
+      });
     }
   }
 
@@ -997,11 +1286,18 @@ export class HabitsMethods {
 
   _planRoutines(src, counts, waiting) {
     const c = counts.routines;
-    const html = this._planHead("routines", !waiting && c.total ? `${c.done} of ${c.total} done` : "", this._dayNav());
+    const html = this._planHead(
+      "routines",
+      !waiting && c.total ? `${c.done} of ${c.total} done` : "",
+      this._dayNav(),
+    );
     if (waiting) return html + this._sec("plan-routines-body") + this._pastPlaceholder();
     const routines = src?.routines || [];
     if (!routines.length) {
-      return html + `${this._sec("plan-routines-body")}<p class="planempty">No routines ${this._viewDay ? "that day" : "today"}. <button class="link-inline" data-act="routine-edit">Set one up</button></p>`;
+      return (
+        html +
+        `${this._sec("plan-routines-body")}<p class="planempty">No routines ${this._viewDay ? "that day" : "today"}. <button class="link-inline" data-act="routine-edit">Set one up</button></p>`
+      );
     }
     // Nothing moves under a finger: a routine folds to one line only if it was already
     // done when the page opened, and a step ticked during the visit keeps its height (_planVisit).
@@ -1009,13 +1305,20 @@ export class HabitsMethods {
       v.folded = new Set(routines.filter((r) => r.status === "completed").map((r) => r.routine_id));
       v.h = new Map();
     });
-    for (const el of (!keep.fresh && this.shadowRoot?.querySelectorAll('#content [data-sec^="plan-routine-"] .card.routine')) || []) {
+    for (const el of (!keep.fresh &&
+      this.shadowRoot?.querySelectorAll('#content [data-sec^="plan-routine-"] .card.routine')) ||
+      []) {
       const id = el.querySelector("[data-routine]")?.dataset.routine;
       const foot = el.querySelector(".rfoot");
       if (id && foot) keep.h.set(`foot:${id}`, foot.getBoundingClientRect().height);
       const head = el.querySelector(".rhead");
-      if (id && head) keep.h.set(`head:${id}`, Math.max(keep.h.get(`head:${id}`) || 0, head.getBoundingClientRect().height));
-      for (const s of el.querySelectorAll('.steprow:has(> [data-act="routine-step"][data-done="0"])')) keep.h.set(s.querySelector("[data-step]").dataset.step, s.getBoundingClientRect().height);
+      if (id && head)
+        keep.h.set(
+          `head:${id}`,
+          Math.max(keep.h.get(`head:${id}`) || 0, head.getBoundingClientRect().height),
+        );
+      for (const s of el.querySelectorAll('.steprow:has(> [data-act="routine-step"][data-done="0"])'))
+        keep.h.set(s.querySelector("[data-step]").dataset.step, s.getBoundingClientRect().height);
     }
     return (
       html +
@@ -1038,7 +1341,15 @@ export class HabitsMethods {
 
   _planHabits(src, counts, waiting) {
     const c = counts.habits;
-    const count = waiting ? "" : c.rest ? "rest day" : c.total ? (c.left ? `${c.left} left` : "all done") : "";
+    const count = waiting
+      ? ""
+      : c.rest
+        ? "rest day"
+        : c.total
+          ? c.left
+            ? `${c.left} left`
+            : "all done"
+          : "";
     let html = this._planHead("habits", count, this._dayNav());
     if (waiting) return html + this._sec("plan-habits-body") + this._pastPlaceholder();
     const groups = new Map();
@@ -1049,7 +1360,10 @@ export class HabitsMethods {
       groups.get(key).push(item);
     }
     if (!groups.size) {
-      return html + `${this._sec("plan-habits-body")}<p class="planempty">No habits ${this._viewDay ? "that day" : "today"}. <button class="link-inline" data-act="habit-edit">Add a habit</button></p>`;
+      return (
+        html +
+        `${this._sec("plan-habits-body")}<p class="planempty">No habits ${this._viewDay ? "that day" : "today"}. <button class="link-inline" data-act="habit-edit">Add a habit</button></p>`
+      );
     }
     // Today's open habits get Today's quiet clock cue (overdue, now); a past or rest day doesn't.
     const timing = !this._viewDay && !c.rest;
@@ -1059,19 +1373,29 @@ export class HabitsMethods {
     // Nothing moves under a finger: the order and which parts are folded are
     // decided once per visit (_habitVisit) and kept until the next one, so a ticked row shows
     // done where it is and the 60 s refresh never reorders.
-    const late = typeof this._todayLate === "function" ? Boolean(this._todayLate()) : ((h) => h >= 20 || h < 4)(new Date().getHours());
-    const held = new Set((src?.today || []).filter((i) => i.occurrence && this._isCompleting(`habit:${i.occurrence.id}`)).map((i) => i.occurrence.id));
+    const late =
+      typeof this._todayLate === "function"
+        ? Boolean(this._todayLate())
+        : ((h) => h >= 20 || h < 4)(new Date().getHours());
+    const held = new Set(
+      (src?.today || [])
+        .filter((i) => i.occurrence && this._isCompleting(`habit:${i.occurrence.id}`))
+        .map((i) => i.occurrence.id),
+    );
     const visit = this._habitVisit(src, groups, { late, held });
     for (const part of order.filter((p) => groups.has(p))) {
       const items = visit.sort(solAppLogic.planHabitOrder(groups.get(part), { late, held }));
       const done = items.filter((i) => DONE_STATUSES.has(i.occurrence.status)).length;
       const folded = visit.folded.has(part) && done === items.length && !this._openParts?.has(part);
       // Open: a small caps label; folded (all done): a row with a filled check and "3 of 3 done".
-      const tally = folded ? `<span class="count">${done} of ${items.length} done</span>` : `<span class="count">${done}/${items.length}</span>`;
+      const tally = folded
+        ? `<span class="count">${done} of ${items.length} done</span>`
+        : `<span class="count">${done}/${items.length}</span>`;
       html += `${this._sec(`plan-part-${part.toLowerCase()}`)}<h3 class="plansub partlabel${folded ? " folded" : ""}"><button class="parthead" data-act="part-toggle" data-part="${part}" aria-expanded="${!folded}">${folded ? `<span class="check on" aria-hidden="true"><ha-icon icon="mdi:check"></ha-icon></span>` : ""}<span class="pn">${part}</span>${tally}<ha-icon class="chev" icon="mdi:chevron-down" aria-hidden="true"></ha-icon></button></h3>${folded ? "" : `<div class="card list">${items.map((i) => this._habitRow(i, { timing, min: true, minH: visit.minH(i) })).join("")}</div>`}`;
     }
     // Every habit of the day done (a real completion, not a rest day): the done sticker.
-    if (!c.rest && c.total && !c.left) html += `${this._sec("plan-habits-done")}${this._doneSticker("All habits done. Nice.")}`;
+    if (!c.rest && c.total && !c.left)
+      html += `${this._sec("plan-habits-done")}${this._doneSticker("All habits done. Nice.")}`;
     return html;
   }
 
@@ -1088,7 +1412,14 @@ export class HabitsMethods {
     const day = src?.habit_day?.day || this._viewDay || "";
     let v = this._habitOrder;
     if (!v || v.token !== token || v.day !== day) {
-      v = this._habitOrder = { token, day, rank: new Map(), folded: new Set(), open: new Set(), h: new Map() };
+      v = this._habitOrder = {
+        token,
+        day,
+        rank: new Map(),
+        folded: new Set(),
+        open: new Set(),
+        h: new Map(),
+      };
       for (const [part, list] of groups) {
         const items = solAppLogic.planHabitOrder(list, opts);
         items.forEach((i, n) => v.rank.set(i.occurrence.id, n));
@@ -1096,15 +1427,23 @@ export class HabitsMethods {
         if (items.every((i) => DONE_STATUSES.has(i.occurrence.status))) v.folded.add(part);
       }
     }
-    for (const el of this.shadowRoot?.querySelectorAll('#content [data-sec^="plan-part-"] [data-flip^="habit:"]') || []) {
-      const h = el.querySelector('.hit[data-act="habit-done"]') && !el.querySelector(".row.completing, .row.busy") && el.getBoundingClientRect().height;
+    for (const el of this.shadowRoot?.querySelectorAll(
+      '#content [data-sec^="plan-part-"] [data-flip^="habit:"]',
+    ) || []) {
+      const h =
+        el.querySelector('.hit[data-act="habit-done"]') &&
+        !el.querySelector(".row.completing, .row.busy") &&
+        el.getBoundingClientRect().height;
       if (h) v.h.set(el.dataset.flip.slice(6), h);
     }
     const rank = (i) => v.rank.get(i.occurrence.id) ?? Infinity;
     return {
       folded: v.folded,
       sort: (items) => [...items].sort((a, b) => rank(a) - rank(b)),
-      minH: (i) => (v.open.has(i.occurrence.id) && CLOSED_STATUSES.has(i.occurrence.status) ? v.h.get(String(i.occurrence.id)) || 0 : 0),
+      minH: (i) =>
+        v.open.has(i.occurrence.id) && CLOSED_STATUSES.has(i.occurrence.status)
+          ? v.h.get(String(i.occurrence.id)) || 0
+          : 0,
     };
   }
 
@@ -1135,9 +1474,17 @@ export class HabitsMethods {
   _planManage(which) {
     const row = (...a) => this._planLinkRow(...a);
     const rows = {
-      habits: () => row('data-act="habit-library"', "mdi:pencil", "Your habits", "Add, edit, pause or delete"),
-      routines: () => row('data-act="routines"', "mdi:playlist-edit", "Your routines", "Add, edit, pause or reorder steps"),
-      wake: () => row('data-act="plan-sub" data-plan="wake"', "mdi:alarm", "Wake schedule", "Next mornings, usual times, wake light"),
+      habits: () =>
+        row('data-act="habit-library"', "mdi:pencil", "Your habits", "Add, edit, pause or delete"),
+      routines: () =>
+        row('data-act="routines"', "mdi:playlist-edit", "Your routines", "Add, edit, pause or reorder steps"),
+      wake: () =>
+        row(
+          'data-act="plan-sub" data-plan="wake"',
+          "mdi:alarm",
+          "Wake schedule",
+          "Next mornings, usual times, wake light",
+        ),
       rest: () => this._planRestRow(),
     };
     return `${this._sec("plan-manage")}<h2>Manage</h2><div class="card list">${which.map((k) => rows[k]()).join("")}</div>`;
@@ -1150,7 +1497,13 @@ export class HabitsMethods {
     const rest = this._isRest(day);
     const rel = solAppLogic.relativeDay(day, current);
     const dayName = day === current ? "today" : rel === "Yesterday" ? "yesterday" : rel;
-    return this._planLinkRow(`data-act="${rest ? "rest-off" : "rest-ask"}" data-day="${esc(day)}"`, "mdi:sleep", rest ? `${esc(dayName[0].toUpperCase() + dayName.slice(1))} is a rest day` : `Take ${esc(dayName)} off`, rest ? "Tap to make it a normal day again" : "Habits skipped, streaks kept, no grade", !rest);
+    return this._planLinkRow(
+      `data-act="${rest ? "rest-off" : "rest-ask"}" data-day="${esc(day)}"`,
+      "mdi:sleep",
+      rest ? `${esc(dayName[0].toUpperCase() + dayName.slice(1))} is a rest day` : `Take ${esc(dayName)} off`,
+      rest ? "Tap to make it a normal day again" : "Habits skipped, streaks kept, no grade",
+      !rest,
+    );
   }
 
   _planStill() {
@@ -1162,7 +1515,8 @@ export class HabitsMethods {
   // a sheet), so nothing here is two stacked buttons.
   _renderWake() {
     const wake = this._data?.wake;
-    if (!wake) return `<p class="planempty">No wake schedule yet. <button class="link-inline" data-act="wake-week">Set usual wake times</button></p>`;
+    if (!wake)
+      return `<p class="planempty">No wake schedule yet. <button class="link-inline" data-act="wake-week">Set usual wake times</button></p>`;
     const today = solAppLogic.localIso();
     const rows = (wake.upcoming || [])
       .map((w) => {
@@ -1193,6 +1547,12 @@ export class HabitsMethods {
     const off = 7 - on.length;
     if (!top) return "No alarm on any day";
     const rest = on.length - n;
-    return [`${solAppLogic.formatClock(top)} ${n === 7 ? "every day" : `on ${n} day${n === 1 ? "" : "s"}`}`, rest ? `${rest} other${rest === 1 ? "" : "s"}` : "", off ? `${off} off` : ""].filter(Boolean).join(" · ");
+    return [
+      `${solAppLogic.formatClock(top)} ${n === 7 ? "every day" : `on ${n} day${n === 1 ? "" : "s"}`}`,
+      rest ? `${rest} other${rest === 1 ? "" : "s"}` : "",
+      off ? `${off} off` : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
   }
 }

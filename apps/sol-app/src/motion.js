@@ -70,7 +70,12 @@ export function solRowOffset(x, allowed, { free = 100, band = 120, wrong = 40 } 
 // direction can act. With `dx`/`dy` (the whole movement since the finger went down) a flick is
 // measured by |dx| instead of x, and has to be mostly sideways: |dx| at least `flickRatio` times |dy| (rows: 2, so a brisk slanted
 // scroll that happened to lock sideways never checks a habit off).
-export function solRowCommit(x, v, allowed, { threshold = 80, flickV = 0.5, flickMin = 40, dx = null, dy = null, flickRatio = 0 } = {}) {
+export function solRowCommit(
+  x,
+  v,
+  allowed,
+  { threshold = 80, flickV = 0.5, flickMin = 40, dx = null, dy = null, flickRatio = 0 } = {},
+) {
   if (!allowed || !x) return false;
   const a = Math.abs(x);
   if (a >= threshold) return true;
@@ -330,7 +335,8 @@ export function solHaptic(type = "light") {
   }
   try {
     // Skipped until the page has been touched (Chrome refuses and warns otherwise).
-    if (globalThis.navigator?.userActivation?.hasBeenActive !== false) globalThis.navigator?.vibrate?.(solVibratePattern(t));
+    if (globalThis.navigator?.userActivation?.hasBeenActive !== false)
+      globalThis.navigator?.vibrate?.(solVibratePattern(t));
   } catch (_) {
     /* not supported */
   }
@@ -363,7 +369,12 @@ export function solFlipCapture(root, sel, cap = 60) {
 // motion, without Element.animate, or when `prev` is empty.
 // Nested keys (a row inside a section that moved too) play only their own share of the move: a
 // child's delta minus the delta its nearest animated ancestor already gives it.
-export function solFlipPlay(prev, root, sel, { duration = 260, easing = SOL_EASE.out, enter = true, cap = 60 } = {}) {
+export function solFlipPlay(
+  prev,
+  root,
+  sel,
+  { duration = 260, easing = SOL_EASE.out, enter = true, cap = 60 } = {},
+) {
   if (!prev?.size || !root?.querySelectorAll || solReduced()) return 0;
   const items = [];
   const seen = new Set();
@@ -377,7 +388,8 @@ export function solFlipPlay(prev, root, sel, { duration = 260, easing = SOL_EASE
     items.push({ el, key });
   }
   // All reads, then all writes (one layout).
-  for (const it of items) if (prev.has(it.key)) it.delta = prev.get(it.key) - it.el.getBoundingClientRect().top;
+  for (const it of items)
+    if (prev.has(it.key)) it.delta = prev.get(it.key) - it.el.getBoundingClientRect().top;
   const moved = new Map();
   let n = 0;
   for (const it of items) {
@@ -392,11 +404,21 @@ export function solFlipPlay(prev, root, sel, { duration = 260, easing = SOL_EASE
       }
       if (Math.abs(d) < 1) continue;
       moved.set(el, it.delta);
-      const a = solSlowAnim(el.animate([{ transform: `translateY(${d}px)` }, { transform: "none" }], { duration, easing }));
+      const a = solSlowAnim(
+        el.animate([{ transform: `translateY(${d}px)` }, { transform: "none" }], { duration, easing }),
+      );
       a.id = "sol-flip";
       n += 1;
     } else if (enter && el.dataset.flip) {
-      const a = solSlowAnim(el.animate([{ opacity: 0, transform: "scale(0.98)" }, { opacity: 1, transform: "none" }], { duration: 200, easing }));
+      const a = solSlowAnim(
+        el.animate(
+          [
+            { opacity: 0, transform: "scale(0.98)" },
+            { opacity: 1, transform: "none" },
+          ],
+          { duration: 200, easing },
+        ),
+      );
       a.id = "sol-flip";
       n += 1;
     }
@@ -426,7 +448,15 @@ export function solGrowBars(prev, root, sel = SOL_BAR_SEL, { duration = 420, eas
     const from = prev[i];
     const to = solBarWidth(el);
     if (from == null || !to || from === to || typeof el.animate !== "function") return;
-    solSlowAnim(el.animate([{ transform: `scaleX(${from / to})`, transformOrigin: "left center" }, { transform: "none", transformOrigin: "left center" }], { duration, easing }));
+    solSlowAnim(
+      el.animate(
+        [
+          { transform: `scaleX(${from / to})`, transformOrigin: "left center" },
+          { transform: "none", transformOrigin: "left center" },
+        ],
+        { duration, easing },
+      ),
+    );
     n += 1;
   });
   return n;
@@ -465,14 +495,23 @@ export function solBurst(root, x, y, opts = {}) {
     el.style.top = `${y}px`;
     el.style.width = el.style.height = `${p.size}px`;
     layer.appendChild(el);
-    solSlowAnim(el.animate?.(
-      [
-        { transform: "translate(-50%, -50%) scale(1)", opacity: 1 },
-        { transform: `translate(calc(-50% + ${p.dx}px), calc(-50% + ${p.dy}px)) rotate(${p.rot * 0.7}deg) scale(0.8)`, opacity: 1, offset: 0.7 },
-        { transform: `translate(calc(-50% + ${p.dx}px), calc(-50% + ${p.dy + 30}px)) rotate(${p.rot}deg) scale(0.6)`, opacity: 0 },
-      ],
-      { duration: p.ms, easing: SOL_EASE.out, fill: "forwards" },
-    ));
+    solSlowAnim(
+      el.animate?.(
+        [
+          { transform: "translate(-50%, -50%) scale(1)", opacity: 1 },
+          {
+            transform: `translate(calc(-50% + ${p.dx}px), calc(-50% + ${p.dy}px)) rotate(${p.rot * 0.7}deg) scale(0.8)`,
+            opacity: 1,
+            offset: 0.7,
+          },
+          {
+            transform: `translate(calc(-50% + ${p.dx}px), calc(-50% + ${p.dy + 30}px)) rotate(${p.rot}deg) scale(0.6)`,
+            opacity: 0,
+          },
+        ],
+        { duration: p.ms, easing: SOL_EASE.out, fill: "forwards" },
+      ),
+    );
   }
   root.appendChild(layer);
   setTimeout(() => layer.remove(), solMs(1000));

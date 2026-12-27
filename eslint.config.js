@@ -14,6 +14,9 @@ export default [
       "prefer-const": ["error", { destructuring: "all" }],
     },
   },
-  { files: ["apps/sol-app/src/**", "homeassistant/www/**", "tests/sol-app/preview/**"], languageOptions: { globals: globals.browser } },
+  {
+    files: ["apps/sol-app/src/**", "homeassistant/www/**", "tests/sol-app/preview/**"],
+    languageOptions: { globals: globals.browser },
+  },
   { files: ["*.js", "**/*.mjs"], languageOptions: { globals: globals.node } },
 ];

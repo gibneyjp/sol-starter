@@ -21,7 +21,19 @@
 import { esc, pct } from "../constants.js";
 import { solAppLogic } from "../logic.js";
 import { solMascot } from "../art.js";
-import { SolDrag, solBurst, solCardTilt, solMs, solNow, solProgress, solReduced, solRowCommit, solRubber, solSlowAnim, SOL_EASE } from "../motion.js";
+import {
+  SolDrag,
+  solBurst,
+  solCardTilt,
+  solMs,
+  solNow,
+  solProgress,
+  solReduced,
+  solRowCommit,
+  solRubber,
+  solSlowAnim,
+  SOL_EASE,
+} from "../motion.js";
 
 const PLAYER_SWIPE_PX = 96;
 const PLAYER_UNDO_MS = 8000;
@@ -33,29 +45,50 @@ export class PlayerMethods {
     // marks: steps marked done here whose answer may not be in the data yet (stepId -> completion).
     // shown: the step on the card; nextFrom: how the next card comes in ("left" after a Done,
     // "right" after Later, "back" when a step returns); enter: the entry playing now.
-    this._player = { routineId, later: [], skipName, marks: {}, inflight: {}, shown: null, nextFrom: null, enter: null, lastDone: null, celebrate: false };
-    this._openSheet({ kind: "player", page: { back: this._planBackLabel(), title: this._findRoutine(routineId)?.name || "Routine" } });
+    this._player = {
+      routineId,
+      later: [],
+      skipName,
+      marks: {},
+      inflight: {},
+      shown: null,
+      nextFrom: null,
+      enter: null,
+      lastDone: null,
+      celebrate: false,
+    };
+    this._openSheet({
+      kind: "player",
+      page: { back: this._planBackLabel(), title: this._findRoutine(routineId)?.name || "Routine" },
+    });
     // It shows running at once and the key is free as soon as Sol accepts the start, so the
     // first Done isn't refused; Done taps queue behind the start (actions.js _routine).
     if (this._findRoutine(routineId)?.status === "pending") {
       this._applyPatch((src) => solAppLogic.patchRoutineStart(src, routineId));
-      this._routine(routineId, "start", {}, {
-        early: true,
-        onFail: () => {
-          const r = (this._habitSource()?.routines || []).find((x) => x.routine_id === routineId);
-          if (r && r.status === "in_progress" && !(r.completed_steps || 0)) {
-            r.status = "pending";
-            this._markPatched();
-          }
+      this._routine(
+        routineId,
+        "start",
+        {},
+        {
+          early: true,
+          onFail: () => {
+            const r = (this._habitSource()?.routines || []).find((x) => x.routine_id === routineId);
+            if (r && r.status === "in_progress" && !(r.completed_steps || 0)) {
+              r.status = "pending";
+              this._markPatched();
+            }
+          },
         },
-      });
+      );
     }
   }
 
   // With the step taps still on their way drawn on top (rows.js _routineShown), so a refresh
   // after the first of several quick taps doesn't bring the later ones back for a moment.
   _findRoutine(routineId) {
-    return this._routineShown((this._habitSource()?.routines || []).find((r) => r.routine_id === routineId) || null);
+    return this._routineShown(
+      (this._habitSource()?.routines || []).find((r) => r.routine_id === routineId) || null,
+    );
   }
 
   // Done on screen: done in the data, or marked here and still on its way.
@@ -71,8 +104,13 @@ export class PlayerMethods {
     // script; skip it so the player (and read-aloud) starts on the real first step.
     const dismiss = this._player?.skipName;
     // Skipped steps (the button's double press) are passed over like done ones.
-    const undone = (r.steps || []).filter((s) => !this._playerDoneStep(s) && !s.skipped && s.name !== dismiss);
-    const id = solAppLogic.playerPick(undone.map((s) => s.step_id), this._player?.later || []);
+    const undone = (r.steps || []).filter(
+      (s) => !this._playerDoneStep(s) && !s.skipped && s.name !== dismiss,
+    );
+    const id = solAppLogic.playerPick(
+      undone.map((s) => s.step_id),
+      this._player?.later || [],
+    );
     return undone.find((s) => s.step_id === id) || null;
   }
 
@@ -83,7 +121,9 @@ export class PlayerMethods {
     const step = r && this._playerStep(r);
     if (!step) return false;
     if (kind === "later") {
-      const others = (r.steps || []).some((s) => !this._playerDoneStep(s) && s.step_id !== step.step_id && s.name !== this._player.skipName);
+      const others = (r.steps || []).some(
+        (s) => !this._playerDoneStep(s) && s.step_id !== step.step_id && s.name !== this._player.skipName,
+      );
       if (!others) return false;
       this._playerThrow("left", fromX);
       this._player.nextFrom = "right";
@@ -104,7 +144,8 @@ export class PlayerMethods {
     // Never the same step twice. A start or finish still on its way doesn't block it: the
     // write waits behind it in the routine's queue (actions.js _routine).
     if (!p || this._busy.has(`routine-step:${id}`) || p.marks[id]) return false;
-    if (this.shadowRoot?.querySelector("#sheet .player[data-step]")?.dataset.step === id) this._playerThrow("right", fromX);
+    if (this.shadowRoot?.querySelector("#sheet .player[data-step]")?.dataset.step === id)
+      this._playerThrow("right", fromX);
     p.marks[id] = completion || "full";
     p.nextFrom = "left";
     this._applyPatch((src) => solAppLogic.patchRoutineStep(src, routineId, id, true, completion));
@@ -115,27 +156,38 @@ export class PlayerMethods {
     // The finish celebrates at once (_playerAfterPatch) with its own success haptic.
     if (last) p.celebrate = true;
     this._queueRender(true);
-    const run = this._routine(routineId, "done", { step_id: id, ...(completion ? { completion } : {}) }, {
-      busyKey: `routine-step:${id}`,
-      day: sendDay,
-      patch: null,
-      haptic: last ? null : "success",
-      // A Retry goes to the day of the first tap, even after the 4 AM rollover; only on
-      // that same day does it mark the player again.
-      retry: () => {
-        const again = this._findRoutine(routineId)?.steps?.find((s) => s.step_id === id);
-        if (again && this._player === p && sameDay()) return this._playerMark(routineId, again, completion, { day: sendDay });
-        return this._routine(routineId, "done", { step_id: id, ...(completion ? { completion } : {}) }, { day: sendDay, ...(sameDay() ? {} : { patch: null }) });
+    const run = this._routine(
+      routineId,
+      "done",
+      { step_id: id, ...(completion ? { completion } : {}) },
+      {
+        busyKey: `routine-step:${id}`,
+        day: sendDay,
+        patch: null,
+        haptic: last ? null : "success",
+        // A Retry goes to the day of the first tap, even after the 4 AM rollover; only on
+        // that same day does it mark the player again.
+        retry: () => {
+          const again = this._findRoutine(routineId)?.steps?.find((s) => s.step_id === id);
+          if (again && this._player === p && sameDay())
+            return this._playerMark(routineId, again, completion, { day: sendDay });
+          return this._routine(
+            routineId,
+            "done",
+            { step_id: id, ...(completion ? { completion } : {}) },
+            { day: sendDay, ...(sameDay() ? {} : { patch: null }) },
+          );
+        },
+        // Not saved: the step comes back (springing in from where it was thrown).
+        onFail: () => {
+          delete p.marks[id];
+          if (sameDay()) solAppLogic.patchRoutineStep(this._habitSource(), routineId, id, false);
+          if (p.lastDone?.stepId === id) p.lastDone = null;
+          p.celebrate = false;
+          if (this._player === p) this._playerReturn(id);
+        },
       },
-      // Not saved: the step comes back (springing in from where it was thrown).
-      onFail: () => {
-        delete p.marks[id];
-        if (sameDay()) solAppLogic.patchRoutineStep(this._habitSource(), routineId, id, false);
-        if (p.lastDone?.stepId === id) p.lastDone = null;
-        p.celebrate = false;
-        if (this._player === p) this._playerReturn(id);
-      },
-    });
+    );
     p.inflight[id] = run;
     run.finally(() => {
       if (p.inflight[id] === run) delete p.inflight[id];
@@ -171,14 +223,19 @@ export class PlayerMethods {
     solAppLogic.patchRoutineStep(this._habitSource(), routineId, id, false);
     this._markPatched();
     this._playerReturn(id);
-    return this._routine(routineId, "undo", { step_id: id }, {
-      patch: null,
-      // Not reopened after all: it is done again on screen.
-      onFail: () => {
-        solAppLogic.patchRoutineStep(this._habitSource(), routineId, id, true);
-        if (this._player === p) this._queueRender(true);
+    return this._routine(
+      routineId,
+      "undo",
+      { step_id: id },
+      {
+        patch: null,
+        // Not reopened after all: it is done again on screen.
+        onFail: () => {
+          solAppLogic.patchRoutineStep(this._habitSource(), routineId, id, true);
+          if (this._player === p) this._queueRender(true);
+        },
       },
-    });
+    );
   }
 
   // What VoiceOver hears as the card changes: once per new step, and right after a Done it
@@ -240,15 +297,36 @@ export class PlayerMethods {
     ghost.removeAttribute("data-hswipe");
     ghost.setAttribute("aria-hidden", "true");
     ghost.inert = true;
-    Object.assign(ghost.style, { left: `${card.offsetLeft}px`, top: `${card.offsetTop}px`, width: `${card.offsetWidth}px`, height: `${card.offsetHeight}px`, transform: "" });
+    Object.assign(ghost.style, {
+      left: `${card.offsetLeft}px`,
+      top: `${card.offsetTop}px`,
+      width: `${card.offsetWidth}px`,
+      height: `${card.offsetHeight}px`,
+      transform: "",
+    });
     sheet.appendChild(ghost);
     // The live card is replaced by the next render; hide it so it never shows under the ghost.
     card.style.visibility = "hidden";
     const from = `translateX(${fromX}px) rotate(${solCardTilt(fromX)}deg)`;
-    const frames = dir === "fade"
-      ? [{ transform: from, opacity: 1 }, { transform: "translateY(16px) scale(0.94)", opacity: 0 }]
-      : [{ transform: from }, { transform: `translateX(${dir === "left" ? -120 : 120}%) rotate(${dir === "left" ? -12 : 12}deg)` }];
-    const anim = solSlowAnim(ghost.animate?.(frames, { duration: dir === "fade" ? 200 : 220, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" }));
+    const frames =
+      dir === "fade"
+        ? [
+            { transform: from, opacity: 1 },
+            { transform: "translateY(16px) scale(0.94)", opacity: 0 },
+          ]
+        : [
+            { transform: from },
+            {
+              transform: `translateX(${dir === "left" ? -120 : 120}%) rotate(${dir === "left" ? -12 : 12}deg)`,
+            },
+          ];
+    const anim = solSlowAnim(
+      ghost.animate?.(frames, {
+        duration: dir === "fade" ? 200 : 220,
+        easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+        fill: "forwards",
+      }),
+    );
     const gone = () => ghost.remove();
     if (anim?.finished) anim.finished.then(gone, gone);
     setTimeout(gone, solMs(400));
@@ -268,7 +346,8 @@ export class PlayerMethods {
           const sc = body.closest(".sheet");
           if (sc) sc.scrollTop = 0;
         }
-        if (p.shown !== null || p.nextFrom === "back") p.enter = { stepId: id, from: p.nextFrom || "left", at: solNow() };
+        if (p.shown !== null || p.nextFrom === "back")
+          p.enter = { stepId: id, from: p.nextFrom || "left", at: solNow() };
         p.shown = id;
         p.nextFrom = null;
       }
@@ -278,9 +357,13 @@ export class PlayerMethods {
         const elapsed = (solNow() - e.at) / (globalThis.SOL_SLOWMO || 1);
         if (elapsed >= ms) p.enter = null;
         else {
-          const frames = e.from === "back"
-            ? [{ transform: "translateX(120%) rotate(12deg)" }, { transform: "none" }]
-            : [{ transform: `translateX(${e.from === "right" ? 30 : -30}px) scale(0.94)`, opacity: 0 }, { transform: "none", opacity: 1 }];
+          const frames =
+            e.from === "back"
+              ? [{ transform: "translateX(120%) rotate(12deg)" }, { transform: "none" }]
+              : [
+                  { transform: `translateX(${e.from === "right" ? 30 : -30}px) scale(0.94)`, opacity: 0 },
+                  { transform: "none", opacity: 1 },
+                ];
           const anim = solSlowAnim(card.animate?.(frames, { duration: ms, easing: SOL_EASE.spring }));
           if (anim) anim.currentTime = elapsed;
         }
@@ -293,7 +376,16 @@ export class PlayerMethods {
     p.celebrate = false;
     this._haptic("success");
     if (solReduced()) return;
-    solSlowAnim(tick.animate?.([{ transform: "rotate(-6deg) scale(0.4)" }, { transform: "rotate(-6deg) scale(1.15)", offset: 0.6 }, { transform: "rotate(-6deg) scale(1)" }], { duration: 460, easing: SOL_EASE.out }));
+    solSlowAnim(
+      tick.animate?.(
+        [
+          { transform: "rotate(-6deg) scale(0.4)" },
+          { transform: "rotate(-6deg) scale(1.15)", offset: 0.6 },
+          { transform: "rotate(-6deg) scale(1)" },
+        ],
+        { duration: 460, easing: SOL_EASE.out },
+      ),
+    );
     this._mascotHop(body.querySelector(".player-done > .mascot"), 700);
     const r = tick.getBoundingClientRect();
     solBurst(this.shadowRoot, r.left + r.width / 2, r.top + r.height / 2, { count: 12 });
@@ -326,14 +418,29 @@ export class PlayerMethods {
       const card = event.target.closest?.('#sheet .player[data-hswipe="player"]');
       // The Back edge zone is Back's (nav.js _backEdge), not the card's.
       if (!card || event.button > 0 || event.clientX < 20 || this._gesture || this._backEdge(event)) return;
-      const s = (g = { card, pid: event.pointerId, drag: new SolDrag(event.clientX, event.clientY, { slop: 10, ratio: 1.2 }), live: false, x: 0, shown: 0, dir: "", allowed: false, armed: false });
+      const s = (g = {
+        card,
+        pid: event.pointerId,
+        drag: new SolDrag(event.clientX, event.clientY, { slop: 10, ratio: 1.2 }),
+        live: false,
+        x: 0,
+        shown: 0,
+        dir: "",
+        allowed: false,
+        armed: false,
+      });
       // The card is the finger's from the moment it lands (V-2): a render in the first 10 px
       // can't replace it. A tap or a vertical drag (the sheet's own pull down) gives the lock back.
       // Ended from outside (cancel, hidden page, watchdog): the card goes back, nothing is sent.
-      this._gestureStart("player", { el: card, pid: s.pid, held: true, reset: () => {
-        if (g === s) g = null;
-        reset(card);
-      } });
+      this._gestureStart("player", {
+        el: card,
+        pid: s.pid,
+        held: true,
+        reset: () => {
+          if (g === s) g = null;
+          reset(card);
+        },
+      });
     });
     root.addEventListener("pointermove", (event) => {
       if (!g || (g.pid != null && event.pointerId != null && event.pointerId !== g.pid)) return;
@@ -356,7 +463,10 @@ export class PlayerMethods {
       g.x = x;
       g.shown = g.allowed ? x : solRubber(x, 40);
       card.dataset.dir = g.allowed ? g.dir : "";
-      card.style.setProperty("--p", g.allowed ? solProgress(Math.abs(g.shown), PLAYER_SWIPE_PX).toFixed(3) : "0");
+      card.style.setProperty(
+        "--p",
+        g.allowed ? solProgress(Math.abs(g.shown), PLAYER_SWIPE_PX).toFixed(3) : "0",
+      );
       card.style.transform = `translateX(${g.shown.toFixed(1)}px) rotate(${solCardTilt(g.shown).toFixed(2)}deg)`;
       const armed = g.allowed && Math.abs(x) >= PLAYER_SWIPE_PX;
       if (armed !== g.armed) {
@@ -374,7 +484,9 @@ export class PlayerMethods {
       // The click that follows a drag must not press what is under the finger.
       this._swallowClick = true;
       setTimeout(() => (this._swallowClick = false), 400);
-      const go = !cancel && solRowCommit(s.x, s.drag.vx(), s.allowed, { threshold: PLAYER_SWIPE_PX, flickV: 0.5, flickMin: 40 });
+      const go =
+        !cancel &&
+        solRowCommit(s.x, s.drag.vx(), s.allowed, { threshold: PLAYER_SWIPE_PX, flickV: 0.5, flickMin: 40 });
       if (go) {
         this._haptic("light");
         s.card.classList.remove("dragging", "armed");
@@ -414,7 +526,7 @@ export class PlayerMethods {
       queueMicrotask(() => this._playerSay(`${r.name} done.`, null));
       // The finish: one big button back where the user came from (Back on a page), Close in a sheet.
       return `<div class="playerflow">${paged ? "" : `<h3 id="sheet-title">${esc(r.name)}</h3>`}${bar}${undo}
-        <div class="player-done">${solMascot(dark)}<span class="player-tick"><ha-icon icon="mdi:check-bold"></ha-icon></span><div class="big">${esc(r.name)} done</div><p>${(r.skipped_steps || 0) ? `${done} of ${steps.length} done, ${r.skipped_steps} skipped.` : `All ${steps.length} steps checked off.`}</p></div>
+        <div class="player-done">${solMascot(dark)}<span class="player-tick"><ha-icon icon="mdi:check-bold"></ha-icon></span><div class="big">${esc(r.name)} done</div><p>${r.skipped_steps || 0 ? `${done} of ${steps.length} done, ${r.skipped_steps} skipped.` : `All ${steps.length} steps checked off.`}</p></div>
         <div class="actions">${paged ? `<button class="btn primary player-btn" data-act="page-back">Done</button>` : `<button class="btn primary player-btn" data-act="close">Close</button>`}</div></div>`;
     }
     const position = steps.findIndex((s) => s.step_id === step.step_id) + 1;
@@ -423,9 +535,16 @@ export class PlayerMethods {
       this._speakStep(step);
     });
     // Elapsed time on this step (since the last check-off or the routine's start), Routinery-style.
-    const lastDone = steps.map((s) => s.done_at).filter(Boolean).sort().pop() || r.started_at;
+    const lastDone =
+      steps
+        .map((s) => s.done_at)
+        .filter(Boolean)
+        .sort()
+        .pop() || r.started_at;
     const since = lastDone ? Math.max(0, Math.floor((Date.now() - Date.parse(lastDone)) / 60_000)) : null;
-    const after = steps.filter((s) => !this._playerDoneStep(s) && s.step_id !== step.step_id && s.name !== this._player?.skipName);
+    const after = steps.filter(
+      (s) => !this._playerDoneStep(s) && s.step_id !== step.step_id && s.name !== this._player?.skipName,
+    );
     const canLater = after.length > 0;
     // The card is a sticker you can flick: right is Done, left is Later (the stamps fade in with
     // the drag, styles-sheets.js).
@@ -434,7 +553,12 @@ export class PlayerMethods {
     // scroll sideways in one row instead of wrapping. A chip marks that step done with the
     // same command as its row on Plan (routine-step → rows.js _routineStepTap → _playerMark).
     const pair = `<div class="player-pair"${step.minimum_name || canLater ? "" : ' aria-hidden="true"'}>${step.minimum_name ? `<button class="btn player-short" data-act="player-short">Did the short version</button>` : ""}${canLater ? `<button class="btn player-later" data-act="player-later">Later</button>` : ""}</div>`;
-    const chips = after.map((s) => `<button class="chip player-chip" data-act="routine-step" data-routine="${esc(r.routine_id)}" data-step="${esc(s.step_id)}" data-done="0" aria-label="Mark ${esc(s.name)} done">${esc(s.name)}</button>`).join("");
+    const chips = after
+      .map(
+        (s) =>
+          `<button class="chip player-chip" data-act="routine-step" data-routine="${esc(r.routine_id)}" data-step="${esc(s.step_id)}" data-done="0" aria-label="Mark ${esc(s.name)} done">${esc(s.name)}</button>`,
+      )
+      .join("");
     const next = `<div class="player-next"${after.length ? "" : ' aria-hidden="true"'}>${after.length ? `<b>Then:</b>${chips}` : ""}</div>`;
     // Drawn this frame: the right edge fades while chips run past it.
     requestAnimationFrame(() => this._playerChipsFade());
@@ -475,7 +599,11 @@ export class PlayerMethods {
     this._spokenStep = step.step_id;
     try {
       speechSynthesis.cancel();
-      speechSynthesis.speak(new SpeechSynthesisUtterance(step.minimum_name ? `${step.name}. Short version: ${step.minimum_name}.` : step.name));
+      speechSynthesis.speak(
+        new SpeechSynthesisUtterance(
+          step.minimum_name ? `${step.name}. Short version: ${step.minimum_name}.` : step.name,
+        ),
+      );
     } catch (_) {
       /* speech not available */
     }

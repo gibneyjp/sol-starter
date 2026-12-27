@@ -13,8 +13,14 @@ const root = resolve(here, "../..");
 globalThis.HTMLElement ||= class {};
 globalThis.customElements ||= { get: () => undefined, define: () => {} };
 const store = new Map();
-globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
-const { GymMethods } = await import(pathToFileURL(resolve(root, process.env.GYM_SRC || "apps/sol-app/src/panel/gym.js")).href);
+globalThis.localStorage = {
+  getItem: (k) => (store.has(k) ? store.get(k) : null),
+  setItem: (k, v) => store.set(k, String(v)),
+  removeItem: (k) => store.delete(k),
+};
+const { GymMethods } = await import(
+  pathToFileURL(resolve(root, process.env.GYM_SRC || "apps/sol-app/src/panel/gym.js")).href
+);
 
 let failed = 0;
 let passed = 0;
@@ -41,16 +47,35 @@ function sol() {
     if (sets().some((s) => s.key === m.idempotency_key)) return;
     let ex = w.exercises.find((e) => e.exercise.id === m.exercise_id);
     if (!ex) w.exercises.push((ex = { exercise: { id: m.exercise_id }, sets: [] }));
-    ex.sets.push({ id: `s${++n}`, key: m.idempotency_key, exercise_id: m.exercise_id, weight: m.weight, reps: m.reps, reps_left: m.reps_left ?? null, reps_right: m.reps_right ?? null });
+    ex.sets.push({
+      id: `s${++n}`,
+      key: m.idempotency_key,
+      exercise_id: m.exercise_id,
+      weight: m.weight,
+      reps: m.reps,
+      reps_left: m.reps_left ?? null,
+      reps_right: m.reps_right ?? null,
+    });
   };
-  const view = () => JSON.parse(JSON.stringify({ ...w, exercises: w.exercises.map((e) => ({ ...e, sets: e.sets.map(({ key, ...s }) => s) })) }));
+  const view = () =>
+    JSON.parse(
+      JSON.stringify({
+        ...w,
+        exercises: w.exercises.map((e) => ({ ...e, sets: e.sets.map(({ key, ...s }) => s) })),
+      }),
+    );
   return { w, sets, add, view };
 }
 
 // `features`: the Gym read's (set_time: the integration forwards performed_at). `timeSchema`
 // false: the integration's strict schema refuses performed_at with invalid_format, as an
 // older one does.
-function panel(server, script, during = {}, { features = ["drop_sets", "set_log", "set_time"], timeSchema = true } = {}) {
+function panel(
+  server,
+  script,
+  during = {},
+  { features = ["drop_sets", "set_log", "set_time"], timeSchema = true } = {},
+) {
   const p = Object.create(GymMethods.prototype);
   const log = { sent: [], updates: [], toasts: [] };
   let call = 0;
@@ -66,13 +91,27 @@ function panel(server, script, during = {}, { features = ["drop_sets", "set_log"
     _gymOrphanDone() {},
     _runFailed() {},
     _errorMessage: (e) => e?.message || String(e),
-    _showToast(t) { log.toasts.push(t); },
-    _gymUpdateSet(id, weight, reps, sides) { log.updates.push({ id, weight, reps, sides }); },
-    _gymTake(res) { this._gymS.data.active = res; },
+    _showToast(t) {
+      log.toasts.push(t);
+    },
+    _gymUpdateSet(id, weight, reps, sides) {
+      log.updates.push({ id, weight, reps, sides });
+    },
+    _gymTake(res) {
+      this._gymS.data.active = res;
+    },
     async _send(msg) {
       const i = call++;
-      log.sent.push({ weight: msg.weight, reps: msg.reps, key: msg.idempotency_key, at: "performed_at" in msg });
-      if (!timeSchema && "performed_at" in msg) throw Object.assign(new Error("extra keys not allowed @ data['performed_at']"), { code: "invalid_format" });
+      log.sent.push({
+        weight: msg.weight,
+        reps: msg.reps,
+        key: msg.idempotency_key,
+        at: "performed_at" in msg,
+      });
+      if (!timeSchema && "performed_at" in msg)
+        throw Object.assign(new Error("extra keys not allowed @ data['performed_at']"), {
+          code: "invalid_format",
+        });
       if (during[i]) await during[i](p);
       const how = script[i] || "ok";
       if (how === "lost") throw Object.assign(new Error("Request timed out"), { code: "timeout" });
@@ -84,7 +123,16 @@ function panel(server, script, during = {}, { features = ["drop_sets", "set_log"
   return { p, log };
 }
 
-const SET = { key: "k1", workout: "w1", exercise_id: "bench", weight: 185, reps: 5, reps_left: null, reps_right: null, exercise: { name: "Bench press" } };
+const SET = {
+  key: "k1",
+  workout: "w1",
+  exercise_id: "bench",
+  weight: 185,
+  reps: 5,
+  reps_left: null,
+  reps_right: null,
+  exercise: { name: "Bench press" },
+};
 const resend = async (p) => {
   p._gymQueueNext = 0;
   await p._gymFlush();
@@ -117,8 +165,19 @@ await test("a change saved while the send fails is carried by the retry", async 
   assert.equal(s.sets().length, 0, "the first send never reached Sol");
   assert.equal(p._gymQueue()[0]?.state, "waiting");
   await resend(p);
-  assert.deepEqual(log.sent.map((x) => [x.weight, x.reps, x.key]), [[185, 5, "k1"], [190, 6, "k1"]], "the retry carries the change, same key");
-  assert.deepEqual(s.sets().map((x) => [x.weight, x.reps]), [[190, 6]], "Sol holds the corrected set, once");
+  assert.deepEqual(
+    log.sent.map((x) => [x.weight, x.reps, x.key]),
+    [
+      [185, 5, "k1"],
+      [190, 6, "k1"],
+    ],
+    "the retry carries the change, same key",
+  );
+  assert.deepEqual(
+    s.sets().map((x) => [x.weight, x.reps]),
+    [[190, 6]],
+    "Sol holds the corrected set, once",
+  );
   assert.deepEqual(log.updates, [], "no update needed");
   assert.deepEqual(log.toasts, [], "no 'saved before your change'");
   assert.deepEqual(p._gymQueue(), []);
@@ -131,7 +190,11 @@ await test("a change saved while a send lands but its answer is lost: the user i
   const { p, log } = panel(s, ["landed-lost", "ok"], { 0: (q) => q._gymQueueEdit("k1", 190, 6) });
   await p._gymEnqueue({ ...SET });
   await resend(p);
-  assert.deepEqual(s.sets().map((x) => [x.weight, x.reps]), [[185, 5]], "one set, never a second");
+  assert.deepEqual(
+    s.sets().map((x) => [x.weight, x.reps]),
+    [[185, 5]],
+    "one set, never a second",
+  );
   assert.deepEqual(log.updates, [], "no update of a guessed id");
   assert.equal(log.toasts.length, 1);
   assert.match(log.toasts[0], /saved before your change/);
@@ -153,7 +216,10 @@ await test("no set_time in the Gym read: no performed_at, the set lands", async 
   const s = sol();
   const { p, log } = panel(s, [], {}, { features: ["drop_sets", "set_log"], timeSchema: false });
   await p._gymEnqueue({ ...SET, at: Date.now() });
-  assert.deepEqual(log.sent.map((x) => x.at), [false]);
+  assert.deepEqual(
+    log.sent.map((x) => x.at),
+    [false],
+  );
   assert.equal(s.sets().length, 1);
   assert.deepEqual(p._gymQueue(), []);
 });
@@ -162,14 +228,23 @@ await test("set_time announced: performed_at is sent", async () => {
   const s = sol();
   const { p, log } = panel(s, []);
   await p._gymEnqueue({ ...SET, at: Date.now() });
-  assert.deepEqual(log.sent.map((x) => x.at), [true]);
+  assert.deepEqual(
+    log.sent.map((x) => x.at),
+    [true],
+  );
 });
 
 await test("performed_at refused anyway: the same key goes again without it, and the next set too", async () => {
   const s = sol();
   const { p, log } = panel(s, [], {}, { timeSchema: false });
   await p._gymEnqueue({ ...SET, at: Date.now() });
-  assert.deepEqual(log.sent.map((x) => [x.key, x.at]), [["k1", true], ["k1", false]]);
+  assert.deepEqual(
+    log.sent.map((x) => [x.key, x.at]),
+    [
+      ["k1", true],
+      ["k1", false],
+    ],
+  );
   assert.equal(s.sets().length, 1, "the set landed once");
   assert.deepEqual(p._gymQueue(), [], "not left as Couldn't send");
   assert.deepEqual(log.updates, []);
@@ -180,7 +255,13 @@ await test("performed_at refused anyway: the same key goes again without it, and
   // A new connection (an integration restarted) asks again.
   p._connGen = 2;
   await p._gymEnqueue({ ...SET, key: "k3", at: Date.now() });
-  assert.deepEqual(log.sent.slice(-2).map((x) => [x.key, x.at]), [["k3", true], ["k3", false]]);
+  assert.deepEqual(
+    log.sent.slice(-2).map((x) => [x.key, x.at]),
+    [
+      ["k3", true],
+      ["k3", false],
+    ],
+  );
 });
 
 await test("any other invalid_format is still a refusal of the set: not resent", async () => {

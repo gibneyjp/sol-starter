@@ -11,7 +11,23 @@
 
 import { BACK_EDGE_PX, PLAN_PAGES, SUB_PAGES, TABS, esc } from "../constants.js";
 import { solAppLogic } from "../logic.js";
-import { SOL_EASE, SolDrag, solClamp, solMs, solProgress, solPull, solPullY, solReduced, solRowCommit, solRubber, solSettleMs, solSlowAnim, solTabCommit, solTabNeighbour, solTabOffset } from "../motion.js";
+import {
+  SOL_EASE,
+  SolDrag,
+  solClamp,
+  solMs,
+  solProgress,
+  solPull,
+  solPullY,
+  solReduced,
+  solRowCommit,
+  solRubber,
+  solSettleMs,
+  solSlowAnim,
+  solTabCommit,
+  solTabNeighbour,
+  solTabOffset,
+} from "../motion.js";
 
 const TAB_IDS = TABS.map((t) => t.id);
 // Where a tab swipe never starts: rows (their own swipe wins), fields and sliders, anything with
@@ -101,13 +117,15 @@ export class NavMethods {
     h1.style.transformOrigin = "left center";
     h1.style.transform = v;
     const next = h1.nextElementSibling;
-    if (next?.classList.contains("mascot")) next.style.transform = s === 1 ? "" : `translateX(${(h1.offsetWidth * (s - 1)).toFixed(1)}px)`;
+    if (next?.classList.contains("mascot"))
+      next.style.transform = s === 1 ? "" : `translateX(${(h1.offsetWidth * (s - 1)).toFixed(1)}px)`;
   }
 
   // The scroller's top padding (the night sky strip adds 34 px); read once per theme.
   _scrollPad(scroller) {
     const dark = this.hasAttribute("dark");
-    if (this._padCache?.dark !== dark) this._padCache = { dark, pad: parseFloat(getComputedStyle(scroller).paddingTop) || 0 };
+    if (this._padCache?.dark !== dark)
+      this._padCache = { dark, pad: parseFloat(getComputedStyle(scroller).paddingTop) || 0 };
     return this._padCache.pad;
   }
 
@@ -153,7 +171,14 @@ export class NavMethods {
     this._restoreScroll = null;
     if (!scroller) return;
     const entry = want.top == null ? this._scrollMemory()[want.key] : null;
-    const top = want.top ?? solAppLogic.scrollRestore(entry, { pad: this._scrollPad(scroller), maxAge: want.boot ? SCROLL_KEEP_MS : Infinity, max: scroller.scrollHeight - scroller.clientHeight }) ?? 0;
+    const top =
+      want.top ??
+      solAppLogic.scrollRestore(entry, {
+        pad: this._scrollPad(scroller),
+        maxAge: want.boot ? SCROLL_KEEP_MS : Infinity,
+        max: scroller.scrollHeight - scroller.clientHeight,
+      }) ??
+      0;
     if (want.boot && !top) return;
     this._stopFling(scroller);
     scroller.scrollTop = top;
@@ -225,7 +250,12 @@ export class NavMethods {
 
   _pullEls() {
     const ptr = this.shadowRoot?.querySelector(".ptr");
-    return { ptr, inner: ptr?.querySelector(".ptr-in"), label: ptr?.querySelector(".ptr-label"), mascot: ptr?.querySelector(".mascot") };
+    return {
+      ptr,
+      inner: ptr?.querySelector(".ptr-in"),
+      label: ptr?.querySelector(".ptr-label"),
+      mascot: ptr?.querySelector(".mascot"),
+    };
   }
 
   _pullTrack(top) {
@@ -251,7 +281,10 @@ export class NavMethods {
         const pad = this._scrollPad(this.shadowRoot.querySelector(".scroller"));
         inner.style.transform = `translate3d(0, ${solPullY(px, inset, pad).toFixed(1)}px, 0)`;
         inner.style.opacity = solClamp((px - 16) / 24, 0, 1).toFixed(2);
-        if (mascot) mascot.style.transform = solReduced() ? "" : `rotate(${Math.round(p * 220)}deg) scale(${(0.6 + 0.4 * Math.min(p, 1)).toFixed(3)})`;
+        if (mascot)
+          mascot.style.transform = solReduced()
+            ? ""
+            : `rotate(${Math.round(p * 220)}deg) scale(${(0.6 + 0.4 * Math.min(p, 1)).toFixed(3)})`;
       }
     }
     if (armed !== Boolean(this._pullArmed)) {
@@ -293,8 +326,13 @@ export class NavMethods {
     // Shown long enough to read, even when the answer is instant. Never held open for good: a
     // refresh that throws or hangs still lets the page go after 25 s (the hold also adds to the
     // page's bottom padding, styles.js, so nothing is hidden under the bars meanwhile).
-    const refresh = Promise.resolve().then(() => this._refreshNow()).catch((e) => console.error("Sol app: refresh failed", e));
-    await Promise.all([Promise.race([refresh, new Promise((r) => setTimeout(r, 25_000))]), new Promise((r) => setTimeout(r, solMs(500)))]);
+    const refresh = Promise.resolve()
+      .then(() => this._refreshNow())
+      .catch((e) => console.error("Sol app: refresh failed", e));
+    await Promise.all([
+      Promise.race([refresh, new Promise((r) => setTimeout(r, 25_000))]),
+      new Promise((r) => setTimeout(r, solMs(500))),
+    ]);
     const { ptr: p2, label: l2 } = this._pullEls();
     p2?.classList.add("done");
     // The sticker pops away first (ptr-out, 180 ms), then the page glides back up: together, the
@@ -331,7 +369,8 @@ export class NavMethods {
     let g = null;
     const scrollsX = (el) => {
       for (let n = el; n && n !== content && n !== scroller; n = n.parentElement) {
-        if (n.scrollWidth > n.clientWidth + 1 && /^(auto|scroll)$/.test(getComputedStyle(n).overflowX)) return true;
+        if (n.scrollWidth > n.clientWidth + 1 && /^(auto|scroll)$/.test(getComputedStyle(n).overflowX))
+          return true;
       }
       return false;
     };
@@ -339,7 +378,13 @@ export class NavMethods {
       "pointerdown",
       (event) => {
         g = null;
-        if (event.button > 0 || event.isPrimary === false || event.pointerType === "mouse" || this._isDesktop()) return;
+        if (
+          event.button > 0 ||
+          event.isPrimary === false ||
+          event.pointerType === "mouse" ||
+          this._isDesktop()
+        )
+          return;
         const w = scroller.clientWidth || innerWidth;
         if (event.clientX < 24 || event.clientX > w - 24) return;
         if (this._sheet || this._gesture || this._tabSwitching) return;
@@ -348,7 +393,18 @@ export class NavMethods {
         // In the Back edge zone of a page with a Back the swipe is Back, over a row too (_backEdge).
         const edge = this._backEdge(event);
         if (!edge && (t.closest?.(TAB_SWIPE_SKIP) || scrollsX(t))) return;
-        g = { edge, pid: event.pointerId, drag: new SolDrag(event.clientX, event.clientY, { slop: 12, ratio: 1.6 }), live: false, w, x: 0, shown: 0, target: null, peek: null, armed: false };
+        g = {
+          edge,
+          pid: event.pointerId,
+          drag: new SolDrag(event.clientX, event.clientY, { slop: 12, ratio: 1.6 }),
+          live: false,
+          w,
+          x: 0,
+          shown: 0,
+          target: null,
+          peek: null,
+          armed: false,
+        };
       },
       { passive: true },
     );
@@ -369,10 +425,14 @@ export class NavMethods {
           // Ended from outside (cancel, hidden page, watchdog, disconnect): the page springs back,
           // its inline transform and opacity and the tab bar's .peek go.
           const s = g;
-          this._gestureStart("tab", { el: content, pid: s.pid, reset: () => {
-            if (g === s) g = null;
-            this._tabSwipeBack(s, content);
-          } });
+          this._gestureStart("tab", {
+            el: content,
+            pid: s.pid,
+            reset: () => {
+              if (g === s) g = null;
+              this._tabSwipeBack(s, content);
+            },
+          });
           // A tab entrance still playing would override the inline transform: stop it.
           content.classList.remove("tab-enter", "from-l", "from-r", "far", "content-in");
           for (const a of content.getAnimations?.() || []) a.cancel();
@@ -406,7 +466,12 @@ export class NavMethods {
   // a sub-tab (as it always did on Plan and Progress); from one without (Plan's Today and wake
   // pages) it leads nowhere, as before.
   _tabSwipeTarget(dx) {
-    if (this._onBackPage()) return dx > 0 ? "back" : this._subPages().some((p) => p.id === this._subView()) ? solTabNeighbour(TAB_IDS, this._tab, dx) : null;
+    if (this._onBackPage())
+      return dx > 0
+        ? "back"
+        : this._subPages().some((p) => p.id === this._subView())
+          ? solTabNeighbour(TAB_IDS, this._tab, dx)
+          : null;
     return solTabNeighbour(TAB_IDS, this._tab, dx);
   }
 
@@ -432,7 +497,9 @@ export class NavMethods {
     let left;
     if (this._sheet) {
       if (!this._isPage()) return false;
-      const sheet = this.shadowRoot?.querySelector("#sheet .scrim:not(.closing):not(.flinging) > .sheet[data-page]");
+      const sheet = this.shadowRoot?.querySelector(
+        "#sheet .scrim:not(.closing):not(.flinging) > .sheet[data-page]",
+      );
       if (!sheet || !sheet.contains(t)) return false;
       left = sheet.getBoundingClientRect().left;
     } else {
@@ -473,13 +540,24 @@ export class NavMethods {
     if (tab === "plan") {
       act = "plan-back";
       if (view === "wake") {
-        back = this._wakeFrom === "today" ? "Today" : PLAN_PAGES.find((p) => p.id === this._wakeFrom)?.label || "Plan";
+        back =
+          this._wakeFrom === "today"
+            ? "Today"
+            : PLAN_PAGES.find((p) => p.id === this._wakeFrom)?.label || "Plan";
         title = "Wake schedule";
       } else if (view === "today") title = "Today";
     }
     const ret = this._tabReturnHere();
     if (ret) back = ret.label;
-    return { tab, view, back: ret ? back : own?.back || back, act, data, title: own?.title || title || name, action: own?.action || null };
+    return {
+      tab,
+      view,
+      back: ret ? back : own?.back || back,
+      act,
+      data,
+      title: own?.title || title || name,
+      action: own?.action || null,
+    };
   }
 
   // The Back row of a tab page, drawn by _topbar above every header's title row: Back at the
@@ -488,7 +566,10 @@ export class NavMethods {
   _tabNav() {
     const p = this._tabPage();
     if (!p) return "";
-    const attrs = (o) => Object.entries(o || {}).map(([k, v]) => ` data-${esc(k)}="${esc(v)}"`).join("");
+    const attrs = (o) =>
+      Object.entries(o || {})
+        .map(([k, v]) => ` data-${esc(k)}="${esc(v)}"`)
+        .join("");
     const a = p.action;
     const action = a
       ? `<button class="btn small pg-act tb-act${a.primary === false ? "" : " primary"}" data-act="${esc(a.act)}"${attrs(a.data)}${a.aria ? ` aria-label="${esc(a.aria)}"` : ""}${a.disabled ? " disabled" : ""}>${a.icon ? `<ha-icon icon="${esc(a.icon)}" aria-hidden="true"></ha-icon>` : ""}<span>${esc(a.label || "")}</span></button>`
@@ -532,13 +613,23 @@ export class NavMethods {
     this._tabReturn = null;
     this._closeSheet();
     this._setTab(tab, view);
-    if (under) this._tabReturn = { tab: this._tab, view: this._subView(), seq: this._visitSeq, from, sheet: under, label: under.page?.title || "Back" };
+    if (under)
+      this._tabReturn = {
+        tab: this._tab,
+        view: this._subView(),
+        seq: this._visitSeq,
+        from,
+        sheet: under,
+        label: under.page?.title || "Back",
+      };
   }
 
   // The return above, when it applies to the page on screen now.
   _tabReturnHere() {
     const r = this._tabReturn;
-    return r && !this._sheet && r.tab === this._tab && r.view === this._subView() && r.seq === this._visitSeq ? r : null;
+    return r && !this._sheet && r.tab === this._tab && r.view === this._subView() && r.seq === this._visitSeq
+      ? r
+      : null;
   }
 
   // Back from such a page, as its back button does (a right swipe, "plan-back", "tab-back").
@@ -634,7 +725,15 @@ export class NavMethods {
     content.style.transform = "";
     content.style.opacity = "";
     if (!from || solReduced()) return;
-    solSlowAnim(content.animate?.([{ transform: `translate3d(${from}px, 0, 0)`, opacity: op }, { transform: "translate3d(0, 0, 0)", opacity: 1 }], { duration: 320, easing: SOL_EASE.spring }));
+    solSlowAnim(
+      content.animate?.(
+        [
+          { transform: `translate3d(${from}px, 0, 0)`, opacity: op },
+          { transform: "translate3d(0, 0, 0)", opacity: 1 },
+        ],
+        { duration: 320, easing: SOL_EASE.spring },
+      ),
+    );
   }
 
   // Far enough or a flick: the page carries on off the side and fades (about 120 ms, at the
@@ -660,7 +759,15 @@ export class NavMethods {
     if (solReduced() || !content.animate) return finish(null);
     const to = Math.sign(g.x) * Math.max(Math.abs(g.shown) + 40, g.w * 0.3);
     const ms = Math.round(solSettleMs(to - g.shown, v, 90, 160));
-    const anim = solSlowAnim(content.animate([{ transform: `translate3d(${g.shown}px, 0, 0)`, opacity: content.style.opacity || 1 }, { transform: `translate3d(${to}px, 0, 0)`, opacity: 0 }], { duration: ms, easing: SOL_EASE.in, fill: "forwards" }));
+    const anim = solSlowAnim(
+      content.animate(
+        [
+          { transform: `translate3d(${g.shown}px, 0, 0)`, opacity: content.style.opacity || 1 },
+          { transform: `translate3d(${to}px, 0, 0)`, opacity: 0 },
+        ],
+        { duration: ms, easing: SOL_EASE.in, fill: "forwards" },
+      ),
+    );
     setTimeout(() => finish(anim), solMs(ms));
   }
 
@@ -683,7 +790,8 @@ export class NavMethods {
     let g = null;
     const scrollsX = (el, stop) => {
       for (let n = el; n && n !== stop; n = n.parentElement) {
-        if (n.scrollWidth > n.clientWidth + 1 && /^(auto|scroll)$/.test(getComputedStyle(n).overflowX)) return true;
+        if (n.scrollWidth > n.clientWidth + 1 && /^(auto|scroll)$/.test(getComputedStyle(n).overflowX))
+          return true;
       }
       return false;
     };
@@ -698,7 +806,14 @@ export class NavMethods {
       "pointerdown",
       (event) => {
         g = null;
-        if (event.button > 0 || event.isPrimary === false || event.pointerType === "mouse" || !this._isPage() || this._gesture) return;
+        if (
+          event.button > 0 ||
+          event.isPrimary === false ||
+          event.pointerType === "mouse" ||
+          !this._isPage() ||
+          this._gesture
+        )
+          return;
         // Not while it is still arriving (its entrance would fight the drag).
         if (performance.now() - (this._sheetShownAt || 0) < 360) return;
         const sheet = host.querySelector(".scrim:not(.closing):not(.flinging) > .sheet[data-page]");
@@ -708,7 +823,18 @@ export class NavMethods {
         if (event.clientX < box.left + 24 || event.clientX > box.right - 24) return;
         // In the Back edge zone the swipe is Back, over a row, the player's card or a chart too.
         if (!this._backEdge(event) && (t.closest?.(PAGE_SWIPE_SKIP) || scrollsX(t, sheet))) return;
-        g = { ref: this._sheet, sheet, scrim: sheet.parentElement, pid: event.pointerId, drag: new SolDrag(event.clientX, event.clientY, { slop: 12, ratio: 1.6 }), live: false, w: box.width || innerWidth, x: 0, shown: 0, armed: false };
+        g = {
+          ref: this._sheet,
+          sheet,
+          scrim: sheet.parentElement,
+          pid: event.pointerId,
+          drag: new SolDrag(event.clientX, event.clientY, { slop: 12, ratio: 1.6 }),
+          live: false,
+          w: box.width || innerWidth,
+          x: 0,
+          shown: 0,
+          armed: false,
+        };
       },
       { passive: true },
     );
@@ -723,14 +849,19 @@ export class NavMethods {
           // Leftward is nothing here. A lock already held belongs to what is under the finger (a
           // row, a chart, a step card): theirs.
           if (this._gesture?.kind === "hold") this._cancelPress();
-          if (g.drag.dx < 0 || this._gesture || this._sheet !== g.ref || !this._isPage()) return void (g = null);
+          if (g.drag.dx < 0 || this._gesture || this._sheet !== g.ref || !this._isPage())
+            return void (g = null);
           g.live = true;
           const s = g;
           // Ended from outside (cancel, hidden page, watchdog, disconnect): the page goes back.
-          this._gestureStart("page", { el: s.sheet, pid: s.pid, reset: () => {
-            if (g === s) g = null;
-            home(s, true);
-          } });
+          this._gestureStart("page", {
+            el: s.sheet,
+            pid: s.pid,
+            reset: () => {
+              if (g === s) g = null;
+              home(s, true);
+            },
+          });
           s.sheet.classList.add("dragging");
           // Back inside the page leads to another view of it, not to the screen underneath: that
           // screen is not shown behind the moving page.
@@ -762,7 +893,14 @@ export class NavMethods {
       if (cancel || this._sheet !== s.ref || !solTabCommit(s.x, v, s.w)) return home(s, true);
       this._haptic("selection");
       // If Back closes the page it leaves from here, at the finger's speed.
-      this._sheetFling = solReduced() ? null : { x: true, from: Math.round(s.shown), h: Math.round(s.w), ms: Math.round(solSettleMs(s.w - s.shown, v, 120, 240)) };
+      this._sheetFling = solReduced()
+        ? null
+        : {
+            x: true,
+            from: Math.round(s.shown),
+            h: Math.round(s.w),
+            ms: Math.round(solSettleMs(s.w - s.shown, v, 120, 240)),
+          };
       const did = this._pageBack();
       if (!this._sheet) return void s.scrim.classList.remove("pg-solid");
       // Still open: it asked about unsaved typing (the page springs back), or it went back one
@@ -793,18 +931,44 @@ export class NavMethods {
       (event) => {
         g = null;
         const el = event.target.closest?.('[data-hswipe="month"], [data-hswipe="chatday"]');
-        if (!el || event.button > 0 || event.isPrimary === false || event.pointerType === "mouse" || this._gesture) return;
-        if (event.clientX < 24 || event.clientX > innerWidth - 24 || event.target.closest("input, textarea, select")) return;
+        if (
+          !el ||
+          event.button > 0 ||
+          event.isPrimary === false ||
+          event.pointerType === "mouse" ||
+          this._gesture
+        )
+          return;
+        if (
+          event.clientX < 24 ||
+          event.clientX > innerWidth - 24 ||
+          event.target.closest("input, textarea, select")
+        )
+          return;
         // The Back edge zone of a page with a Back belongs to Back (_backEdge).
         if (this._backEdge(event)) return;
-        const s = (g = { el, kind: el.dataset.hswipe, pid: event.pointerId, drag: new SolDrag(event.clientX, event.clientY, { slop: 10, ratio: 1.2 }), live: false, x: 0, shown: 0, allowed: false });
+        const s = (g = {
+          el,
+          kind: el.dataset.hswipe,
+          pid: event.pointerId,
+          drag: new SolDrag(event.clientX, event.clientY, { slop: 10, ratio: 1.2 }),
+          live: false,
+          x: 0,
+          shown: 0,
+          allowed: false,
+        });
         // The lock is taken now, before the drag is decided (V-2), as rows do: a refresh landing
         // in the first 10 px can't replace the calendar or the thread under the finger. A tap or
         // a scroll gives it back at once. Ended from outside: the element goes back.
-        this._gestureStart(s.kind, { el, pid: s.pid, held: true, reset: () => {
-          if (g === s) g = null;
-          s.el.style.transform = "";
-        } });
+        this._gestureStart(s.kind, {
+          el,
+          pid: s.pid,
+          held: true,
+          reset: () => {
+            if (g === s) g = null;
+            s.el.style.transform = "";
+          },
+        });
       },
       { passive: true },
     );
@@ -841,7 +1005,8 @@ export class NavMethods {
       if (!s.live) return;
       this._swallowClick = true;
       setTimeout(() => (this._swallowClick = false), 400);
-      const go = !cancel && solRowCommit(s.x, s.drag.vx(), s.allowed, { threshold: 60, flickV: 0.45, flickMin: 30 });
+      const go =
+        !cancel && solRowCommit(s.x, s.drag.vx(), s.allowed, { threshold: 60, flickV: 0.45, flickMin: 30 });
       const dir = s.x < 0 ? 1 : -1;
       if (go) {
         this._haptic("selection");
@@ -851,7 +1016,13 @@ export class NavMethods {
       }
       const from = s.shown;
       s.el.style.transform = "";
-      if (from && !solReduced()) solSlowAnim(s.el.animate?.([{ transform: `translate3d(${from}px, 0, 0)` }, { transform: "translate3d(0, 0, 0)" }], { duration: 320, easing: SOL_EASE.spring }));
+      if (from && !solReduced())
+        solSlowAnim(
+          s.el.animate?.(
+            [{ transform: `translate3d(${from}px, 0, 0)` }, { transform: "translate3d(0, 0, 0)" }],
+            { duration: 320, easing: SOL_EASE.spring },
+          ),
+        );
     };
     root.addEventListener("pointerup", up(false), { passive: true });
     root.addEventListener("pointercancel", up(true), { passive: true });
@@ -871,7 +1042,15 @@ export class NavMethods {
     const reduced = solReduced();
     const sign = -dir; // finger to the left (next month): out to the left, in from the right
     if (!reduced && g.el.animate) {
-      solSlowAnim(g.el.animate([{ transform: `translate3d(${g.shown}px, 0, 0)`, opacity: 1 }, { transform: `translate3d(${sign * 48}px, 0, 0)`, opacity: 0.2 }], { duration: 140, easing: SOL_EASE.in, fill: "forwards" }));
+      solSlowAnim(
+        g.el.animate(
+          [
+            { transform: `translate3d(${g.shown}px, 0, 0)`, opacity: 1 },
+            { transform: `translate3d(${sign * 48}px, 0, 0)`, opacity: 0.2 },
+          ],
+          { duration: 140, easing: SOL_EASE.in, fill: "forwards" },
+        ),
+      );
     }
     g.el.style.transform = "";
     await this._shiftMonth(dir);
@@ -880,7 +1059,16 @@ export class NavMethods {
     const cal = this.shadowRoot.querySelector('[data-hswipe="month"]');
     if (!cal) return;
     for (const a of cal.getAnimations?.() || []) a.cancel();
-    if (!reduced) solSlowAnim(cal.animate?.([{ transform: `translate3d(${-sign * 24}px, 0, 0)`, opacity: 0 }, { transform: "translate3d(0, 0, 0)", opacity: 1 }], { duration: 200, easing: SOL_EASE.out }));
+    if (!reduced)
+      solSlowAnim(
+        cal.animate?.(
+          [
+            { transform: `translate3d(${-sign * 24}px, 0, 0)`, opacity: 0 },
+            { transform: "translate3d(0, 0, 0)", opacity: 1 },
+          ],
+          { duration: 200, easing: SOL_EASE.out },
+        ),
+      );
   }
 
   // ---- Tab bar pill and the sub-bar (Progress too)
@@ -924,7 +1112,12 @@ export class NavMethods {
     const t = SUB_PAGES[tab] ? tab : "plan";
     const label = TABS.find((x) => x.id === t)?.label || "Plan";
     const pages = this._subPages(t);
-    const tabs = pages.map((p) => `<button class="subtab" role="tab" data-act="${t}-sub" data-${t}="${p.id}" data-sub="${p.id}" aria-selected="false"><span class="sl">${p.label}</span></button>`).join("");
+    const tabs = pages
+      .map(
+        (p) =>
+          `<button class="subtab" role="tab" data-act="${t}-sub" data-${t}="${p.id}" data-sub="${p.id}" aria-selected="false"><span class="sl">${p.label}</span></button>`,
+      )
+      .join("");
     return `<div class="seg" role="tablist" aria-label="${label} pages" data-for="${t}" data-pages="${pages.map((p) => p.id).join(" ")}"><span class="subpill" aria-hidden="true"></span>${tabs}</div>`;
   }
 
@@ -994,7 +1187,8 @@ export class NavMethods {
     if (!nav || !inner || !list || !sub) return;
     if (this._isDesktop()) {
       if (cap && inner.firstElementChild !== cap) inner.insertBefore(cap, list);
-      const open = list.querySelector(`.tab[data-tab="${this._tab}"]`) || list.querySelector(".tab[data-tab=\"plan\"]");
+      const open =
+        list.querySelector(`.tab[data-tab="${this._tab}"]`) || list.querySelector('.tab[data-tab="plan"]');
       if (open && open.nextElementSibling !== sub) open.after(sub);
     } else {
       if (sub.parentElement !== nav || nav.firstElementChild !== sub) nav.prepend(sub);
@@ -1013,7 +1207,12 @@ export class NavMethods {
       return out;
     }
     if (!d || this._viewDay) return out;
-    const c = solAppLogic.planCounts({ routines: d.routines, today: d.today, tasks: d.tasks, rest: this._isRest(d.habit_day?.current_day) });
+    const c = solAppLogic.planCounts({
+      routines: d.routines,
+      today: d.today,
+      tasks: d.tasks,
+      rest: this._isRest(d.habit_day?.current_day),
+    });
     if (c.routines.total && out.routines) out.routines += `, ${c.routines.done} of ${c.routines.total} done`;
     if (c.habits.rest) out.habits += ", rest day";
     else if (c.habits.total) out.habits += c.habits.left ? `, ${c.habits.left} left` : ", all done";
@@ -1026,7 +1225,10 @@ export class NavMethods {
     const tab = this.shadowRoot?.querySelector(`#tabs .tab[data-tab="${id}"]`);
     const icon = tab?.querySelector(".tabicon");
     if (!icon || !tab.offsetWidth) return null;
-    return { x: tab.offsetLeft + icon.offsetLeft + icon.offsetWidth / 2, y: tab.offsetTop + icon.offsetTop + icon.offsetHeight / 2 };
+    return {
+      x: tab.offsetLeft + icon.offsetLeft + icon.offsetWidth / 2,
+      y: tab.offsetTop + icon.offsetTop + icon.offsetHeight / 2,
+    };
   }
 
   // Sets a pill's transform; `still` places it without its transition (forced style flush).
@@ -1166,7 +1368,8 @@ export class NavMethods {
     };
     this._barsReplace = replace;
     this._barsRO = typeof ResizeObserver === "function" ? new ResizeObserver(replace) : null;
-    for (const el of this.shadowRoot.querySelectorAll(".tabbar, #tabs, #subbar .seg")) this._barsRO?.observe(el);
+    for (const el of this.shadowRoot.querySelectorAll(".tabbar, #tabs, #subbar .seg"))
+      this._barsRO?.observe(el);
     addEventListener("resize", replace, { passive: true });
   }
 }

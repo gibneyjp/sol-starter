@@ -26,7 +26,10 @@ const loader = resolve(root, "homeassistant/www/sol-app-loader.js");
 const NEVER = [
   ["AudioContext", /\b(webkit)?AudioContext\b|\bOfflineAudioContext\b/],
   ["new Audio()", /\bnew\s+Audio\b/],
-  ["<audio> or <video>", /<\s*(audio|video)\b|createElement\(\s*["'`](audio|video|source|embed|object|iframe)["'`]/],
+  [
+    "<audio> or <video>",
+    /<\s*(audio|video)\b|createElement\(\s*["'`](audio|video|source|embed|object|iframe)["'`]/,
+  ],
   ["media play()", /\.play\(\s*\)/],
   ["media data address", /data:(audio|video)\//],
   ["media file", /\.(mp3|m4a|wav|ogg|oga|aac|flac|mp4|m4v|webm|mov)\b["'`?]/],
@@ -48,12 +51,24 @@ const NEVER = [
 const GATED = [
   ["getUserMedia", /\bgetUserMedia\b/g, { "panel/voice.js": 2 }],
   ["MediaRecorder", /\bMediaRecorder\b/g, { "panel/voice.js": 3 }],
-  ["speechSynthesis", /\bspeechSynthesis\b/g, { "panel/events.js": 1, "panel/player.js": 3, "panel/today.js": 3 }],
-  ["SpeechSynthesisUtterance", /\bSpeechSynthesisUtterance\b/g, { "panel/player.js": 1, "panel/today.js": 1 }],
+  [
+    "speechSynthesis",
+    /\bspeechSynthesis\b/g,
+    { "panel/events.js": 1, "panel/player.js": 3, "panel/today.js": 3 },
+  ],
+  [
+    "SpeechSynthesisUtterance",
+    /\bSpeechSynthesisUtterance\b/g,
+    { "panel/player.js": 1, "panel/today.js": 1 },
+  ],
 ];
 
 // Comments may name these APIs (this file's own header does); code may not.
-const code = (text) => text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "").replace(/([;{}),]\s*)\/\/.*$/gm, "$1");
+const code = (text) =>
+  text
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/^\s*\/\/.*$/gm, "")
+    .replace(/([;{}),]\s*)\/\/.*$/gm, "$1");
 
 const files = [];
 const walk = (dir) => {
@@ -67,7 +82,9 @@ walk(src);
 assert.ok(files.length > 20, "the source files were found");
 
 const problems = [];
-const texts = new Map(files.map((f) => [relative(src, f).split("\\").join("/"), code(readFileSync(f, "utf8"))]));
+const texts = new Map(
+  files.map((f) => [relative(src, f).split("\\").join("/"), code(readFileSync(f, "utf8"))]),
+);
 texts.set("(built) sol-app.js", code(readFileSync(built, "utf8")));
 texts.set("(loader) sol-app-loader.js", code(readFileSync(loader, "utf8")));
 
@@ -84,21 +101,30 @@ for (const [what, re, allowed] of GATED) {
     const n = (text.match(re) || []).length;
     total += n;
     const want = allowed[name] || 0;
-    if (n !== want) problems.push(`${name}: ${what} appears ${n} time(s), reviewed ${want}. Check that every use is behind a tap, then update GATED`);
+    if (n !== want)
+      problems.push(
+        `${name}: ${what} appears ${n} time(s), reviewed ${want}. Check that every use is behind a tap, then update GATED`,
+      );
   }
   const inBuilt = (texts.get("(built) sol-app.js").match(re) || []).length;
-  if (inBuilt !== total) problems.push(`(built) sol-app.js: ${what} appears ${inBuilt} time(s), the source has ${total}`);
-  if ((texts.get("(loader) sol-app-loader.js").match(re) || []).length) problems.push(`(loader): ${what} is not allowed in the loader`);
+  if (inBuilt !== total)
+    problems.push(`(built) sol-app.js: ${what} appears ${inBuilt} time(s), the source has ${total}`);
+  if ((texts.get("(loader) sol-app-loader.js").match(re) || []).length)
+    problems.push(`(loader): ${what} is not allowed in the loader`);
 }
 
 // The two speech paths keep their guard as the first statement: the saved "Read steps aloud"
 // choice is checked before the speech object is touched at all.
-for (const [file, fn] of [["panel/player.js", "_speakStep"], ["panel/today.js", "_speakBriefing"]]) {
+for (const [file, fn] of [
+  ["panel/player.js", "_speakStep"],
+  ["panel/today.js", "_speakBriefing"],
+]) {
   const body = readFileSync(resolve(src, file), "utf8");
   const at = body.indexOf(`  ${fn}(`);
   assert.ok(at > 0, `${fn} is in ${file}`);
   const first = body.slice(at).split("\n")[1].trim();
-  if (!/^if \(this\._readPref\("player-speak", ""\) !== "1"/.test(first)) problems.push(`${file}: ${fn} must start by checking the player-speak choice`);
+  if (!/^if \(this\._readPref\("player-speak", ""\) !== "1"/.test(first))
+    problems.push(`${file}: ${fn} must start by checking the player-speak choice`);
 }
 
 assert.deepEqual(problems, [], `audio use outside the reviewed call sites:\n  ${problems.join("\n  ")}`);

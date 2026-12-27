@@ -8,7 +8,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 globalThis.HTMLElement ||= class {};
 globalThis.customElements ||= { get: () => undefined, define: () => {} };
-const { ChatMethods } = await import(pathToFileURL(resolve(here, "../../apps/sol-app/src/panel/chat.js")).href);
+const { ChatMethods } = await import(
+  pathToFileURL(resolve(here, "../../apps/sol-app/src/panel/chat.js")).href
+);
 
 const panel = ({ open = true, day = "2026-12-14", today = "2026-12-14" } = {}) => {
   const p = Object.create(ChatMethods.prototype);
@@ -16,12 +18,19 @@ const panel = ({ open = true, day = "2026-12-14", today = "2026-12-14" } = {}) =
     needs: 2,
     reads: [],
     patched: 0,
-    _inboxNeedsYou() { return this.needs; },
+    _inboxNeedsYou() {
+      return this.needs;
+    },
     _isChatSheet: () => open,
     _chatDay: () => day,
     _chatToday: () => today,
-    _chatLoadDay(d, opts) { this.reads.push([d, Boolean(opts?.fresh)]); return Promise.resolve(true); },
-    _queueChatPatch() { this.patched += 1; },
+    _chatLoadDay(d, opts) {
+      this.reads.push([d, Boolean(opts?.fresh)]);
+      return Promise.resolve(true);
+    },
+    _queueChatPatch() {
+      this.patched += 1;
+    },
   });
   return p;
 };

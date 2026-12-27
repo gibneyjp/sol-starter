@@ -56,7 +56,14 @@ export class YearGradesMethods {
     const y = years.includes(Number(year)) ? Number(year) : Number(today.slice(0, 4));
     this._yg = { data: {}, state: {}, run: null };
     this._ygSeed();
-    const sheet = { kind: "year-grades", year: y, onClose: () => { if (this._sheet?.kind !== "year-grades") this._yg = null; }, page: { back: "Grades", title: String(y), view: String(y) } };
+    const sheet = {
+      kind: "year-grades",
+      year: y,
+      onClose: () => {
+        if (this._sheet?.kind !== "year-grades") this._yg = null;
+      },
+      page: { back: "Grades", title: String(y), view: String(y) },
+    };
     this._ygPick(sheet);
     this._openSheet(sheet);
     this._ygLoad();
@@ -88,7 +95,12 @@ export class YearGradesMethods {
     const token = (yg.run = {});
     try {
       for (;;) {
-        const s = this._sheet?.kind === "year-grades" ? this._sheet : this._pageUnder()?.kind === "year-grades" ? this._pageUnder() : null;
+        const s =
+          this._sheet?.kind === "year-grades"
+            ? this._sheet
+            : this._pageUnder()?.kind === "year-grades"
+              ? this._pageUnder()
+              : null;
         if (!s || this._yg !== yg) return;
         const today = this._ygToday();
         const key = solYearGrades.fetchOrder(s.year, today, this._ygFirst()).find((k) => !yg.state[k]);
@@ -97,7 +109,10 @@ export class YearGradesMethods {
         this._queueRender(true);
         const current = key === today.slice(0, 7);
         try {
-          const g = await this._send({ type: "sol_habits/month_grades", ...(current ? {} : { day: `${key}-01` }) });
+          const g = await this._send({
+            type: "sol_habits/month_grades",
+            ...(current ? {} : { day: `${key}-01` }),
+          });
           if (this._yg !== yg) return;
           if (!g || !Array.isArray(g.days)) throw new Error("no days");
           yg.data[key] = g;
@@ -143,7 +158,12 @@ export class YearGradesMethods {
         const el = this.shadowRoot?.querySelector("#sheet .sheet");
         if (el && this._sheet === s) el.scrollTop = y;
       };
-      return this._openSheet({ kind: "grade", day: s.day, prev: s, page: { back: "Year", title: this._gradeShortDay(s.day), sub: "Grade", onBack: back } });
+      return this._openSheet({
+        kind: "grade",
+        day: s.day,
+        prev: s,
+        page: { back: "Year", title: this._gradeShortDay(s.day), sub: "Grade", onBack: back },
+      });
     }
     if (action === "retry") {
       const yg = this._yg;
@@ -196,13 +216,20 @@ export class YearGradesMethods {
     if (c.kind === "rest") return none(label, "Rest day", "Not graded");
     if (c.kind === "none") {
       const first = Y.firstGraded(yg.data);
-      return { ...none(label, "No grade", first && s.day < first ? "Before grading began" : "Nothing measured"), open: this._ygDayOpenable(s.day) };
+      return {
+        ...none(label, "No grade", first && s.day < first ? "Before grading began" : "Nothing measured"),
+        open: this._ygDayOpenable(s.day),
+      };
     }
     const pts = solAppLogic.gradePoints(day.score);
     return {
       bucket: c.bucket,
       mark: day.letter,
-      lines: [label, `${day.letter}${pts ? ` · ${pts} points` : ""}`, c.kind === "today" ? "So far today" : Y.habitsLine(day)],
+      lines: [
+        label,
+        `${day.letter}${pts ? ` · ${pts} points` : ""}`,
+        c.kind === "today" ? "So far today" : Y.habitsLine(day),
+      ],
       open: this._ygDayOpenable(s.day),
     };
   }
@@ -215,12 +242,20 @@ export class YearGradesMethods {
     const today = this._ygToday();
     const years = Y.years(today, this._ygFirst());
     // The header: "‹ Grades", the year. No action: Open day below is the page's one action.
-    Object.assign(s.page, { back: "Grades", title: String(s.year), sub: "", view: String(s.year), action: null, onBack: null });
+    Object.assign(s.page, {
+      back: "Grades",
+      title: String(s.year),
+      sub: "",
+      view: String(s.year),
+      action: null,
+      onBack: null,
+    });
     const order = Y.fetchOrder(s.year, today, this._ygFirst());
     const months = Y.months(s.year);
     const sum = Y.summary(s.year, yg.data, today);
     const first = Y.firstGraded(yg.data);
-    const monthState = (key) => (key < this._ygFirst() || !order.includes(key) ? "none" : yg.state[key] || "wait");
+    const monthState = (key) =>
+      key < this._ygFirst() || !order.includes(key) ? "none" : yg.state[key] || "wait";
 
     // Another year, only when there is one with grades (decided by the date, so for the visit).
     const yearNav =
@@ -234,8 +269,10 @@ export class YearGradesMethods {
     const monthName = (k) => Y.MONTH[Number(k.slice(5, 7)) - 1];
     let status;
     if (loading) status = `<span class="yg-stt">Loading ${esc(monthName(loading))}…</span>`;
-    else if (failed.length) status = `<span class="yg-stt bad">Couldn't load ${esc(failed.length === 1 ? monthName(failed[0]) : `${failed.length} months`)}</span><button class="btn small yg-retry" data-act="yg" data-action="retry">Retry</button>`;
-    else status = `<span class="yg-stt">${order.length ? "Tap a month to see its days" : "No graded months this year"}</span>`;
+    else if (failed.length)
+      status = `<span class="yg-stt bad">Couldn't load ${esc(failed.length === 1 ? monthName(failed[0]) : `${failed.length} months`)}</span><button class="btn small yg-retry" data-act="yg" data-action="retry">Retry</button>`;
+    else
+      status = `<span class="yg-stt">${order.length ? "Tap a month to see its days" : "No graded months this year"}</span>`;
 
     // Twelve rows: the month's short name and one square per day.
     const rows = months
@@ -262,7 +299,14 @@ export class YearGradesMethods {
           }
           sq.push(`<i class="q ${cls}${sel}"></i>`);
         }
-        const what = ms === "failed" ? "couldn't load" : ms === "ok" ? `${graded} graded day${graded === 1 ? "" : "s"}` : ms === "none" ? "no grades" : "loading";
+        const what =
+          ms === "failed"
+            ? "couldn't load"
+            : ms === "ok"
+              ? `${graded} graded day${graded === 1 ? "" : "s"}`
+              : ms === "none"
+                ? "no grades"
+                : "loading";
         const on = mo.m === s.month;
         return `<button class="yg-row${on ? " on" : ""}" data-act="yg" data-action="month" data-m="${mo.m}" aria-pressed="${on}" aria-label="${esc(`${mo.name} ${s.year}, ${what}. Show its days`)}"><span class="yg-mon" aria-hidden="true">${mo.short}</span><span class="yg-sqs" aria-hidden="true">${sq.join("")}</span></button>`;
       })
@@ -301,9 +345,14 @@ export class YearGradesMethods {
         cls = "rest";
         spoken = "rest day";
       } else if (ms === "none" || (first && iso < first)) spoken = "before grading began";
-      const inner = c.kind === "rest" ? `<span>${n}</span><b><ha-icon icon="mdi:sleep" aria-hidden="true"></ha-icon></b>` : `<span>${n}</span><b>${esc(letter)}</b>`;
+      const inner =
+        c.kind === "rest"
+          ? `<span>${n}</span><b><ha-icon icon="mdi:sleep" aria-hidden="true"></ha-icon></b>`
+          : `<span>${n}</span><b>${esc(letter)}</b>`;
       const sel = iso === s.day;
-      cells.push(`<button class="yg-d ${cls}${sel ? " sel" : ""}" data-act="yg" data-action="day" data-day="${iso}" aria-pressed="${sel}" aria-label="${esc(`${Y.dayLabel(iso)}: ${spoken}`)}">${inner}</button>`);
+      cells.push(
+        `<button class="yg-d ${cls}${sel ? " sel" : ""}" data-act="yg" data-action="day" data-day="${iso}" aria-pressed="${sel}" aria-label="${esc(`${Y.dayLabel(iso)}: ${spoken}`)}">${inner}</button>`,
+      );
     }
 
     const det = this._ygDetail(s);
@@ -319,10 +368,16 @@ export class YearGradesMethods {
       .join("");
 
     // Fixed text (no figures that arrive later), so the legend under it never moves.
-    const hint = "Each row is one month: tap a row to see its days below. An empty square has no grade: before grading began, a rest day, or still to come.";
+    const hint =
+      "Each row is one month: tap a row to see its days below. An empty square has no grade: before grading began, a rest day, or still to come.";
     const run = sum.run;
-    const avg = sum.average != null ? `${sum.averageLetter} · ${solAppLogic.gradePoints(sum.average)} points` : "No graded days yet";
-    const best = sum.best ? `${sum.best.name} · ${sum.best.letter}, ${solAppLogic.gradePoints(sum.best.score)} points` : "Needs two months with 3 graded days";
+    const avg =
+      sum.average != null
+        ? `${sum.averageLetter} · ${solAppLogic.gradePoints(sum.average)} points`
+        : "No graded days yet";
+    const best = sum.best
+      ? `${sum.best.name} · ${sum.best.letter}, ${solAppLogic.gradePoints(sum.best.score)} points`
+      : "Needs two months with 3 graded days";
 
     return `${yearNav}<section class="card yg-card">
         <div class="strip c-grape yg-strip"><span class="yg-st">Graded days</span><span class="yg-n">${sum.graded}</span></div>

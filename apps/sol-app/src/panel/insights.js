@@ -12,7 +12,21 @@ import { solMascot } from "../art.js";
 // The most one Foods to check amount may log, by unit: a typed digit added to the number
 // already there (28 then "30" read as 2830 g) must not log 2.8 kg of almonds. Units the backend
 // passes through as said ("serving", "piece", "slice") get one ceiling for all.
-const FOOD_MAX = { g: 2000, gram: 2000, grams: 2000, ml: 3000, kg: 2, l: 3, oz: 70, "fl oz": 100, lb: 4, cup: 10, cups: 10, tbsp: 20, tsp: 30 };
+const FOOD_MAX = {
+  g: 2000,
+  gram: 2000,
+  grams: 2000,
+  ml: 3000,
+  kg: 2,
+  l: 3,
+  oz: 70,
+  "fl oz": 100,
+  lb: 4,
+  cup: 10,
+  cups: 10,
+  tbsp: 20,
+  tsp: 30,
+};
 const FOOD_MAX_OTHER = 50;
 // A grade tone (solAppLogic.gradeTone) as a sticker colour; "muted" (no grade) has none.
 const TONE_COLOUR = { good: "mint", warn: "sun", bad: "tomato" };
@@ -43,7 +57,10 @@ export class InsightsMethods {
     this._gradesDay = target.slice(0, 7) === current.slice(0, 7) ? null : target;
     const picked = this._gradesDay;
     try {
-      const grades = await this._send({ type: "sol_habits/month_grades", ...(picked ? { day: picked } : {}) });
+      const grades = await this._send({
+        type: "sol_habits/month_grades",
+        ...(picked ? { day: picked } : {}),
+      });
       if (this._gradesDay === picked) this._grades = grades;
     } catch (error) {
       this._showToast(this._errorMessage(error));
@@ -101,7 +118,10 @@ export class InsightsMethods {
     const labelOpen = !canLog || this._reviewLabel === key || Boolean(this._drafts?.[field]);
     const dismiss = `<button class="rvdismiss" type="button" data-act="proposal" data-entry="${esc(it.entry_id)}" data-index="${it.index}" data-action="dismiss">Dismiss</button>`;
     if (!labelOpen) {
-      return inner + `<div class="rvacts"><button class="rvlabel" type="button" data-act="review-label" data-key="${esc(key)}" aria-expanded="false">No match? Paste a label</button>${dismiss}</div>`;
+      return (
+        inner +
+        `<div class="rvacts"><button class="rvlabel" type="button" data-act="review-label" data-key="${esc(key)}" aria-expanded="false">No match? Paste a label</button>${dismiss}</div>`
+      );
     }
     inner += `<form class="rvform" data-form="food-label" data-entry="${esc(it.entry_id)}" data-index="${it.index}"><textarea name="${esc(field)}" rows="2" maxlength="4000" placeholder="Paste the label or macros, e.g. Calories 320, Protein 18 g per tray" aria-label="Label or macros"></textarea>
       <div class="rvacts"><button class="minibtn ${canLog ? "" : "primary"}" type="submit">Send label</button>${dismiss}</div></form>`;
@@ -109,7 +129,13 @@ export class InsightsMethods {
   }
 
   _foodMax(unit) {
-    return FOOD_MAX[String(unit || "").trim().toLowerCase()] ?? FOOD_MAX_OTHER;
+    return (
+      FOOD_MAX[
+        String(unit || "")
+          .trim()
+          .toLowerCase()
+      ] ?? FOOD_MAX_OTHER
+    );
   }
 
   // Log it on a Foods to check row (panel/events.js _onSubmit). An amount that can't be right
@@ -119,7 +145,11 @@ export class InsightsMethods {
     const field = form.querySelector("input");
     const q = Number(field?.value);
     const unit = form.dataset.unit || "";
-    const send = () => this._proposal(form.dataset.entry, Number(form.dataset.index), "apply", { quantity: q, ...(unit ? { unit } : {}) });
+    const send = () =>
+      this._proposal(form.dataset.entry, Number(form.dataset.index), "apply", {
+        quantity: q,
+        ...(unit ? { unit } : {}),
+      });
     const problem = this._foodAmountProblem(q, unit, field?.defaultValue);
     if (!problem) {
       field?.removeAttribute("aria-invalid");
@@ -136,7 +166,9 @@ export class InsightsMethods {
     if (!key) return;
     this._reviewLabel = key;
     if (!this._render()) return;
-    this.shadowRoot.querySelector(`textarea[name="${CSS.escape(`draft:${key}:label`)}"]`)?.focus({ preventScroll: true });
+    this.shadowRoot
+      .querySelector(`textarea[name="${CSS.escape(`draft:${key}:label`)}"]`)
+      ?.focus({ preventScroll: true });
   }
 
   // After Log it, Send label or Dismiss succeeds, the row closes: the backend may renumber the
@@ -176,20 +208,49 @@ export class InsightsMethods {
     const shown = day ? new Date(`${day}T12:00:00`) : new Date();
     const view = this._progressView || "dash";
     const page = PROGRESS_PAGES.find((p) => p.id === view);
-    const html = this._progressTitle(shown.toLocaleDateString(undefined, { month: "short", day: "numeric" }), page?.label || "Progress");
+    const html = this._progressTitle(
+      shown.toLocaleDateString(undefined, { month: "short", day: "numeric" }),
+      page?.label || "Progress",
+    );
     const status = this._statusBanner();
     if (status) return html + this._sec("status") + status;
     // Bars and the calorie ring grow in when a page opens (and for data that lands in the next
     // moment), never on later refreshes.
-    if (!String(this._secKeys || "").startsWith(`progress|head,p-${view}`)) this._growUntil = Date.now() + 1500;
+    if (!String(this._secKeys || "").startsWith(`progress|head,p-${view}`))
+      this._growUntil = Date.now() + 1500;
     if (Date.now() < (this._growUntil || 0)) queueMicrotask(() => this._growIn());
     // Every page's first section is named p-<page>, so a page change redraws the whole page.
-    if (view === "grades") return html + this._sec("p-grades") + this._sec("grades") + this._psec("grape", this._renderGrades()) + this._sec("cat-trends") + this._psec("sky", this._lsCatTrends());
+    if (view === "grades")
+      return (
+        html +
+        this._sec("p-grades") +
+        this._sec("grades") +
+        this._psec("grape", this._renderGrades()) +
+        this._sec("cat-trends") +
+        this._psec("sky", this._lsCatTrends())
+      );
     // Today's meals sit under Foods to check, on the phone too (on desktop, on the right); the
     // Meals pill that opens the same list as a sheet is hidden (styles-views.js).
-    if (view === "food") return html + this._sec("p-food") + this._sec("food") + this._psec("sun", this._renderFood()) + this._sec("review") + this._psec("tomato", this._renderFoodReview()) + this._sec("meals") + this._psec("sky", this._renderMealsCard());
+    if (view === "food")
+      return (
+        html +
+        this._sec("p-food") +
+        this._sec("food") +
+        this._psec("sun", this._renderFood()) +
+        this._sec("review") +
+        this._psec("tomato", this._renderFoodReview()) +
+        this._sec("meals") +
+        this._psec("sky", this._renderMealsCard())
+      );
     if (view === "gym") return html + this._sec("p-gym") + this._renderGymPage();
-    return html + this._sec("p-dash") + this._sec("glance") + this._renderGlance() + this._sec("p-dash-rows") + this._progressDashRows();
+    return (
+      html +
+      this._sec("p-dash") +
+      this._sec("glance") +
+      this._renderGlance() +
+      this._sec("p-dash-rows") +
+      this._progressDashRows()
+    );
   }
 
   // Progress → Gym: Explorer (panel/gym-explorer.js), which draws every state itself: one
@@ -212,19 +273,57 @@ export class InsightsMethods {
       `<button class="row pdrow" data-act="${id === "review" ? "jump" : "progress-sub"}" ${id === "review" ? 'data-target="review"' : `data-progress="${id}"`} aria-label="${esc(spoken)}"><span class="pbadge c-${colour}" aria-hidden="true"><ha-icon icon="${icon}"></ha-icon></span><span class="main"><span class="title">${esc(title)}</span><span class="sub">${esc(sub)}</span></span>${pill}<ha-icon class="trail" icon="mdi:chevron-right" aria-hidden="true"></ha-icon></button>`;
     const out = [];
     const foods = (d.food_review || []).length;
-    if (foods) out.push(row("review", "tomato", "mdi:food-apple-outline", "Foods to check", foods === 1 ? "One needs an amount or a match" : `${foods} need an amount or a match`, `${foods} food${foods === 1 ? "" : "s"} to check. Show them`, `<span class="count-pill">${foods}</span>`));
+    if (foods)
+      out.push(
+        row(
+          "review",
+          "tomato",
+          "mdi:food-apple-outline",
+          "Foods to check",
+          foods === 1 ? "One needs an amount or a match" : `${foods} need an amount or a match`,
+          `${foods} food${foods === 1 ? "" : "s"} to check. Show them`,
+          `<span class="count-pill">${foods}</span>`,
+        ),
+      );
     // Grades: this month's average (kept while another month is shown, as the glance does).
     const m = this._glanceMonth?.day === d.habit_day?.current_day ? this._glanceMonth : null;
     const g = this._grades;
-    const graded = g && Array.isArray(g.days) && !this._gradesDay ? g.days.filter((x) => x.letter && x.final).length : null;
-    const gradeSub = m?.letter ? `${m.letter} average this month${graded ? ` · ${graded} graded` : ""}` : g ? "No graded days yet this month" : "Not available right now";
-    out.push(row("grades", "grape", "mdi:calendar-month-outline", "Grades", gradeSub, `Grades, ${gradeSub}. Open Grades`));
+    const graded =
+      g && Array.isArray(g.days) && !this._gradesDay
+        ? g.days.filter((x) => x.letter && x.final).length
+        : null;
+    const gradeSub = m?.letter
+      ? `${m.letter} average this month${graded ? ` · ${graded} graded` : ""}`
+      : g
+        ? "No graded days yet this month"
+        : "Not available right now";
+    out.push(
+      row(
+        "grades",
+        "grape",
+        "mdi:calendar-month-outline",
+        "Grades",
+        gradeSub,
+        `Grades, ${gradeSub}. Open Grades`,
+      ),
+    );
     const n = d.nutrition;
     const cal = Math.round(num(n?.totals?.calories) || 0);
     const goal = Math.round(num(n?.goals?.calories) || 0);
     const items = (n?.available && n.items) || [];
-    const foodSub = !n?.available ? "Not available right now" : `${cal}${goal ? ` of ${goal}` : ""} kcal · ${items.length ? `${items.length} food${items.length === 1 ? "" : "s"} logged` : "nothing logged yet"}`;
-    out.push(row("food", "sun", "mdi:silverware-fork-knife", "Food today", foodSub, `Food today, ${foodSub}. Open Food`));
+    const foodSub = !n?.available
+      ? "Not available right now"
+      : `${cal}${goal ? ` of ${goal}` : ""} kcal · ${items.length ? `${items.length} food${items.length === 1 ? "" : "s"} logged` : "nothing logged yet"}`;
+    out.push(
+      row(
+        "food",
+        "sun",
+        "mdi:silverware-fork-knife",
+        "Food today",
+        foodSub,
+        `Food today, ${foodSub}. Open Food`,
+      ),
+    );
     out.push(this._wrDashRow()); // Week in review, the one week page (panel/week-review.js)
     out.push(this._lsHabRow()); // Habits, 8 weeks (panel/life.js)
     out.push(this._lsDeepRow()); // Deep work trends (panel/life.js)
@@ -307,9 +406,16 @@ export class InsightsMethods {
     const d = this._data || {};
     const day = d.habit_day?.current_day;
     const g = this._grades;
-    const isCurrentMonth = g && String(g.month_start || "").slice(0, 7) === String(day || g.current_day || "").slice(0, 7);
+    const isCurrentMonth =
+      g && String(g.month_start || "").slice(0, 7) === String(day || g.current_day || "").slice(0, 7);
     // Stepping to another month replaces this._grades; the glance keeps this month's figures.
-    if (isCurrentMonth) this._glanceMonth = { day, entry: (g.days || []).find((x) => x.day === day) || null, letter: g.average_letter, score: g.average_score };
+    if (isCurrentMonth)
+      this._glanceMonth = {
+        day,
+        entry: (g.days || []).find((x) => x.day === day) || null,
+        letter: g.average_letter,
+        score: g.average_score,
+      };
     const m = this._glanceMonth?.day === day ? this._glanceMonth : null;
     const tiles = [];
     const grade = m?.entry?.letter ? m.entry : null;
@@ -320,27 +426,78 @@ export class InsightsMethods {
       s: grade?.score != null ? `${solAppLogic.gradePoints(grade.score)} points` : "no grade",
       tone: grade ? solAppLogic.gradeTone(grade.letter) : "",
       stamp: Boolean(grade),
-      spoken: grade ? `Today's grade ${grade.letter}${grade.score != null ? `, ${solAppLogic.gradePoints(grade.score)} points` : ""}` : "No grade yet today",
+      spoken: grade
+        ? `Today's grade ${grade.letter}${grade.score != null ? `, ${solAppLogic.gradePoints(grade.score)} points` : ""}`
+        : "No grade yet today",
     });
     const rate = this._weekRate();
-    tiles.push({ to: "week", k: "Week", c: "sky", v: rate != null ? `${Math.round(rate * 100)}` : "–", unit: rate != null ? "%" : "", s: "habits", bar: rate, spoken: rate != null ? `${Math.round(rate * 100)}% consistent this week` : "This week isn't loaded" });
+    tiles.push({
+      to: "week",
+      k: "Week",
+      c: "sky",
+      v: rate != null ? `${Math.round(rate * 100)}` : "–",
+      unit: rate != null ? "%" : "",
+      s: "habits",
+      bar: rate,
+      spoken: rate != null ? `${Math.round(rate * 100)}% consistent this week` : "This week isn't loaded",
+    });
     const n = d.nutrition;
     if (n?.available) {
       const cal = num(n.totals?.calories) || 0;
       const goal = num(n.goals?.calories) || 0;
-      tiles.push({ to: "food", k: "Food", c: "sun", v: `${Math.round(cal)}`, s: goal ? `/ ${Math.round(goal)}` : "kcal", bar: goal ? pct(cal, goal) : null, over: goal > 0 && cal > goal, spoken: `${Math.round(cal)}${goal ? ` of ${Math.round(goal)}` : ""} calories eaten` });
+      tiles.push({
+        to: "food",
+        k: "Food",
+        c: "sun",
+        v: `${Math.round(cal)}`,
+        s: goal ? `/ ${Math.round(goal)}` : "kcal",
+        bar: goal ? pct(cal, goal) : null,
+        over: goal > 0 && cal > goal,
+        spoken: `${Math.round(cal)}${goal ? ` of ${Math.round(goal)}` : ""} calories eaten`,
+      });
     } else {
-      tiles.push({ to: "food", k: "Food", c: "sun", v: "–", s: "not reachable", spoken: "Food logging isn't reachable" });
+      tiles.push({
+        to: "food",
+        k: "Food",
+        c: "sun",
+        v: "–",
+        s: "not reachable",
+        spoken: "Food logging isn't reachable",
+      });
     }
     const streak = solAppLogic.bestStreak(d.today || [], this._streaks?.day === day ? this._streaks.map : {});
-    if (streak) tiles.push({ to: "week", k: "Streak", c: "pink", v: `${streak.days}`, s: streak.days === 1 ? "day" : "days", icon: "mdi:fire", spoken: `Longest streak: ${streak.name}, ${streak.days} days` });
-    else if (m?.letter) tiles.push({ to: "grades", k: "Month", v: m.letter, s: m.score != null ? `${Math.round(m.score)} average` : "average", tone: solAppLogic.gradeTone(m.letter), stamp: true, spoken: `Month average ${m.letter}` });
+    if (streak)
+      tiles.push({
+        to: "week",
+        k: "Streak",
+        c: "pink",
+        v: `${streak.days}`,
+        s: streak.days === 1 ? "day" : "days",
+        icon: "mdi:fire",
+        spoken: `Longest streak: ${streak.name}, ${streak.days} days`,
+      });
+    else if (m?.letter)
+      tiles.push({
+        to: "grades",
+        k: "Month",
+        v: m.letter,
+        s: m.score != null ? `${Math.round(m.score)} average` : "average",
+        tone: solAppLogic.gradeTone(m.letter),
+        stamp: true,
+        spoken: `Month average ${m.letter}`,
+      });
     const where = { grades: "grades", week: "Week in review", food: "food" };
     // One row at the default text size (four tiles leave about 60 px each at 375 px); two rows
     // of two as soon as the iPhone's text size is larger. Four-digit values use a smaller size.
     const big = (Number(this.style.getPropertyValue("--u")) || 1) > 1.05;
     return `<div class="glance" style="--cols:${big ? Math.min(2, tiles.length) : tiles.length}">${tiles
-      .map((t) => this._glanceTile({ ...t, attrs: `data-act="jump" data-target="${t.to}"`, spoken: `${t.spoken}. Show ${where[t.to]}` }))
+      .map((t) =>
+        this._glanceTile({
+          ...t,
+          attrs: `data-act="jump" data-target="${t.to}"`,
+          spoken: `${t.spoken}. Show ${where[t.to]}`,
+        }),
+      )
       .join("")}</div>`;
   }
 
@@ -360,7 +517,8 @@ export class InsightsMethods {
   // review when it shows the current week, otherwise the dashboard's analytics.
   _weekRate() {
     const w = this._week;
-    if (w && !w.error && w.is_current_week && w.habits_summary?.consistency_rate != null) return w.habits_summary.consistency_rate;
+    if (w && !w.error && w.is_current_week && w.habits_summary?.consistency_rate != null)
+      return w.habits_summary.consistency_rate;
     return this._data?.analytics?.weekly?.consistency_rate ?? null;
   }
 
@@ -389,7 +547,8 @@ export class InsightsMethods {
     if (!sec?.firstElementChild || !scroller) return false;
     // The compact title bar shows once the page has scrolled, so leave room for it.
     const bar = root.querySelector("#navbar")?.offsetHeight || 0;
-    const top = scroller.scrollTop + sec.getBoundingClientRect().top - scroller.getBoundingClientRect().top - bar - 8;
+    const top =
+      scroller.scrollTop + sec.getBoundingClientRect().top - scroller.getBoundingClientRect().top - bar - 8;
     scroller.scrollTo({ top: Math.max(0, top), behavior: this._reduceMotion() ? "auto" : "smooth" });
     // VoiceOver follows to the section's heading.
     sec.querySelector("h2[tabindex]")?.focus({ preventScroll: true });
@@ -442,7 +601,12 @@ export class InsightsMethods {
   _toggleFold(key, def = true) {
     if (!key) return;
     const open = !this._foldOpen(key, def);
-    this._foldTo(this._foldId(key), open, () => this._setFold(key, open), `[data-act="fold"][data-fold="${CSS.escape(key)}"]`);
+    this._foldTo(
+      this._foldId(key),
+      open,
+      () => this._setFold(key, open),
+      `[data-act="fold"][data-fold="${CSS.escape(key)}"]`,
+    );
   }
 
   // Opens or closes one collapsible body. The new state is stored and drawn at once, so a refresh
@@ -462,12 +626,31 @@ export class InsightsMethods {
     const btn = buttonSel ? root.querySelector(buttonSel) : null;
     btn?.focus({ preventScroll: true });
     if (still || !btn) return;
-    btn.querySelector(".chev")?.animate?.([{ transform: `rotate(${open ? -90 : 0}deg)` }, { transform: `rotate(${open ? 0 : -90}deg)` }], { duration: 220, easing: "ease-out" });
+    btn
+      .querySelector(".chev")
+      ?.animate?.(
+        [{ transform: `rotate(${open ? -90 : 0}deg)` }, { transform: `rotate(${open ? 0 : -90}deg)` }],
+        { duration: 220, easing: "ease-out" },
+      );
     // A refresh during the animation redraws the toggle too; keep focus on it unless the
     // person has moved on to something else.
-    const refocus = () => queueMicrotask(() => !root.activeElement && root.querySelector(buttonSel)?.focus({ preventScroll: true }));
+    const refocus = () =>
+      queueMicrotask(
+        () => !root.activeElement && root.querySelector(buttonSel)?.focus({ preventScroll: true }),
+      );
     if (open) {
-      this._foldAnimate(id, () => root.getElementById(id), (el) => [{ height: "0px", opacity: 0 }, { height: `${el.scrollHeight}px`, opacity: 1 }], 260, "cubic-bezier(0.2, 0.8, 0.2, 1)", null, refocus);
+      this._foldAnimate(
+        id,
+        () => root.getElementById(id),
+        (el) => [
+          { height: "0px", opacity: 0 },
+          { height: `${el.scrollHeight}px`, opacity: 1 },
+        ],
+        260,
+        "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        null,
+        refocus,
+      );
       return;
     }
     if (!old || old.isConnected || !fromH) return;
@@ -484,7 +667,17 @@ export class InsightsMethods {
       refocus();
       return old;
     };
-    this._foldAnimate(id, place, () => [{ height: `${fromH}px`, opacity: 1 }, { height: "0px", opacity: 0 }], 190, "cubic-bezier(0.4, 0, 1, 1)", () => old.remove());
+    this._foldAnimate(
+      id,
+      place,
+      () => [
+        { height: `${fromH}px`, opacity: 1 },
+        { height: "0px", opacity: 0 },
+      ],
+      190,
+      "cubic-bezier(0.4, 0, 1, 1)",
+      () => old.remove(),
+    );
   }
 
   // Runs one fold animation on whatever element `find` returns. A refresh can replace that element
@@ -547,17 +740,28 @@ export class InsightsMethods {
   _renderFood() {
     const n = this._data.nutrition;
     const key = "p:food";
-    if (!n || !n.available) return this._foldBody(key, this._emptyLine("Food logging isn't available right now.", "retry", n?.reason));
+    if (!n || !n.available)
+      return this._foldBody(
+        key,
+        this._emptyLine("Food logging isn't available right now.", "retry", n?.reason),
+      );
     const cal = num(n.totals?.calories) || 0;
     const goal = num(n.goals?.calories) || 0;
     const left = Math.round(goal - cal);
     const items = n.items || [];
-    const macro = (k, label, colour) => this._macroBar(label, num(n.totals?.[k]) || 0, num(n.goals?.[k]) || 0, colour);
+    const macro = (k, label, colour) =>
+      this._macroBar(label, num(n.totals?.[k]) || 0, num(n.goals?.[k]) || 0, colour);
     // Fiber instead of fat. SparkyFitness reports fiber per food only and
     // sets no fiber goal, so the total is summed from today's foods and the goal comes from the
     // panel config (fiber_goal, 30 g by default).
-    const fiber = n.totals?.fiber != null ? num(n.totals.fiber) || 0 : items.reduce((s, i) => s + (num(i.fiber) || 0), 0);
-    const fiberBar = this._macroBar("Fiber", fiber, num(n.goals?.fiber) || num(this._config.fiber_goal) || 0, "mint");
+    const fiber =
+      n.totals?.fiber != null ? num(n.totals.fiber) || 0 : items.reduce((s, i) => s + (num(i.fiber) || 0), 0);
+    const fiberBar = this._macroBar(
+      "Fiber",
+      fiber,
+      num(n.goals?.fiber) || num(this._config.fiber_goal) || 0,
+      "mint",
+    );
     const over = goal > 0 && left < 0;
     const spoken = `${Math.round(cal)}${goal ? ` of ${Math.round(goal)}` : ""} calories eaten${goal ? `, ${Math.abs(left)} ${over ? "over goal" : "left"}` : ", no goal set"}`;
     const body = `<div class="card pfood">
@@ -585,8 +789,12 @@ export class InsightsMethods {
     const items = (n?.available && n.items) || [];
     const kcal = Math.round(items.reduce((s, i) => s + (num(i.calories) || 0), 0));
     let body = `<h3 id="sheet-title">Meals today</h3>`;
-    if (items.length) body += `<p>${items.length} food${items.length === 1 ? "" : "s"} logged, ${kcal} kcal. Tap a meal for its foods.</p>`;
-    return body + `<div class="mealsheet">${this._renderMeals(items)}</div><div class="actions"><button class="btn" data-act="close">Close</button></div>`;
+    if (items.length)
+      body += `<p>${items.length} food${items.length === 1 ? "" : "s"} logged, ${kcal} kcal. Tap a meal for its foods.</p>`;
+    return (
+      body +
+      `<div class="mealsheet">${this._renderMeals(items)}</div><div class="actions"><button class="btn" data-act="close">Close</button></div>`
+    );
   }
 
   // The one-line empty state Progress uses for food, grades and the week: what's missing, an
@@ -603,7 +811,10 @@ export class InsightsMethods {
     this._queueRender(true);
     try {
       const picked = this._gradesDay;
-      const grades = await this._send({ type: "sol_habits/month_grades", ...(picked ? { day: picked } : {}) });
+      const grades = await this._send({
+        type: "sol_habits/month_grades",
+        ...(picked ? { day: picked } : {}),
+      });
       if (this._gradesDay === picked) this._grades = grades;
     } catch (error) {
       this._gradesFailed = true;
@@ -616,8 +827,11 @@ export class InsightsMethods {
 
   // One row per meal with its calories; tapping a meal lists what was in it.
   _renderMeals(items) {
-    if (!items.length) return `<div class="card empty">Nothing logged yet today. Tap + and say what you ate.</div>`;
-    const byMeal = MEALS.map((m) => [m, items.filter((i) => i.meal_type === m)]).filter(([, list]) => list.length);
+    if (!items.length)
+      return `<div class="card empty">Nothing logged yet today. Tap + and say what you ate.</div>`;
+    const byMeal = MEALS.map((m) => [m, items.filter((i) => i.meal_type === m)]).filter(
+      ([, list]) => list.length,
+    );
     return `<div class="card list meals">${byMeal
       .map(([meal, list]) => {
         const key = `meal:${meal}`;
@@ -628,7 +842,14 @@ export class InsightsMethods {
         if (!open) return `<div class="meal">${head}</div>`;
         const rows = list
           .map((i) => {
-            const macros = [["protein", "P"], ["carbs", "C"], ["fiber", "Fiber"]].map(([k, l]) => (i[k] != null && num(i[k]) != null ? `${l} ${Math.round(num(i[k]))} g` : "")).filter(Boolean).join(" · ");
+            const macros = [
+              ["protein", "P"],
+              ["carbs", "C"],
+              ["fiber", "Fiber"],
+            ]
+              .map(([k, l]) => (i[k] != null && num(i[k]) != null ? `${l} ${Math.round(num(i[k]))} g` : ""))
+              .filter(Boolean)
+              .join(" · ");
             return `<div class="row"><div class="main"><div class="title">${esc(i.name)}</div><div class="sub">${esc(`${num(i.quantity) ?? ""} ${i.unit || ""}`.trim())}${i.brand ? ` · ${esc(i.brand)}` : ""}${macros ? ` · ${esc(macros)}` : ""}</div></div><div class="trail">${Math.round(num(i.calories) || 0)}<small>&nbsp;kcal</small></div></div>`;
           })
           .join("");
@@ -649,10 +870,15 @@ export class InsightsMethods {
     const key = "p:grades";
     if (!g || !Array.isArray(g.days)) {
       // Not loaded or failed: one line, so the glance tile always lands somewhere.
-      const line = this._busy.has("grades") ? this._emptyLine("Loading grades…") : this._emptyLine("Grades aren't available right now.", "grades-retry");
+      const line = this._busy.has("grades")
+        ? this._emptyLine("Loading grades…")
+        : this._emptyLine("Grades aren't available right now.", "grades-retry");
       return this._foldBody(key, line);
     }
-    const month = new Date(`${g.month_start}T12:00:00`).toLocaleDateString(undefined, { month: "long", year: "numeric" });
+    const month = new Date(`${g.month_start}T12:00:00`).toLocaleDateString(undefined, {
+      month: "long",
+      year: "numeric",
+    });
     const first = new Date(`${g.month_start}T12:00:00`).getDay();
     const lead = (first + 6) % 7; // weeks start Monday
     const current = this._data?.habit_day?.current_day || g.current_day;
@@ -664,8 +890,15 @@ export class InsightsMethods {
       const isToday = day.day === g.current_day;
       const tone = day.letter ? solAppLogic.gradeTone(day.letter) : "muted";
       const tappable = day.status !== "future" && (day.categories || []).length;
-      const inner = day.status === "rest" ? `<span>${n}</span><b><ha-icon icon="mdi:sleep" style="--mdc-icon-size:14px" aria-hidden="true"></ha-icon></b>` : `<span>${n}</span><b>${esc(day.letter || "")}</b>`;
-      const spokenDay = new Date(`${day.day}T12:00:00`).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+      const inner =
+        day.status === "rest"
+          ? `<span>${n}</span><b><ha-icon icon="mdi:sleep" style="--mdc-icon-size:14px" aria-hidden="true"></ha-icon></b>`
+          : `<span>${n}</span><b>${esc(day.letter || "")}</b>`;
+      const spokenDay = new Date(`${day.day}T12:00:00`).toLocaleDateString(undefined, {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+      });
       cells.push(
         tappable
           ? `<button class="d tone-${tone} ${isToday ? "today" : ""}" data-act="grade-day" data-day="${esc(day.day)}" aria-label="${esc(spokenDay)}: ${esc(day.status === "rest" ? "rest day" : day.letter || "no grade")}">${inner}</button>`
@@ -674,11 +907,16 @@ export class InsightsMethods {
     }
     const avg = g.average_letter;
     // graded_days can be missing from older backends; count final graded days instead.
-    const graded = Number.isFinite(Number(g.graded_days)) && g.graded_days != null ? Number(g.graded_days) : g.days.filter((x) => x.letter && x.final).length;
+    const graded =
+      Number.isFinite(Number(g.graded_days)) && g.graded_days != null
+        ? Number(g.graded_days)
+        : g.days.filter((x) => x.letter && x.final).length;
     // No heading strip (it repeated the page's title). The month report opens from the month
     // average's row, the month it summarises. The month average as a big stamp on a band in its
     // tone's colour, then the month grid.
-    const report = graded ? `<button class="link pavg-report" data-act="month-report" aria-haspopup="dialog" aria-label="${esc(month)} report">Report</button>` : "";
+    const report = graded
+      ? `<button class="link pavg-report" data-act="month-report" aria-haspopup="dialog" aria-label="${esc(month)} report">Report</button>`
+      : "";
     const avgC = TONE_COLOUR[solAppLogic.gradeTone(avg)];
     return `<div class="fold" id="${this._foldId(key)}">
         ${this._gradesTop(month, isCurrentMonth)}
@@ -710,18 +948,30 @@ export class InsightsMethods {
     // Last month too, so early in a month there is still a usual.
     const u = solAppLogic.usualWeekday([...this._lsGradeDays(8).days, ...(g.days || [])], g.current_day);
     if (!u) return "";
-    const how = Math.abs(u.diff) < 3 ? `right on your usual ${u.weekday}` : `${Math.abs(u.diff)} ${u.diff > 0 ? "above" : "below"} your usual ${u.weekday}`;
+    const how =
+      Math.abs(u.diff) < 3
+        ? `right on your usual ${u.weekday}`
+        : `${Math.abs(u.diff)} ${u.diff > 0 ? "above" : "below"} your usual ${u.weekday}`;
     return `<div class="row pusual"><span class="pbadge c-sky" aria-hidden="true"><ha-icon icon="mdi:chart-timeline-variant"></ha-icon></span><div class="main"><div class="title">Today so far: ${u.score} points</div><div class="sub">${esc(how)} (${u.usual}, from ${u.samples} ${esc(u.weekday)}s in the last 8 weeks)</div></div></div>`;
   }
 
   // The month in a few facts (Gyroscope, Exist): letters, average, best and weakest weekday.
   _renderMonthReport() {
     const g = this._grades;
-    const month = g ? new Date(`${g.month_start}T12:00:00`).toLocaleDateString(undefined, { month: "long", year: "numeric" }) : "";
+    const month = g
+      ? new Date(`${g.month_start}T12:00:00`).toLocaleDateString(undefined, {
+          month: "long",
+          year: "numeric",
+        })
+      : "";
     const r = g && solAppLogic.monthReport(g.days || []);
     // Same count as the Grades header: final days only.
     let body = `<h3 id="sheet-title">${esc(month)} report</h3>`;
-    if (!r) return body + `<p>No graded days yet this month.</p><div class="actions"><button class="btn" data-act="close">Close</button></div>`;
+    if (!r)
+      return (
+        body +
+        `<p>No graded days yet this month.</p><div class="actions"><button class="btn" data-act="close">Close</button></div>`
+      );
     body += `<div class="row sheetgrade">${this._gradeStamp(g.average_letter, "big")}<div class="main"><div class="title">${r.average} points on average</div><div class="sub">${r.graded} graded day${r.graded === 1 ? "" : "s"}</div></div></div>`;
     body += this._monthFacts(r);
     return body + `<div class="actions"><button class="btn" data-act="close">Close</button></div>`;
@@ -730,22 +980,35 @@ export class InsightsMethods {
   // The letter bars and the highlights of the month report: the sheet's body and, on desktop, the
   // right-hand column of the Grades page.
   _monthFacts(r) {
-    const fmtDay = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+    const fmtDay = (iso) =>
+      new Date(`${iso}T12:00:00`).toLocaleDateString(undefined, {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+      });
     const order = ["A", "B", "C", "D", "F"];
     const max = Math.max(...Object.values(r.letters));
     let body = "";
     body += `<div class="eyebrow" style="margin:14px 4px 8px">Grades</div><div class="card list" role="list">${order
       .filter((l) => r.letters[l])
-      .map((l) => `<div class="hbar c-${TONE_COLOUR[solAppLogic.gradeTone(l)]}" role="listitem" aria-label="${l}: ${r.letters[l]} day${r.letters[l] === 1 ? "" : "s"}"><div aria-hidden="true">${l}</div><div class="bar" aria-hidden="true"><i style="width:${(r.letters[l] / max) * 100}%"></i></div><div class="n" aria-hidden="true">${r.letters[l]}</div></div>`)
+      .map(
+        (l) =>
+          `<div class="hbar c-${TONE_COLOUR[solAppLogic.gradeTone(l)]}" role="listitem" aria-label="${l}: ${r.letters[l]} day${r.letters[l] === 1 ? "" : "s"}"><div aria-hidden="true">${l}</div><div class="bar" aria-hidden="true"><i style="width:${(r.letters[l] / max) * 100}%"></i></div><div class="n" aria-hidden="true">${r.letters[l]}</div></div>`,
+      )
       .join("")}</div>`;
     const facts = [
       ["mdi:trophy-outline", `Best day: ${fmtDay(r.bestDay.day)}, ${r.bestDay.letter} (${r.bestDay.score})`],
-      r.bestWeekday ? ["mdi:calendar-star", `Strongest weekday: ${r.bestWeekday.day}s, ${r.bestWeekday.score} on average`] : null,
-      r.weakWeekday ? ["mdi:calendar-alert", `Hardest weekday: ${r.weakWeekday.day}s, ${r.weakWeekday.score} on average`] : null,
+      r.bestWeekday
+        ? ["mdi:calendar-star", `Strongest weekday: ${r.bestWeekday.day}s, ${r.bestWeekday.score} on average`]
+        : null,
+      r.weakWeekday
+        ? ["mdi:calendar-alert", `Hardest weekday: ${r.weakWeekday.day}s, ${r.weakWeekday.score} on average`]
+        : null,
       r.evenWeekdays ? ["mdi:calendar-check", "Every weekday about the same, within 3 points"] : null,
     ].filter(Boolean);
     body += `<div class="eyebrow" style="margin:14px 4px 8px">Highlights</div><div class="card list">${facts.map(([icon, text], i) => `<div class="row"><span class="pbadge c-${["sun", "mint", "tomato", "sky"][i % 4]}" aria-hidden="true"><ha-icon icon="${icon}"></ha-icon></span><div class="main"><div class="title">${esc(text)}</div></div></div>`).join("")}</div>`;
-    if (!r.bestWeekday && !r.evenWeekdays) body += `<p class="sub" style="margin:8px 4px">Weekday patterns show once each weekday has two graded days.</p>`;
+    if (!r.bestWeekday && !r.evenWeekdays)
+      body += `<p class="sub" style="margin:8px 4px">Weekday patterns show once each weekday has two graded days.</p>`;
     return body;
   }
 
@@ -757,23 +1020,37 @@ export class InsightsMethods {
   _renderGradeSheet(dayIso) {
     // A day of another month comes from the Year in grades page's months (panel/year-grades.js).
     const day = (this._grades?.days || []).find((x) => x.day === dayIso) || this._ygDay(dayIso);
-    const title = new Date(`${dayIso}T12:00:00`).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
-    if (!day) return `<h3 id="sheet-title">${esc(title)}</h3><p>No grade for this day.</p><div class="actions"><button class="btn" data-act="close">Close</button></div>`;
+    const title = new Date(`${dayIso}T12:00:00`).toLocaleDateString(undefined, {
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+    });
+    if (!day)
+      return `<h3 id="sheet-title">${esc(title)}</h3><p>No grade for this day.</p><div class="actions"><button class="btn" data-act="close">Close</button></div>`;
     // From the deep work formula on (formula "deep_work") the day has a fourth category, and
     // `note` says why a high score was held under an A.
     // Travel mode: graded on the kept habits alone, so the other categories are not listed.
-    const parts = day.travel ? "habits only" : day.formula === "deep_work" ? "deep work, habits, routines and wake time" : "habits, routines and wake time";
+    const parts = day.travel
+      ? "habits only"
+      : day.formula === "deep_work"
+        ? "deep work, habits, routines and wake time"
+        : "habits, routines and wake time";
     const status = `${day.status === "in_progress" ? "So far today" : day.final ? "Final" : "Not final yet"} · ${parts}${day.travel ? "" : ", weighted as shown"}`;
     let body = `<h3 id="sheet-title">${esc(title)}</h3><div class="row sheetgrade">${this._gradeStamp(day.letter, "big")}<div class="main"><div class="title">${day.score != null ? `${solAppLogic.gradePoints(day.score)} points` : "Not graded"}</div><div class="sub">${esc(status)}</div></div></div>`;
-    const note = (icon, text) => `<div class="gnote" role="note"><ha-icon icon="${icon}" aria-hidden="true"></ha-icon><span>${esc(text)}</span></div>`;
+    const note = (icon, text) =>
+      `<div class="gnote" role="note"><ha-icon icon="${icon}" aria-hidden="true"></ha-icon><span>${esc(text)}</span></div>`;
     if (day.travel) body += note("mdi:airplane", "A travel day, graded on your habits only.");
     if (day.note) body += note("mdi:information-outline", day.note);
     for (const c of (day.categories || []).filter((x) => !day.travel || x.key === "habits")) {
       const weight = c.weight ? `${Math.round(c.weight * 100)}% of the grade` : "not counted";
       const deep = c.key === "deep_work";
       // Deep work's items name sessions, so its list links to that day's sessions (reflect, fix).
-      const open = deep ? `<button class="row gopen" data-act="dw" data-action="day" data-day="${esc(day.day)}"><ha-icon icon="mdi:head-lightbulb-outline" aria-hidden="true"></ha-icon><div class="main"><div class="title">Sessions that day</div><div class="sub">Reflect, set an end time or fix a session</div></div><ha-icon class="trail" icon="mdi:chevron-right" aria-hidden="true"></ha-icon></button>` : "";
-      body += `<div class="eyebrow" style="margin:14px 4px 8px">${esc(c.label)} · ${c.score != null ? `${Math.round(c.score)}/100` : "–"} · ${esc(weight)}</div><div class="card list${deep ? " gdeep" : ""}">${(c.items || [])
+      const open = deep
+        ? `<button class="row gopen" data-act="dw" data-action="day" data-day="${esc(day.day)}"><ha-icon icon="mdi:head-lightbulb-outline" aria-hidden="true"></ha-icon><div class="main"><div class="title">Sessions that day</div><div class="sub">Reflect, set an end time or fix a session</div></div><ha-icon class="trail" icon="mdi:chevron-right" aria-hidden="true"></ha-icon></button>`
+        : "";
+      body += `<div class="eyebrow" style="margin:14px 4px 8px">${esc(c.label)} · ${c.score != null ? `${Math.round(c.score)}/100` : "–"} · ${esc(weight)}</div><div class="card list${deep ? " gdeep" : ""}">${(
+        c.items || []
+      )
         .map((i) => {
           const { icon, color } = solAppLogic.gradeItemIcon(i);
           return `<div class="row"><ha-icon icon="${icon}" style="color:var(${color})" aria-hidden="true"></ha-icon><div class="main"><div class="title">${esc(i.name)}</div>${i.detail ? `<div class="sub">${esc(i.detail)}</div>` : ""}</div>${i.credit != null ? `<div class="trail">${Math.round(i.credit * 100)}%</div>` : ""}</div>`;

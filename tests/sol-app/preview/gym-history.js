@@ -65,9 +65,27 @@ const GD_SLOTS = {
 // 16 weeks ("gain": fractional change in est. 1RM), noise, one side at a time ("even": 2/3 equal,
 // else right +1 or +2; "leftweak": left 2 reps short), how often a ramp (warm-up steps) is used.
 const GD_LIFTS = {
-  "Barbell bench press": { w: 135, reps: [4, 6], inc: 5, trend: "up", gain: 0.11, noise: 0.008, ramp: 0.7, recordRate: 1 },
+  "Barbell bench press": {
+    w: 135,
+    reps: [4, 6],
+    inc: 5,
+    trend: "up",
+    gain: 0.11,
+    noise: 0.008,
+    ramp: 0.7,
+    recordRate: 1,
+  },
   "Triceps pushdown": { w: 40, reps: [9, 11], inc: 5, trend: "up", gain: 0.15, noise: 0.01, ramp: 0.3 },
-  "Lat pulldown": { w: 100, reps: [6, 8], inc: 5, trend: "up", gain: 0.09, noise: 0.008, ramp: 0.5, recordRate: 0.5 },
+  "Lat pulldown": {
+    w: 100,
+    reps: [6, 8],
+    inc: 5,
+    trend: "up",
+    gain: 0.09,
+    noise: 0.008,
+    ramp: 0.5,
+    recordRate: 0.5,
+  },
   "Seated dumbbell shoulder press": { w: 30, reps: [10, 10], inc: 5, trend: "stall" },
   "Leg press": { w: 170, reps: [8, 10], inc: 10, trend: "slip", ramp: 0.6 },
   "Machine row": { w: 70, reps: [8, 10], inc: 5, side: "even", sideShare: 0.5 },
@@ -101,17 +119,34 @@ const GD_LIFTS = {
 
 // The full history's weeks (index 0 = 15 weeks before the anchor week), weekdays 0 = Monday.
 const GD_FULL_WEEKS = [
-  [0, 1, 3, 5], [0, 2, 3, 5], [0, 1, 3, 4, 5], [0, 1, 2, 4, 5], [0, 1, 3, 5], [0, 1, 2, 4, 5], [0, 1, 2, 3, 5], [0, 1, 3, 4, 5],
+  [0, 1, 3, 5],
+  [0, 2, 3, 5],
+  [0, 1, 3, 4, 5],
+  [0, 1, 2, 4, 5],
+  [0, 1, 3, 5],
+  [0, 1, 2, 4, 5],
+  [0, 1, 2, 3, 5],
+  [0, 1, 3, 4, 5],
   [0, 2, 4], // week 9: deload
-  [0, 1, 3, 5], [0, 1, 2, 4, 5],
+  [0, 1, 3, 5],
+  [0, 1, 2, 4, 5],
   [2], // week 12: missed (one workout)
-  [0, 1, 3, 5], [0, 2, 4, 5], [0, 2, 5], [0, 1],
+  [0, 1, 3, 5],
+  [0, 2, 4, 5],
+  [0, 2, 5],
+  [0, 1],
 ];
 const GD_DELOAD = 8;
 const GD_SEED_FULL = 3;
 const GD_SEED_EARLY = 2;
 const GD_QUIET = new Set([8, 9, 10, 11]); // a month without records: deload, two rebuilding weeks, the missed week
-const GD_NOTES = ["Good session.", "Short one today.", "Went lighter to work on form.", "Machine was taken, swapped a lift.", "Low energy, fewer sets."];
+const GD_NOTES = [
+  "Good session.",
+  "Short one today.",
+  "Went lighter to work on form.",
+  "Machine was taken, swapped a lift.",
+  "Low energy, fewer sets.",
+];
 
 const gdE1rm = (w, r) => (!(w > 0) || !(r > 0) ? 0 : r === 1 ? Math.round(w) : Math.round(w * (1 + r / 30)));
 const gdAddDays = (iso, n) => {
@@ -129,7 +164,8 @@ const gdAt = (iso, minutes) => {
   return d.toISOString();
 };
 // `total` sets spread over `n` lifts, the first lifts getting the extra ones.
-const gdSpread = (total, n) => Array.from({ length: n }, (_, i) => Math.floor(total / n) + (i < total % n ? 1 : 0));
+const gdSpread = (total, n) =>
+  Array.from({ length: n }, (_, i) => Math.floor(total / n) + (i < total % n ? 1 : 0));
 const gdRound = (x, inc) => Math.max(inc, Math.round(x / inc) * inc);
 
 // The Monday the invented history ends on: the week holding two days ago, so its Monday and
@@ -161,18 +197,22 @@ export function inventGymHistory(key, { today, exId, dayId, uid, seed: seedIn = 
     const offs = [-14, -12, -11, -9, -7, -5, -3, -2, 0, 1];
     plan = offs.map((o, i) => ({ date: gdAddDays(anchor, o), type: GD_ORDER[i % 6] }));
   } else {
-    GD_FULL_WEEKS.forEach((days, w) => days.forEach((d) => plan.push({ date: gdAddDays(anchor, -(15 - w) * 7 + d), type: null })));
+    GD_FULL_WEEKS.forEach((days, w) =>
+      days.forEach((d) => plan.push({ date: gdAddDays(anchor, -(15 - w) * 7 + d), type: null })),
+    );
     // Day types (below): backwards from the last workout (Arms), skipping Legs once between
     // the second-to-last week's Pull and Shoulders.
   }
 
   // Week index: 15 is the anchor week.
-  for (const p of plan) p.week = 15 - Math.round((Date.parse(anchor) - Date.parse(gdWeekStart(p.date))) / (7 * 864e5));
+  for (const p of plan)
+    p.week = 15 - Math.round((Date.parse(anchor) - Date.parse(gdWeekStart(p.date))) / (7 * 864e5));
   if (!early) {
     const skipAt = plan.findIndex((p) => p.week === 14 && p.date === gdAddDays(anchor, -7 + 5));
     plan[plan.length - 1].type = "Arms";
     const prev = (t) => GD_ORDER[(GD_ORDER.indexOf(t) + 5) % 6];
-    for (let i = plan.length - 2; i >= 0; i--) plan[i].type = i + 1 === skipAt ? prev(prev(plan[i + 1].type)) : prev(plan[i + 1].type);
+    for (let i = plan.length - 2; i >= 0; i--)
+      plan[i].type = i + 1 === skipAt ? prev(prev(plan[i + 1].type)) : prev(plan[i + 1].type);
   }
   // The outliers: a workout logged after the fact (18 sets in 4 minutes), a long one (11 sets,
   // 85 minutes, a 26-minute gap), one the server finished automatically.
@@ -180,7 +220,9 @@ export function inventGymHistory(key, { today, exId, dayId, uid, seed: seedIn = 
     const i = plan.findIndex((p) => p.week === week && p.type === type);
     return i >= 0 ? i : plan.findIndex((p) => p.week === week);
   };
-  const OUT = early ? { backfilled: 0, auto: 6, long: 8 } : { backfilled: firstOf(5, "Legs"), auto: firstOf(7, "Pull"), long: firstOf(12, "Chest and back") };
+  const OUT = early
+    ? { backfilled: 0, auto: 6, long: 8 }
+    : { backfilled: firstOf(5, "Legs"), auto: firstOf(7, "Pull"), long: firstOf(12, "Chest and back") };
 
   // 2. Lifts per workout, and each lift's exposures (for the slipping lift's shape).
   const occ = {};
@@ -197,7 +239,8 @@ export function inventGymHistory(key, { today, exId, dayId, uid, seed: seedIn = 
   const prevTop = {}; // name -> last top weight
   const first = plan[0].date;
   const span = Math.max(1, (Date.parse(plan[plan.length - 1].date) - Date.parse(first)) / 864e5);
-  let nW = 1, nS = 1;
+  let nW = 1,
+    nS = 1;
   const pfx = early ? ["ae000000", "5e7e0000"] : ["a0000000", "5e700000"];
 
   // The best top set (W x r) for an est. 1RM target, sticking near last time's weight.
@@ -206,13 +249,18 @@ export function inventGymHistory(key, { today, exId, dayId, uid, seed: seedIn = 
   const topFor = (name, L, target, wide = false) => {
     let best = null;
     const last = prevTop[name];
-    const lo = Math.max(1, L.reps[0] - (wide ? 3 : 0)), hi = L.reps[1] + (wide ? 3 : 0);
+    const lo = Math.max(1, L.reps[0] - (wide ? 3 : 0)),
+      hi = L.reps[1] + (wide ? 3 : 0);
     for (let r = lo; r <= hi; r++) {
       const w0 = gdRound(target / (1 + r / 30), L.inc);
       for (const W of [w0 - L.inc, w0, w0 + L.inc]) {
         if (W < L.inc) continue;
         const out = Math.max(0, L.reps[0] - r, r - L.reps[1]);
-        const cost = Math.abs(gdE1rm(W, r) - target) / target + 0.008 * out + (last && !wide ? (0.004 * Math.abs(W - last)) / L.inc : 0) + rnd() * (wide ? 0.02 : 0.004);
+        const cost =
+          Math.abs(gdE1rm(W, r) - target) / target +
+          0.008 * out +
+          (last && !wide ? (0.004 * Math.abs(W - last)) / L.inc : 0) +
+          rnd() * (wide ? 0.02 : 0.004);
         if (!best || cost < best.cost) best = { W, r, cost };
       }
     }
@@ -273,20 +321,35 @@ export function inventGymHistory(key, { today, exId, dayId, uid, seed: seedIn = 
       let W, r;
       let allow;
       if (L.trend === "stall") {
-        const seq = [[25, 11], [25, 12], [30, 8]];
+        const seq = [
+          [25, 11],
+          [25, 12],
+          [30, 8],
+        ];
         [W, r] = x < seq.length ? seq[x] : [30, 10];
         allow = x <= seq.length; // the first 30 x 10 is a record; every one after it only matches it
       } else if (L.trend === "slip" && !early) {
         // Rises to 190 x 9, holds it, then slips over the last 3 sessions.
         const N = exposures[name];
-        const rise = [[160, 8], [160, 10], [170, 9], [180, 9], [190, 8], [190, 9]];
-        const fall = [[180, 9], [170, 10], [170, 9]];
+        const rise = [
+          [160, 8],
+          [160, 10],
+          [170, 9],
+          [180, 9],
+          [190, 8],
+          [190, 9],
+        ];
+        const fall = [
+          [180, 9],
+          [170, 10],
+          [170, 9],
+        ];
         [W, r] = x >= N - 3 ? fall[x - (N - 3)] : rise[Math.min(x, rise.length - 1)];
         allow = x < rise.length;
       } else {
         const e0 = gdE1rm(L.w, Math.round((L.reps[0] + L.reps[1]) / 2));
         // Flat lifts creep up about 3% over the 16 weeks and wander ±5% around that.
-        const gain = early ? 0 : L.gain ?? 0.03;
+        const gain = early ? 0 : (L.gain ?? 0.03);
         const noise = L.noise ?? 0.06;
         // Improving lifts climb by exposure (each session a little more); others wander ±4.5%.
         const prog = L.trend === "up" ? x / Math.max(1, exposures[name] - 1) : t;
@@ -304,11 +367,29 @@ export function inventGymHistory(key, { today, exId, dayId, uid, seed: seedIn = 
       }
       // Deload: lighter (the stalled press keeps its 30, only fewer sets) and fewer sets.
       if (deload && L.trend !== "stall") W = gdRound(W * 0.85, L.inc);
-      const n = forced ? forced[li] ?? 3 : deload ? 2 + (rnd() < 0.4 ? 1 : 0) : rnd() < 0.04 ? 2 : rnd() < 0.07 ? 5 : rnd() < 0.35 ? 3 : 4;
-      const scheme = L.trend === "stall" || (L.trend === "slip" && !early) ? "straight" : rnd() < (L.ramp ?? 0.25) ? "ramp" : rnd() < 0.2 ? "drop" : "straight";
+      const n = forced
+        ? (forced[li] ?? 3)
+        : deload
+          ? 2 + (rnd() < 0.4 ? 1 : 0)
+          : rnd() < 0.04
+            ? 2
+            : rnd() < 0.07
+              ? 5
+              : rnd() < 0.35
+                ? 3
+                : 4;
+      const scheme =
+        L.trend === "stall" || (L.trend === "slip" && !early)
+          ? "straight"
+          : rnd() < (L.ramp ?? 0.25)
+            ? "ramp"
+            : rnd() < 0.2
+              ? "drop"
+              : "straight";
       const mine = [];
       for (let k = 0; k < n; k++) {
-        let w = W, reps = r;
+        let w = W,
+          reps = r;
         if (scheme === "ramp" && k < n - 1) {
           const back = n - 1 - k;
           w = Math.max(L.inc, W - back * L.inc * (L.inc <= 5 && W > 60 ? 2 : 1));
@@ -326,7 +407,8 @@ export function inventGymHistory(key, { today, exId, dayId, uid, seed: seedIn = 
       if (sideOn) {
         const weakSession = L.side === "leftweak" && rnd() < 0.85;
         for (const s of mine) {
-          let l = s.reps, rr = s.reps;
+          let l = s.reps,
+            rr = s.reps;
           if (L.side === "leftweak") rr = weakSession ? s.reps + 2 : s.reps;
           else {
             const u = rnd();
@@ -345,7 +427,9 @@ export function inventGymHistory(key, { today, exId, dayId, uid, seed: seedIn = 
 
     // Times: an evening start most days, some mornings; sets 1.5 to 3 minutes apart, 3 to 6
     // minutes between lifts; the backfilled one logged in 3 minutes; the long one with a 26-minute gap.
-    const startMin = (pick([17 * 60, 17 * 60 + 30, 18 * 60, 18 * 60 + 30, 19 * 60, 7 * 60 + 15, 12 * 60 + 10, 17 * 60 + 45]) + Math.floor(rnd() * 20));
+    const startMin =
+      pick([17 * 60, 17 * 60 + 30, 18 * 60, 18 * 60 + 30, 19 * 60, 7 * 60 + 15, 12 * 60 + 10, 17 * 60 + 45]) +
+      Math.floor(rnd() * 20);
     let m = startMin + 3 + rnd() * 5;
     let lastName = null;
     const out = sets.map((s, i) => {
@@ -353,9 +437,23 @@ export function inventGymHistory(key, { today, exId, dayId, uid, seed: seedIn = 
       else if (i) m += s.name === lastName ? 1.5 + rnd() * 1.5 : 3 + rnd() * 3;
       if (long && i === 6) m += 24;
       lastName = s.name;
-      return { id: uid(pfx[1], nS++), exercise_id: exId(s.name), weight: s.weight, reps: s.reps, reps_left: s.reps_left, reps_right: s.reps_right, created_at: gdAt(p.date, m) };
+      return {
+        id: uid(pfx[1], nS++),
+        exercise_id: exId(s.name),
+        weight: s.weight,
+        reps: s.reps,
+        reps_left: s.reps_left,
+        reps_right: s.reps_right,
+        created_at: gdAt(p.date, m),
+      };
     });
-    const endMin = backfilled ? startMin + 4 : auto ? m : long ? Math.max(m + 2, startMin + 85) : m + 1 + rnd() * 3;
+    const endMin = backfilled
+      ? startMin + 4
+      : auto
+        ? m
+        : long
+          ? Math.max(m + 2, startMin + 85)
+          : m + 1 + rnd() * 3;
     const finishedAt = long ? gdAt(p.date, startMin + 85) : gdAt(p.date, endMin);
     workouts.push({
       id: uid(pfx[0], nW++),

@@ -72,7 +72,11 @@ export const solWeekReview = {
   rangeLabel(start, today = "") {
     const end = wrAdd(start, 6);
     const year = today && start.slice(0, 4) !== today.slice(0, 4);
-    const f = (iso) => wrDate(iso).toLocaleDateString("en-US", year ? { month: "short", day: "numeric", year: "numeric" } : { month: "short", day: "numeric" });
+    const f = (iso) =>
+      wrDate(iso).toLocaleDateString(
+        "en-US",
+        year ? { month: "short", day: "numeric", year: "numeric" } : { month: "short", day: "numeric" },
+      );
     return `${f(start)} to ${f(end)}`;
   },
   // "This week", "Last week", "2 weeks ago".
@@ -140,8 +144,14 @@ export const solWeekReview = {
         soFar: Boolean(d && !d.final && d.letter),
       };
     });
-    const mine = solWeekReview.days(start).map((d) => byDay.get(d)).filter(graded);
-    const prev = solWeekReview.days(wrAdd(start, -7)).map((d) => byDay.get(d)).filter(graded);
+    const mine = solWeekReview
+      .days(start)
+      .map((d) => byDay.get(d))
+      .filter(graded);
+    const prev = solWeekReview
+      .days(wrAdd(start, -7))
+      .map((d) => byDay.get(d))
+      .filter(graded);
     const a = avg(mine);
     const p = avg(prev);
     let best = null;
@@ -159,11 +169,21 @@ export const solWeekReview = {
       graded: mine.length,
       average: a == null ? null : Math.round(a),
       letter: solWeekReview.letterFor(a),
-      prev: { graded: prev.length, average: p == null ? null : Math.round(p), letter: solWeekReview.letterFor(p) },
+      prev: {
+        graded: prev.length,
+        average: p == null ? null : Math.round(p),
+        letter: solWeekReview.letterFor(p),
+      },
       best,
       worst,
     };
-    if (!mine.length && !days.some((d) => d.soFar)) out.none = start > today ? "This week hasn't started." : wrAdd(start, 6) >= today ? "No day this week has a final grade yet." : "No day this week was graded.";
+    if (!mine.length && !days.some((d) => d.soFar))
+      out.none =
+        start > today
+          ? "This week hasn't started."
+          : wrAdd(start, 6) >= today
+            ? "No day this week has a final grade yet."
+            : "No day this week was graded.";
     return out;
   },
   gradesLead(g) {
@@ -183,9 +203,22 @@ export const solWeekReview = {
     const kept = wrNum(s.completed) + wrNum(s.minimum_completed);
     const list = (review?.habits || [])
       .filter((h) => wrNum(h.eligible) > 0)
-      .map((h) => ({ id: h.habit_id || h.name, name: h.name, kept: wrNum(h.completed) + wrNum(h.minimum_completed), eligible: wrNum(h.eligible), rate: wrNum(h.consistency_rate) }))
+      .map((h) => ({
+        id: h.habit_id || h.name,
+        name: h.name,
+        kept: wrNum(h.completed) + wrNum(h.minimum_completed),
+        eligible: wrNum(h.eligible),
+        rate: wrNum(h.consistency_rate),
+      }))
       .sort((a, b) => b.rate - a.rate || a.name.localeCompare(b.name));
-    const routines = (review?.routines || []).filter((r) => wrNum(r.days) > 0).map((r) => ({ name: r.name, completed: wrNum(r.completed), partial: wrNum(r.partial), days: wrNum(r.days) }));
+    const routines = (review?.routines || [])
+      .filter((r) => wrNum(r.days) > 0)
+      .map((r) => ({
+        name: r.name,
+        completed: wrNum(r.completed),
+        partial: wrNum(r.partial),
+        days: wrNum(r.days),
+      }));
     const hasPrev = wrNum(p.eligible) > 0;
     const out = {
       rate: eligible ? Math.round(wrNum(s.consistency_rate) * 100) : null,
@@ -223,7 +256,11 @@ export const solWeekReview = {
     }
     if (h.prevRate != null && h.rate != null) {
       const d = h.rate - h.prevRate;
-      parts.push(d === 0 ? `Same as last week (${h.prevRate}%).` : `${d > 0 ? "Up" : "Down"} ${Math.abs(d)} points on last week (${h.prevRate}%).`);
+      parts.push(
+        d === 0
+          ? `Same as last week (${h.prevRate}%).`
+          : `${d > 0 ? "Up" : "Down"} ${Math.abs(d)} points on last week (${h.prevRate}%).`,
+      );
     } else if (h.eligible) parts.push("Nothing to compare with the week before.");
     return parts.join(" ");
   },
@@ -246,14 +283,23 @@ export const solWeekReview = {
       const raw = d ? Math.max(0, Math.round(wrNum(d.minutes))) : 0;
       const minutes = d ? Math.min(raw, counted(d)) : 0;
       const target = d ? wrNum(d.target_minutes) : 0;
-      return { day, wd: solWeekReview.weekday(day), future, minutes, waiting: Math.max(0, raw - minutes), target, reached: Boolean(d && target > 0 && wrNum(d.counted_minutes) >= target) };
+      return {
+        day,
+        wd: solWeekReview.weekday(day),
+        future,
+        minutes,
+        waiting: Math.max(0, raw - minutes),
+        target,
+        reached: Boolean(d && target > 0 && wrNum(d.counted_minutes) >= target),
+      };
     });
     const total = bars.reduce((t, b) => t + b.minutes, 0);
     const waiting = bars.reduce((t, b) => t + b.waiting, 0);
     const past = bars.filter((b) => !b.future);
     const prevDays = solWeekReview.days(wrAdd(start, -7)).filter((d) => d <= today);
     const prevRead = prevDays.every((d) => byDay?.[d]);
-    const prevTotal = prevRead && prevDays.length ? prevDays.reduce((t, d) => t + counted(byDay[d]), 0) : null;
+    const prevTotal =
+      prevRead && prevDays.length ? prevDays.reduce((t, d) => t + counted(byDay[d]), 0) : null;
     const out = {
       bars,
       total,
@@ -265,13 +311,18 @@ export const solWeekReview = {
       top: Math.max(60, ...bars.map((b) => Math.max(b.minutes + b.waiting, b.target))),
     };
     if (start > today) out.none = "This week hasn't started.";
-    else if (!total && !waiting) out.none = wrAdd(start, 6) >= today ? "No deep work logged this week yet." : "No deep work was logged this week.";
+    else if (!total && !waiting)
+      out.none =
+        wrAdd(start, 6) >= today
+          ? "No deep work logged this week yet."
+          : "No deep work was logged this week.";
     return out;
   },
   deepLead(d) {
     const parts = [`Target reached on ${d.reached} of ${wrPlural(d.days, "day")}.`];
     if (d.waiting) parts.push(`${solWeekReview.minutes(d.waiting)} more once you reflect.`);
-    if (d.prevTotal != null) parts.push(d.prevTotal ? `Last week: ${solWeekReview.minutes(d.prevTotal)}.` : "None the week before.");
+    if (d.prevTotal != null)
+      parts.push(d.prevTotal ? `Last week: ${solWeekReview.minutes(d.prevTotal)}.` : "None the week before.");
     return parts.join(" ");
   },
 
@@ -282,31 +333,57 @@ export const solWeekReview = {
     const mine = inWeek(start);
     const prev = inWeek(wrAdd(start, -7));
     const names = [];
-    for (const w of [...mine].sort((a, b) => String(a.started_at || a.habit_day).localeCompare(String(b.started_at || b.habit_day)))) if (w.name && !names.includes(w.name)) names.push(w.name);
+    for (const w of [...mine].sort((a, b) =>
+      String(a.started_at || a.habit_day).localeCompare(String(b.started_at || b.habit_day)),
+    ))
+      if (w.name && !names.includes(w.name)) names.push(w.name);
     // One record per lift: the heaviest of its main-kind records this week.
     const best = new Map();
     for (const w of mine) {
       for (const r of w.records || []) {
         if (!WR_RECORD_KINDS.includes(r.kind) || !r.exercise_id) continue;
         const had = best.get(r.exercise_id);
-        if (!had || wrNum(r.weight) > wrNum(had.weight) || (wrNum(r.weight) === wrNum(had.weight) && wrNum(r.reps) > wrNum(had.reps))) best.set(r.exercise_id, r);
+        if (
+          !had ||
+          wrNum(r.weight) > wrNum(had.weight) ||
+          (wrNum(r.weight) === wrNum(had.weight) && wrNum(r.reps) > wrNum(had.reps))
+        )
+          best.set(r.exercise_id, r);
       }
     }
     const records = [...best.values()].map((r) => {
       const name = log?.exercises?.[r.exercise_id]?.name || "A lift";
-      const reps = r.reps_left != null && r.reps_right != null ? `${r.reps_left}/${r.reps_right}` : String(wrNum(r.reps));
+      const reps =
+        r.reps_left != null && r.reps_right != null
+          ? `${r.reps_left}/${r.reps_right}`
+          : String(wrNum(r.reps));
       return { id: r.exercise_id, name, set: `${wrNum(r.weight) > 0 ? wrNum(r.weight) : "BW"} × ${reps}` };
     });
     records.sort((a, b) => a.name.localeCompare(b.name));
-    const out = { workouts: mine.length, sets: sets(mine), names, records, prev: { workouts: prev.length, sets: sets(prev) } };
-    if (!mine.length) out.none = prev.length ? `No workout this week. Last week: ${wrPlural(prev.length, "workout")}.` : "No workout this week.";
+    const out = {
+      workouts: mine.length,
+      sets: sets(mine),
+      names,
+      records,
+      prev: { workouts: prev.length, sets: sets(prev) },
+    };
+    if (!mine.length)
+      out.none = prev.length
+        ? `No workout this week. Last week: ${wrPlural(prev.length, "workout")}.`
+        : "No workout this week.";
     return out;
   },
   gymLead(g) {
     const parts = [];
     if (g.names.length) parts.push(`${solWeekReview.joinNames(g.names)}.`);
-    parts.push(g.records.length ? `New records on ${wrPlural(g.records.length, "lift")}.` : "No new records.");
-    parts.push(g.prev.workouts ? `Last week: ${wrPlural(g.prev.workouts, "workout")}, ${wrPlural(g.prev.sets, "set")}.` : "No workout the week before.");
+    parts.push(
+      g.records.length ? `New records on ${wrPlural(g.records.length, "lift")}.` : "No new records.",
+    );
+    parts.push(
+      g.prev.workouts
+        ? `Last week: ${wrPlural(g.prev.workouts, "workout")}, ${wrPlural(g.prev.sets, "set")}.`
+        : "No workout the week before.",
+    );
     return parts.join(" ");
   },
 
@@ -314,7 +391,10 @@ export const solWeekReview = {
   // Counts only days that are logged and over: an unlogged day is a gap, never a miss. Every
   // figure carries the logged-day count it is out of.
   foodWeek(data, isCurrent) {
-    if (!data?.available) return { none: data?.reason ? `${data.reason}, so food can't be read.` : "Food isn't available right now." };
+    if (!data?.available)
+      return {
+        none: data?.reason ? `${data.reason}, so food can't be read.` : "Food isn't available right now.",
+      };
     const s = data.summary || {};
     const p = data.previous?.summary || null;
     const days = wrNum(s.days);
@@ -322,13 +402,17 @@ export const solWeekReview = {
     const goals = data.goals || null;
     const band = Math.round(wrNum(data.calorie_band || 0.1) * 100);
     const of = (n) => `${n} of ${wrPlural(logged, "day")}`;
-    const prev = p && wrNum(p.logged_days)
-      ? p.protein_met_days != null
-        ? `Last week: protein met on ${p.protein_met_days} of ${wrPlural(wrNum(p.logged_days), "logged day")}.`
-        : `Last week: food logged on ${wrPlural(wrNum(p.logged_days), "day")}.`
-      : "Nothing logged the week before.";
+    const prev =
+      p && wrNum(p.logged_days)
+        ? p.protein_met_days != null
+          ? `Last week: protein met on ${p.protein_met_days} of ${wrPlural(wrNum(p.logged_days), "logged day")}.`
+          : `Last week: food logged on ${wrPlural(wrNum(p.logged_days), "day")}.`
+        : "Nothing logged the week before.";
     if (!days) return { none: `No full day yet this week; a day counts once it ends. ${prev}` };
-    if (!logged) return { none: `No food logged on the ${wrPlural(days, "day")} ${isCurrent ? "so far" : "of the week"}. ${prev}` };
+    if (!logged)
+      return {
+        none: `No food logged on the ${wrPlural(days, "day")} ${isCurrent ? "so far" : "of the week"}. ${prev}`,
+      };
     const per = (data.days || []).map((d) => ({
       day: d.day,
       wd: solWeekReview.weekday(d.day),
@@ -341,16 +425,35 @@ export const solWeekReview = {
     return {
       logged,
       days,
-      goals: goals ? { protein: Math.round(wrNum(goals.protein)), calories: Math.round(wrNum(goals.calories)) } : null,
-      big: s.protein_met_days != null ? `Protein met ${of(s.protein_met_days)}` : `${Math.round(wrNum(s.average_protein))} g protein a day`,
+      goals: goals
+        ? { protein: Math.round(wrNum(goals.protein)), calories: Math.round(wrNum(goals.calories)) }
+        : null,
+      big:
+        s.protein_met_days != null
+          ? `Protein met ${of(s.protein_met_days)}`
+          : `${Math.round(wrNum(s.average_protein))} g protein a day`,
       lead,
       tiles: [
-        { label: "Protein goal met", value: s.protein_met_days != null ? of(s.protein_met_days) : "No goal", c: "sky" },
-        { label: `Calories within ${band}%`, value: s.calories_in_band_days != null ? of(s.calories_in_band_days) : "No goal", c: "sun" },
-        { label: `Avg protein, ${wrPlural(logged, "day")}`, value: `${Math.round(wrNum(s.average_protein))} g`, c: "mint" },
+        {
+          label: "Protein goal met",
+          value: s.protein_met_days != null ? of(s.protein_met_days) : "No goal",
+          c: "sky",
+        },
+        {
+          label: `Calories within ${band}%`,
+          value: s.calories_in_band_days != null ? of(s.calories_in_band_days) : "No goal",
+          c: "sun",
+        },
+        {
+          label: `Avg protein, ${wrPlural(logged, "day")}`,
+          value: `${Math.round(wrNum(s.average_protein))} g`,
+          c: "mint",
+        },
       ],
       per,
-      note: goals ? `Goals from SparkyFitness: ${Math.round(wrNum(goals.protein))} g protein, ${Math.round(wrNum(goals.calories)).toLocaleString("en-US")} cal; calories count within ${band}% either way. Today counts once it ends.` : "No goals are set in SparkyFitness, so only the averages show.",
+      note: goals
+        ? `Goals from SparkyFitness: ${Math.round(wrNum(goals.protein))} g protein, ${Math.round(wrNum(goals.calories)).toLocaleString("en-US")} cal; calories count within ${band}% either way. Today counts once it ends.`
+        : "No goals are set in SparkyFitness, so only the averages show.",
     };
   },
 
@@ -384,9 +487,21 @@ export const solWeekReview = {
     }
     const weak = solWeekReview.weakest(review?.habits || []);
     const shown = carry.slice(0, 4);
-    if (weak) shown.push({ kind: "habit", name: weak.name, where: `Habit, ${wrNum(weak.completed) + wrNum(weak.minimum_completed)} of ${wrNum(weak.eligible)}` });
+    if (weak)
+      shown.push({
+        kind: "habit",
+        name: weak.name,
+        where: `Habit, ${wrNum(weak.completed) + wrNum(weak.minimum_completed)} of ${wrNum(weak.eligible)}`,
+      });
     const focus = (tasks?.focus || []).filter((f) => !f.done).length;
-    return { tasks: carry.length, habit: Boolean(weak), rows: shown, more: Math.max(0, carry.length - 4), focus, tasksOk: Boolean(groups) };
+    return {
+      tasks: carry.length,
+      habit: Boolean(weak),
+      rows: shown,
+      more: Math.max(0, carry.length - 4),
+      focus,
+      tasksOk: Boolean(groups),
+    };
   },
   nextBig(n) {
     const count = n.tasks + (n.habit ? 1 : 0);
@@ -395,7 +510,8 @@ export const solWeekReview = {
   nextLead(n) {
     const parts = [];
     if (!n.tasksOk) parts.push("Tasks didn't load, so they aren't counted.");
-    else if (n.tasks) parts.push(`${wrPlural(n.tasks, "open task")} ${n.tasks === 1 ? "rolls" : "roll"} into next week.`);
+    else if (n.tasks)
+      parts.push(`${wrPlural(n.tasks, "open task")} ${n.tasks === 1 ? "rolls" : "roll"} into next week.`);
     else parts.push("No open task rolls over.");
     if (n.habit) parts.push("One habit needs a smaller version.");
     parts.push("Plan the week picks its focus.");

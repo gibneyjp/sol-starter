@@ -7,7 +7,15 @@ import { solAppLogic } from "../logic.js";
 // solAppLogic.calendarColor picks one of seven colours per calendar; the sticker look draws the
 // same choice as the nearest of the six sticker colours. Blue and cyan both become sky, so two
 // calendars can share a dot; the others keep their own.
-const CAL_STICKER = { "#4285f4": "sky", "#34a853": "mint", "#fbbc05": "sun", "#ea4335": "tomato", "#a142f4": "grape", "#24c1e0": "sky", "#f06292": "pink" };
+const CAL_STICKER = {
+  "#4285f4": "sky",
+  "#34a853": "mint",
+  "#fbbc05": "sun",
+  "#ea4335": "tomato",
+  "#a142f4": "grape",
+  "#24c1e0": "sky",
+  "#f06292": "pink",
+};
 
 export class CalendarMethods {
   _calSticker(id) {
@@ -25,8 +33,12 @@ export class CalendarMethods {
   // Calendars that accept new events (CalendarEntityFeature.CREATE_EVENT = 1).
   _writableCalendars() {
     const preferred = this._config.calendar?.create_in;
-    const list = this._calendars().filter((id) => (this._hass.states[id]?.attributes?.supported_features || 0) & 1);
-    return preferred && list.includes(preferred) ? [preferred, ...list.filter((id) => id !== preferred)] : list;
+    const list = this._calendars().filter(
+      (id) => (this._hass.states[id]?.attributes?.supported_features || 0) & 1,
+    );
+    return preferred && list.includes(preferred)
+      ? [preferred, ...list.filter((id) => id !== preferred)]
+      : list;
   }
 
   _calendarName(id) {
@@ -50,7 +62,10 @@ export class CalendarMethods {
     const results = await Promise.all(
       ids.map((id) =>
         this._hass
-          .callApi("GET", `calendars/${encodeURIComponent(id)}?start=${encodeURIComponent(start.toISOString())}&end=${encodeURIComponent(end.toISOString())}`)
+          .callApi(
+            "GET",
+            `calendars/${encodeURIComponent(id)}?start=${encodeURIComponent(start.toISOString())}&end=${encodeURIComponent(end.toISOString())}`,
+          )
           .then((list) => (list || []).map((e) => ({ ...e, calendar: id })))
           .catch(() => {
             errors += 1;
@@ -83,7 +98,9 @@ export class CalendarMethods {
     const s = solAppLogic.eventStart(e);
     const end = solAppLogic.eventEnd(e);
     const live = s && end && !solAppLogic.isAllDay(e) && s.getTime() <= now && end.getTime() > now;
-    const mark = lead ? `<span class="lead"><ha-icon icon="mdi:calendar-blank-outline"></ha-icon></span>` : `<span class="calbar c-${this._calSticker(e.calendar)}" aria-hidden="true"></span>`;
+    const mark = lead
+      ? `<span class="lead"><ha-icon icon="mdi:calendar-blank-outline"></ha-icon></span>`
+      : `<span class="calbar c-${this._calSticker(e.calendar)}" aria-hidden="true"></span>`;
     return `<button class="row" data-act="event-open" data-key="${esc(solAppLogic.eventKey(e))}">${mark}<div class="main"><div class="title">${esc(e.summary || "(No title)")}${lead ? `<span class="sr">, event</span>` : ""}</div><div class="sub">${live ? `<span class="when now">Now</span> · ` : ""}${esc(this._eventWhen(e, todayIso))}${e.location ? ` · ${esc(e.location)}` : ""}</div></div><ha-icon class="trail" icon="mdi:chevron-right"></ha-icon></button>`;
   }
 
@@ -92,7 +109,12 @@ export class CalendarMethods {
   // event opens its short sheet over the page, and closing it returns to the page.
   _openCalendar() {
     const back = this._backLabel();
-    return this._openSheet({ kind: "calendar-week", calPage: true, home: back, page: { back, title: "Calendar" } });
+    return this._openSheet({
+      kind: "calendar-week",
+      calPage: true,
+      home: back,
+      page: { back, title: "Calendar" },
+    });
   }
 
   // New event: the page's second view ("‹ Calendar · New event · Add"); a sheet anywhere else.
@@ -112,12 +134,35 @@ export class CalendarMethods {
     if (!p) return;
     if (s.kind === "event-new") {
       const can = this._writableCalendars().length > 0;
-      Object.assign(p, { view: "new", back: "Calendar", title: "New event", sub: "", onBack: () => { s.kind = "calendar-week"; }, action: can ? { label: this._busy.has("event-new") ? "Adding…" : "Add", submit: "ev-form", disabled: this._busy.has("event-new"), aria: "Add event" } : null });
+      Object.assign(p, {
+        view: "new",
+        back: "Calendar",
+        title: "New event",
+        sub: "",
+        onBack: () => {
+          s.kind = "calendar-week";
+        },
+        action: can
+          ? {
+              label: this._busy.has("event-new") ? "Adding…" : "Add",
+              submit: "ev-form",
+              disabled: this._busy.has("event-new"),
+              aria: "Add event",
+            }
+          : null,
+      });
     } else {
       // Whether there is a New event is decided by the calendars Home Assistant has, not by data
       // arriving, so the header keeps its action for the visit.
       const can = this._writableCalendars().length > 0;
-      Object.assign(p, { view: "week", back: s.home || "Today", title: "Calendar", sub: "Next 7 days", onBack: null, action: can ? { label: "New event", act: "event-new", icon: "mdi:plus" } : null });
+      Object.assign(p, {
+        view: "week",
+        back: s.home || "Today",
+        title: "Calendar",
+        sub: "Next 7 days",
+        onBack: null,
+        action: can ? { label: "New event", act: "event-new", icon: "mdi:plus" } : null,
+      });
     }
   }
 
@@ -144,7 +189,10 @@ export class CalendarMethods {
     }
     const canAdd = this._writableCalendars().length;
     if (paged) return body;
-    return body + `<div class="actions">${canAdd ? `<button class="btn primary" data-act="event-new">New event</button>` : ""}<button class="btn" data-act="close">Close</button></div>`;
+    return (
+      body +
+      `<div class="actions">${canAdd ? `<button class="btn primary" data-act="event-new">New event</button>` : ""}<button class="btn" data-act="close">Close</button></div>`
+    );
   }
 
   _renderEventSheet(key) {
@@ -164,10 +212,13 @@ export class CalendarMethods {
     const paged = this._pageHasHead();
     if (paged) this._calPageHead(this._sheet);
     const cals = this._writableCalendars();
-    if (!cals.length) return `${paged ? "" : `<h3 id="sheet-title">New event</h3>`}<p>None of your calendars accept new events from Home Assistant.</p>${paged ? "" : `<div class="actions"><button class="btn" data-act="close">Close</button></div>`}`;
+    if (!cals.length)
+      return `${paged ? "" : `<h3 id="sheet-title">New event</h3>`}<p>None of your calendars accept new events from Home Assistant.</p>${paged ? "" : `<div class="actions"><button class="btn" data-act="close">Close</button></div>`}`;
     const def = this._sheet?.defaults || solAppLogic.eventDefaults();
     // As a page: Add in the header, Back (asks first when something was typed) instead of Cancel.
-    const foot = paged ? "" : `<div class="actions"><button class="btn primary" type="submit">Add event</button><button class="btn" type="button" data-act="close">Cancel</button></div>`;
+    const foot = paged
+      ? ""
+      : `<div class="actions"><button class="btn primary" type="submit">Add event</button><button class="btn" type="button" data-act="close">Cancel</button></div>`;
     return `${paged ? "" : `<h3 id="sheet-title">New event</h3>`}
       <form id="ev-form" data-form="event"><div class="card list">
         <label class="field"><span>Title</span><input name="e-title" required maxlength="250" placeholder="Dentist"></label>

@@ -26,7 +26,27 @@ import { solAppLogic } from "./logic.js";
 const GST_L = solAppLogic;
 
 // The 19 muscles in the API's vocabulary order.
-const GST_MUSCLES = ["chest", "front_delts", "side_delts", "rear_delts", "biceps", "triceps", "forearms", "abs", "obliques", "traps", "lats", "upper_back", "lower_back", "glutes", "quads", "hamstrings", "adductors", "abductors", "calves"];
+const GST_MUSCLES = [
+  "chest",
+  "front_delts",
+  "side_delts",
+  "rear_delts",
+  "biceps",
+  "triceps",
+  "forearms",
+  "abs",
+  "obliques",
+  "traps",
+  "lats",
+  "upper_back",
+  "lower_back",
+  "glutes",
+  "quads",
+  "hamstrings",
+  "adductors",
+  "abductors",
+  "calves",
+];
 // Areas in the order a lift's area is chosen (the first one any of its main muscles is in; Core
 // when none is). rear_delts is an area of its own for weekly sets but never a lift's area.
 const GST_AREAS = {
@@ -76,7 +96,38 @@ const GST_BAND = [10, 20];
 //   early        weeks of history under which the model says `early`
 //   maxWeeks     the most Monday weeks the model lists (20 years), so a wrong date can never
 //                make it loop
-const GST_RULES = { maxWeeks: 1040, trendMin: 3, upPct: 3, upPct3: 4, downPct: -3, nearBestPct: 2, upLookback: 4, baseFromDays: 21, baseToDays: 56, flatPct: 1.5, stallSessions: 4, stallDays: 21, rateSessions: 6, rateDays: 14, restMaxSec: 900, restMin: 5, lengthLookback: 10, lengthMin: 3, byNowMin: 2, freqSets: 2, idleDays: 14, bestReps: 10, newDays: 7, sameMinLb: 1, samePct: 0.5, early: 4, sideRep: 1, sideSessions: 3, sideShare: 0.6, sideMean: 1.5 };
+const GST_RULES = {
+  maxWeeks: 1040,
+  trendMin: 3,
+  upPct: 3,
+  upPct3: 4,
+  downPct: -3,
+  nearBestPct: 2,
+  upLookback: 4,
+  baseFromDays: 21,
+  baseToDays: 56,
+  flatPct: 1.5,
+  stallSessions: 4,
+  stallDays: 21,
+  rateSessions: 6,
+  rateDays: 14,
+  restMaxSec: 900,
+  restMin: 5,
+  lengthLookback: 10,
+  lengthMin: 3,
+  byNowMin: 2,
+  freqSets: 2,
+  idleDays: 14,
+  bestReps: 10,
+  newDays: 7,
+  sameMinLb: 1,
+  samePct: 0.5,
+  early: 4,
+  sideRep: 1,
+  sideSessions: 3,
+  sideShare: 0.6,
+  sideMean: 1.5,
+};
 // Record kinds the this-week strip, the week averages and Records → Recent count by default.
 const GST_MAIN_KINDS = ["weight", "e1rm"];
 // Record kinds that earn a trophy on a set in the workout view (the server's est. 1RM record).
@@ -91,9 +142,16 @@ const gstNum = (v) => Number(v) || 0;
 const gstIsDrop = (s) => Boolean(s) && (s.drop_of != null || s.drop_of_key != null || s.drop === true);
 const gstE1rm = (s) => GST_L.gymE1rm(gstNum(s?.weight), gstNum(s?.reps));
 const gstSides = (s) => s?.reps_left != null && s?.reps_right != null;
-const gstSet = (s) => ({ weight: gstNum(s.weight), reps: gstNum(s.reps), reps_left: s.reps_left ?? null, reps_right: s.reps_right ?? null, e1rm: gstE1rm(s) });
+const gstSet = (s) => ({
+  weight: gstNum(s.weight),
+  reps: gstNum(s.reps),
+  reps_left: s.reps_left ?? null,
+  reps_right: s.reps_right ?? null,
+  e1rm: gstE1rm(s),
+});
 // Volume of one set: weight times reps, both sides for one side at a time (services/gym.py).
-const gstVol = (s) => gstNum(s.weight) * (gstSides(s) ? gstNum(s.reps_left) + gstNum(s.reps_right) : gstNum(s.reps));
+const gstVol = (s) =>
+  gstNum(s.weight) * (gstSides(s) ? gstNum(s.reps_left) + gstNum(s.reps_right) : gstNum(s.reps));
 // The better of two sets: est. 1RM, then weight, then reps (services/gym.py's best); a tie keeps
 // the earlier one.
 const gstBetter = (a, b) => {
@@ -104,7 +162,13 @@ const gstBetter = (a, b) => {
 };
 const gstBest = (sets) => ((sets || []).length ? sets.reduce(gstBetter) : null);
 // The heaviest set: by weight, then reps.
-const gstTop = (sets) => sets.reduce((a, b) => (gstNum(b.weight) > gstNum(a.weight) || (gstNum(b.weight) === gstNum(a.weight) && gstNum(b.reps) > gstNum(a.reps)) ? b : a));
+const gstTop = (sets) =>
+  sets.reduce((a, b) =>
+    gstNum(b.weight) > gstNum(a.weight) ||
+    (gstNum(b.weight) === gstNum(a.weight) && gstNum(b.reps) > gstNum(a.reps))
+      ? b
+      : a,
+  );
 const gstDays = (a, b) => Math.round((Date.parse(`${b}T12:00:00`) - Date.parse(`${a}T12:00:00`)) / GST_DAY);
 const gstMedian = (xs) => {
   const v = [...xs].sort((a, b) => a - b);
@@ -118,14 +182,22 @@ const gstName = (id) => {
 };
 const gstPlural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const gstGroupOf = (muscle) => GST_GROUPS.find((g) => g[2].includes(muscle))?.[0] || "core";
-const gstAreaOfLift = (primary) => Object.keys(GST_AREAS).find((a) => a !== "rear_delts" && GST_AREAS[a].some((m) => primary.includes(m))) || "core";
-const gstAreaOfMuscle = (m) => Object.keys(GST_AREAS).find((a) => a !== "rear_delts" && GST_AREAS[a].includes(m));
+const gstAreaOfLift = (primary) =>
+  Object.keys(GST_AREAS).find((a) => a !== "rear_delts" && GST_AREAS[a].some((m) => primary.includes(m))) ||
+  "core";
+const gstAreaOfMuscle = (m) =>
+  Object.keys(GST_AREAS).find((a) => a !== "rear_delts" && GST_AREAS[a].includes(m));
 // "180 × 6", "BW × 12", "15 × L12 R14"; no-break spaces round the ×, so a set never wraps.
-const gstSetText = (s) => (s ? `${gstNum(s.weight) > 0 ? GST_L.gymW(s.weight) : "BW"}\u00a0×\u00a0${gstSides(s) ? `L${s.reps_left}\u00a0R${s.reps_right}` : s.reps}` : "");
+const gstSetText = (s) =>
+  s
+    ? `${gstNum(s.weight) > 0 ? GST_L.gymW(s.weight) : "BW"}\u00a0×\u00a0${gstSides(s) ? `L${s.reps_left}\u00a0R${s.reps_right}` : s.reps}`
+    : "";
 // "+4 lb", "−3 lb" (a minus sign), "0 lb"; "+3 reps", "−1 rep".
-const gstSigned = (n, unit = "lb") => `${n > 0 ? "+" : n < 0 ? "−" : ""}${GST_L.gymW(Math.abs(n))}${unit ? ` ${unit === "reps" && Math.abs(n) === 1 ? "rep" : unit}` : ""}`;
+const gstSigned = (n, unit = "lb") =>
+  `${n > 0 ? "+" : n < 0 ? "−" : ""}${GST_L.gymW(Math.abs(n))}${unit ? ` ${unit === "reps" && Math.abs(n) === 1 ? "rep" : unit}` : ""}`;
 const GST_DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
-const gstIsDay = (iso) => typeof iso === "string" && GST_DAY_RE.test(iso) && GST_L.localIso(new Date(`${iso}T12:00:00`)) === iso;
+const gstIsDay = (iso) =>
+  typeof iso === "string" && GST_DAY_RE.test(iso) && GST_L.localIso(new Date(`${iso}T12:00:00`)) === iso;
 // A workout's sets in place order (position), main sets apart from drops.
 const gstByPosition = (sets) => [...(sets || [])].sort((a, b) => gstNum(a.position) - gstNum(b.position));
 // A start time as milliseconds (ISO strings from the server may differ in their offset form).
@@ -149,12 +221,21 @@ function gstDropPoints(chrono, exerciseId) {
       if (s.exercise_id !== exerciseId) continue;
       const score = [gstE1rm(s), gstNum(s.weight)];
       const cur = byDay.get(w.habit_day);
-      if (!cur || score[0] > cur.score[0] || (score[0] === cur.score[0] && score[1] > cur.score[1])) byDay.set(w.habit_day, { score, drop: s, from: parent });
+      if (!cur || score[0] > cur.score[0] || (score[0] === cur.score[0] && score[1] > cur.score[1]))
+        byDay.set(w.habit_day, { score, drop: s, from: parent });
     }
   }
   return [...byDay.entries()]
     .sort((a, b) => (a[0] < b[0] ? -1 : 1))
-    .map(([date, { drop, from }]) => ({ date, weight: gstNum(drop.weight), reps: gstNum(drop.reps), reps_left: drop.reps_left ?? null, reps_right: drop.reps_right ?? null, from_weight: gstNum(from.weight), from_reps: gstNum(from.reps) }));
+    .map(([date, { drop, from }]) => ({
+      date,
+      weight: gstNum(drop.weight),
+      reps: gstNum(drop.reps),
+      reps_left: drop.reps_left ?? null,
+      reps_right: drop.reps_right ?? null,
+      from_weight: gstNum(from.weight),
+      from_reps: gstNum(from.reps),
+    }));
 }
 
 // One lift's status from its points, oldest first (the plan's rules table):
@@ -192,7 +273,12 @@ function gstStatus(pts, basis = "e1rm") {
   const newest = pts[n - 1].date;
   // The window reads the basis series too: at bodyweight est. 1RM is 0, so a window of e1rm
   // values made the baseline 0 and every bodyweight lift read Holding.
-  const win = series.slice(0, n - 2).filter((_, i) => gstDays(pts[i].date, newest) >= R.baseFromDays && gstDays(pts[i].date, newest) <= R.baseToDays);
+  const win = series
+    .slice(0, n - 2)
+    .filter(
+      (_, i) =>
+        gstDays(pts[i].date, newest) >= R.baseFromDays && gstDays(pts[i].date, newest) <= R.baseToDays,
+    );
   let prior, kind;
   if (win.length >= 2) [prior, kind] = [gstMedian(win), "weeks"];
   else if (n >= 4) [prior, kind] = [gstMean(series.slice(-4, -2)), "before"];
@@ -201,13 +287,20 @@ function gstStatus(pts, basis = "e1rm") {
   const prev = series.slice(Math.max(0, n - 2 - R.upLookback), n - 2);
   const bestBefore = Math.max(...series.slice(0, n - 2));
   let status = "flat";
-  if (prior && pct >= (n >= 4 ? R.upPct : R.upPct3) - GST_EPS && recent >= Math.max(...prev) && recent >= (1 - R.nearBestPct / 100) * bestBefore - GST_EPS) status = "up";
+  if (
+    prior &&
+    pct >= (n >= 4 ? R.upPct : R.upPct3) - GST_EPS &&
+    recent >= Math.max(...prev) &&
+    recent >= (1 - R.nearBestPct / 100) * bestBefore - GST_EPS
+  )
+    status = "up";
   else if (prior && n >= 4 && pct <= R.downPct + GST_EPS && Math.max(...last2) < prior) status = "down";
   // The run back from the newest session, all within ±1.5% (hi - lo at most 3% of hi).
   let run = 1;
   for (let i = n - 2; i >= 0; i--) {
     const seg = series.slice(i);
-    const hi = Math.max(...seg), lo = Math.min(...seg);
+    const hi = Math.max(...seg),
+      lo = Math.min(...seg);
     if (hi > 0 && (hi - lo) / hi <= (2 * R.flatPct) / 100 + GST_EPS) run = n - i;
     else break;
   }
@@ -216,8 +309,17 @@ function gstStatus(pts, basis = "e1rm") {
   const kinds = basis === "reps" ? ["e1rm", "weight", "reps"] : ["e1rm", "weight"];
   const runRecord = runPts.slice(1).some((p) => p.records.some((k) => kinds.includes(k)));
   const stalled = status === "flat" && run >= R.stallSessions && runDays >= R.stallDays && !runRecord;
-  const text = { weeks: "3 to 8 weeks ago", before: "the 2 sessions before", first: "your first session" }[kind];
-  return { status, stalled, run, pct: gstR1(pct), abs: Math.round(recent - prior), baseline: { value: gstR1(prior), kind, text, unit: basis === "reps" ? "reps" : "lb" } };
+  const text = { weeks: "3 to 8 weeks ago", before: "the 2 sessions before", first: "your first session" }[
+    kind
+  ];
+  return {
+    status,
+    stalled,
+    run,
+    pct: gstR1(pct),
+    abs: Math.round(recent - prior),
+    baseline: { value: gstR1(prior), kind, text, unit: basis === "reps" ? "reps" : "lb" },
+  };
 }
 
 // Progress rate: the least-squares slope of the basis series (est. 1RM in
@@ -229,14 +331,26 @@ function gstRate(pts, basis = "e1rm") {
   const R = GST_RULES;
   const unit = basis === "reps" ? "reps" : "lb";
   const has = pts.length;
-  if (has < R.rateSessions) return { ready: false, unit, sessions: has, need: `Needs ${R.rateSessions} sessions, has ${has}` };
+  if (has < R.rateSessions)
+    return { ready: false, unit, sessions: has, need: `Needs ${R.rateSessions} sessions, has ${has}` };
   const use = pts.slice(-R.rateSessions);
-  const from = use[0].date, to = use[use.length - 1].date;
+  const from = use[0].date,
+    to = use[use.length - 1].date;
   const days = gstDays(from, to);
-  if (days < R.rateDays) return { ready: false, unit, sessions: use.length, from, to, days, need: `Needs ${R.rateSessions} sessions over ${R.rateDays} days, has ${days} days` };
+  if (days < R.rateDays)
+    return {
+      ready: false,
+      unit,
+      sessions: use.length,
+      from,
+      to,
+      days,
+      need: `Needs ${R.rateSessions} sessions over ${R.rateDays} days, has ${days} days`,
+    };
   const xs = use.map((p) => gstDays(from, p.date));
   const ys = use.map((p) => (basis === "reps" ? p.best.reps : p.e1rm));
-  const mx = gstMean(xs), my = gstMean(ys);
+  const mx = gstMean(xs),
+    my = gstMean(ys);
   const sxx = xs.reduce((a, x) => a + (x - mx) ** 2, 0);
   const slope = sxx ? xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0) / sxx : 0;
   const perWeek = gstR1(slope * 7);
@@ -261,7 +375,10 @@ function gstSinceRecord(pts, basis = "e1rm", today = null) {
 // less, or over restMaxSec (a break, a lift done in two parts), are left out. Drops never count.
 function gstRests(mains) {
   const R = GST_RULES;
-  const t = mains.map((s) => gstTime(s.created_at)).filter((x) => x > 0).sort((a, b) => a - b);
+  const t = mains
+    .map((s) => gstTime(s.created_at))
+    .filter((x) => x > 0)
+    .sort((a, b) => a - b);
   const out = [];
   for (let i = 1; i < t.length; i++) {
     const sec = Math.round((t[i] - t[i - 1]) / 1000);
@@ -276,8 +393,22 @@ function gstRestOf(pts) {
   const R = GST_RULES;
   const use = pts.slice(-R.rateSessions);
   const gaps = use.flatMap((p) => p.rests || []);
-  if (gaps.length < R.restMin) return { ready: false, gaps: gaps.length, sessions: use.length, need: `Needs ${R.restMin} timed rests, has ${gaps.length}` };
-  return { ready: true, median: Math.round(gstMedian(gaps)), gaps: gaps.length, sessions: use.length, from: use[0].date, to: use[use.length - 1].date, need: null };
+  if (gaps.length < R.restMin)
+    return {
+      ready: false,
+      gaps: gaps.length,
+      sessions: use.length,
+      need: `Needs ${R.restMin} timed rests, has ${gaps.length}`,
+    };
+  return {
+    ready: true,
+    median: Math.round(gstMedian(gaps)),
+    gaps: gaps.length,
+    sessions: use.length,
+    from: use[0].date,
+    to: use[use.length - 1].date,
+    need: null,
+  };
 }
 
 // A workout's true length: first logged set to last, in whole minutes, so a finish
@@ -295,9 +426,19 @@ function gstSessionLength(model, workoutId, startedAt = null) {
   const list = model?.sessions || [];
   const me = list.find((s) => s.id === workoutId) || null;
   const at = gstTime(me?.started_at || startedAt) || Infinity;
-  const before = list.filter((s) => s.id !== workoutId && s.activeMin != null && gstTime(s.started_at) < at).sort((a, b) => gstTime(b.started_at) - gstTime(a.started_at)).slice(0, R.lengthLookback);
+  const before = list
+    .filter((s) => s.id !== workoutId && s.activeMin != null && gstTime(s.started_at) < at)
+    .sort((a, b) => gstTime(b.started_at) - gstTime(a.started_at))
+    .slice(0, R.lengthLookback);
   const minutes = me?.activeMin ?? null;
-  if (before.length < R.lengthMin) return { minutes, usual: null, n: before.length, diff: null, need: `Needs ${R.lengthMin} earlier timed workouts, has ${before.length}` };
+  if (before.length < R.lengthMin)
+    return {
+      minutes,
+      usual: null,
+      n: before.length,
+      diff: null,
+      need: `Needs ${R.lengthMin} earlier timed workouts, has ${before.length}`,
+    };
   const usual = Math.round(gstMedian(before.map((s) => s.activeMin)));
   return { minutes, usual, n: before.length, diff: minutes == null ? null : minutes - usual, need: null };
 }
@@ -311,12 +452,23 @@ function gstBalance(model) {
   const ms = model?.muscles || [];
   const sum4 = (ids) => {
     let n = 0;
-    for (const m of ms) if (ids.includes(m.id)) n += m.weeks.filter((w) => w.week_start !== model.week?.week_start).slice(-4).reduce((t, w) => t + w.main, 0);
+    for (const m of ms)
+      if (ids.includes(m.id))
+        n += m.weeks
+          .filter((w) => w.week_start !== model.week?.week_start)
+          .slice(-4)
+          .reduce((t, w) => t + w.main, 0);
     return n;
   };
   const weeks = (model?.weeks || []).filter((w) => !w.current).slice(-4).length;
   const idle = ms.filter((m) => m.daysSince == null || m.daysSince >= R.idleDays).map((m) => m.name);
-  return { weeks, push: weeks ? sum4(GST_PUSH) : null, pull: weeks ? sum4(GST_PULL) : null, idle, idleDays: R.idleDays };
+  return {
+    weeks,
+    push: weeks ? sum4(GST_PUSH) : null,
+    pull: weeks ? sum4(GST_PULL) : null,
+    idle,
+    idleDays: R.idleDays,
+  };
 }
 
 // "2:54" for 174 seconds.
@@ -325,7 +477,11 @@ const gstClock = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)
 // The Lifts tab's summary: how many lifts are stalled, of how many with a trend.
 function gstLiftCounts(lifts) {
   const list = lifts || [];
-  return { total: list.length, trend: list.filter((l) => l.status !== "new").length, stalled: list.filter((l) => l.stalled).length };
+  return {
+    total: list.length,
+    trend: list.filter((l) => l.status !== "new").length,
+    stalled: list.filter((l) => l.stalled).length,
+  };
 }
 
 // One side at a time: a session "trails" when the mean right − left over its one-side sets is 1
@@ -340,7 +496,8 @@ function gstSidesOf(pts) {
   const trail = leftLow.length >= rightLow.length ? "left" : "right";
   const tr = trail === "left" ? leftLow : rightLow;
   const diffs = tr.map((p) => Math.round(Math.abs(p.sides.diff)));
-  const lo = diffs.length ? Math.min(...diffs) : 0, hi = diffs.length ? Math.max(...diffs) : 0;
+  const lo = diffs.length ? Math.min(...diffs) : 0,
+    hi = diffs.length ? Math.max(...diffs) : 0;
   const other = trail === "left" ? "right" : "left";
   return {
     sessions: sp.length,
@@ -348,7 +505,10 @@ function gstSidesOf(pts) {
     trailSessions: tr.length,
     diffMin: lo,
     diffMax: hi,
-    notable: tr.length >= R.sideSessions && tr.length / sp.length >= R.sideShare && gstMean(tr.map((p) => Math.abs(p.sides.diff))) >= R.sideMean,
+    notable:
+      tr.length >= R.sideSessions &&
+      tr.length / sp.length >= R.sideShare &&
+      gstMean(tr.map((p) => Math.abs(p.sides.diff))) >= R.sideMean,
     text: tr.length
       ? `${gstName(trail)} trails ${other} by ${lo === hi ? gstPlural(lo, "rep") : `${lo} to ${hi} reps`} in ${tr.length} of ${gstPlural(sp.length, "session")}.`
       : `Left and right even in ${gstPlural(sp.length, "session")} done one side at a time.`,
@@ -433,13 +593,16 @@ function gstSidesOf(pts) {
 //   workout_id, day }
 function gstBuild({ log, today } = {}) {
   const R = GST_RULES;
-  if (!gstIsDay(today)) throw new Error(`gym stats: today must be a Sol day (YYYY-MM-DD), not ${JSON.stringify(today)}`);
+  if (!gstIsDay(today))
+    throw new Error(`gym stats: today must be a Sol day (YYYY-MM-DD), not ${JSON.stringify(today)}`);
   const ex = log?.exercises || {};
   const bests = log?.bests || {};
   const exName = (id) => ex[id]?.name || "Exercise";
   const thisWeek = GST_L.gymWeekStart(today);
   // Oldest first by start time.
-  const chrono = (log?.workouts || []).filter((w) => w && w.habit_day && w.habit_day <= today).sort((a, b) => gstTime(a.started_at) - gstTime(b.started_at));
+  const chrono = (log?.workouts || [])
+    .filter((w) => w && w.habit_day && w.habit_day <= today)
+    .sort((a, b) => gstTime(a.started_at) - gstTime(b.started_at));
 
   // ---- Sessions
   const sessions = chrono.map((w) => {
@@ -462,7 +625,9 @@ function gstBuild({ log, today } = {}) {
         exercise_id: id,
         name: exName(id),
         sets: mains.map((s) => ({ ...gstSet(s), id: s.id, position: s.position })),
-        drops: all.filter(gstIsDrop).map((s) => ({ ...gstSet(s), id: s.id, position: s.position, drop_of: s.drop_of })),
+        drops: all
+          .filter(gstIsDrop)
+          .map((s) => ({ ...gstSet(s), id: s.id, position: s.position, drop_of: s.drop_of })),
         best: gstSet(best),
         top: gstSet(gstTop(mains)),
         e1rm: gstE1rm(best),
@@ -470,7 +635,20 @@ function gstBuild({ log, today } = {}) {
         rests: gstRests(mains),
       });
     }
-    const records = (w.records || []).map((r) => ({ exercise_id: r.exercise_id, set_id: r.set_id ?? null, name: exName(r.exercise_id), kind: r.kind, weight: gstNum(r.weight), reps: gstNum(r.reps), reps_left: r.reps_left ?? null, reps_right: r.reps_right ?? null, e1rm: r.e1rm ?? gstE1rm(r), date: w.habit_day, workout_id: w.id, day: w.name || "Workout" }));
+    const records = (w.records || []).map((r) => ({
+      exercise_id: r.exercise_id,
+      set_id: r.set_id ?? null,
+      name: exName(r.exercise_id),
+      kind: r.kind,
+      weight: gstNum(r.weight),
+      reps: gstNum(r.reps),
+      reps_left: r.reps_left ?? null,
+      reps_right: r.reps_right ?? null,
+      e1rm: r.e1rm ?? gstE1rm(r),
+      date: w.habit_day,
+      workout_id: w.id,
+      day: w.name || "Workout",
+    }));
     const sets = (w.sets || []).filter((s) => !gstIsDrop(s)).length;
     return {
       id: w.id,
@@ -502,7 +680,16 @@ function gstBuild({ log, today } = {}) {
       let x = liftMap.get(l.exercise_id);
       if (!x) {
         const e = ex[l.exercise_id] || {};
-        x = { id: l.exercise_id, name: l.name, primary: [...(e.primary || [])], secondary: [...(e.secondary || [])], equipment: e.equipment || null, custom: Boolean(e.custom), archived: Boolean(e.archived), points: [] };
+        x = {
+          id: l.exercise_id,
+          name: l.name,
+          primary: [...(e.primary || [])],
+          secondary: [...(e.secondary || [])],
+          equipment: e.equipment || null,
+          custom: Boolean(e.custom),
+          archived: Boolean(e.archived),
+          points: [],
+        };
         liftMap.set(l.exercise_id, x);
       }
       const one = l.sets.filter(gstSides);
@@ -518,7 +705,14 @@ function gstBuild({ log, today } = {}) {
         top: l.top,
         topWeight: l.top.weight,
         volume: l.volume,
-        sides: one.length ? { sets: one.length, left: one.reduce((n, z) => n + z.reps_left, 0), right: one.reduce((n, z) => n + z.reps_right, 0), diff: gstMean(one.map((z) => z.reps_right - z.reps_left)) } : null,
+        sides: one.length
+          ? {
+              sets: one.length,
+              left: one.reduce((n, z) => n + z.reps_left, 0),
+              right: one.reduce((n, z) => n + z.reps_right, 0),
+              diff: gstMean(one.map((z) => z.reps_right - z.reps_left)),
+            }
+          : null,
         records: s.records.filter((r) => r.exercise_id === l.exercise_id).map((r) => r.kind),
         rests: l.rests,
       });
@@ -535,28 +729,75 @@ function gstBuild({ log, today } = {}) {
     const basisPts = pts.filter((p) => (basis === "reps" ? !(p.best.weight > 0) : p.best.weight > 0));
     const st = gstStatus(basisPts, basis);
     const metricOf = (p) => (metric === "best" ? p.best.weight : p.e1rm);
-    const changeAll = n >= 2 ? { fromDate: first.date, from: metricOf(first), to: metricOf(last), abs: Math.round((metricOf(last) - metricOf(first)) * 100) / 100, e1rmAbs: last.e1rm - first.e1rm, pct: first.e1rm ? gstR1((100 * (last.e1rm - first.e1rm)) / first.e1rm) : 0, fromSet: first.best, toSet: last.best, repsAbs: last.best.reps - first.best.reps } : null;
+    const changeAll =
+      n >= 2
+        ? {
+            fromDate: first.date,
+            from: metricOf(first),
+            to: metricOf(last),
+            abs: Math.round((metricOf(last) - metricOf(first)) * 100) / 100,
+            e1rmAbs: last.e1rm - first.e1rm,
+            pct: first.e1rm ? gstR1((100 * (last.e1rm - first.e1rm)) / first.e1rm) : 0,
+            fromSet: first.best,
+            toSet: last.best,
+            repsAbs: last.best.reps - first.best.reps,
+          }
+        : null;
     // The chip and the header: one figure.
     let change;
     const unit = basis === "reps" ? "reps" : "lb";
-    if (st.status === "new") change = { status: "new", abs: null, unit, figure: null, against: null, line: null };
+    if (st.status === "new")
+      change = { status: "new", abs: null, unit, figure: null, against: null, line: null };
     else {
       const status = st.status === "up" ? "up" : st.status === "down" ? "down" : "same";
       // In pounds of est. 1RM, or in reps for a lift judged by reps; none for a weighted lift
       // shown by its best set (over 10 reps).
       const abs = status === "same" ? 0 : (metric === "best" && basis === "e1rm") || !st.abs ? null : st.abs;
-      const figure = status === "same" ? (st.stalled ? "stalled" : "holding") : abs != null ? gstSigned(abs, unit) : status;
-      change = { status, abs, unit, figure, against: st.baseline.text, line: `${figure} against ${st.baseline.text}` };
+      const figure =
+        status === "same"
+          ? st.stalled
+            ? "stalled"
+            : "holding"
+          : abs != null
+            ? gstSigned(abs, unit)
+            : status;
+      change = {
+        status,
+        abs,
+        unit,
+        figure,
+        against: st.baseline.text,
+        line: `${figure} against ${st.baseline.text}`,
+      };
     }
     // Records: the server's bests; the best weight at each rep count from the user's main sets.
     const b = bests[x.id] || {};
-    const best = b.best ? { weight: gstNum(b.best.weight), reps: gstNum(b.best.reps), reps_left: b.best.reps_left ?? null, reps_right: b.best.reps_right ?? null, e1rm: gstNum(b.best.e1rm), date: b.best.date || null } : null;
-    const heaviest = b.heaviest ? { weight: gstNum(b.heaviest.weight), reps: gstNum(b.heaviest.reps), reps_left: b.heaviest.reps_left ?? null, reps_right: b.heaviest.reps_right ?? null, e1rm: gstNum(b.heaviest.e1rm), date: b.heaviest.date || null } : null;
+    const best = b.best
+      ? {
+          weight: gstNum(b.best.weight),
+          reps: gstNum(b.best.reps),
+          reps_left: b.best.reps_left ?? null,
+          reps_right: b.best.reps_right ?? null,
+          e1rm: gstNum(b.best.e1rm),
+          date: b.best.date || null,
+        }
+      : null;
+    const heaviest = b.heaviest
+      ? {
+          weight: gstNum(b.heaviest.weight),
+          reps: gstNum(b.heaviest.reps),
+          reps_left: b.heaviest.reps_left ?? null,
+          reps_right: b.heaviest.reps_right ?? null,
+          e1rm: gstNum(b.heaviest.e1rm),
+          date: b.heaviest.date || null,
+        }
+      : null;
     const byRepsMap = new Map();
     for (const p of pts) {
       for (const s of p.sets) {
         const cur = byRepsMap.get(s.reps);
-        if (!cur || s.weight > cur.weight) byRepsMap.set(s.reps, { reps: s.reps, weight: s.weight, date: p.date, workout_id: p.workout_id });
+        if (!cur || s.weight > cur.weight)
+          byRepsMap.set(s.reps, { reps: s.reps, weight: s.weight, date: p.date, workout_id: p.workout_id });
       }
     }
     const byReps = [...byRepsMap.values()].sort((a, c) => a.reps - c.reps);
@@ -564,7 +805,12 @@ function gstBuild({ log, today } = {}) {
     const isNew = (d) => Boolean(d) && d !== first.date && d >= newFrom && d <= today;
     const ready = n >= 2 && Boolean(best && heaviest);
     const main = x.primary[0] || x.secondary[0] || null;
-    const statusText = st.status === "new" ? (R.trendMin - basisPts.length === 1 ? "1 more session for a trend" : `${R.trendMin - basisPts.length} more sessions for a trend`) : { up: "Improving", flat: st.stalled ? "Stalled" : "Holding", down: "Slipping" }[st.status];
+    const statusText =
+      st.status === "new"
+        ? R.trendMin - basisPts.length === 1
+          ? "1 more session for a trend"
+          : `${R.trendMin - basisPts.length} more sessions for a trend`
+        : { up: "Improving", flat: st.stalled ? "Stalled" : "Holding", down: "Slipping" }[st.status];
     const dropPoints = gstDropPoints(chrono, x.id);
     return {
       id: x.id,
@@ -597,8 +843,18 @@ function gstBuild({ log, today } = {}) {
       baseline: st.baseline,
       change,
       changeAll,
-      records: { heaviest, bestE1rm: best, byReps, byRepsShown: wanted.length >= 2 ? wanted : byReps.slice(0, 4) },
-      bests: { ready, isNew: ready && (isNew(heaviest.date) || isNew(best.date)), heaviestNew: ready && isNew(heaviest.date), bestNew: ready && isNew(best.date) },
+      records: {
+        heaviest,
+        bestE1rm: best,
+        byReps,
+        byRepsShown: wanted.length >= 2 ? wanted : byReps.slice(0, 4),
+      },
+      bests: {
+        ready,
+        isNew: ready && (isNew(heaviest.date) || isNew(best.date)),
+        heaviestNew: ready && isNew(heaviest.date),
+        bestNew: ready && isNew(best.date),
+      },
       sides: gstSidesOf(pts),
       toBeat: { date: last.date, workout_id: last.workout_id, sets: last.sets, best },
       dropPoints,
@@ -608,7 +864,12 @@ function gstBuild({ log, today } = {}) {
       sinceRecord: gstSinceRecord(basisPts, basis, today),
     };
   });
-  lifts.sort((a, b) => b.sessions - a.sessions || (a.lastDate < b.lastDate ? 1 : a.lastDate > b.lastDate ? -1 : 0) || a.name.localeCompare(b.name));
+  lifts.sort(
+    (a, b) =>
+      b.sessions - a.sessions ||
+      (a.lastDate < b.lastDate ? 1 : a.lastDate > b.lastDate ? -1 : 0) ||
+      a.name.localeCompare(b.name),
+  );
 
   // ---- Records, newest workout first (the server's order within a workout)
   const records = [...sessions].reverse().flatMap((s) => s.records);
@@ -617,12 +878,24 @@ function gstBuild({ log, today } = {}) {
   // ---- Weeks
   const weekKeys = [];
   // Capped, so a far-off date can never make this loop for long.
-  const startWeek = gstDays(firstWeek, thisWeek) / 7 >= R.maxWeeks ? GST_L.addDays(thisWeek, -7 * (R.maxWeeks - 1)) : firstWeek;
-  for (let w = startWeek; w <= thisWeek && weekKeys.length < R.maxWeeks; w = GST_L.addDays(w, 7)) weekKeys.push(w);
+  const startWeek =
+    gstDays(firstWeek, thisWeek) / 7 >= R.maxWeeks
+      ? GST_L.addDays(thisWeek, -7 * (R.maxWeeks - 1))
+      : firstWeek;
+  for (let w = startWeek; w <= thisWeek && weekKeys.length < R.maxWeeks; w = GST_L.addDays(w, 7))
+    weekKeys.push(w);
   const weeks = weekKeys.map((w) => {
     const list = sessions.filter((s) => s.week === w);
     const recs = list.flatMap((s) => s.records);
-    return { week_start: w, current: w === thisWeek, workouts: list.length, sets: list.reduce((n, s) => n + s.sets, 0), records: recs.filter(isMain).length, repRecords: recs.filter((r) => r.kind === "reps").length, sessionIds: list.map((s) => s.id) };
+    return {
+      week_start: w,
+      current: w === thisWeek,
+      workouts: list.length,
+      sets: list.reduce((n, s) => n + s.sets, 0),
+      records: recs.filter(isMain).length,
+      repRecords: recs.filter((r) => r.kind === "reps").length,
+      sessionIds: list.map((s) => s.id),
+    };
   });
   const done = weeks.filter((w) => !w.current);
   const avgOf = (list, f) => (list.length ? gstR1(gstMean(list.map(f))) : null);
@@ -636,7 +909,12 @@ function gstBuild({ log, today } = {}) {
     const complete = rows.filter((r) => r.week_start !== thisWeek);
     const avg = (k) => {
       const list = complete.slice(-k);
-      return { total: avgOf(list, (r) => r.total) ?? 0, main: avgOf(list, (r) => r.main) ?? 0, help: avgOf(list, (r) => r.help) ?? 0, weeks: list.length };
+      return {
+        total: avgOf(list, (r) => r.total) ?? 0,
+        main: avgOf(list, (r) => r.main) ?? 0,
+        help: avgOf(list, (r) => r.help) ?? 0,
+        weeks: list.length,
+      };
     };
     const now = rows.find((r) => r.week_start === thisWeek) || { main: 0, help: 0, total: 0 };
     const a4 = avg(4);
@@ -648,17 +926,25 @@ function gstBuild({ log, today } = {}) {
       lastDate: lastMain,
       lastAny,
       daysSince: lastMain ? gstDays(lastMain, today) : null,
-      lifts: [...liftsHit.values()].sort((a, b) => (a.role === b.role ? b.sets - a.sets : a.role === "main" ? -1 : 1)),
+      lifts: [...liftsHit.values()].sort((a, b) =>
+        a.role === b.role ? b.sets - a.sets : a.role === "main" ? -1 : 1,
+      ),
       band: a4.weeks ? (a4.total < GST_BAND[0] ? "below" : a4.total > GST_BAND[1] ? "above" : "in") : null,
       trained: Boolean(lastAny),
-      freq4: { perWeek: fullWeeks4.length ? gstR1(fullWeeks4.reduce((n, w) => n + (hits.get(w) || 0), 0) / fullWeeks4.length) : null, weeks: fullWeeks4.length },
+      freq4: {
+        perWeek: fullWeeks4.length
+          ? gstR1(fullWeeks4.reduce((n, w) => n + (hits.get(w) || 0), 0) / fullWeeks4.length)
+          : null,
+        weeks: fullWeeks4.length,
+      },
     };
   };
   // `roles(e)` -> { main, help } set counts one set of exercise e adds to this unit.
   const unitOf = (roles) => {
     const rows = rowsFor();
     const idx = new Map(weekKeys.map((w, i) => [w, i]));
-    let lastMain = null, lastAny = null;
+    let lastMain = null,
+      lastAny = null;
     const liftsHit = new Map();
     const hits = new Map();
     for (const s of sessions) {
@@ -688,7 +974,10 @@ function gstBuild({ log, today } = {}) {
     name: gstName(m),
     area: gstAreaOfMuscle(m),
     group: gstGroupOf(m),
-    ...unitOf((e) => ({ main: (e.primary || []).filter((x) => x === m).length, help: (e.secondary || []).filter((x) => x === m).length })),
+    ...unitOf((e) => ({
+      main: (e.primary || []).filter((x) => x === m).length,
+      help: (e.secondary || []).filter((x) => x === m).length,
+    })),
   }));
   const areas = Object.entries(GST_AREAS).map(([a, ms]) => ({
     id: a,
@@ -706,8 +995,12 @@ function gstBuild({ log, today } = {}) {
   // The same weeks cut at today's weekday ("this week by this point"), and the
   // median true length (first set to last) of the latest timed workouts.
   const dayOfWeek = gstDays(thisWeek, today);
-  const upTo = (w) => sessions.filter((s) => s.week === w.week_start && gstDays(w.week_start, s.date) <= dayOfWeek);
-  const timed = sessions.filter((s) => s.activeMin != null).sort((a, b) => gstTime(b.started_at) - gstTime(a.started_at)).slice(0, R.lengthLookback);
+  const upTo = (w) =>
+    sessions.filter((s) => s.week === w.week_start && gstDays(w.week_start, s.date) <= dayOfWeek);
+  const timed = sessions
+    .filter((s) => s.activeMin != null)
+    .sort((a, b) => gstTime(b.started_at) - gstTime(a.started_at))
+    .slice(0, R.lengthLookback);
   const weeksOfData = firstDate ? gstDays(firstDate, today) / 7 : 0;
   return {
     today,
@@ -716,7 +1009,13 @@ function gstBuild({ log, today } = {}) {
     weeksOfData: gstR1(weeksOfData),
     band: GST_BAND,
     rules: GST_RULES,
-    totals: { sessions: sessions.length, lifts: lifts.length, sets: sessions.reduce((n, s) => n + s.sets, 0), records: records.filter(isMain).length, liftsWithTrend: lifts.filter((l) => l.status !== "new").length },
+    totals: {
+      sessions: sessions.length,
+      lifts: lifts.length,
+      sets: sessions.reduce((n, s) => n + s.sets, 0),
+      records: records.filter(isMain).length,
+      liftsWithTrend: lifts.filter((l) => l.status !== "new").length,
+    },
     sessions: [...sessions].reverse(),
     sessionById: Object.fromEntries(sessions.map((s) => [s.id, s])),
     lifts,
@@ -736,8 +1035,17 @@ function gstBuild({ log, today } = {}) {
       records: { now: cur.records, avg: avgOf(last4, (w) => w.records) },
       avgWeeks: last4.length,
       today,
-      byNow: last4.length >= R.byNowMin ? { workouts: avgOf(last4, (w) => upTo(w).length), sets: avgOf(last4, (w) => upTo(w).reduce((n, s) => n + s.sets, 0)) } : null,
-      length: { median: timed.length >= R.lengthMin ? Math.round(gstMedian(timed.map((s) => s.activeMin))) : null, n: timed.length },
+      byNow:
+        last4.length >= R.byNowMin
+          ? {
+              workouts: avgOf(last4, (w) => upTo(w).length),
+              sets: avgOf(last4, (w) => upTo(w).reduce((n, s) => n + s.sets, 0)),
+            }
+          : null,
+      length: {
+        median: timed.length >= R.lengthMin ? Math.round(gstMedian(timed.map((s) => s.activeMin))) : null,
+        n: timed.length,
+      },
     },
   };
 }
@@ -764,7 +1072,14 @@ function gstLastTime(log, exerciseId, { before = null, exclude = null } = {}) {
   if (!found) return null;
   const sets = found.mine.map((s) => ({ ...gstSet(s), id: s.id, drop: gstIsDrop(s) }));
   const mains = sets.filter((s) => !s.drop);
-  return { workout_id: found.w.id, date: found.w.habit_day, started_at: found.w.started_at, sets, mains, best: gstBest(mains) };
+  return {
+    workout_id: found.w.id,
+    date: found.w.habit_day,
+    started_at: found.w.started_at,
+    sets,
+    mains,
+    best: gstBest(mains),
+  };
 }
 
 // The most reps the user has done in one main set at exactly `weight` (the lift page's To beat card,
@@ -778,7 +1093,13 @@ function gstMostRepsAt(log, exerciseId, weight, { before = null, exclude = null 
   const want = gstNum(weight);
   const reps = (s) => (gstSides(s) ? Math.min(gstNum(s.reps_left), gstNum(s.reps_right)) : gstNum(s.reps));
   const list = (log?.workouts || [])
-    .filter((w) => w && w.id !== exclude && w.finished_at !== null && !(before && !(gstTime(w.started_at) < gstTime(before))))
+    .filter(
+      (w) =>
+        w &&
+        w.id !== exclude &&
+        w.finished_at !== null &&
+        !(before && !(gstTime(w.started_at) < gstTime(before))),
+    )
     .sort((a, b) => gstTime(a.started_at) - gstTime(b.started_at));
   let found = null;
   for (const w of list) {
@@ -786,7 +1107,14 @@ function gstMostRepsAt(log, exerciseId, weight, { before = null, exclude = null 
       if (s.exercise_id !== exerciseId || gstIsDrop(s) || Math.abs(gstNum(s.weight) - want) > 1e-9) continue;
       const r = reps(s);
       if (!(r > 0) || (found && !(r > found.reps))) continue;
-      found = { weight: gstNum(s.weight), reps: r, reps_left: s.reps_left ?? null, reps_right: s.reps_right ?? null, date: w.habit_day || null, workout_id: w.id };
+      found = {
+        weight: gstNum(s.weight),
+        reps: r,
+        reps_left: s.reps_left ?? null,
+        reps_right: s.reps_right ?? null,
+        date: w.habit_day || null,
+        workout_id: w.id,
+      };
     }
   }
   return found;
@@ -808,11 +1136,14 @@ function gstTargetSet(mains, n) {
 // within max(1 lb, 0.5%) of last time is "same". A bodyweight set against a weighted one: the
 // heavier wins.
 function gstSetCmp(now, then) {
-  const wn = gstNum(now?.weight), wt = gstNum(then?.weight);
-  const rn = gstNum(now?.reps), rt = gstNum(then?.reps);
+  const wn = gstNum(now?.weight),
+    wt = gstNum(then?.weight);
+  const rn = gstNum(now?.reps),
+    rt = gstNum(then?.reps);
   if (wn === wt) return rn > rt ? "up" : rn < rt ? "down" : "same";
   if (!(wn > 0) || !(wt > 0)) return wn > wt ? "up" : "down";
-  const a = gstE1rm(now), b = gstE1rm(then);
+  const a = gstE1rm(now),
+    b = gstE1rm(then);
   const tol = Math.max(GST_RULES.sameMinLb, (b * GST_RULES.samePct) / 100);
   return a - b > tol ? "up" : b - a > tol ? "down" : "same";
 }
@@ -829,7 +1160,10 @@ function gstSetCmp(now, then) {
 function gstSetTrophy(set, { records = [], best = null, day = null, first = false } = {}) {
   if (!set || gstIsDrop(set) || first) return false;
   const pending = Boolean(set.pending) || String(set.id ?? "").startsWith("tmp-");
-  if (!pending) return (records || []).some((r) => r && r.set_id != null && r.set_id === set.id && GST_TROPHY_KINDS.includes(r.kind));
+  if (!pending)
+    return (records || []).some(
+      (r) => r && r.set_id != null && r.set_id === set.id && GST_TROPHY_KINDS.includes(r.kind),
+    );
   if (!best || (day && best.date === day) || !(gstNum(set.weight) > 0)) return false;
   const bar = best.e1rm != null ? gstNum(best.e1rm) : gstE1rm(best);
   return gstE1rm(set) > bar;
@@ -876,7 +1210,14 @@ function gstLiftLog(sets, last, { best = null, records = [], day = null } = {}) 
     const kind = gstSetMark(s, t?.set || null, won);
     if (kind) marks.set(String(s.id), { kind, n: nos[i].n, target: t?.set || null });
   });
-  return { has, logged: mains.length, next: mains.length + 1, target: has ? gstTargetSet(lastMains, mains.length + 1) : null, marks, beaten: has ? gstLiftBeaten(mains, lastMains, { trophy }) : null };
+  return {
+    has,
+    logged: mains.length,
+    next: mains.length + 1,
+    target: has ? gstTargetSet(lastMains, mains.length + 1) : null,
+    marks,
+    beaten: has ? gstLiftBeaten(mains, lastMains, { trophy }) : null,
+  };
 }
 
 // The header's tally and the summary's count, from each lift's gstLiftLog (or { has, logged,

@@ -21,12 +21,18 @@ export class PlanMethods {
     const page = PLAN_PAGES.find((p) => p.id === view);
     const today = this._data?.habit_day?.current_day;
     const shownDay = today ? new Date(`${today}T12:00:00`) : null;
-    const eyebrow = shownDay ? shownDay.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" }) : "";
+    const eyebrow = shownDay
+      ? shownDay.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })
+      : "";
     // "Wake", not "Wake schedule", so the page title stays on one line.
     const title = view === "wake" ? "Wake" : page?.label || "Plan";
     // Every page's Back, and the one action of Routines, Habits and Tasks, are the shell's header
     // row (panel/nav.js _tabNav, through _planTitle's _topbar; _planPageHead below).
-    const html = this._planTitle(eyebrow, shownDay ? shownDay.toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "", title);
+    const html = this._planTitle(
+      eyebrow,
+      shownDay ? shownDay.toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "",
+      title,
+    );
     const status = this._statusBanner();
     if (status) return html + this._sec("status") + status;
     if (view === "wake") return `${html}${this._sec("plan-wake")}${this._renderWake()}`;
@@ -35,7 +41,12 @@ export class PlanMethods {
     const src = this._habitSource();
     const waiting = Boolean(this._viewDay && !this._pastData);
     const day = this._viewDay || today;
-    const counts = solAppLogic.planCounts({ routines: waiting ? [] : src?.routines, today: waiting ? [] : src?.today, tasks: this._data.tasks, rest: this._isRest(day) });
+    const counts = solAppLogic.planCounts({
+      routines: waiting ? [] : src?.routines,
+      today: waiting ? [] : src?.today,
+      tasks: this._data.tasks,
+      rest: this._isRest(day),
+    });
     if (view === "routines") return html + this._renderPlanRoutines(src, counts, waiting);
     if (view === "habits") return html + this._renderPlanHabits(src, counts, waiting);
     return html + this._renderTasksBody(counts);
@@ -84,7 +95,11 @@ export class PlanMethods {
   // Routines and Habits, Add on Tasks, at the right of the Back row; the same on every state of
   // the page. Today, Wake and Gym have none.
   _planPageHead(view) {
-    const a = { routines: { act: "routine-edit", aria: "New routine", label: "New" }, habits: { act: "habit-edit", aria: "New habit", label: "New" }, tasks: { act: "task-compose", aria: "Add a task", label: "Add" } }[view];
+    const a = {
+      routines: { act: "routine-edit", aria: "New routine", label: "New" },
+      habits: { act: "habit-edit", aria: "New habit", label: "New" },
+      tasks: { act: "task-compose", aria: "Add a task", label: "Add" },
+    }[view];
     return a ? { action: { ...a, icon: "mdi:plus" } } : null;
   }
 
@@ -122,7 +137,9 @@ export class PlanMethods {
     const raw = this._data || {};
     // Routines as Routines draws them, with step taps still on their way (rows.js _routineShown),
     // so the tile never counts "2 of 5" while later ticks are queued.
-    const d = raw.routines?.length ? { ...raw, routines: raw.routines.map((r) => this._routineShown(r)) } : raw;
+    const d = raw.routines?.length
+      ? { ...raw, routines: raw.routines.map((r) => this._routineShown(r)) }
+      : raw;
     const rest = this._isRest(d.habit_day?.current_day);
     let card = "";
     try {
@@ -133,7 +150,14 @@ export class PlanMethods {
     } catch (error) {
       console.error("Sol app: Today card failed", error);
     }
-    return this._sec("plan-dash-today") + card + this._sec("plan-dash-tiles") + this._planDashTiles(d, rest) + this._sec("plan-dash-more") + this._planDashMore();
+    return (
+      this._sec("plan-dash-today") +
+      card +
+      this._sec("plan-dash-tiles") +
+      this._planDashTiles(d, rest) +
+      this._sec("plan-dash-more") +
+      this._planDashMore()
+    );
   }
 
   // The four tiles, in the Progress glance's sticker style (panel/insights.js _glanceTile).
@@ -146,31 +170,71 @@ export class PlanMethods {
     const open = (id) => `data-act="plan-sub" data-plan="${id}"`;
     const tiles = [
       {
-        attrs: open("routines"), k: "Routines", c: "sky",
+        attrs: open("routines"),
+        k: "Routines",
+        c: "sky",
         v: r.total ? `${r.done}/${r.total}` : "–",
         s: !r.total ? "none today" : r.next ? r.next.name : "all done",
         bar: r.total ? r.done / r.total : null,
-        spoken: r.total ? `Routines, ${r.done} of ${r.total} done${r.next ? `, next ${r.next.name}` : ""}` : "Routines, none today",
+        spoken: r.total
+          ? `Routines, ${r.done} of ${r.total} done${r.next ? `, next ${r.next.name}` : ""}`
+          : "Routines, none today",
       },
       {
-        attrs: open("habits"), k: "Habits", c: "mint",
+        attrs: open("habits"),
+        k: "Habits",
+        c: "mint",
         v: c.total ? `${c.done}/${c.total}` : "–",
-        s: !c.scheduled ? "none today" : rest ? "rest day" : c.left ? `${c.left} left` : c.skipped ? `all done · ${c.skipped} skipped` : !c.total ? "skipped" : "all done",
+        s: !c.scheduled
+          ? "none today"
+          : rest
+            ? "rest day"
+            : c.left
+              ? `${c.left} left`
+              : c.skipped
+                ? `all done · ${c.skipped} skipped`
+                : !c.total
+                  ? "skipped"
+                  : "all done",
         bar: c.total ? c.done / c.total : null,
-        spoken: !c.scheduled ? "Habits, none today" : rest ? "Habits, rest day" : `Habits, ${c.done} of ${c.total} done${c.skipped ? `, ${c.skipped} skipped` : ""}`,
+        spoken: !c.scheduled
+          ? "Habits, none today"
+          : rest
+            ? "Habits, rest day"
+            : `Habits, ${c.done} of ${c.total} done${c.skipped ? `, ${c.skipped} skipped` : ""}`,
       },
       {
-        attrs: open("tasks"), k: "Tasks", c: "sun",
+        attrs: open("tasks"),
+        k: "Tasks",
+        c: "sun",
         v: t ? String(t.open) : "–",
-        s: !t ? problem : t.overdue ? `${t.overdue} overdue` : t.today ? `${t.today} due today` : t.open ? "none due today" : "none open",
-        spoken: !t ? `Tasks, ${problem}` : `Tasks, ${t.open} open${t.overdue ? `, ${t.overdue} overdue` : ""}${t.today ? `, ${t.today} due today` : ""}`,
+        s: !t
+          ? problem
+          : t.overdue
+            ? `${t.overdue} overdue`
+            : t.today
+              ? `${t.today} due today`
+              : t.open
+                ? "none due today"
+                : "none open",
+        spoken: !t
+          ? `Tasks, ${problem}`
+          : `Tasks, ${t.open} open${t.overdue ? `, ${t.overdue} overdue` : ""}${t.today ? `, ${t.today} due today` : ""}`,
         over: Boolean(t?.overdue),
       },
       // A big number like its siblings: workouts in the last 7 Sol days ("5", "last 7 days · Push next"),
       // or the sets of the workout in progress ("3", "sets · in progress").
       gym.value != null
         ? { attrs: open("gym"), k: "Gym", c: "pink", v: gym.value, s: gym.sub, spoken: `Gym, ${gym.text}` }
-        : { attrs: open("gym"), k: "Gym", c: "pink", icon: "mdi:dumbbell", s: gym.text, html: gym.html, spoken: `Gym, ${gym.text}` },
+        : {
+            attrs: open("gym"),
+            k: "Gym",
+            c: "pink",
+            icon: "mdi:dumbbell",
+            s: gym.text,
+            html: gym.html,
+            spoken: `Gym, ${gym.text}`,
+          },
     ];
     // Without the tiles of pages travel mode hides (Routines).
     const shown = tiles.filter((x) => !solAppLogic.travelHides("plan", x.k.toLowerCase(), this._tvOn()));
@@ -184,8 +248,14 @@ export class PlanMethods {
     const t = solAppLogic.planDashTasks(tasks);
     if (!t) return t;
     const today = tasks?.today || this._data?.habit_day?.current_day || solAppLogic.localIso();
-    const focus = (solAppLogic.planTaskGroups(tasks).find((g) => g.key === "focus")?.list || []).filter((x) => !x.done && x.due_date);
-    return { ...t, overdue: t.overdue + focus.filter((x) => x.due_date < today).length, today: t.today + focus.filter((x) => x.due_date === today).length };
+    const focus = (solAppLogic.planTaskGroups(tasks).find((g) => g.key === "focus")?.list || []).filter(
+      (x) => !x.done && x.due_date,
+    );
+    return {
+      ...t,
+      overdue: t.overdue + focus.filter((x) => x.due_date < today).length,
+      today: t.today + focus.filter((x) => x.due_date === today).length,
+    };
   }
 
   // Gym for a dashboard (this tile and Progress's Gym row): panel/gym.js _gymGlance() answers
@@ -205,11 +275,24 @@ export class PlanMethods {
   // stickers side by side (one full width when it is alone).
   _planDashMore() {
     const needs = this._inboxNeedsYou();
-    const chip = (attrs, icon, title, sub) => `<button class="dmini" ${attrs}><ha-icon icon="${icon}" aria-hidden="true"></ha-icon><span class="main"><span class="title">${title}</span><span class="sub">${sub}</span></span></button>`;
+    const chip = (attrs, icon, title, sub) =>
+      `<button class="dmini" ${attrs}><ha-icon icon="${icon}" aria-hidden="true"></ha-icon><span class="main"><span class="title">${title}</span><span class="sub">${sub}</span></span></button>`;
     // Travel mode has no wake page; its own quiet marker takes the place, so it is plain why
     // screens are missing.
-    const out = [this._tvOn() ? chip('data-act="travel"', "mdi:airplane", "Travel mode", esc(this._tvSinceText())) : chip('data-act="plan-sub" data-plan="wake"', "mdi:alarm", "Wake", esc(this._planWakeLine()))];
-    if (needs) out.push(chip('data-act="inbox"', "mdi:message-text-outline", "Sol chat", `${needs} need${needs === 1 ? "s" : ""} you`));
+    const out = [
+      this._tvOn()
+        ? chip('data-act="travel"', "mdi:airplane", "Travel mode", esc(this._tvSinceText()))
+        : chip('data-act="plan-sub" data-plan="wake"', "mdi:alarm", "Wake", esc(this._planWakeLine())),
+    ];
+    if (needs)
+      out.push(
+        chip(
+          'data-act="inbox"',
+          "mdi:message-text-outline",
+          "Sol chat",
+          `${needs} need${needs === 1 ? "s" : ""} you`,
+        ),
+      );
     return `<div class="dminis">${out.join("")}</div>`;
   }
 
@@ -219,7 +302,11 @@ export class PlanMethods {
     const now = new Date();
     const today = solAppLogic.localIso(now);
     const clock = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-    const next = (this._data?.wake?.upcoming || []).find((w) => w.wake_time && (w.wake_date > today || (w.wake_date === today && w.wake_time.slice(0, 5) > clock))) || null;
+    const next =
+      (this._data?.wake?.upcoming || []).find(
+        (w) =>
+          w.wake_time && (w.wake_date > today || (w.wake_date === today && w.wake_time.slice(0, 5) > clock)),
+      ) || null;
     if (!next) return "Next mornings, usual times, wake light";
     return `${solAppLogic.relativeDay(next.wake_date, today)} ${solAppLogic.formatClock(next.wake_time).replace(":00", "")}`;
   }

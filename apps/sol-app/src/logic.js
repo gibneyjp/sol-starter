@@ -1,4 +1,10 @@
-import { TOGGLE_DOMAINS, DONE_STATUSES, CLOSED_STATUSES, DARK_AFTER_SUNSET_MIN, TRAVEL_HIDDEN } from "./constants.js";
+import {
+  TOGGLE_DOMAINS,
+  DONE_STATUSES,
+  CLOSED_STATUSES,
+  DARK_AFTER_SUNSET_MIN,
+  TRAVEL_HIDDEN,
+} from "./constants.js";
 
 // Exported for tests: pure helpers that turn Sol data into what the screens show.
 export const solAppLogic = {
@@ -12,7 +18,9 @@ export const solAppLogic = {
     today = today || [];
     return today
       .filter((h) => h.occurrence && !CLOSED_STATUSES.has(h.occurrence.status))
-      .sort((a, b) => String(a.habit.preferred_time || "99").localeCompare(String(b.habit.preferred_time || "99")));
+      .sort((a, b) =>
+        String(a.habit.preferred_time || "99").localeCompare(String(b.habit.preferred_time || "99")),
+      );
   },
   routineCounts(routines = []) {
     routines = routines || [];
@@ -25,11 +33,15 @@ export const solAppLogic = {
   // scheduled habit done and every step of the day's routines ticked. `habits` is habitCounts,
   // `routine` routineCounts. A day with no habits is never "all done".
   dayAllDone(habits, routine) {
-    return Boolean(habits?.total > 0 && habits.done >= habits.total && (!routine?.total || routine.done >= routine.total));
+    return Boolean(
+      habits?.total > 0 && habits.done >= habits.total && (!routine?.total || routine.done >= routine.total),
+    );
   },
   activeRoutine(routines = []) {
     routines = routines || [];
-    return routines.find((r) => r.status === "in_progress") || routines.find((r) => r.status === "pending") || null;
+    return (
+      routines.find((r) => r.status === "in_progress") || routines.find((r) => r.status === "pending") || null
+    );
   },
   dueTasks(tasks) {
     if (!tasks || !tasks.groups) return [];
@@ -70,7 +82,14 @@ export const solAppLogic = {
   },
   // The mascot's speech bubble on Today: one short, friendly line from what the screen already
   // shows (the Do next entry from todayHero, a rest day, the day done, or nothing loaded yet).
-  mascotLine({ loaded = true, error = false, rest = false, hero = null, habitsTotal = 0, now = new Date() } = {}) {
+  mascotLine({
+    loaded = true,
+    error = false,
+    rest = false,
+    hero = null,
+    habitsTotal = 0,
+    now = new Date(),
+  } = {}) {
     if (!loaded) return error ? "Hang on, I'll keep trying." : "Getting your day ready.";
     if (rest) return "Rest day. Take it easy!";
     if (!hero) return habitsTotal ? "All done. Nice work!" : "A clear day. Enjoy it!";
@@ -83,14 +102,18 @@ export const solAppLogic = {
       const h = item.habit || {};
       const late = item.occurrence?.status === "missed" || solAppLogic.habitTiming(h, now) === "overdue";
       if (late) return `${cut(h.name)} is waiting!`;
-      const amount = h.target_value && h.habit_type !== "boolean" ? `${Number(h.target_value)} ${h.target_unit || ""}`.trim() : "";
+      const amount =
+        h.target_value && h.habit_type !== "boolean"
+          ? `${Number(h.target_value)} ${h.target_unit || ""}`.trim()
+          : "";
       return amount ? `${cut(h.name)} is up. ${amount}!` : `${cut(h.name)} is up!`;
     }
     if (hero.type === "task") {
       const late = Boolean(item.due_date && item.due_date < solAppLogic.localIso(now));
       return late ? `${cut(item.title)} is overdue!` : `${cut(item.title)} is next!`;
     }
-    if (hero.type === "routine") return item.status === "in_progress" ? `Keep going: ${cut(item.name)}!` : `Time for ${cut(item.name)}!`;
+    if (hero.type === "routine")
+      return item.status === "in_progress" ? `Keep going: ${cut(item.name)}!` : `Time for ${cut(item.name)}!`;
     if (hero.type === "event") {
       const s = solAppLogic.eventStart(item);
       const name = cut(item.summary || "Your event");
@@ -165,7 +188,8 @@ export const solAppLogic = {
     const from = solAppLogic.addDays(todayIso, -56);
     const seen = new Set();
     const same = days.filter((d) => {
-      if (seen.has(d.day) || !(d.day < todayIso && d.day >= from) || d.score == null || d.final === false) return false;
+      if (seen.has(d.day) || !(d.day < todayIso && d.day >= from) || d.score == null || d.final === false)
+        return false;
       if (today.formula && d.formula && d.formula !== today.formula) return false;
       seen.add(d.day);
       return weekday(d.day) === weekday(todayIso);
@@ -173,11 +197,26 @@ export const solAppLogic = {
     if (same.length < 2) return null;
     const usual = same.reduce((sum, d) => sum + Number(d.score), 0) / same.length;
     const name = new Date(`${todayIso}T12:00:00`).toLocaleDateString("en-US", { weekday: "long" });
-    return { score: Math.round(today.score), usual: Math.round(usual), diff: Math.round(today.score - usual), weekday: name, samples: same.length };
+    return {
+      score: Math.round(today.score),
+      usual: Math.round(usual),
+      diff: Math.round(today.score - usual),
+      weekday: name,
+      samples: same.length,
+    };
   },
   // One spoken sentence block for the morning (Google Home's "Good morning"), from plain facts.
-  morningBriefing({ now = new Date(), outside = null, habits = 0, event = null, focus = [], firstStep = null } = {}) {
-    const parts = [`Good morning. It's ${now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}.`];
+  morningBriefing({
+    now = new Date(),
+    outside = null,
+    habits = 0,
+    event = null,
+    focus = [],
+    firstStep = null,
+  } = {}) {
+    const parts = [
+      `Good morning. It's ${now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}.`,
+    ];
     if (outside) parts.push(`Outside it's ${outside}.`);
     if (habits) parts.push(`You have ${habits} habit${habits === 1 ? "" : "s"} today.`);
     if (event) parts.push(`First on your calendar: ${event}.`);
@@ -242,7 +281,9 @@ export const solAppLogic = {
       letters,
       evenWeekdays: avgs.length >= 2 && !spread,
       bestWeekday: spread ? { day: avgs[0][0], score: Math.round(avgs[0][1]) } : null,
-      weakWeekday: spread ? { day: avgs[avgs.length - 1][0], score: Math.round(avgs[avgs.length - 1][1]) } : null,
+      weakWeekday: spread
+        ? { day: avgs[avgs.length - 1][0], score: Math.round(avgs[avgs.length - 1][1]) }
+        : null,
       bestDay: { day: best.day, score: Math.round(best.score), letter: best.letter },
     };
   },
@@ -257,12 +298,16 @@ export const solAppLogic = {
     const after = (list, b) => list.filter((h) => at(h) > a && at(h) <= b);
     const out = {};
     const b = to.getTime();
-    const tlist = [startOf(temp), ...after(temp, b)].filter(Boolean).map((h) => Number(h.state)).filter(Number.isFinite);
+    const tlist = [startOf(temp), ...after(temp, b)]
+      .filter(Boolean)
+      .map((h) => Number(h.state))
+      .filter(Number.isFinite);
     if (tlist.length) {
       const r1 = (v) => Math.round(v * 10) / 10;
       out.temp = { min: r1(Math.min(...tlist)), max: r1(Math.max(...tlist)) };
     }
-    if (door.length) out.doorOpenings = solAppLogic.openings([startOf(door) || { state: "off" }, ...after(door, b)]).count;
+    if (door.length)
+      out.doorOpenings = solAppLogic.openings([startOf(door) || { state: "off" }, ...after(door, b)]).count;
     // "Lights off" only when every light ended the night off: the time the last one went off.
     const lb = lightsTo.getTime();
     let lastOff = null;
@@ -271,11 +316,18 @@ export const solAppLogic = {
     for (const list of Object.values(lights)) {
       if (!list || !list.length) continue;
       any = true;
-      const seq = [startOf(list), ...after(list, lb)].filter(Boolean).filter((h) => h.state === "on" || h.state === "off");
+      const seq = [startOf(list), ...after(list, lb)]
+        .filter(Boolean)
+        .filter((h) => h.state === "on" || h.state === "off");
       if (!seq.length) continue;
       if (seq[seq.length - 1].state === "on") leftOn = true;
       for (let i = 1; i < seq.length; i += 1) {
-        if (seq[i].state === "off" && seq[i - 1].state === "on" && (!lastOff || seq[i].last_changed > lastOff)) lastOff = seq[i].last_changed;
+        if (
+          seq[i].state === "off" &&
+          seq[i - 1].state === "on" &&
+          (!lastOff || seq[i].last_changed > lastOff)
+        )
+          lastOff = seq[i].last_changed;
       }
     }
     if (any && leftOn) out.lightLeftOn = true;
@@ -291,7 +343,9 @@ export const solAppLogic = {
   },
   // Bedtime for `hours` of sleep before a "HH:MM" wake time, as "HH:MM" (24-hour).
   bedtime(wakeTime, hours = 8) {
-    const [h, m] = String(wakeTime || "").split(":").map(Number);
+    const [h, m] = String(wakeTime || "")
+      .split(":")
+      .map(Number);
     if (!Number.isFinite(h) || !Number.isFinite(m) || !(hours > 0)) return null;
     const mins = (((h * 60 + m - Math.round(hours * 60)) % 1440) + 1440) % 1440;
     return `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`;
@@ -311,7 +365,9 @@ export const solAppLogic = {
     const neutral = (s) => s === "skipped" || s === "canceled";
     const rows = occurrences
       .filter((o) => o.local_date && o.local_date <= today)
-      .filter((o) => !(o.local_date === today && !done(o.status) && !neutral(o.status) && o.status !== "missed"))
+      .filter(
+        (o) => !(o.local_date === today && !done(o.status) && !neutral(o.status) && o.status !== "missed"),
+      )
       .sort((a, b) => (a.local_date < b.local_date ? -1 : a.local_date > b.local_date ? 1 : 0));
     let best = 0;
     let run = 0;
@@ -367,12 +423,21 @@ export const solAppLogic = {
     if (!title) return { error: "Give the event a title." };
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date || "")) return { error: "Pick a date." };
     const extra = { ...(location ? { location } : {}), ...(notes ? { description: notes } : {}) };
-    if (allDay) return { data: { summary: title, start_date: date, end_date: solAppLogic.addDays(date, 1), ...extra } };
-    if (!/^\d{2}:\d{2}$/.test(start || "") || !/^\d{2}:\d{2}$/.test(end || "")) return { error: "Pick a start and end time." };
+    if (allDay)
+      return { data: { summary: title, start_date: date, end_date: solAppLogic.addDays(date, 1), ...extra } };
+    if (!/^\d{2}:\d{2}$/.test(start || "") || !/^\d{2}:\d{2}$/.test(end || ""))
+      return { error: "Pick a start and end time." };
     if (end === start) return { error: "Give the event an end time after it starts." };
     // An end earlier than the start means the event runs past midnight.
     const endDate = end < start ? solAppLogic.addDays(date, 1) : date;
-    return { data: { summary: title, start_date_time: `${date} ${start}:00`, end_date_time: `${endDate} ${end}:00`, ...extra } };
+    return {
+      data: {
+        summary: title,
+        start_date_time: `${date} ${start}:00`,
+        end_date_time: `${endDate} ${end}:00`,
+        ...extra,
+      },
+    };
   },
   // Morning / Afternoon / Evening / Anytime from a habit's preferred time (Habitify-style).
   dayPart(preferredTime) {
@@ -388,7 +453,9 @@ export const solAppLogic = {
   // to log sits together at the top. `held` (a Set of occurrence ids) still counts as open, so a
   // row being checked off stays where it was tapped until its write is done. Returns a new array.
   planHabitOrder(items, { late = false, held = null } = {}) {
-    const byTime = [...(items || [])].sort((a, b) => String(a.habit?.preferred_time || "99").localeCompare(String(b.habit?.preferred_time || "99")));
+    const byTime = [...(items || [])].sort((a, b) =>
+      String(a.habit?.preferred_time || "99").localeCompare(String(b.habit?.preferred_time || "99")),
+    );
     if (!late) return byTime;
     const closed = (i) => CLOSED_STATUSES.has(i.occurrence?.status) && !held?.has(i.occurrence?.id);
     return [...byTime.filter((i) => !closed(i)), ...byTime.filter(closed)];
@@ -412,10 +479,13 @@ export const solAppLogic = {
       [/\b(?:due\s+)?(today|tonight)$/i, () => todayIso],
       [/\b(?:due\s+)?(tomorrow|tmrw|tmr)$/i, () => solAppLogic.addDays(todayIso, 1)],
       [/\bin\s+(\d{1,2})\s+days?$/i, (m) => solAppLogic.addDays(todayIso, Number(m[1]))],
-      [/\bnext\s+week$/i, () => solAppLogic.addDays(todayIso, ((8 - base.getDay()) % 7) || 7)],
+      [/\bnext\s+week$/i, () => solAppLogic.addDays(todayIso, (8 - base.getDay()) % 7 || 7)],
       // Short forms that are also words ("sun", "sat", "wed", "mon") count only after on/due/by,
       // so "fix the sun" stays a title while "call mom fri" still gets a date.
-      [/\b(?:on\s+|due\s+|by\s+)?(sunday|monday|tuesday|wednesday|thursday|friday|saturday|tues?|thu(?:rs?)?|fri)$/i, (m) => weekday(m[1])],
+      [
+        /\b(?:on\s+|due\s+|by\s+)?(sunday|monday|tuesday|wednesday|thursday|friday|saturday|tues?|thu(?:rs?)?|fri)$/i,
+        (m) => weekday(m[1]),
+      ],
       [/\b(?:on|due|by)\s+(sun|mon|wed|sat)$/i, (m) => weekday(m[1])],
     ];
     const trimmed = raw.trim();
@@ -444,7 +514,10 @@ export const solAppLogic = {
   },
   // Same rule as the "needs you" counts on Today and Plan (meal items are checked in Progress).
   chatNeedsUser(entry) {
-    return entry?.status === "review_required" || (entry?.proposals || []).some((p) => p.state === "needs_review" && p.kind !== "meal_item");
+    return (
+      entry?.status === "review_required" ||
+      (entry?.proposals || []).some((p) => p.state === "needs_review" && p.kind !== "meal_item")
+    );
   },
   chatPending(entries) {
     return (entries || []).some((e) => e && (e.status === "queued" || e.status === "leased"));
@@ -467,10 +540,15 @@ export const solAppLogic = {
     const when = (e) => Date.parse(e.captured_at || e.created_at || "") || 0;
     const list = (entries || []).filter(Boolean);
     const shown = list.filter((e) => solAppLogic.chatDayOf(e) === day).sort((a, b) => when(a) - when(b));
-    const carried = day && day === currentDay ? list.filter((e) => {
-      const d = solAppLogic.chatDayOf(e);
-      return d && d < currentDay && solAppLogic.chatOpen(e);
-    }).sort((a, b) => when(a) - when(b)) : [];
+    const carried =
+      day && day === currentDay
+        ? list
+            .filter((e) => {
+              const d = solAppLogic.chatDayOf(e);
+              return d && d < currentDay && solAppLogic.chatOpen(e);
+            })
+            .sort((a, b) => when(a) - when(b))
+        : [];
     return { shown, carried };
   },
   // The days list from whatever entries are loaded, newest first, in the Habit API's shape
@@ -490,7 +568,9 @@ export const solAppLogic = {
   // The neighbouring day with messages (dir -1 older, +1 newer); today is always reachable going
   // newer. Null at either end.
   chatAdjacentDay(days, day, currentDay, dir) {
-    const all = [...new Set([currentDay, ...(days || []).map((d) => d.day || d)])].filter((d) => d && d <= currentDay).sort();
+    const all = [...new Set([currentDay, ...(days || []).map((d) => d.day || d)])]
+      .filter((d) => d && d <= currentDay)
+      .sort();
     if (dir < 0) return all.filter((d) => d < day).pop() || null;
     return all.find((d) => d > day) || null;
   },
@@ -507,7 +587,13 @@ export const solAppLogic = {
   },
   // What changes a conversation on screen: status, transcript and each proposal's state.
   chatSignature(entries) {
-    return (entries || []).map((e) => `${e.id}:${e.status}:${(e.transcript || "").length}:${(e.proposals || []).map((p) => p.state || "").join(",")}`).sort().join("|");
+    return (entries || [])
+      .map(
+        (e) =>
+          `${e.id}:${e.status}:${(e.transcript || "").length}:${(e.proposals || []).map((p) => p.state || "").join(",")}`,
+      )
+      .sort()
+      .join("|");
   },
   // Sol's one-line answer above its proposals.
   chatSummary(proposals) {
@@ -522,7 +608,9 @@ export const solAppLogic = {
   // Before Sol's text channel is installed, a typed message becomes a task: one line, a date
   // written at the end ("call mom fri") becomes the due date, and the title fits Vikunja's 250.
   chatFallbackTask(text, todayIso) {
-    const line = String(text || "").replace(/\s+/g, " ").trim();
+    const line = String(text || "")
+      .replace(/\s+/g, " ")
+      .trim();
     const parsed = solAppLogic.parseQuickDate(line, todayIso);
     const title = parsed.title.length > 250 ? `${parsed.title.slice(0, 249)}…` : parsed.title;
     return { title, due: parsed.due };
@@ -564,7 +652,8 @@ export const solAppLogic = {
   eventDefaults(now = new Date()) {
     const pad = (n) => String(n).padStart(2, "0");
     const startH = (now.getHours() + 1) % 24;
-    const date = now.getHours() === 23 ? solAppLogic.addDays(solAppLogic.localIso(now), 1) : solAppLogic.localIso(now);
+    const date =
+      now.getHours() === 23 ? solAppLogic.addDays(solAppLogic.localIso(now), 1) : solAppLogic.localIso(now);
     return { date, start: `${pad(startH)}:00`, end: `${pad((startH + 1) % 24)}:00` };
   },
   // A stable key for one event, so an open event sheet survives calendar refreshes.
@@ -594,9 +683,13 @@ export const solAppLogic = {
     const habitDay = solAppLogic.habitDay(now);
     const calDay = solAppLogic.localIso(now);
     const timeOn = (iso, hhmm) => {
-      const [h, m] = String(hhmm || "").split(":").map(Number);
+      const [h, m] = String(hhmm || "")
+        .split(":")
+        .map(Number);
       if (!Number.isFinite(h) || !Number.isFinite(m)) return null;
-      const d = new Date(`${h < 4 ? solAppLogic.addDays(iso, 1) : iso}T${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:00`);
+      const d = new Date(
+        `${h < 4 ? solAppLogic.addDays(iso, 1) : iso}T${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:00`,
+      );
       return d.getTime();
     };
     if (routine && routine.status !== "completed") {
@@ -606,13 +699,34 @@ export const solAppLogic = {
       // One under way leads only in the morning (routineLeads); after noon a half-done morning
       // routine waits behind what is overdue or due now (1.5: before the tasks).
       const going = routine.status === "in_progress";
-      const rank = going ? (solAppLogic.routineLeads(now) ? -1 : 1.5) : timing === "overdue" ? 0 : timing === "later" ? 3 : 1;
-      out.push({ type: "routine", key: `routine:${routine.routine_id}`, rank, at: time && timing !== "now" ? timeOn(habitDay, time) : -1, item: routine });
+      const rank = going
+        ? solAppLogic.routineLeads(now)
+          ? -1
+          : 1.5
+        : timing === "overdue"
+          ? 0
+          : timing === "later"
+            ? 3
+            : 1;
+      out.push({
+        type: "routine",
+        key: `routine:${routine.routine_id}`,
+        rank,
+        at: time && timing !== "now" ? timeOn(habitDay, time) : -1,
+        item: routine,
+      });
     }
     for (const h of solAppLogic.openHabits(today)) {
       const at = timeOn(habitDay, h.habit.preferred_time);
       const timing = solAppLogic.habitTiming(h.habit, now);
-      const rank = h.occurrence.status === "missed" || timing === "overdue" ? 0 : at == null ? 4 : timing === "now" ? 1 : 3;
+      const rank =
+        h.occurrence.status === "missed" || timing === "overdue"
+          ? 0
+          : at == null
+            ? 4
+            : timing === "now"
+              ? 1
+              : 3;
       out.push({ type: "habit", key: `habit:${h.occurrence.id}`, rank, at, item: h });
     }
     const taskIds = new Set();
@@ -623,7 +737,19 @@ export const solAppLogic = {
       for (const f of tasks.focus || []) {
         if (f.done || list.some((t) => t.id === f.task_id)) continue;
         const full = all.find((t) => t.id === f.task_id);
-        list.push({ ...(full || { id: f.task_id, title: f.title, project_title: f.project_title, due_date: solAppLogic.focusDueDate(f), priority: 0, repeats: false, done: false, url: f.url }), focused: true });
+        list.push({
+          ...(full || {
+            id: f.task_id,
+            title: f.title,
+            project_title: f.project_title,
+            due_date: solAppLogic.focusDueDate(f),
+            priority: 0,
+            repeats: false,
+            done: false,
+            url: f.url,
+          }),
+          focused: true,
+        });
       }
       for (const t of list) {
         if (t.done) continue;
@@ -638,7 +764,13 @@ export const solAppLogic = {
       const end = solAppLogic.eventEnd(e) || s;
       if (!s || end.getTime() <= nowMs) continue;
       const soon = s.getTime() - nowMs <= 30 * 60_000;
-      out.push({ type: "event", key: `event:${solAppLogic.eventKey(e)}`, rank: soon ? 1 : 3, at: s.getTime(), item: e });
+      out.push({
+        type: "event",
+        key: `event:${solAppLogic.eventKey(e)}`,
+        rank: soon ? 1 : 3,
+        at: s.getTime(),
+        item: e,
+      });
     }
     if (school?.configured) {
       for (const a of school.upcoming || []) {
@@ -647,7 +779,13 @@ export const solAppLogic = {
         // An assignment that is also a task already in the list shows once, as the task.
         if (a.task_id != null && taskIds.has(a.task_id)) continue;
         const left = due.getTime() - nowMs;
-        out.push({ type: "school", key: `school:${a.task_id ?? a.title}`, rank: left < 0 ? 0 : left <= 60 * 60_000 ? 1 : 3, at: due.getTime(), item: a });
+        out.push({
+          type: "school",
+          key: `school:${a.task_id ?? a.title}`,
+          rank: left < 0 ? 0 : left <= 60 * 60_000 ? 1 : 3,
+          at: due.getTime(),
+          item: a,
+        });
       }
     }
     const pos = new Map(out.map((e, i) => [e, i]));
@@ -694,7 +832,11 @@ export const solAppLogic = {
     const due = solAppLogic.dueTasks(tasks).filter((t) => !t.done);
     const late = new Set((tasks.groups.overdue || []).filter((t) => !t.done).map((t) => t.id));
     const focus = (tasks.focus || []).find((f) => !f.done);
-    return { due: due.length, overdue: due.filter((t) => late.has(t.id)).length, first: due[0]?.title || focus?.title || null };
+    return {
+      due: due.length,
+      overdue: due.filter((t) => late.has(t.id)).length,
+      first: due[0]?.title || focus?.title || null,
+    };
   },
   // The Food tile: calories and protein against their goals, or null when food isn't reachable.
   foodGlance(nutrition) {
@@ -705,19 +847,36 @@ export const solAppLogic = {
     const protein = nutrition.totals?.protein != null ? n(nutrition.totals.protein) : null;
     const proteinGoal = n(nutrition.goals?.protein);
     const part = (v, g) => (g > 0 ? Math.max(0, Math.min(1, v / g)) : 0);
-    return { cal: Math.round(cal), goal: Math.round(goal), calPct: part(cal, goal), over: goal > 0 && cal > goal, protein: protein == null ? null : Math.round(protein), proteinGoal: Math.round(proteinGoal), proteinPct: protein == null ? null : part(protein, proteinGoal) };
+    return {
+      cal: Math.round(cal),
+      goal: Math.round(goal),
+      calPct: part(cal, goal),
+      over: goal > 0 && cal > goal,
+      protein: protein == null ? null : Math.round(protein),
+      proteinGoal: Math.round(proteinGoal),
+      proteinPct: protein == null ? null : part(protein, proteinGoal),
+    };
   },
   // The Home tile: lights on among the rooms' lights, and the bedroom temperature (the climate
   // entry named like "Bedroom", else the first that reports a number). Null when neither is known.
   homeGlance(config = {}, states = {}) {
-    const lights = (config.rooms || []).flatMap((r) => r.entities || []).map((e) => e.entity).filter((id) => id && id.startsWith("light.") && states[id]);
+    const lights = (config.rooms || [])
+      .flatMap((r) => r.entities || [])
+      .map((e) => e.entity)
+      .filter((id) => id && id.startsWith("light.") && states[id]);
     const reporting = lights.filter((id) => !["unavailable", "unknown"].includes(states[id].state));
     const lightsOn = reporting.filter((id) => states[id].state === "on").length;
     const climate = config.climate || [];
     const reads = (c) => c && Number.isFinite(parseFloat(states[c.temperature]?.state));
     const room = [climate.find((c) => /bed/i.test(c.name || "")), ...climate].find(reads) || null;
     const s = room && states[room.temperature];
-    const temp = s ? { name: room.name || "", value: Math.round(parseFloat(s.state)), unit: s.attributes?.unit_of_measurement || "" } : null;
+    const temp = s
+      ? {
+          name: room.name || "",
+          value: Math.round(parseFloat(s.state)),
+          unit: s.attributes?.unit_of_measurement || "",
+        }
+      : null;
     if (!reporting.length && !temp) return null;
     return { lightsOn, lights: reporting.length, temp };
   },
@@ -727,11 +886,17 @@ export const solAppLogic = {
     const day = solAppLogic.localIso(now);
     const t = now.getTime();
     const list = (events || []).filter((e) => solAppLogic.eventStart(e));
-    const left = list.filter((e) => solAppLogic.eventOnDay(e, day) && (solAppLogic.isAllDay(e) || (solAppLogic.eventEnd(e) || solAppLogic.eventStart(e)).getTime() > t));
+    const left = list.filter(
+      (e) =>
+        solAppLogic.eventOnDay(e, day) &&
+        (solAppLogic.isAllDay(e) || (solAppLogic.eventEnd(e) || solAppLogic.eventStart(e)).getTime() > t),
+    );
     const timed = left.find((e) => !solAppLogic.isAllDay(e));
     if (timed) return { event: timed, today: true, now: solAppLogic.eventStart(timed).getTime() <= t };
     if (left.length) return { event: left[0], today: true, now: false };
-    const later = list.find((e) => solAppLogic.eventStart(e).getTime() > t && !solAppLogic.eventOnDay(e, day));
+    const later = list.find(
+      (e) => solAppLogic.eventStart(e).getTime() > t && !solAppLogic.eventOnDay(e, day),
+    );
     return later ? { event: later, today: false, now: false } : null;
   },
   // Canvas assignments not done and due within the next 7 days (late ones today included).
@@ -742,7 +907,12 @@ export const solAppLogic = {
     return (school.upcoming || [])
       .filter((a) => {
         const due = new Date(a.due_at);
-        return !a.done && !Number.isNaN(due.getTime()) && due.getTime() <= end && (due.getTime() >= now.getTime() || solAppLogic.localIso(due) === day);
+        return (
+          !a.done &&
+          !Number.isNaN(due.getTime()) &&
+          due.getTime() <= end &&
+          (due.getTime() >= now.getTime() || solAppLogic.localIso(due) === day)
+        );
       })
       .sort((a, b) => new Date(a.due_at) - new Date(b.due_at));
   },
@@ -764,7 +934,12 @@ export const solAppLogic = {
     const parts = [];
     if (foods) parts.push(`${foods} food${foods === 1 ? "" : "s"}`);
     if (voice) parts.push(`${voice} voice note${voice === 1 ? "" : "s"}`);
-    return { total, title: `${total} to review`, detail: parts.join(" · "), only: foods && voice ? null : foods ? "food" : "voice" };
+    return {
+      total,
+      title: `${total} to review`,
+      detail: parts.join(" · "),
+      only: foods && voice ? null : foods ? "food" : "voice",
+    };
   },
   // YYYY-MM-DD in the phone's own time zone (toISOString would use UTC).
   localIso(date = new Date()) {
@@ -785,7 +960,9 @@ export const solAppLogic = {
     const f = (tasks.focus || []).find((x) => x.task_id === id);
     if (f?.done) return "done";
     if (f) return "open";
-    const listed = Object.values(tasks.groups || {}).some((l) => (l || []).some((x) => x.id === id && !x.done));
+    const listed = Object.values(tasks.groups || {}).some((l) =>
+      (l || []).some((x) => x.id === id && !x.done),
+    );
     return listed ? "open" : "done";
   },
   tasksProblem(tasks) {
@@ -804,7 +981,14 @@ export const solAppLogic = {
   // Plan's task groups in order. A focused task is listed once, under Focus, not again under its date.
   planTaskGroups(tasks) {
     if (solAppLogic.tasksProblem(tasks)) return [];
-    const focus = (tasks.focus || []).map((f) => ({ id: f.task_id, title: f.title, project_title: f.project_title, due_date: solAppLogic.focusDueDate(f), done: f.done, focused: true }));
+    const focus = (tasks.focus || []).map((f) => ({
+      id: f.task_id,
+      title: f.title,
+      project_title: f.project_title,
+      due_date: solAppLogic.focusDueDate(f),
+      done: f.done,
+      focused: true,
+    }));
     const focusIds = new Set(focus.map((f) => f.id));
     const rest = (list) => (list || []).filter((t) => !t.focused && !focusIds.has(t.id));
     const g = tasks.groups;
@@ -832,7 +1016,11 @@ export const solAppLogic = {
     for (const t of items || []) {
       const at = String(t?.done_at || "");
       const dated = /^\d{4}-\d{2}-\d{2}T\d{2}/.test(at);
-      const day = dated ? (Number(at.slice(11, 13)) < 4 ? solAppLogic.addDays(at.slice(0, 10), -1) : at.slice(0, 10)) : "";
+      const day = dated
+        ? Number(at.slice(11, 13)) < 4
+          ? solAppLogic.addDays(at.slice(0, 10), -1)
+          : at.slice(0, 10)
+        : "";
       if (!byDay.has(day)) {
         const g = { day, label: day ? solAppLogic.relativeDay(day, today) : "Earlier", list: [] };
         byDay.set(day, g);
@@ -845,21 +1033,43 @@ export const solAppLogic = {
   },
   // A task group sorted by due date, soonest first; tasks without a date go last, in their order.
   planByDue(list = []) {
-    return [...(list || [])].sort((a, b) => (a.due_date ? 0 : 1) - (b.due_date ? 0 : 1) || String(a.due_date || "").localeCompare(String(b.due_date || "")));
+    return [...(list || [])].sort(
+      (a, b) =>
+        (a.due_date ? 0 : 1) - (b.due_date ? 0 : 1) ||
+        String(a.due_date || "").localeCompare(String(b.due_date || "")),
+    );
   },
   // The counts on Plan's jump chips and section headers. On a rest day nothing is left to do.
   planCounts({ routines = [], today = [], tasks = null, rest = false } = {}) {
     const r = routines || [];
     return {
       routines: { done: r.filter((x) => x.status === "completed").length, total: r.length },
-      habits: { left: rest ? 0 : solAppLogic.openHabits(today).length, ...solAppLogic.habitCounts(today), rest: Boolean(rest) },
-      tasks: solAppLogic.tasksProblem(tasks) ? null : solAppLogic.planTaskGroups(tasks).reduce((n, g) => n + g.list.filter((t) => !t.done).length, 0),
+      habits: {
+        left: rest ? 0 : solAppLogic.openHabits(today).length,
+        ...solAppLogic.habitCounts(today),
+        rest: Boolean(rest),
+      },
+      tasks: solAppLogic.tasksProblem(tasks)
+        ? null
+        : solAppLogic.planTaskGroups(tasks).reduce((n, g) => n + g.list.filter((t) => !t.done).length, 0),
     };
   },
   // The Plan page a link, an older segment name or a preview flag points at: "dash" is
   // the dashboard, "today" is the Today page and "dw" lands there too (the deep work chip). Null for anything else.
   planView(view) {
-    return { dash: "dash", plan: "dash", today: "today", dw: "today", habits: "habits", routines: "routines", tasks: "tasks", gym: "gym", wake: "wake" }[view] || null;
+    return (
+      {
+        dash: "dash",
+        plan: "dash",
+        today: "today",
+        dw: "today",
+        habits: "habits",
+        routines: "routines",
+        tasks: "tasks",
+        gym: "gym",
+        wake: "wake",
+      }[view] || null
+    );
   },
   // Which way a Plan page change slides: +1 (in from the right) going right along the sub-bar
   // (dashboard, Routines, Habits, Tasks, Gym) or into the Today or wake page, -1 going back; 0 for
@@ -875,7 +1085,11 @@ export const solAppLogic = {
   planDashRoutines(routines = []) {
     const r = routines || [];
     const open = r.filter((x) => x.status !== "completed");
-    const next = open.find((x) => x.status === "in_progress") || open.find((x) => x.status === "pending") || open[0] || null;
+    const next =
+      open.find((x) => x.status === "in_progress") ||
+      open.find((x) => x.status === "pending") ||
+      open[0] ||
+      null;
     return { done: r.length - open.length, total: r.length, next };
   },
   // Whether a routine already under way still leads the day's lists: from the 4 AM rollover until
@@ -888,8 +1102,13 @@ export const solAppLogic = {
   // ("done", "min", "skip" or "open"), and the next `n` still open (overdue first, then by time).
   planDashHabits(today = [], n = 3) {
     const items = (today || []).filter((h) => h.occurrence && h.occurrence.status !== "canceled");
-    const byTime = [...items].sort((a, b) => String(a.habit.preferred_time || "99").localeCompare(String(b.habit.preferred_time || "99")));
-    const dots = byTime.map((h) => ({ completed: "done", minimum_completed: "min", skipped: "skip" })[h.occurrence.status] || "open");
+    const byTime = [...items].sort((a, b) =>
+      String(a.habit.preferred_time || "99").localeCompare(String(b.habit.preferred_time || "99")),
+    );
+    const dots = byTime.map(
+      (h) =>
+        ({ completed: "done", minimum_completed: "min", skipped: "skip" })[h.occurrence.status] || "open",
+    );
     // `left` is the open count the Plan sub-bar and the Habits page use (planCounts): a skipped
     // habit is not left to do.
     const open = solAppLogic.openHabits(items);
@@ -915,7 +1134,12 @@ export const solAppLogic = {
     for (const key of ["overdue", "focus", "today", "upcoming", "later", "no_date"]) {
       for (const t of open(key)) if (top.length < n) top.push(t);
     }
-    return { overdue: open("overdue").length, today: open("today").length, open: groups.reduce((k, g) => k + g.list.filter((t) => !t.done).length, 0), top };
+    return {
+      overdue: open("overdue").length,
+      today: open("today").length,
+      open: groups.reduce((k, g) => k + g.list.filter((t) => !t.done).length, 0),
+      top,
+    };
   },
   // The longest running habit streak for Progress's glance row: the run before today (from the
   // phone's streak cache) plus today once it's done. Null when nothing has a streak of 2 or more.
@@ -932,17 +1156,24 @@ export const solAppLogic = {
   // One line for a collapsed "Foods to check" row: what it matched and what it still needs.
   foodReviewLine(item = {}, todayIso = null) {
     const parts = [];
-    if (item.habit_day && todayIso && item.habit_day !== todayIso) parts.push(solAppLogic.relativeDay(item.habit_day, todayIso));
-    if (item.state === "parsing" || item.state === "label_leased") return [...parts, "Reading the label on the PC"].join(" · ");
+    if (item.habit_day && todayIso && item.habit_day !== todayIso)
+      parts.push(solAppLogic.relativeDay(item.habit_day, todayIso));
+    if (item.state === "parsing" || item.state === "label_leased")
+      return [...parts, "Reading the label on the PC"].join(" · ");
     if (item.match?.name) parts.push(`Matched ${item.match.name}`);
-    else if ((item.candidates || []).length) parts.push(`${item.candidates.length} close match${item.candidates.length === 1 ? "" : "es"}`);
+    else if ((item.candidates || []).length)
+      parts.push(`${item.candidates.length} close match${item.candidates.length === 1 ? "" : "es"}`);
     else parts.push("No match yet");
     const unit = String(item.unit || "").toLowerCase();
     // An amount that is there but can't be turned into grams says what is missing
     // ("1 bowl · how many grams?"), instead of "needs an amount" above a field that shows one.
     const q = Number(item.quantity);
-    if (item.match && item.quantity && unit && unit !== "g" && Number.isFinite(q)) parts.push(`${Math.round(q * 100) / 100} ${item.unit}`, "how many grams?");
-    else parts.push(item.match && item.quantity ? (unit === "g" ? "needs grams" : "needs an amount") : "needs a label");
+    if (item.match && item.quantity && unit && unit !== "g" && Number.isFinite(q))
+      parts.push(`${Math.round(q * 100) / 100} ${item.unit}`, "how many grams?");
+    else
+      parts.push(
+        item.match && item.quantity ? (unit === "g" ? "needs grams" : "needs an amount") : "needs a label",
+      );
     return parts.join(" · ");
   },
   // Light by day, dark at night, from Home Assistant's sun.sun entity: light while the sun is up
@@ -985,7 +1216,9 @@ export const solAppLogic = {
   },
   // An item's name for a toast: "Renew the library card at the…" past `max` characters.
   shortName(name, max = 28) {
-    const t = String(name ?? "").trim().replace(/\s+/g, " ");
+    const t = String(name ?? "")
+      .trim()
+      .replace(/\s+/g, " ");
     return t.length > max ? `${t.slice(0, max - 1).trimEnd()}…` : t;
   },
   // Room "All off" Undo: what it may turn back on. Entries marked `no_undo`, and
@@ -1017,7 +1250,11 @@ export const solAppLogic = {
   },
   // A device state for a sentence: "Lamp is already off."
   stateWord(state) {
-    return { on: "on", off: "off", open: "open", closed: "closed", opening: "opening", closing: "closing" }[state] || String(state || "changed").replace(/_/g, " ");
+    return (
+      { on: "on", off: "off", open: "open", closed: "closed", opening: "opening", closing: "closing" }[
+        state
+      ] || String(state || "changed").replace(/_/g, " ")
+    );
   },
   // Stale answers: every optimistic patch bumps a sequence number; an answer whose
   // request left at an older number than the current one is older than what the screen shows.
@@ -1076,7 +1313,10 @@ export const solAppLogic = {
     const p2 = (n) => String(n).padStart(2, "0");
     const off = -at.getTimezoneOffset();
     const zone = `${off < 0 ? "-" : "+"}${p2(Math.floor(Math.abs(off) / 60))}:${p2(Math.abs(off) % 60)}`;
-    return { occurredAt: `${solAppLogic.localIso(at)}T${p2(at.getHours())}:${p2(at.getMinutes())}:00${zone}`, at };
+    return {
+      occurredAt: `${solAppLogic.localIso(at)}T${p2(at.getHours())}:${p2(at.getMinutes())}:00${zone}`,
+      at,
+    };
   },
   // The dashboard read (tests/sol-app/dashboard-contract.json). `lean` asks for the smaller answer
   // (the chat's entries left out but the ones that need the user, today's deep work included) with a
@@ -1089,10 +1329,17 @@ export const solAppLogic = {
   // A dashboard answer taken apart: the data to show (null when Sol says the copy held is still
   // right), its version, and today's deep work when the answer carries it.
   dashAnswer(answer) {
-    if (!answer || typeof answer !== "object") return { unchanged: false, version: null, hasDeepWork: false, deepWork: null, data: answer };
+    if (!answer || typeof answer !== "object")
+      return { unchanged: false, version: null, hasDeepWork: false, deepWork: null, data: answer };
     const { version = null, deep_work: deepWork = null, unchanged, ...data } = answer;
     const same = unchanged === true;
-    return { unchanged: same, version: typeof version === "string" ? version : null, hasDeepWork: "deep_work" in answer, deepWork, data: same ? null : data };
+    return {
+      unchanged: same,
+      version: typeof version === "string" ? version : null,
+      hasDeepWork: "deep_work" in answer,
+      deepWork,
+      data: same ? null : data,
+    };
   },
   // True when Home Assistant refused a message for its shape (a key the installed integration
   // does not know, or one it requires that a newer message leaves out): the sign of an
@@ -1104,7 +1351,9 @@ export const solAppLogic = {
   // True for a command that only reads (panel/index.js _wrote: a read never retires an Undo).
   // Every command the app sends must be named here or in tests/sol-app/command-classes.test.mjs's writes.
   isRead(type) {
-    return /^sol_habits\/(dashboard|month_grades|weekly_review|habit_history|routines|gym|gym_exercises|gym_workout|gym_history|gym_reports|gym_set_log|deep_work|deep_work_range|deep_work_suggestions|inbox_day|tasks_completed|finance|finance_analytics|food_week|travel)$/.test(String(type || ""));
+    return /^sol_habits\/(dashboard|month_grades|weekly_review|habit_history|routines|gym|gym_exercises|gym_workout|gym_history|gym_reports|gym_set_log|deep_work|deep_work_range|deep_work_suggestions|inbox_day|tasks_completed|finance|finance_analytics|food_week|travel)$/.test(
+      String(type || ""),
+    );
   },
   // The `sol_habits/action` message (tests/sol-app/habit-action-contract.json): `occurred_at` only
   // for a backdated done, so an integration without the backdate feature never gets it.
@@ -1186,10 +1435,12 @@ export const solAppLogic = {
     const tails = new Map();
     return (key, fn) => {
       const prev = tails.get(key) || Promise.resolve();
-      const next = prev.then(() => fn()).catch((error) => {
-        console.error("Sol app: queued write failed", error);
-        return false;
-      });
+      const next = prev
+        .then(() => fn())
+        .catch((error) => {
+          console.error("Sol app: queued write failed", error);
+          return false;
+        });
       tails.set(key, next);
       next.then(() => {
         if (tails.get(key) === next) tails.delete(key);
@@ -1214,16 +1465,33 @@ export const solAppLogic = {
   // the routine itself when nothing applies, else a copy (the data is never changed here).
   routinePendingView(r, pend, { day = null, sentAt = 0, now = Date.now() } = {}) {
     if (!r || !pend?.size) return r;
-    const live = [...pend].filter(([id, e]) => e.routineId === r.routine_id && e.day === day && this.routinePendingLive(e, sentAt, now) && (r.steps || []).some((s) => s.step_id === id));
+    const live = [...pend].filter(
+      ([id, e]) =>
+        e.routineId === r.routine_id &&
+        e.day === day &&
+        this.routinePendingLive(e, sentAt, now) &&
+        (r.steps || []).some((s) => s.step_id === id),
+    );
     if (!live.length) return r;
     const copy = { ...r, steps: (r.steps || []).map((s) => ({ ...s })) };
-    for (const [id, e] of live) this.patchRoutineStep({ routines: [copy] }, r.routine_id, id, e.done, e.completion);
+    for (const [id, e] of live)
+      this.patchRoutineStep({ routines: [copy] }, r.routine_id, id, e.done, e.completion);
     return copy;
   },
   // What a chat proposal's toast says once Sol accepted the tap: the effect, by kind.
   proposalToast(p, action) {
     if (action === "undo") return "Put back";
-    const what = this.shortName(p?.title || p?.task_title || p?.habit_name || p?.step_name || p?.match?.name || p?.spoken || p?.text || "", 40);
+    const what = this.shortName(
+      p?.title ||
+        p?.task_title ||
+        p?.habit_name ||
+        p?.step_name ||
+        p?.match?.name ||
+        p?.spoken ||
+        p?.text ||
+        "",
+      40,
+    );
     if (action === "dismiss") return what ? `Dismissed: ${what}` : "Dismissed";
     switch (p?.kind) {
       case "task":
@@ -1244,7 +1512,8 @@ export const solAppLogic = {
     if (domain === "script") return ["script", "turn_on"];
     if (domain === "scene") return ["scene", "turn_on"];
     if (domain === "button") return ["button", "press"];
-    if (domain === "cover") return ["cover", state === "open" || state === "opening" ? "close_cover" : "open_cover"];
+    if (domain === "cover")
+      return ["cover", state === "open" || state === "opening" ? "close_cover" : "open_cover"];
     if (TOGGLE_DOMAINS.has(domain)) return [domain, "toggle"];
     return null;
   },
@@ -1286,7 +1555,10 @@ export const solAppLogic = {
     return view === "week" || view === "progress:week";
   },
   progressView(view) {
-    return { dash: "dash", progress: "dash", grades: "grades", food: "food", review: "food", gym: "gym" }[view] || null;
+    return (
+      { dash: "dash", progress: "dash", grades: "grades", food: "food", review: "food", gym: "gym" }[view] ||
+      null
+    );
   },
   // A page name for a tab with pages (Plan, Progress), or null (another tab, unknown name).
   // With travel mode on, a page it hides (an old link, a page left open) is the tab's dashboard.
@@ -1304,7 +1576,12 @@ export const solAppLogic = {
   // An answer of sol_habits/travel* in the app's shape, or null when it is not one.
   travelState(answer) {
     if (!answer || typeof answer.active !== "boolean") return null;
-    return { active: answer.active, start_day: answer.start_day || null, habit_ids: (answer.habit_ids || []).map(String), periods: Array.isArray(answer.periods) ? answer.periods : [] };
+    return {
+      active: answer.active,
+      start_day: answer.start_day || null,
+      habit_ids: (answer.habit_ids || []).map(String),
+      periods: Array.isArray(answer.periods) ? answer.periods : [],
+    };
   },
   // The dashboard's data as the screens draw it. While travel mode is on: only the kept habits, no
   // routines, no alarms, no school. A day before the trip is whole. What was taken out is kept in
@@ -1320,14 +1597,23 @@ export const solAppLogic = {
     const keep = new Set(state.habit_ids);
     const taken = {};
     for (const k of ["today", "routines", "wake", "school"]) if (k in whole) taken[k] = whole[k];
-    return { ...whole, today: (whole.today || []).filter((x) => keep.has(String(x.habit?.id))), routines: [], wake: null, school: null, travel_full: taken };
+    return {
+      ...whole,
+      today: (whole.today || []).filter((x) => keep.has(String(x.habit?.id))),
+      routines: [],
+      wake: null,
+      school: null,
+      travel_full: taken,
+    };
   },
   // The habits ticked when the travel page opens: the saved ones while it is on, the last trip's
   // when there was one, else every active one.
   travelPicks(habits, state) {
     const last = state?.active ? state.habit_ids : state?.periods?.[0]?.habit_ids;
     const ids = new Set((last || []).map(String));
-    return (habits || []).filter((h) => (last ? ids.has(String(h.id)) : h.active !== false)).map((h) => String(h.id));
+    return (habits || [])
+      .filter((h) => (last ? ids.has(String(h.id)) : h.active !== false))
+      .map((h) => String(h.id));
   },
   // What Save sends: the ticked habits, plus a saved one that is paused now (it has no switch on
   // the page, so leaving it out would drop it without a word).
@@ -1338,7 +1624,12 @@ export const solAppLogic = {
   },
   // "Dec 24", for "Travel mode is on since Dec 24"; "" without a start.
   travelSince(state) {
-    return state?.start_day ? new Date(`${state.start_day}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "";
+    return state?.start_day
+      ? new Date(`${state.start_day}T12:00:00`).toLocaleDateString(undefined, {
+          month: "short",
+          day: "numeric",
+        })
+      : "";
   },
   // The Today card on Plan's dashboard: its grade line and the three short lines under Do
   // next, from data the app already has. `grade` is today's grade entry ({ letter, score, final })
@@ -1346,16 +1637,33 @@ export const solAppLogic = {
   // target_minutes, active) or null; `food` solAppLogic.foodGlance(...) or null. Every line is
   // always there (a dash when its data is missing), so the card never changes height.
   todayCard({ grade = null, rest = false, routines = [], dw = null, food = null, dwElapsed = null } = {}) {
-    const title = rest ? "Rest day" : grade?.letter ? `Grade${grade.final ? "" : " so far"} ${grade.letter}` : "No grade yet";
+    const title = rest
+      ? "Rest day"
+      : grade?.letter
+        ? `Grade${grade.final ? "" : " so far"} ${grade.letter}`
+        : "No grade yet";
     const r = solAppLogic.planDashRoutines(routines);
     const x = r.next;
-    const routine = !r.total ? "None today" : x && x.status !== "completed" ? `${x.name} · ${x.completed_steps || 0} of ${x.total_steps || 0} steps` : r.done >= r.total ? "All done" : `${r.done} of ${r.total} done`;
+    const routine = !r.total
+      ? "None today"
+      : x && x.status !== "completed"
+        ? `${x.name} · ${x.completed_steps || 0} of ${x.total_steps || 0} steps`
+        : r.done >= r.total
+          ? "All done"
+          : `${r.done} of ${r.total} done`;
     let deep = "–";
     if (dw) {
       const counted = Number(dw.counted_minutes) || 0;
-      deep = dw.active && dwElapsed != null ? `Running · ${solAppLogic.dwFmt(dwElapsed)}` : solAppLogic.dwOfLine(counted, dw.target_minutes);
+      deep =
+        dw.active && dwElapsed != null
+          ? `Running · ${solAppLogic.dwFmt(dwElapsed)}`
+          : solAppLogic.dwOfLine(counted, dw.target_minutes);
     }
-    const kcal = !food ? "Not available" : food.goal ? `${food.cal.toLocaleString()} of ${food.goal.toLocaleString()} kcal` : `${food.cal.toLocaleString()} kcal`;
+    const kcal = !food
+      ? "Not available"
+      : food.goal
+        ? `${food.cal.toLocaleString()} of ${food.goal.toLocaleString()} kcal`
+        : `${food.cal.toLocaleString()} kcal`;
     return { title, letter: rest ? null : grade?.letter || null, routine, deep, food: kcal };
   },
   // Which way a Progress page change slides (sub-bar order, dashboard first), as planPageDir.
@@ -1416,18 +1724,31 @@ export const solAppLogic = {
     return Array.from({ length: 7 }, (_, i) => {
       const iso = solAppLogic.addDays(todayIso, i - 6);
       const on = (workouts || []).filter((w) => w.date === iso);
-      return { iso, volume: on.reduce((n, w) => n + (w.volume || 0), 0), sessions: on.length, today: iso === todayIso };
+      return {
+        iso,
+        volume: on.reduce((n, w) => n + (w.volume || 0), 0),
+        sessions: on.length,
+        today: iso === todayIso,
+      };
     });
   },
   // A spoken set line ("bench 185 for 5, 3 sets", "squat 225 x 5 x 3", "deadlift 315 for 3")
   // as { name, w, r, sets }, or null when no weight and reps are found. `names` maps a word to
   // an exercise name; an unknown word is kept as said.
   gymParse(line, names = {}) {
-    const text = String(line || "").toLowerCase().replace(/,/g, " ").replace(/\s+/g, " ").trim();
-    const m = text.match(/^([a-z][a-z ]*?)\s+(\d+(?:\.\d+)?)\s*(?:lbs?|pounds?)?\s*(?:for|x|times|by)\s*(\d+)(?:\s*(?:reps?))?(?:\s*(?:x|for|by)?\s*(\d+)\s*sets?|\s*x\s*(\d+))?/);
+    const text = String(line || "")
+      .toLowerCase()
+      .replace(/,/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    const m = text.match(
+      /^([a-z][a-z ]*?)\s+(\d+(?:\.\d+)?)\s*(?:lbs?|pounds?)?\s*(?:for|x|times|by)\s*(\d+)(?:\s*(?:reps?))?(?:\s*(?:x|for|by)?\s*(\d+)\s*sets?|\s*x\s*(\d+))?/,
+    );
     if (!m) return null;
     const word = m[1].trim();
-    const key = Object.keys(names).find((k) => word === k || word.startsWith(`${k} `) || word.endsWith(` ${k}`));
+    const key = Object.keys(names).find(
+      (k) => word === k || word.startsWith(`${k} `) || word.endsWith(` ${k}`),
+    );
     const name = key ? names[key] : word.replace(/\b\w/g, (c) => c.toUpperCase());
     return { name, w: Number(m[2]), r: Number(m[3]), sets: Number(m[4] || m[5] || 1) };
   },
@@ -1436,7 +1757,27 @@ export const solAppLogic = {
   // server's `areas` map wins when it sends one (gymAreaMuscles). Workouts are the contract's
   // Workout: { exercises: [{ exercise: { id, name, primary, secondary }, sets: [{ id, weight,
   // reps }] }], muscle_load, volume, set_count }.
-  GYM_MUSCLES: ["chest", "front_delts", "side_delts", "rear_delts", "biceps", "triceps", "forearms", "abs", "obliques", "traps", "lats", "upper_back", "lower_back", "glutes", "quads", "hamstrings", "adductors", "abductors", "calves"],
+  GYM_MUSCLES: [
+    "chest",
+    "front_delts",
+    "side_delts",
+    "rear_delts",
+    "biceps",
+    "triceps",
+    "forearms",
+    "abs",
+    "obliques",
+    "traps",
+    "lats",
+    "upper_back",
+    "lower_back",
+    "glutes",
+    "quads",
+    "hamstrings",
+    "adductors",
+    "abductors",
+    "calves",
+  ],
   GYM_AREAS: {
     chest: ["chest"],
     shoulders: ["front_delts", "side_delts", "rear_delts"],
@@ -1460,16 +1801,24 @@ export const solAppLogic = {
     return s.charAt(0).toUpperCase() + s.slice(1);
   },
   gymAreaMuscles(area, areas = null) {
-    return (areas && areas[area]) || solAppLogic.GYM_AREAS[area] || (solAppLogic.GYM_MUSCLES.includes(area) ? [area] : []);
+    return (
+      (areas && areas[area]) ||
+      solAppLogic.GYM_AREAS[area] ||
+      (solAppLogic.GYM_MUSCLES.includes(area) ? [area] : [])
+    );
   },
   // A day type's focus as one line: "Chest 2 · Shoulders 2 · Triceps 2".
   gymFocusLine(focus = []) {
-    return (focus || []).filter((f) => f && f.exercises > 0).map((f) => `${solAppLogic.gymName(f.area)} ${f.exercises}`).join(" · ");
+    return (focus || [])
+      .filter((f) => f && f.exercises > 0)
+      .map((f) => `${solAppLogic.gymName(f.area)} ${f.exercises}`)
+      .join(" · ");
   },
   // Every muscle a focus list targets, as a load map ({ muscle: 1 }) for the body picture.
   gymFocusLoad(focus = [], areas = null) {
     const out = {};
-    for (const f of focus || []) if (f?.exercises > 0) for (const m of solAppLogic.gymAreaMuscles(f.area, areas)) out[m] = 1;
+    for (const f of focus || [])
+      if (f?.exercises > 0) for (const m of solAppLogic.gymAreaMuscles(f.area, areas)) out[m] = 1;
     return out;
   },
   // ---- Drop sets. A drop is a set with `drop_of`, the
@@ -1491,7 +1840,10 @@ export const solAppLogic = {
     const out = [];
     for (const s of list) {
       if (s.drop_of != null && main.has(s.drop_of)) continue;
-      out.push(s.drop_of != null ? { ...s, drop_of: null } : s, ...list.filter((d) => d.drop_of != null && d.drop_of === s.id && main.has(s.id)));
+      out.push(
+        s.drop_of != null ? { ...s, drop_of: null } : s,
+        ...list.filter((d) => d.drop_of != null && d.drop_of === s.id && main.has(s.id)),
+      );
     }
     return out;
   },
@@ -1557,7 +1909,13 @@ export const solAppLogic = {
     const pts = (points || []).filter((p) => p && p.weight != null);
     if (!pts.length) return null;
     const last = pts[pts.length - 1];
-    const prev = [...pts.slice(0, -1)].reverse().find((p) => Number(p.weight) === Number(last.weight) && Number(p.from_weight) === Number(last.from_weight)) || null;
+    const prev =
+      [...pts.slice(0, -1)]
+        .reverse()
+        .find(
+          (p) =>
+            Number(p.weight) === Number(last.weight) && Number(p.from_weight) === Number(last.from_weight),
+        ) || null;
     return { last, prev, change: prev ? (Number(last.reps) || 0) - (Number(prev.reps) || 0) : null };
   },
   // Muscle load from sets: each set gives 1 to every primary muscle and 0.5 to every secondary
@@ -1588,9 +1946,15 @@ export const solAppLogic = {
       }
       return out;
     }
-    const max = Math.max(0, ...Object.values(load || {}).map(Number).filter(Number.isFinite));
+    const max = Math.max(
+      0,
+      ...Object.values(load || {})
+        .map(Number)
+        .filter(Number.isFinite),
+    );
     if (!max) return out;
-    for (const [m, v] of Object.entries(load)) if (v > 0) out[m] = Math.max(1, Math.min(5, Math.ceil((5 * v) / max)));
+    for (const [m, v] of Object.entries(load))
+      if (v > 0) out[m] = Math.max(1, Math.min(5, Math.ceil((5 * v) / max)));
     return out;
   },
   // Sets per muscle split by role: `main` counts sets where it is a primary muscle,
@@ -1633,11 +1997,14 @@ export const solAppLogic = {
   // user tapped when it was added, kept on the phone); an entry that fits no open slot is extra.
   gymSlots(focus = [], entries = [], areas = null) {
     const slots = [];
-    for (const f of focus || []) for (let i = 0; i < (f?.exercises || 0); i++) slots.push({ area: f.area, index: i + 1, of: f.exercises, entry: null });
+    for (const f of focus || [])
+      for (let i = 0; i < (f?.exercises || 0); i++)
+        slots.push({ area: f.area, index: i + 1, of: f.exercises, entry: null });
     const ids = [...new Set(slots.map((s) => s.area))];
     const extra = [];
     for (const e of entries || []) {
-      const want = e.area && ids.includes(e.area) ? e.area : solAppLogic.gymExerciseArea(e.exercise, ids, areas);
+      const want =
+        e.area && ids.includes(e.area) ? e.area : solAppLogic.gymExerciseArea(e.exercise, ids, areas);
       const slot = slots.find((s) => !s.entry && s.area === want) || null;
       if (slot) slot.entry = e;
       else extra.push(e);
@@ -1661,7 +2028,61 @@ export const solAppLogic = {
   // shorter name, so "bench" is Bench press rather than Incline bench press. Short lines that a
   // newer catalog lift would win on length (dead, lat, lunge, sumo, calf, front raise, ...) are
   // pinned to the lift they meant before, so adding lifts never changes what a typed line logs.
-  GYM_ALIASES: { bench: "barbell bench press", "bench press": "barbell bench press", "incline bench": "incline barbell bench press", ohp: "barbell overhead press", "overhead press": "barbell overhead press", "military press": "barbell overhead press", rdl: "romanian deadlift", squat: "back squat", squats: "back squat", deadlift: "deadlift", deadlifts: "deadlift", row: "barbell row", rows: "barbell row", pullups: "pull-up", "pull ups": "pull-up", "pull up": "pull-up", chinups: "chin-up", "chin ups": "chin-up", "chin up": "chin-up", dips: "chest dip", dip: "chest dip", curl: "barbell curl", curls: "barbell curl", pushdown: "triceps pushdown", pushdowns: "triceps pushdown", "lat pulldown": "lat pulldown", pulldown: "lat pulldown", "leg press": "leg press", "calf raise": "standing calf raise", "calf raises": "standing calf raise", "lateral raise": "dumbbell lateral raise", "lateral raises": "dumbbell lateral raise", laterals: "dumbbell lateral raise", "hip thrust": "barbell hip thrust", "hip thrusts": "barbell hip thrust", shrugs: "barbell shrug", shrug: "barbell shrug", dead: "deadlift", lat: "lat pulldown", lunge: "reverse lunge", sumo: "sumo deadlift", calf: "seated calf raise", "front raise": "dumbbell front raise", adduction: "hip adduction machine", "hip adduction": "hip adduction machine", "triceps extension": "overhead cable triceps extension", "tricep extension": "overhead cable triceps extension", "tri ext": "overhead cable triceps extension", "dumbbell triceps extension": "overhead dumbbell triceps extension", rope: "rope pushdown", "trap bar": "trap bar deadlift", "hex bar": "trap bar deadlift", spider: "spider curl" },
+  GYM_ALIASES: {
+    bench: "barbell bench press",
+    "bench press": "barbell bench press",
+    "incline bench": "incline barbell bench press",
+    ohp: "barbell overhead press",
+    "overhead press": "barbell overhead press",
+    "military press": "barbell overhead press",
+    rdl: "romanian deadlift",
+    squat: "back squat",
+    squats: "back squat",
+    deadlift: "deadlift",
+    deadlifts: "deadlift",
+    row: "barbell row",
+    rows: "barbell row",
+    pullups: "pull-up",
+    "pull ups": "pull-up",
+    "pull up": "pull-up",
+    chinups: "chin-up",
+    "chin ups": "chin-up",
+    "chin up": "chin-up",
+    dips: "chest dip",
+    dip: "chest dip",
+    curl: "barbell curl",
+    curls: "barbell curl",
+    pushdown: "triceps pushdown",
+    pushdowns: "triceps pushdown",
+    "lat pulldown": "lat pulldown",
+    pulldown: "lat pulldown",
+    "leg press": "leg press",
+    "calf raise": "standing calf raise",
+    "calf raises": "standing calf raise",
+    "lateral raise": "dumbbell lateral raise",
+    "lateral raises": "dumbbell lateral raise",
+    laterals: "dumbbell lateral raise",
+    "hip thrust": "barbell hip thrust",
+    "hip thrusts": "barbell hip thrust",
+    shrugs: "barbell shrug",
+    shrug: "barbell shrug",
+    dead: "deadlift",
+    lat: "lat pulldown",
+    lunge: "reverse lunge",
+    sumo: "sumo deadlift",
+    calf: "seated calf raise",
+    "front raise": "dumbbell front raise",
+    adduction: "hip adduction machine",
+    "hip adduction": "hip adduction machine",
+    "triceps extension": "overhead cable triceps extension",
+    "tricep extension": "overhead cable triceps extension",
+    "tri ext": "overhead cable triceps extension",
+    "dumbbell triceps extension": "overhead dumbbell triceps extension",
+    rope: "rope pushdown",
+    "trap bar": "trap bar deadlift",
+    "hex bar": "trap bar deadlift",
+    spider: "spider curl",
+  },
   // `prefer`: exercise ids that win a tie (the workout's own, then the day's areas).
   // More forms, besides the ones above: "ohp 95 5" (weight then reps), "bench 185" (the reps come
   // from `opts.reps`, the steppers; null without them), "bench 185x5 185x5 175x8" (several sets,
@@ -1669,16 +2090,27 @@ export const solAppLogic = {
   // "pull ups bodyweight for 8"). The answer keeps { exercise, w, r, sets } (the first set and how
   // many) and adds `list`, every set to log in order ([{ w, r }]).
   gymMatch(line, catalog = [], prefer = [], opts = {}) {
-    let text = String(line || "").toLowerCase().replace(/,/g, " ").replace(/×/g, "x").replace(/\s+/g, " ").trim();
+    let text = String(line || "")
+      .toLowerCase()
+      .replace(/,/g, " ")
+      .replace(/×/g, "x")
+      .replace(/\s+/g, " ")
+      .trim();
     // "bw" said is a weight of 0 on purpose; a unit says the number is a weight.
     const bw = /\b(?:body ?weight|bw)\b/.test(text);
-    text = text.replace(/\b(?:body ?weight|bw)\b/g, "0").replace(/\s+/g, " ").trim();
+    text = text
+      .replace(/\b(?:body ?weight|bw)\b/g, "0")
+      .replace(/\s+/g, " ")
+      .trim();
     const unit = /\d\s*(?:lbs?|pounds?)\b/.test(text);
     const num = "(\\d+(?:\\.\\d+)?)";
     // One set that may be sets × reps or a slip ("5x5", "3x10", "12 12"): a weight of 10 or
     // less with no unit (not "bw"), or a weight equal to the reps. It is shown before it is
     // logged (`ask`), like a line of several sets. Only for a line with no lift name.
-    const ask = (list) => list.length === 1 && !unit && ((list[0].w <= 10 && !(bw && list[0].w === 0)) || list[0].w === list[0].r);
+    const ask = (list) =>
+      list.length === 1 &&
+      !unit &&
+      ((list[0].w <= 10 && !(bw && list[0].w === 0)) || list[0].w === list[0].r);
     // No lift named: the sets go to `opts.open`, the lift open in the logging dock, but only when
     // the line is nothing but sets ("185x5", "185 lb x 5", "185 5", "185 for 5", "bw 12",
     // "185x5 175x8", "135 x 5 x 3" = three sets). A line that starts with a number and has any
@@ -1691,12 +2123,22 @@ export const solAppLogic = {
       const many = `${one}(?:\\s+${one})*`;
       const whole = text.match(new RegExp(`^(${many})(?:\\s*x\\s*(\\d+)|\\s+(\\d+)\\s*sets?)?$`));
       if (!whole) return null;
-      const sets = [...whole[1].matchAll(new RegExp(one, "g"))].map((x) => ({ w: Number(x[1]), r: Number(x[2]) }));
+      const sets = [...whole[1].matchAll(new RegExp(one, "g"))].map((x) => ({
+        w: Number(x[1]),
+        r: Number(x[2]),
+      }));
       const times = Number(whole[whole.length - 2] || whole[whole.length - 1] || 1);
       if (!sets.length || (times > 1 && sets.length > 1) || times > 20) return null;
       const list = times > 1 ? Array.from({ length: times }, () => ({ ...sets[0] })) : sets;
       if (list.length > 20 || list.some((x) => !(x.r > 0) || x.r > 100 || x.w > 2000)) return null;
-      return { exercise: opts.open, w: list[0].w, r: list[0].r, sets: list.length, list, ...(ask(list) ? { ask: true } : {}) };
+      return {
+        exercise: opts.open,
+        w: list[0].w,
+        r: list[0].r,
+        sets: list.length,
+        list,
+        ...(ask(list) ? { ask: true } : {}),
+      };
     }
     let p = null;
     // Several sets: two or more "W x R" after the name, apart from each other ("60x10x3" is
@@ -1704,24 +2146,32 @@ export const solAppLogic = {
     const wr = `\\d+(?:\\.\\d+)?\\s*(?:lbs?)?\\s*x\\s*\\d+`;
     const multi = text.match(new RegExp(`^([a-z][a-z -]*?)\\s+(${wr}(?:\\s+${wr})+)$`));
     if (multi) {
-      const list = [...multi[2].matchAll(/(\d+(?:\.\d+)?)\s*(?:lbs?)?\s*x\s*(\d+)/g)].map((x) => ({ w: Number(x[1]), r: Number(x[2]) }));
+      const list = [...multi[2].matchAll(/(\d+(?:\.\d+)?)\s*(?:lbs?)?\s*x\s*(\d+)/g)].map((x) => ({
+        w: Number(x[1]),
+        r: Number(x[2]),
+      }));
       p = { name: multi[1], w: list[0].w, r: list[0].r, sets: list.length, list };
     }
     // gymParse reads the start of a line; here the whole line must be read, so "bench 185x5x3x2"
     // is refused rather than logged as three sets with the "x2" dropped.
     if (!p) {
       const q = solAppLogic.gymParse(text);
-      const tail = /^[a-z][a-z ]*?\s+\d+(?:\.\d+)?\s*(?:lbs?|pounds?)?\s*(?:for|x|times|by)\s*\d+(?:\s*(?:reps?))?(?:\s*(?:x|for|by)?\s*\d+\s*sets?|\s*x\s*\d+)?$/;
+      const tail =
+        /^[a-z][a-z ]*?\s+\d+(?:\.\d+)?\s*(?:lbs?|pounds?)?\s*(?:for|x|times|by)\s*\d+(?:\s*(?:reps?))?(?:\s*(?:x|for|by)?\s*\d+\s*sets?|\s*x\s*\d+)?$/;
       if (q && tail.test(text)) p = q;
     }
     if (!p) {
-      const m = text.match(/^([a-z][a-z -]*?)\s*(?:for|x|times)\s*(\d+)(?:\s*reps?)?(?:\s*(?:x|for|by)?\s*(\d+)\s*sets?|\s*x\s*(\d+))?$/);
+      const m = text.match(
+        /^([a-z][a-z -]*?)\s*(?:for|x|times)\s*(\d+)(?:\s*reps?)?(?:\s*(?:x|for|by)?\s*(\d+)\s*sets?|\s*x\s*(\d+))?$/,
+      );
       // No weight typed ("pull ups for 10"): bodyweight, nothing to ask about.
       if (m) p = { name: m[1], w: 0, r: Number(m[2]), sets: Number(m[3] || m[4] || 1), noWeight: true };
     }
     if (!p) {
       // "ohp 95 5": weight, then reps.
-      const m = text.match(new RegExp(`^([a-z][a-z -]*?)\\s+${num}\\s*(?:lbs?|pounds?)?\\s+(\\d+)(?:\\s*reps?)?$`));
+      const m = text.match(
+        new RegExp(`^([a-z][a-z -]*?)\\s+${num}\\s*(?:lbs?|pounds?)?\\s+(\\d+)(?:\\s*reps?)?$`),
+      );
       if (m) p = { name: m[1], w: Number(m[2]), r: Number(m[3]), sets: 1 };
     }
     if (!p) {
@@ -1731,27 +2181,48 @@ export const solAppLogic = {
       // `opts.repsFor(exercise)` instead: the named lift's own reps (decided once it is
       // matched), for the workout's overview, where no stepper is on screen.
       if (m && r > 0) p = { name: m[1], w: Number(m[2]), r, sets: 1 };
-      else if (m && typeof opts?.repsFor === "function") p = { name: m[1], w: Number(m[2]), r: null, sets: 1, repsFor: true };
+      else if (m && typeof opts?.repsFor === "function")
+        p = { name: m[1], w: Number(m[2]), r: null, sets: 1, repsFor: true };
     }
     if (!p) return null;
     p.list ||= Array.from({ length: Math.min(20, Math.max(1, p.sets || 1)) }, () => ({ w: p.w, r: p.r }));
     const said = p.name.toLowerCase().replace(/-/g, " ").trim();
-    const norm = (s) => String(s || "").toLowerCase().replace(/-/g, " ");
+    const norm = (s) =>
+      String(s || "")
+        .toLowerCase()
+        .replace(/-/g, " ");
     const list = (catalog || []).filter((e) => e && e.name);
     const alias = solAppLogic.GYM_ALIASES[said] || solAppLogic.GYM_ALIASES[said.replace(/s$/, "")];
-    const short = { db: "dumbbell", dbs: "dumbbell", bb: "barbell", kb: "kettlebell", ext: "extension", tri: "tricep", bi: "bicep" };
+    const short = {
+      db: "dumbbell",
+      dbs: "dumbbell",
+      bb: "barbell",
+      kb: "kettlebell",
+      ext: "extension",
+      tri: "tricep",
+      bi: "bicep",
+    };
     const rank = (e) => {
       const i = (prefer || []).indexOf(e.id);
       return i < 0 ? Infinity : i;
     };
     // Every word in a name (short forms spelled out), ties to the preferred, then the shortest.
     const fuzzy = (phrase) => {
-      const words = phrase.split(" ").filter(Boolean).map((w) => (short[w] || w).replace(/s$/, ""));
+      const words = phrase
+        .split(" ")
+        .filter(Boolean)
+        .map((w) => (short[w] || w).replace(/s$/, ""));
       const fits = list.filter((e) => words.every((w) => norm(e.name).includes(w)));
-      fits.sort((a, b) => (rank(a) === rank(b) ? 0 : rank(a) < rank(b) ? -1 : 1) || a.name.length - b.name.length);
+      fits.sort(
+        (a, b) => (rank(a) === rank(b) ? 0 : rank(a) < rank(b) ? -1 : 1) || a.name.length - b.name.length,
+      );
       return fits[0] || null;
     };
-    const best = (alias && list.find((e) => norm(e.name) === norm(alias))) || list.find((e) => norm(e.name) === said) || (alias && fuzzy(norm(alias))) || fuzzy(said);
+    const best =
+      (alias && list.find((e) => norm(e.name) === norm(alias))) ||
+      list.find((e) => norm(e.name) === said) ||
+      (alias && fuzzy(norm(alias))) ||
+      fuzzy(said);
     if (best && p.repsFor) {
       const r = Math.round(Number(opts.repsFor(best)));
       if (!(r > 0)) return null;
@@ -1768,7 +2239,10 @@ export const solAppLogic = {
   gymDayOrder(dayTypes = [], nextId = null) {
     const days = [...(dayTypes || [])].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
     const rot = days.filter((d) => d.in_rotation !== false);
-    const at = Math.max(0, rot.findIndex((d) => d.id === nextId));
+    const at = Math.max(
+      0,
+      rot.findIndex((d) => d.id === nextId),
+    );
     return [...rot.slice(at), ...rot.slice(0, at), ...days.filter((d) => d.in_rotation === false)];
   },
   // The id of the set a gym_set_add created, from the workout as Sol last answered before
@@ -1779,15 +2253,22 @@ export const solAppLogic = {
   // meanwhile) is null: the caller then never deletes by guesswork.
   gymSetFor(before, after, entry) {
     if (!before?.id || !after?.id || before.id !== after.id || !entry) return null;
-    const flat = (w) => (w.exercises || []).flatMap((e) => (e.sets || []).map((s) => ({ ...s, exercise_id: s.exercise_id ?? e.exercise?.id })));
+    const flat = (w) =>
+      (w.exercises || []).flatMap((e) =>
+        (e.sets || []).map((s) => ({ ...s, exercise_id: s.exercise_id ?? e.exercise?.id })),
+      );
     const had = new Set(flat(before).map((s) => s.id));
     const fresh = flat(after).filter((s) => s.id != null && !had.has(s.id));
     if (fresh.length !== 1) return null;
     const s = fresh[0];
     const got = solAppLogic.gymSides(s);
     const want = solAppLogic.gymSides(entry);
-    const reps = want ? Boolean(got) && got[0] === want[0] && got[1] === want[1] : !got && Number(s.reps) === Number(entry.reps);
-    return s.exercise_id === entry.exercise_id && Number(s.weight) === Number(entry.weight) && reps ? s.id : null;
+    const reps = want
+      ? Boolean(got) && got[0] === want[0] && got[1] === want[1]
+      : !got && Number(s.reps) === Number(entry.reps);
+    return s.exercise_id === entry.exercise_id && Number(s.weight) === Number(entry.weight) && reps
+      ? s.id
+      : null;
   },
   // The dock's lift once the card of `removed` is gone, from the cards (`entries`, in
   // order), the exercise ids of the sets still queued (oldest first) and the lift this phone last
@@ -1800,7 +2281,10 @@ export const solAppLogic = {
     if (q.length) return q[q.length - 1];
     if (has(logged)) return logged;
     let best = null;
-    for (const e of left) for (const x of e.sets || []) if (!String(x.id).startsWith("tmp-") && (best == null || (Number(x.position) || 0) > best.pos)) best = { id: e.exercise.id, pos: Number(x.position) || 0 };
+    for (const e of left)
+      for (const x of e.sets || [])
+        if (!String(x.id).startsWith("tmp-") && (best == null || (Number(x.position) || 0) > best.pos))
+          best = { id: e.exercise.id, pos: Number(x.position) || 0 };
     return best?.id ?? left[0]?.exercise.id ?? null;
   },
   // A workout with the phone's not-yet-confirmed changes on top (the workout screen draws this):
@@ -1814,12 +2298,18 @@ export const solAppLogic = {
   gymApply(workout, ops = []) {
     if (!workout) return workout;
     if (!ops?.length) return workout;
-    const w = { ...workout, exercises: (workout.exercises || []).map((e) => ({ ...e, sets: [...(e.sets || [])] })) };
+    const w = {
+      ...workout,
+      exercises: (workout.exercises || []).map((e) => ({ ...e, sets: [...(e.sets || [])] })),
+    };
     for (const o of ops) {
       if (o.op === "add") {
         let e = w.exercises.find((x) => x.exercise?.id === o.set.exercise_id);
         if (!e) {
-          e = { exercise: o.exercise || { id: o.set.exercise_id, name: "Exercise", primary: [], secondary: [] }, sets: [] };
+          e = {
+            exercise: o.exercise || { id: o.set.exercise_id, name: "Exercise", primary: [], secondary: [] },
+            sets: [],
+          };
           w.exercises.push(e);
         }
         e.sets.push({ ...o.set, position: e.sets.length + 1, pending: true });
@@ -1829,9 +2319,17 @@ export const solAppLogic = {
           if (i < 0) continue;
           if (o.op === "delete") e.sets = e.sets.filter((s) => s.id !== o.id && s.drop_of !== o.id);
           else {
-            const sides = "reps_left" in o ? { reps_left: o.reps_left ?? null, reps_right: o.reps_right ?? null } : {};
+            const sides =
+              "reps_left" in o ? { reps_left: o.reps_left ?? null, reps_right: o.reps_right ?? null } : {};
             const drop = "drop_of" in o ? { drop_of: o.drop_of ?? null } : {};
-            e.sets[i] = { ...e.sets[i], weight: o.weight ?? e.sets[i].weight, reps: o.reps ?? e.sets[i].reps, ...sides, ...drop, pending: true };
+            e.sets[i] = {
+              ...e.sets[i],
+              weight: o.weight ?? e.sets[i].weight,
+              reps: o.reps ?? e.sets[i].reps,
+              ...sides,
+              ...drop,
+              pending: true,
+            };
           }
         }
       }
@@ -1841,7 +2339,9 @@ export const solAppLogic = {
     const sets = w.exercises.flatMap((e) => e.sets);
     w.set_count = solAppLogic.gymMainSets(sets).length;
     w.drop_count = sets.length - w.set_count;
-    w.volume = solAppLogic.gymVolume(sets.map((s) => ({ w: s.weight, r: s.reps, l: s.reps_left, rr: s.reps_right })));
+    w.volume = solAppLogic.gymVolume(
+      sets.map((s) => ({ w: s.weight, r: s.reps, l: s.reps_left, rr: s.reps_right })),
+    );
     w.muscle_load = solAppLogic.gymLoad(w.exercises);
     return w;
   },
@@ -1861,7 +2361,10 @@ export const solAppLogic = {
       volume: week.reduce((n, w) => n + (Number(w.volume) || 0), 0),
       minutes: week.reduce((n, w) => n + (Number(w.minutes) || 0), 0),
       sets: week.reduce((n, w) => n + (Number(w.set_count) || 0), 0),
-      days: solAppLogic.gymDays(done.map((w) => ({ date: w.habit_day, volume: Number(w.volume) || 0 })), today),
+      days: solAppLogic.gymDays(
+        done.map((w) => ({ date: w.habit_day, volume: Number(w.volume) || 0 })),
+        today,
+      ),
     };
   },
   // Records set on a workout's day for exercises in it (gym_reports records carry a date).
@@ -1869,7 +2372,13 @@ export const solAppLogic = {
     if (!workout) return [];
     // `exercise` is an Exercise in the contract; a bare name or exercise_id is accepted too.
     const ids = new Set((workout.exercises || []).flatMap((e) => [e.exercise?.id, e.exercise?.name]));
-    return (records || []).filter((r) => r && r.date === workout.habit_day && (ids.has(r.exercise?.id ?? r.exercise_id) || ids.has(typeof r.exercise === "string" ? r.exercise : null)));
+    return (records || []).filter(
+      (r) =>
+        r &&
+        r.date === workout.habit_day &&
+        (ids.has(r.exercise?.id ?? r.exercise_id) ||
+          ids.has(typeof r.exercise === "string" ? r.exercise : null)),
+    );
   },
 
   // ---- Gym: rest timer, plates, the offline set queue, stale workouts. -------------------
@@ -1884,7 +2393,15 @@ export const solAppLogic = {
   gymRest(startMs, targetSec, nowMs) {
     const target = Math.max(1, Math.round(Number(targetSec) || 120));
     const sec = Math.max(0, Math.floor((Number(nowMs) - Number(startMs)) / 1000));
-    return { sec, text: solAppLogic.gymClock(sec), target, targetText: solAppLogic.gymClock(target), left: target - sec, done: sec >= target, p: Math.min(1, sec / target) };
+    return {
+      sec,
+      text: solAppLogic.gymClock(sec),
+      target,
+      targetText: solAppLogic.gymClock(target),
+      left: target - sec,
+      done: sec >= target,
+      p: Math.min(1, sec / target),
+    };
   },
   // Whether the "Rest done" haptic may still play at `now`: not when the timer fired more than
   // 5 s after its target (the app was in the background; a late buzz means nothing).
@@ -1932,7 +2449,18 @@ export const solAppLogic = {
   // A visit gets one jump, only before the user does anything: a touch, a gesture, typing, a sheet or
   // page on screen, or 10 seconds passing all end the chance (nothing moves under a
   // finger). A workout left behind (gymStale) is the Gym page's "Still going?", not a jump.
-  gymAutoOpen({ known = false, active = false, stale = false, sheet = null, typing = false, gesture = false, touched = false, ageMs = 0, desktop = false, link = false } = {}) {
+  gymAutoOpen({
+    known = false,
+    active = false,
+    stale = false,
+    sheet = null,
+    typing = false,
+    gesture = false,
+    touched = false,
+    ageMs = 0,
+    desktop = false,
+    link = false,
+  } = {}) {
     if (desktop || link || sheet || typing || gesture || touched || ageMs > 10_000) return "skip";
     if (!known) return "wait";
     if (!active || stale) return "skip";
@@ -1966,7 +2494,9 @@ export const solAppLogic = {
     const w = solAppLogic.gymW(total);
     if (r.under) return `${w} is less than the ${solAppLogic.gymW(r.bar)} lb bar`;
     if (!r.plates.length && r.exact) return `${w} = just the bar`;
-    const per = r.plates.length ? `${r.plates.map((p) => solAppLogic.gymW(p)).join(" + ")} per side` : "no plates";
+    const per = r.plates.length
+      ? `${r.plates.map((p) => solAppLogic.gymW(p)).join(" + ")} per side`
+      : "no plates";
     return `${w} = ${per}${r.exact ? "" : `, ${solAppLogic.gymW(r.rest * 2)} lb short`}`;
   },
   // What a failed set add means for the queued set: "refused" only for a KNOWN refusal by
@@ -1983,8 +2513,16 @@ export const solAppLogic = {
     const code = error.code;
     if (code === "invalid_format" || code === "gym_workout_active") return "refused";
     const text = `${error.message || error.error || (typeof error === "string" ? error : "")}`;
-    if (code === "sol_habits_api_error" && !/temporarily unavailable|request failed|timed? ?out|unavailable/i.test(text)) {
-      if (/\bnot found\b|no longer exists|already exists|already in progress|can't be|cannot be|only your own|must (?:be|not)|^[a-z_.]+(?:\.[a-z_0-9]+)*: |input should|field required|give the reps/i.test(text)) return "refused";
+    if (
+      code === "sol_habits_api_error" &&
+      !/temporarily unavailable|request failed|timed? ?out|unavailable/i.test(text)
+    ) {
+      if (
+        /\bnot found\b|no longer exists|already exists|already in progress|can't be|cannot be|only your own|must (?:be|not)|^[a-z_.]+(?:\.[a-z_0-9]+)*: |input should|field required|give the reps/i.test(
+          text,
+        )
+      )
+        return "refused";
     }
     return "retry";
   },
@@ -2037,22 +2575,49 @@ export const solAppLogic = {
   // rest comes back "waiting" (what was sending is unconfirmed). One-side sets keep both sides,
   // so a set that waits through a reload is still sent as L and R, never as a plain set.
   gymQueueStore(queue = []) {
-    return (queue || []).filter((e) => e && e.key && e.workout).map(({ key, workout, exercise_id, weight, reps, reps_left, reps_right, drop_of_key, drop_of, exercise, at, state, folded }) => ({
-      key,
-      workout,
-      exercise_id,
-      weight,
-      reps,
-      ...(reps_left != null && reps_right != null ? { reps_left, reps_right } : {}),
-      ...(drop_of_key ? { drop_of_key } : drop_of != null ? { drop_of } : {}),
-      exercise,
-      at,
-      ...(state === "failed" ? { state } : {}),
-      ...(folded ? { folded: true } : {}),
-    }));
+    return (queue || [])
+      .filter((e) => e && e.key && e.workout)
+      .map(
+        ({
+          key,
+          workout,
+          exercise_id,
+          weight,
+          reps,
+          reps_left,
+          reps_right,
+          drop_of_key,
+          drop_of,
+          exercise,
+          at,
+          state,
+          folded,
+        }) => ({
+          key,
+          workout,
+          exercise_id,
+          weight,
+          reps,
+          ...(reps_left != null && reps_right != null ? { reps_left, reps_right } : {}),
+          ...(drop_of_key ? { drop_of_key } : drop_of != null ? { drop_of } : {}),
+          exercise,
+          at,
+          ...(state === "failed" ? { state } : {}),
+          ...(folded ? { folded: true } : {}),
+        }),
+      );
   },
   gymQueueRestore(saved) {
-    return (Array.isArray(saved) ? saved : []).filter((e) => e && e.key && e.workout).map((e) => ({ ...e, reps_left: e.reps_left ?? null, reps_right: e.reps_right ?? null, drop_of_key: e.drop_of_key || null, drop_of: e.drop_of ?? null, state: e.state === "failed" ? "failed" : "waiting" }));
+    return (Array.isArray(saved) ? saved : [])
+      .filter((e) => e && e.key && e.workout)
+      .map((e) => ({
+        ...e,
+        reps_left: e.reps_left ?? null,
+        reps_right: e.reps_right ?? null,
+        drop_of_key: e.drop_of_key || null,
+        drop_of: e.drop_of ?? null,
+        state: e.state === "failed" ? "failed" : "waiting",
+      }));
   },
   // A workout in progress that looks left behind: nothing done for 3 hours, or started on
   // an earlier Sol day. "Done" is the newest of the server's `last_set_at`, the phone's own last
@@ -2061,8 +2626,11 @@ export const solAppLogic = {
   // { stale, reason: "idle" | "day" }.
   gymStale(workout, { now = Date.now(), today = null, lastSetAt = null, reopenedAt = null } = {}) {
     if (!workout || workout.finished_at) return { stale: false, reason: null };
-    const times = [workout.last_set_at, lastSetAt, reopenedAt, workout.started_at].map((x) => (typeof x === "number" ? x : Date.parse(x || ""))).filter(Number.isFinite);
-    if (!reopenedAt && today && workout.habit_day && workout.habit_day < today) return { stale: true, reason: "day" };
+    const times = [workout.last_set_at, lastSetAt, reopenedAt, workout.started_at]
+      .map((x) => (typeof x === "number" ? x : Date.parse(x || "")))
+      .filter(Number.isFinite);
+    if (!reopenedAt && today && workout.habit_day && workout.habit_day < today)
+      return { stale: true, reason: "day" };
     const last = times.length ? Math.max(...times) : NaN;
     if (Number.isFinite(last) && now - last >= 3 * 3600_000) return { stale: true, reason: "idle" };
     return { stale: false, reason: null };
@@ -2070,10 +2638,22 @@ export const solAppLogic = {
   // The phone's slot picks rebuilt from a workout's exercise order (after Reopen): each
   // exercise in the slot it fills for the day's focus ({ id, area, ex }), extras with no area.
   gymPicksFrom(workout, focus = [], areas = null) {
-    const entries = (workout?.exercises || []).filter((e) => e?.exercise?.id).map((e) => ({ exercise: e.exercise, sets: e.sets || [], area: null }));
+    const entries = (workout?.exercises || [])
+      .filter((e) => e?.exercise?.id)
+      .map((e) => ({ exercise: e.exercise, sets: e.sets || [], area: null }));
     const { slots } = solAppLogic.gymSlots(focus, entries, areas);
     const areaOf = new Map(slots.filter((s) => s.entry).map((s) => [s.entry.exercise.id, s.area]));
-    return entries.map((e) => ({ id: e.exercise.id, area: areaOf.get(e.exercise.id) || null, ex: { id: e.exercise.id, name: e.exercise.name, primary: e.exercise.primary || [], secondary: e.exercise.secondary || [], equipment: e.exercise.equipment } }));
+    return entries.map((e) => ({
+      id: e.exercise.id,
+      area: areaOf.get(e.exercise.id) || null,
+      ex: {
+        id: e.exercise.id,
+        name: e.exercise.name,
+        primary: e.exercise.primary || [],
+        secondary: e.exercise.secondary || [],
+        equipment: e.exercise.equipment,
+      },
+    }));
   },
   // Workouts (WorkoutSummary, newest first) grouped by month: [{ key: "2026-11", label, items }].
   gymByMonth(list = []) {
@@ -2083,7 +2663,14 @@ export const solAppLogic = {
       const key = w.habit_day.slice(0, 7);
       let g = out[out.length - 1];
       if (!g || g.key !== key) {
-        g = { key, label: new Date(`${key}-15T12:00:00`).toLocaleDateString("en-US", { month: "long", year: "numeric" }), items: [] };
+        g = {
+          key,
+          label: new Date(`${key}-15T12:00:00`).toLocaleDateString("en-US", {
+            month: "long",
+            year: "numeric",
+          }),
+          items: [],
+        };
         out.push(g);
       }
       g.items.push(w);
@@ -2094,7 +2681,12 @@ export const solAppLogic = {
   // side at a time). A drop (`drop` in last_sets, `drop_of` on a workout's set) follows its
   // main set with ↘: "25×6 ↘ 20×7, 25×6"; on its own it is "↘ 20×7".
   gymSetsLine(sets = []) {
-    return (sets || []).map((s, i) => `${s.drop || s.drop_of != null ? `${i ? " " : ""}↘ ` : i ? ", " : ""}${Number(s.weight) > 0 ? solAppLogic.gymW(s.weight) : "BW"}×${solAppLogic.gymRepsText(s)}`).join("");
+    return (sets || [])
+      .map(
+        (s, i) =>
+          `${s.drop || s.drop_of != null ? `${i ? " " : ""}↘ ` : i ? ", " : ""}${Number(s.weight) > 0 ? solAppLogic.gymW(s.weight) : "BW"}×${solAppLogic.gymRepsText(s)}`,
+      )
+      .join("");
   },
 
   // ---- Deep work. Pure helpers for panel/deep-work.js.
@@ -2167,7 +2759,9 @@ export const solAppLogic = {
   },
   // "HH:MM" on a habit day, which runs from 4 AM to 4 AM: 01:30 on Nov 18's habit day is Nov 19.
   dwOnDay(day, hhmm) {
-    const [h, m] = String(hhmm || "").split(":").map(Number);
+    const [h, m] = String(hhmm || "")
+      .split(":")
+      .map(Number);
     if (!day || !Number.isFinite(h) || !Number.isFinite(m)) return null;
     const date = h < 4 ? solAppLogic.addDays(day, 1) : day;
     const d = new Date(`${date}T12:00:00`);
@@ -2176,7 +2770,9 @@ export const solAppLogic = {
   },
   // The first "HH:MM" after `start` (a Date): an end time picked on a clock face.
   dwAfter(start, hhmm) {
-    const [h, m] = String(hhmm || "").split(":").map(Number);
+    const [h, m] = String(hhmm || "")
+      .split(":")
+      .map(Number);
     if (!(start instanceof Date) || !Number.isFinite(h) || !Number.isFinite(m)) return null;
     const d = new Date(start);
     d.setHours(h, m, 0, 0);
@@ -2201,12 +2797,17 @@ export const solAppLogic = {
     if (s.getTime() > limit) return { error: "That start is still to come." };
     if (e.getTime() > limit) return { error: "That end is still to come." };
     if (e - s > 12 * 3_600_000) return { error: "A session can be at most 12 hours." };
-    return { started_at: solAppLogic.dwIso(s), ended_at: solAppLogic.dwIso(e), minutes: Math.round((e - s) / 60000) };
+    return {
+      started_at: solAppLogic.dwIso(s),
+      ended_at: solAppLogic.dwIso(e),
+      minutes: Math.round((e - s) / 60000),
+    };
   },
   // "9:10 – 10:50 AM" (one AM/PM when both share it), or "9:10 AM – now" while running.
   dwRange(session) {
     // ICU puts a narrow no-break space before AM; a plain space keeps the split simple.
-    const fmt = (iso) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(/\s/g, " ");
+    const fmt = (iso) =>
+      new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(/\s/g, " ");
     const a = fmt(session.started_at);
     if (!session.ended_at) return `${a} – now`;
     const b = fmt(session.ended_at);
@@ -2219,8 +2820,12 @@ export const solAppLogic = {
   dwReflectLine(session) {
     if (!session?.reflected) return "";
     const items = solAppLogic.dwItems(session);
-    const met = items.length ? `${solAppLogic.dwDoneCount(items)} of ${items.length} done` : { yes: "Finished it", partly: "Partly finished", no: "Didn't finish" }[session.intention_met] || "";
-    return [`Focus ${session.focus_rating}/5`, `Output ${session.productivity_rating}/5`, met].filter(Boolean).join(" · ");
+    const met = items.length
+      ? `${solAppLogic.dwDoneCount(items)} of ${items.length} done`
+      : { yes: "Finished it", partly: "Partly finished", no: "Didn't finish" }[session.intention_met] || "";
+    return [`Focus ${session.focus_rating}/5`, `Output ${session.productivity_rating}/5`, met]
+      .filter(Boolean)
+      .join(" · ");
   },
   // ---- Deep work checklists ----------------
   // The most items a session holds and the longest an item may be (the Habit API's limits).
@@ -2228,7 +2833,11 @@ export const solAppLogic = {
   DW_ITEM_LEN: 120,
   // One item's text as the Habit API stores it: trimmed, runs of spaces made one, cut to 120.
   dwItemClean(text) {
-    return String(text ?? "").replace(/\s+/g, " ").trim().slice(0, solAppLogic.DW_ITEM_LEN).trim();
+    return String(text ?? "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, solAppLogic.DW_ITEM_LEN)
+      .trim();
   },
   // Typed text as items: split on commas (and new lines), each cleaned, empties dropped, at most
   // `room` of them (the list's free places). "problem set 6, email the professor" -> two items.
@@ -2242,7 +2851,9 @@ export const solAppLogic = {
   // The items as one intention line, as the Habit API writes it: joined with ", ", cut at an item
   // boundary to 300 characters (the first item alone when even it is too long). Strings or items.
   dwJoinItems(items = [], max = 300) {
-    const texts = (items || []).map((x) => solAppLogic.dwItemClean(typeof x === "string" ? x : x?.text)).filter(Boolean);
+    const texts = (items || [])
+      .map((x) => solAppLogic.dwItemClean(typeof x === "string" ? x : x?.text))
+      .filter(Boolean);
     let out = "";
     for (const t of texts) {
       const next = out ? `${out}, ${t}` : t;
@@ -2253,7 +2864,9 @@ export const solAppLogic = {
   },
   // A session's items in their order (always a list; older answers have none).
   dwItems(session) {
-    const list = Array.isArray(session?.items) ? session.items.filter((x) => x && typeof x.text === "string") : [];
+    const list = Array.isArray(session?.items)
+      ? session.items.filter((x) => x && typeof x.text === "string")
+      : [];
     return [...list].sort((a, b) => (Number(a.position) || 0) - (Number(b.position) || 0));
   },
   dwDoneCount(items = []) {
@@ -2288,20 +2901,31 @@ export const solAppLogic = {
     if (!left.length) return "";
     const waiting = left.some((x) => x.task_state === "pending" || x.task_state === "failed");
     const n = left.length;
-    return waiting ? `${n} left, will be added to Vikunja when it's reachable.` : `${n} left, added to your Vikunja Inbox.`;
+    return waiting
+      ? `${n} left, will be added to Vikunja when it's reachable.`
+      : `${n} left, added to your Vikunja Inbox.`;
   },
   // "Left from last time" suggestions not already in the list (by their task, or the same words).
   dwFreshSuggestions(suggestions = [], items = []) {
     const tasks = new Set((items || []).map((x) => x?.source_task_id).filter((x) => x != null));
     const words = new Set((items || []).map((x) => solAppLogic.dwItemClean(x?.text).toLowerCase()));
-    return (Array.isArray(suggestions) ? suggestions : []).filter((x) => x && solAppLogic.dwItemClean(x.text) && !tasks.has(x.task_id) && !words.has(solAppLogic.dwItemClean(x.text).toLowerCase()));
+    return (Array.isArray(suggestions) ? suggestions : []).filter(
+      (x) =>
+        x &&
+        solAppLogic.dwItemClean(x.text) &&
+        !tasks.has(x.task_id) &&
+        !words.has(solAppLogic.dwItemClean(x.text).toLowerCase()),
+    );
   },
   // Whether the panel was opened by the reminder's link (?reflect=deep-work), and the query
   // without it, so a reload doesn't open the sheet again.
   // ?list=deep-work is for a notification sent when a session starts: it opens the running session's
   // "add items" sheet. `list` is only set when that link is there.
   dwLink(search = "") {
-    const parts = String(search || "").replace(/^\?/, "").split("&").filter(Boolean);
+    const parts = String(search || "")
+      .replace(/^\?/, "")
+      .split("&")
+      .filter(Boolean);
     const reflect = parts.includes("reflect=deep-work");
     const list = parts.includes("list=deep-work");
     const hit = (p) => p === "reflect=deep-work" || p === "list=deep-work";
@@ -2315,7 +2939,10 @@ export const solAppLogic = {
   // /sol?perf turns the cold open's timing line on (kept on this phone), /sol?perf=0 off. Null
   // when the address says nothing about it.
   perfFlag(search = "") {
-    const hit = String(search || "").replace(/^\?/, "").split("&").find((p) => p === "perf" || /^perf=/.test(p));
+    const hit = String(search || "")
+      .replace(/^\?/, "")
+      .split("&")
+      .find((p) => p === "perf" || /^perf=/.test(p));
     if (hit == null) return null;
     return hit !== "perf=0";
   },
@@ -2343,7 +2970,10 @@ export const solAppLogic = {
   // The Back Tap link, /sol?capture=voice: { voice, search } with the parameter taken out
   // of search so a reload or Back doesn't start another recording. Other capture values are left.
   captureLink(search = "") {
-    const parts = String(search || "").replace(/^\?/, "").split("&").filter(Boolean);
+    const parts = String(search || "")
+      .replace(/^\?/, "")
+      .split("&")
+      .filter(Boolean);
     const hit = (p) => p === "capture=voice";
     if (!parts.some(hit)) return { voice: false, search: search || "" };
     const rest = parts.filter((p) => !hit(p)).join("&");
@@ -2356,11 +2986,22 @@ export const solAppLogic = {
     const min = Number(day.minimum_session_minutes) || 15;
     const mine = session.local_date === day.day;
     let sessions = (day.sessions || []).filter((x) => x.id !== session.id);
-    if (mine) sessions = [...sessions, session].sort((a, b) => Date.parse(a.started_at) - Date.parse(b.started_at));
-    const owes = !session.running && !session.reflected && !session.needs_end_time && (Number(session.minutes) || 0) >= min;
+    if (mine)
+      sessions = [...sessions, session].sort((a, b) => Date.parse(a.started_at) - Date.parse(b.started_at));
+    const owes =
+      !session.running &&
+      !session.reflected &&
+      !session.needs_end_time &&
+      (Number(session.minutes) || 0) >= min;
     let needs = (day.needs_reflection || []).filter((x) => x.id !== session.id);
     if (owes) needs = [session, ...needs].sort((a, b) => Date.parse(b.started_at) - Date.parse(a.started_at));
-    const active = session.running ? (mine || day.active?.id === session.id ? session : day.active) : day.active?.id === session.id ? null : day.active;
+    const active = session.running
+      ? mine || day.active?.id === session.id
+        ? session
+        : day.active
+      : day.active?.id === session.id
+        ? null
+        : day.active;
     return { ...day, sessions, needs_reflection: needs, active };
   },
   // A deleted session taken off the day on screen.
@@ -2454,8 +3095,13 @@ export const solAppLogic = {
     const word = t - cap > 2 * 60000 ? "earlier" : "ago";
     const floorMin = (ms) => Math.floor(ms / 60000) * 60000;
     const wanted = [];
-    if (Number(target) > 0) wanted.push(["target", "At target", Math.ceil((s.getTime() + Number(target) * 60000) / 60000) * 60000]);
-    if (cutoff == null) wanted.push(["60", `1 h ${word}`, floorMin(cap - 60 * 60000)], ["30", `30 min ${word}`, floorMin(cap - 30 * 60000)]);
+    if (Number(target) > 0)
+      wanted.push(["target", "At target", Math.ceil((s.getTime() + Number(target) * 60000) / 60000) * 60000]);
+    if (cutoff == null)
+      wanted.push(
+        ["60", `1 h ${word}`, floorMin(cap - 60 * 60000)],
+        ["30", `30 min ${word}`, floorMin(cap - 30 * 60000)],
+      );
     const out = [];
     for (const [key, label, at] of wanted) {
       if (!(at > s.getTime()) || at > cap || at - s.getTime() > 12 * 3_600_000) continue;
@@ -2505,10 +3151,26 @@ export const solAppLogic = {
   // An account's kind for its row: "Checking", "Savings", "Credit card", or Sure's type in words.
   fnKind(account) {
     const sub = String(account?.subtype || "").toLowerCase();
-    const known = { checking: "Checking", savings: "Savings", hsa: "HSA", cd: "CD", money_market: "Money market" };
+    const known = {
+      checking: "Checking",
+      savings: "Savings",
+      hsa: "HSA",
+      cd: "CD",
+      money_market: "Money market",
+    };
     if (known[sub]) return known[sub];
     const type = String(account?.account_type || "").toLowerCase();
-    const kinds = { credit_card: "Credit card", depository: "Bank account", loan: "Loan", investment: "Investments", crypto: "Crypto", property: "Property", vehicle: "Vehicle", other_asset: "Other", other_liability: "Other" };
+    const kinds = {
+      credit_card: "Credit card",
+      depository: "Bank account",
+      loan: "Loan",
+      investment: "Investments",
+      crypto: "Crypto",
+      property: "Property",
+      vehicle: "Vehicle",
+      other_asset: "Other",
+      other_liability: "Other",
+    };
     return kinds[type] || "";
   },
   // How long ago, for "Updated …": "just now", "12 min ago", "3 h ago", "yesterday", "Dec 8".
@@ -2572,12 +3234,26 @@ export const solAppLogic = {
   // with no income. Invested money is spending's neighbour, not part of it, so it is said apart.
   faKept(months = []) {
     const full = months.filter((m) => m.full);
-    const list = full.map((m) => ({ month: m.month, pct: m.income_cents > 0 ? Math.round(((m.income_cents - m.spending_cents) / m.income_cents) * 100) : null, invested: m.invested_cents || 0 }));
-    const pcts = list.map((x) => x.pct).filter((x) => x != null).sort((a, b) => a - b);
+    const list = full.map((m) => ({
+      month: m.month,
+      pct:
+        m.income_cents > 0 ? Math.round(((m.income_cents - m.spending_cents) / m.income_cents) * 100) : null,
+      invested: m.invested_cents || 0,
+    }));
+    const pcts = list
+      .map((x) => x.pct)
+      .filter((x) => x != null)
+      .sort((a, b) => a - b);
     const mid = pcts.length >> 1;
-    const median = !pcts.length ? null : pcts.length % 2 ? pcts[mid] : Math.round((pcts[mid - 1] + pcts[mid]) / 2);
+    const median = !pcts.length
+      ? null
+      : pcts.length % 2
+        ? pcts[mid]
+        : Math.round((pcts[mid - 1] + pcts[mid]) / 2);
     const parts = list.map((x) => `${solAppLogic.faMonth(x.month)} ${x.pct == null ? "–" : `${x.pct}%`}`);
-    const line = !list.length ? "Kept of income: needs a full month" : `Kept of income, full months: ${parts.join(" · ")}${median != null && pcts.length > 1 ? ` · median ${median}%` : ""}`;
+    const line = !list.length
+      ? "Kept of income: needs a full month"
+      : `Kept of income, full months: ${parts.join(" · ")}${median != null && pcts.length > 1 ? ` · median ${median}%` : ""}`;
     const invested = list.reduce((s, x) => s + x.invested, 0);
     return { list, median, line, invested };
   },
@@ -2587,7 +3263,10 @@ export const solAppLogic = {
   },
   // "Oct 5" for a week starting 2026-10-05.
   faWeek(iso) {
-    return new Date(`${String(iso).slice(0, 10)}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    return new Date(`${String(iso).slice(0, 10)}T12:00:00`).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+    });
   },
   // The columns of the spending chart: one per month or week, each with its segments in the
   // categories' order (Other last, merged), or only the chosen category's.
@@ -2608,7 +3287,14 @@ export const solAppLogic = {
       if (other > 0) segs.push({ key: "other", slot: 0, cents: other });
       const total = segs.reduce((s, x) => s + x.cents, 0);
       const key = gran === "week" ? r.week : r.month;
-      return { key, label: gran === "week" ? solAppLogic.faWeek(r.week) : solAppLogic.faMonth(r.month), full: Boolean(r.full), current: Boolean(r.current), total, segs };
+      return {
+        key,
+        label: gran === "week" ? solAppLogic.faWeek(r.week) : solAppLogic.faMonth(r.month),
+        full: Boolean(r.full),
+        current: Boolean(r.current),
+        total,
+        segs,
+      };
     });
   },
   // The suggested limit drawn over the chart: the chosen category's, else the overall one.
@@ -2628,10 +3314,25 @@ export const solAppLogic = {
     const t = data?.totals;
     if (!t) return null;
     const cats = (data.categories || []).filter((c) => c.this_month_cents > 0);
-    const top = (cats.length ? cats.sort((a, b) => b.this_month_cents - a.this_month_cents) : [...(data.categories || [])])
+    const top = (
+      cats.length
+        ? cats.sort((a, b) => b.this_month_cents - a.this_month_cents)
+        : [...(data.categories || [])]
+    )
       .slice(0, 3)
-      .map((c) => ({ key: c.key, name: c.name, cents: cats.length ? c.this_month_cents : c.avg_month_cents || 0, typical: c.median_month_cents }));
-    return { month: t.this_month_cents, typical: t.median_month_cents, limit: t.suggested_month_cents || null, basis: t.limit_basis, top };
+      .map((c) => ({
+        key: c.key,
+        name: c.name,
+        cents: cats.length ? c.this_month_cents : c.avg_month_cents || 0,
+        typical: c.median_month_cents,
+      }));
+    return {
+      month: t.this_month_cents,
+      typical: t.median_month_cents,
+      limit: t.suggested_month_cents || null,
+      basis: t.limit_basis,
+      top,
+    };
   },
   // Money's "vs usual by today": this month so far against the median full month at
   // the same day. `drift` when 25% and $50 over or more. Null without a full month to compare.
@@ -2645,7 +3346,8 @@ export const solAppLogic = {
   },
   // One unusual purchase's reason, against what it was measured by (find_unusual).
   faUnusualWhy(u, categoryName = "") {
-    const money = (c) => `$${(Math.round(c) / 100).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+    const money = (c) =>
+      `$${(Math.round(c) / 100).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
     if (u.basis === "payee") {
       const times = u.typical_cents > 0 ? Math.round((u.amount_cents / u.typical_cents) * 10) / 10 : null;
       return `${times != null ? `${times}x` : "far over"} your usual ${money(u.typical_cents)} there (median of ${u.of} earlier)`;
@@ -2698,9 +3400,15 @@ export const solAppLogic = {
       out.perDay = left > 0 && daysLeft > 0 ? Math.floor(left / daysLeft) : null;
       if (out.forecast != null) {
         const gap = limit - out.forecast;
-        out.vsLimit = gap >= 0 ? `${$(gap)} under the ${$(limit)} limit` : `${$(-gap)} over the ${$(limit)} limit`;
+        out.vsLimit =
+          gap >= 0 ? `${$(gap)} under the ${$(limit)} limit` : `${$(-gap)} over the ${$(limit)} limit`;
       }
-      out.room = left <= 0 ? `${$(-left)} past the ${$(limit)} limit already` : daysLeft > 0 ? `${$(out.perDay)} a day for the ${daysLeft} day${daysLeft === 1 ? "" : "s"} left stays within ${$(limit)}` : `${$(left)} under the ${$(limit)} limit`;
+      out.room =
+        left <= 0
+          ? `${$(-left)} past the ${$(limit)} limit already`
+          : daysLeft > 0
+            ? `${$(out.perDay)} a day for the ${daysLeft} day${daysLeft === 1 ? "" : "s"} left stays within ${$(limit)}`
+            : `${$(left)} under the ${$(limit)} limit`;
     }
     return out;
   },

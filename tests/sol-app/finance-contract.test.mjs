@@ -25,7 +25,8 @@ const kind = (v) => {
   if (v === null || v === undefined) return "null";
   if (typeof v === "boolean") return "bool";
   if (typeof v === "number") return "number";
-  if (typeof v === "string") return UUID.test(v) ? "uuid" : DATE.test(v) ? "date" : DATETIME.test(v) ? "datetime" : "str";
+  if (typeof v === "string")
+    return UUID.test(v) ? "uuid" : DATE.test(v) ? "date" : DATETIME.test(v) ? "datetime" : "str";
   return Array.isArray(v) ? "list" : "obj";
 };
 const merge = (a, b) => {
@@ -65,7 +66,8 @@ for (const mode of ["", "syncing", "off", "down", "stale"]) {
 }
 const problems = [];
 const compare = (real, fake, path) => {
-  for (const t of fake.t) if (!real.t.includes(t)) problems.push(`${path}: the fake sends ${t}, the API ${real.t.join("/")}`);
+  for (const t of fake.t)
+    if (!real.t.includes(t)) problems.push(`${path}: the fake sends ${t}, the API ${real.t.join("/")}`);
   if (fake.k || real.k) {
     for (const name of new Set([...Object.keys(real.k || {}), ...Object.keys(fake.k || {})])) {
       if (!real.k?.[name]) problems.push(`${path}.${name}: only the fake sends it`);
@@ -80,10 +82,22 @@ assert.deepEqual(problems, [], `fn-fake.js and the API differ:\n${problems.join(
 
 // ---- 2. What the app reads is what the API sends ---------------------------------------------
 const APP_READS = [
-  "connected", "stale", "error", "net_worth_cents", "assets_cents", "liabilities_cents",
-  "synced_at", "sync_state", "fetched_at", "open_url",
-  "accounts[]name", "accounts[]classification", "accounts[]institution", "accounts[]balance_cents",
-  "accounts[]account_type", "accounts[]subtype",
+  "connected",
+  "stale",
+  "error",
+  "net_worth_cents",
+  "assets_cents",
+  "liabilities_cents",
+  "synced_at",
+  "sync_state",
+  "fetched_at",
+  "open_url",
+  "accounts[]name",
+  "accounts[]classification",
+  "accounts[]institution",
+  "accounts[]balance_cents",
+  "accounts[]account_type",
+  "accounts[]subtype",
 ];
 const at = (s, path) => {
   let cur = s;
@@ -102,6 +116,9 @@ const m = ws.match(/websocket_command\(\s*\{vol\.Required\("type"\): f"\{DOMAIN\
 assert.ok(m, "the finance command's schema was not found in websocket.py");
 const keys = [...m[1].matchAll(/vol\.(?:Required|Optional)\("([a-z_]+)"/g)].map((x) => x[1]);
 assert.deepEqual(keys.sort(), [...FN_COMMAND_KEYS].sort());
-assert.throws(() => createFnFake().handle({ type: "sol_habits/finance", nope: 1 }), (e) => e.code === "invalid_format");
+assert.throws(
+  () => createFnFake().handle({ type: "sol_habits/finance", nope: 1 }),
+  (e) => e.code === "invalid_format",
+);
 
 console.log("Finance contract: the preview fake matches the API's recorded answers.");
