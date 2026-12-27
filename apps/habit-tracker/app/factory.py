@@ -141,11 +141,12 @@ def create_app(
             if worker_route
             else settings.api_token.get_secret_value()
         )
-        expected = f"Bearer {token}"
+        # Compared as bytes: compare_digest refuses text outside ASCII, which a client can send.
+        expected = f"Bearer {token}".encode()
         auth_scope = "worker" if worker_route else "owner"
         client_host = request.client.host if request.client else "unknown"
         client_key = f"{auth_scope}:{client_host}"
-        if not hmac.compare_digest(supplied, expected):
+        if not hmac.compare_digest(supplied.encode(), expected):
             if not await auth_limiter.allow(client_key):
                 return JSONResponse(status_code=429, content={"detail": "rate limit exceeded"})
             return JSONResponse(status_code=401, content={"detail": "invalid bearer token"})

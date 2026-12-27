@@ -37,6 +37,12 @@ def test_repeated_authentication_failures_are_rate_limited(client):
     assert responses[10].status_code == 429
 
 
+def test_a_token_outside_ascii_is_refused_and_counted(client):
+    headers = [(b"authorization", "Bearer café".encode("latin-1"))]
+    statuses = [client.get("/api/v1/habits", headers=headers).status_code for _ in range(11)]
+    assert statuses == [401] * 10 + [429]
+
+
 def test_create_habit_generates_occurrences_and_history(
     client, auth_headers, habit_payload, session_factory
 ):
