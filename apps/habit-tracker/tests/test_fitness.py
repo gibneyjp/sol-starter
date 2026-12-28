@@ -343,10 +343,10 @@ def test_background_check_is_off_in_tests_and_run_once_checks_off(
         session_factory=session_factory,
         sparky_factory=lambda: fake,
     )
+    app.state.clock = lambda: NOW
     assert fitness_api.start_background_sync(app) is None
     with TestClient(app) as client:
         gym = make_habit(client, auth_headers, "Gym daily", "sparky_strength")
-        fake.exercise[datetime.now(UTC).astimezone(NY).date().isoformat()] = LEG_DAY
         fake.exercise[TODAY] = LEG_DAY
         result = fitness_api.run_once(app)
         assert [c["habit_name"] for c in result["completed"]] == ["Gym daily"]
